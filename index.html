@@ -339,26 +339,29 @@
   .rep-table td.num,.rep-table th.num{text-align:right}
   .rep-table tfoot td{font-weight:800;border-bottom:none;color:var(--teal-d)}
 
-  /* ---------- Report v3 ---------- */
+  /* ---------- Report (gọn) ---------- */
   .rep-nav{margin-bottom:14px}
-  .kpi-grid.kpi-5{grid-template-columns:repeat(5,1fr)}
-  .kpi b.kpi-text{font-size:18px;line-height:1.3}
-  .share{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:120px;margin-left:auto}
+  .pay-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .ps{border-radius:14px;padding:12px 14px;background:#f8fafc;border-left:5px solid var(--c)}
+  .ps small{display:block;color:var(--muted);font-weight:600}
+  .ps b{display:block;font-size:20px;margin-top:2px}
+  .ps span{color:var(--c);font-weight:800}
+  .share{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:110px;margin-left:auto}
   .share span{min-width:44px;text-align:right}
-  .share i{display:block;height:8px;border-radius:4px;max-width:66px;flex:none}
-  .rep-table td.wrap{white-space:normal;min-width:200px}
-  .rep-table td small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-  .rep-table .chip{font-size:12px;padding:2px 8px}
-  .rep-table .tag{font-size:11px}
-  .rep-table.matrix{min-width:480px}
-  .rep-table.matrix td.num{min-width:120px}
+  .share i{display:block;height:8px;border-radius:4px;max-width:60px;flex:none}
+  .rep-table td.wrap{white-space:normal;min-width:180px}
+  .rep-table td small,.rep-table th small{display:block;color:var(--muted);font-weight:500;font-size:12px;text-transform:none;letter-spacing:0}
+  .rep-table tr.clickable{cursor:pointer}
+  .rep-table tr.clickable:hover td{background:#f8fafc}
+  .rep-table tr.sub td{background:#f8fafc;white-space:normal}
+  .cust-mini{display:flex;flex-wrap:wrap;gap:6px}
+  .cust-mini span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px}
+  .cust-mini .tag{font-size:10px;padding:1px 6px}
+  .rep-table.matrix{min-width:560px}
+  .rep-table.matrix tr.grp-start td{border-top:2px solid var(--line)}
+  .rep-table.matrix td.svc-cell{vertical-align:top;background:#fbfdfd}
   .muted{color:var(--muted)}
   .dot-inline{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
-  .rep-details{margin-bottom:12px}
-  .rep-details summary{cursor:pointer;padding:12px 4px;font-size:16px}
-  .rep-details.panel summary{padding:2px 0 10px}
-  .rep-note{color:var(--muted);font-size:13px;margin:10px 0 0}
-  .rep-note.top{margin:0 0 12px}
 
   /* ---------- Modal & Toast ---------- */
   .modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -381,7 +384,7 @@
   body.has-cartbar .toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
   @media (max-width:900px){
-    .kpi-grid,.kpi-grid.kpi-5{grid-template-columns:1fr 1fr}
+    .kpi-grid{grid-template-columns:1fr 1fr}
     .rep-grid{grid-template-columns:1fr}
   }
   @media (max-width:640px){
@@ -2312,23 +2315,22 @@ function billCardHTML(r) {
 }
 
 /* =====================================================================
-   TAB – BÁO CÁO DOANH THU (4 phần)
+   TAB – BÁO CÁO DOANH THU (4 phần, mỗi phần 1 bảng chính)
    1) Tổng quan doanh thu  2) Theo dịch vụ  3) Theo nguồn khách
    4) Dịch vụ × Nguồn khách × Khách mới/cũ
    Quy ước: "Thực thu" = đơn ĐÃ THANH TOÁN; "Chờ thu" = đơn đã chốt nhưng chưa thu.
-   Doanh thu từng dịch vụ = thành tiền dịch vụ × (Thực thu ÷ Tổng gốc của bill),
-   tức chiết khấu của bill được chia đều theo tỉ lệ giá trị từng dịch vụ.
+   Doanh thu từng dịch vụ = thành tiền dịch vụ × (Thực thu ÷ Tổng gốc của bill).
    ===================================================================== */
 const REPORT_VIEWS = [
-  { key: "overview", label: "1. Tổng quan doanh thu" },
-  { key: "service",  label: "2. Theo dịch vụ" },
-  { key: "source",   label: "3. Theo nguồn khách" },
-  { key: "matrix",   label: "4. Dịch vụ × Nguồn × Loại khách" }
+  { key: "overview", label: "1. Tổng quan" },
+  { key: "service",  label: "2. Dịch vụ" },
+  { key: "source",   label: "3. Nguồn khách" },
+  { key: "matrix",   label: "4. Dịch vụ × Nguồn × Mới/Cũ" }
 ];
 const UNKNOWN_SOURCE = "Không rõ nguồn";
-const NO_DOCTOR_LABEL = "Chưa chỉ định";
 const METHOD_COLORS = { "Tiền mặt": "#16a34a", "Chuyển khoản": "#2563eb", "Quẹt thẻ": "#7c3aed" };
 let reportView = lsGet("lovely_report_view", "overview");
+const openSources = new Set();
 
 function isOldCustomer(r) { return r.customerType === "Khách cũ"; }
 function sourceOf(r) { return r.source || UNKNOWN_SOURCE; }
@@ -2351,7 +2353,6 @@ function serviceLines(records) {
     const ratio = gross > 0 ? (Number(r.totalPaid) || 0) / gross : 0;
     items.forEach(it => out.push({
       service: it.name || "(Không tên)",
-      qty: Number(it.qty) || 1,
       net: Math.round((Number(it.subtotal) || 0) * ratio),
       paid: r.status === STATUS.PAID,
       record: r
@@ -2360,35 +2361,10 @@ function serviceLines(records) {
   return out;
 }
 
-/** Nhóm theo khoá: lượt khách, mới/cũ, số chốt, thực thu, chờ thu */
-function groupStats(records, keyFn) {
-  const map = new Map();
-  records.forEach(r => {
-    const key = keyFn(r);
-    if (!map.has(key)) map.set(key, { key, visits: 0, newC: 0, oldC: 0, closed: 0, paidCount: 0, paid: 0, pending: 0, records: [] });
-    const g = map.get(key);
-    g.visits++;
-    g.records.push(r);
-    if (isOldCustomer(r)) g.oldC++; else g.newC++;
-    if (hasBill(r)) g.closed++;
-    if (r.status === STATUS.PAID) { g.paidCount++; g.paid += Number(r.totalPaid) || 0; }
-    if (isUnpaidBill(r)) g.pending += Number(r.totalPaid) || 0;
-  });
-  return [...map.values()].sort((a, b) => b.paid - a.paid || b.pending - a.pending || b.visits - a.visits);
+/** Ô tiền: thực thu, kèm dòng nhỏ "chờ ..." nếu có */
+function moneyCell(paid, pending) {
+  return `<td class="num"><b>${money(paid)}</b>${pending ? `<small>chờ ${money(pending)}</small>` : ""}</td>`;
 }
-
-function barRowsHTML(groups, colorFn, totalPaid) {
-  if (!groups.length) return `<p class="hint-center">Chưa có dữ liệu.</p>`;
-  const maxPaid = Math.max(...groups.map(g => g.paid), 1);
-  return groups.map(g => `
-    <div class="bar-row">
-      <div class="lbl"><span class="dot" style="background:${colorFn(g.key)}"></span>
-        <div>${esc(g.key)}<small>${g.visits} lượt · ${g.closed} chốt (${pct(g.closed, g.visits)}%)</small></div></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(g.paid / maxPaid * 100)}%;background:${colorFn(g.key)}"></div></div>
-      <div class="val">${money(g.paid)}<small>${pct(g.paid, totalPaid)}% doanh thu${g.pending ? " · chờ " + money(g.pending) : ""}</small></div>
-    </div>`).join("");
-}
-
 function shareCell(value, total, color) {
   const p = pct(value, total);
   return `<td class="num"><div class="share"><span>${p}%</span><i style="width:${Math.min(100, p)}%;background:${color}"></i></div></td>`;
@@ -2415,89 +2391,55 @@ function setReportView(key) {
   renderReport();
 }
 
+function toggleSource(key) {
+  if (openSources.has(key)) openSources.delete(key); else openSources.add(key);
+  renderReport();
+}
+
 /* ---------- 1) TỔNG QUAN DOANH THU ---------- */
 function reportOverview(recs) {
   const paid = recs.filter(r => r.status === STATUS.PAID);
   const pending = recs.filter(isUnpaidBill);
   const totalPaid = sumPaid(paid);
-  const totalPending = sumPaid(pending);
-  const totalGross = paid.reduce((a, r) => a + (Number(r.totalOriginal) || 0), 0);
   const visits = recs.length;
   const oldCount = recs.filter(isOldCustomer).length;
-  const newCount = visits - oldCount;
   const closed = recs.filter(hasBill).length;
 
-  // Doanh thu theo ngày (chỉ hiện khi kỳ báo cáo nhiều hơn 1 ngày)
-  const days = [];
-  for (let d = state.filter.start; d <= state.filter.end; d = addDays(d, 1)) days.push(d);
-  const byDay = days.map(d => ({ d, paid: sumPaid(paid.filter(r => r.date === d)), n: paid.filter(r => r.date === d).length }));
-  const maxDay = Math.max(...byDay.map(x => x.paid), 1);
-
-  // Theo hình thức thanh toán
   const methods = PAYMENT_METHODS.map(m => m.value);
   paid.forEach(r => { if (r.paymentMethod && !methods.includes(r.paymentMethod)) methods.push(r.paymentMethod); });
-  const methodRows = methods.map(m => {
-    const list = paid.filter(r => r.paymentMethod === m);
-    const amount = sumPaid(list);
-    const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
-    const color = METHOD_COLORS[m] || "#64748b";
-    return `
-      <div class="bar-row">
-        <div class="lbl"><span class="dot" style="background:${color}"></span><div>${icon} ${esc(m)}<small>${list.length} đơn</small></div></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct(amount, totalPaid)}%;background:${color}"></div></div>
-        <div class="val">${money(amount)}<small>${pct(amount, totalPaid)}%</small></div>
-      </div>`;
-  }).join("");
 
-  const byDoctor = groupStats(recs, r => r.doctor || NO_DOCTOR_LABEL);
-  const paidSorted = [...paid].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const days = [];
+  for (let d = state.filter.start; d <= state.filter.end; d = addDays(d, 1)) days.push(d);
+  const byDay = days.map(d => ({ d, paid: sumPaid(paid.filter(r => r.date === d)) }));
+  const maxDay = Math.max(...byDay.map(x => x.paid), 1);
 
   return `
-    <div class="kpi-grid kpi-5">
-      <div class="kpi k-paid"><small>Tổng thực thu</small><b>${money(totalPaid)}</b><span>${paid.length} đơn đã thanh toán</span></div>
-      <div class="kpi k-pending"><small>Doanh thu chờ thu</small><b>${money(totalPending)}</b><span>${pending.length} đơn chưa thu</span></div>
-      <div class="kpi k-visit"><small>Lượt khách tiếp đón</small><b>${visits}</b><span>🔵 ${newCount} khách mới · 🟣 ${oldCount} khách cũ</span></div>
-      <div class="kpi k-rate"><small>Tỉ lệ chốt đơn</small><b>${pct(closed, visits)}%</b><span>${closed}/${visits} khách đã chốt dịch vụ</span></div>
-      <div class="kpi"><small>Giá trị TB / đơn đã thu</small><b>${money(paid.length ? totalPaid / paid.length : 0)}</b><span>Chiết khấu đã giảm: ${money(totalGross - totalPaid)}</span></div>
+    <div class="kpi-grid">
+      <div class="kpi k-paid"><small>Thực thu</small><b>${money(totalPaid)}</b><span>${paid.length} đơn đã thanh toán</span></div>
+      <div class="kpi k-pending"><small>Chờ thu</small><b>${money(sumPaid(pending))}</b><span>${pending.length} đơn chưa thu</span></div>
+      <div class="kpi k-visit"><small>Lượt khách</small><b>${visits}</b><span>🔵 ${visits - oldCount} mới · 🟣 ${oldCount} cũ</span></div>
+      <div class="kpi k-rate"><small>Tỉ lệ chốt</small><b>${pct(closed, visits)}%</b><span>${closed}/${visits} khách</span></div>
     </div>
-
+    <div class="panel rep-section">
+      <h3>💳 Hình thức thanh toán</h3>
+      <div class="pay-split">${methods.map(m => {
+        const list = paid.filter(r => r.paymentMethod === m);
+        const amount = sumPaid(list);
+        const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
+        return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
+          <small>${icon} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
+      }).join("")}</div>
+    </div>
     ${days.length > 1 ? `
     <div class="panel rep-section">
       <h3>📅 Thực thu theo ngày</h3>
       ${byDay.map(x => `
         <div class="bar-row">
-          <div class="lbl"><div>${esc(fmtShortDate(x.d))}<small>${x.n} đơn</small></div></div>
+          <div class="lbl">${esc(fmtShortDate(x.d))}</div>
           <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.paid / maxDay * 100)}%"></div></div>
           <div class="val">${money(x.paid)}</div>
         </div>`).join("")}
-    </div>` : ""}
-
-    <div class="rep-grid">
-      <div class="panel">
-        <h3>💳 Theo hình thức thanh toán <small>· ${money(totalPaid)}</small></h3>
-        ${paid.length ? methodRows : `<p class="hint-center">Chưa có đơn nào được thanh toán trong kỳ.</p>`}
-      </div>
-      <div class="panel">
-        <h3>👨‍⚕️ Theo Bác sĩ</h3>
-        ${barRowsHTML(byDoctor, k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), totalPaid)}
-      </div>
-    </div>
-
-    <div class="panel rep-section">
-      <h3>🧾 Chi tiết đơn đã thanh toán <small>· ${paid.length} đơn</small></h3>
-      ${paid.length ? `
-      <div class="table-wrap">
-        <table class="rep-table">
-          <thead><tr><th>Mã hồ sơ</th><th>Ngày giờ</th><th>Khách hàng</th><th>Loại</th><th>Nguồn</th><th>Bác sĩ</th><th>Hình thức</th><th class="num">Thực thu</th></tr></thead>
-          <tbody>${paidSorted.map(r => `
-            <tr><td>${esc(r.id)}</td><td>${esc(fmtShortDate(r.date))} ${esc(r.time)}</td><td>${esc(r.name)}</td>
-            <td>${typeTag(r)}</td><td>${esc(sourceOf(r))}</td><td>${esc(r.doctor || "—")}</td>
-            <td>${esc(r.paymentMethod || "—")}</td><td class="num">${money(r.totalPaid)}</td></tr>`).join("")}
-          </tbody>
-          <tfoot><tr><td colspan="7">Tổng cộng</td><td class="num">${money(totalPaid)}</td></tr></tfoot>
-        </table>
-      </div>` : `<p class="hint-center">Chưa có đơn nào được thanh toán trong kỳ.</p>`}
-    </div>`;
+    </div>` : ""}`;
 }
 
 /* ---------- 2) THEO DỊCH VỤ ---------- */
@@ -2506,92 +2448,71 @@ function reportByService(recs) {
   if (!lines.length) return `<div class="empty">Chưa có bill nào được chốt trong kỳ.</div>`;
   const map = new Map();
   lines.forEach(l => {
-    if (!map.has(l.service)) map.set(l.service, { service: l.service, cases: new Set(), newCases: new Set(), oldCases: new Set(), qty: 0, paid: 0, pending: 0 });
+    if (!map.has(l.service)) map.set(l.service, { service: l.service, cases: new Set(), newC: new Set(), oldC: new Set(), paid: 0, pending: 0 });
     const g = map.get(l.service);
     g.cases.add(l.record.id);
-    (isOldCustomer(l.record) ? g.oldCases : g.newCases).add(l.record.id);
-    g.qty += l.qty;
+    (isOldCustomer(l.record) ? g.oldC : g.newC).add(l.record.id);
     if (l.paid) g.paid += l.net; else g.pending += l.net;
   });
   const rows = [...map.values()].sort((a, b) => b.paid - a.paid || b.pending - a.pending);
   const totalPaid = rows.reduce((a, g) => a + g.paid, 0);
   const totalPending = rows.reduce((a, g) => a + g.pending, 0);
-  const top = rows[0];
 
   return `
-    <div class="kpi-grid">
-      <div class="kpi k-paid"><small>Thực thu từ dịch vụ</small><b>${money(totalPaid)}</b><span>${rows.length} dịch vụ có phát sinh</span></div>
-      <div class="kpi k-pending"><small>Chờ thu</small><b>${money(totalPending)}</b><span>Đã chốt, chưa thanh toán</span></div>
-      <div class="kpi k-visit"><small>Dịch vụ doanh thu cao nhất</small><b class="kpi-text">${esc(top.service)}</b><span>${money(top.paid)}</span></div>
-      <div class="kpi k-rate"><small>Dịch vụ nhiều ca nhất</small><b class="kpi-text">${esc([...rows].sort((a, b) => b.cases.size - a.cases.size)[0].service)}</b><span>${[...rows].sort((a, b) => b.cases.size - a.cases.size)[0].cases.size} ca</span></div>
-    </div>
     <div class="panel rep-section">
-      <h3>🦷 Doanh thu theo dịch vụ <small>· chiết khấu của bill được chia theo tỉ lệ giá trị từng dịch vụ</small></h3>
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Dịch vụ</th><th class="num">Số ca</th><th class="num">SL</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Thực thu</th><th class="num">Chờ thu</th><th class="num">% DT</th></tr></thead>
+          <thead><tr><th>Dịch vụ</th><th class="num">Số ca</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Thực thu</th><th class="num">% DT</th></tr></thead>
           <tbody>${rows.map(g => `
-            <tr><td class="wrap">${esc(g.service)}</td><td class="num">${g.cases.size}</td><td class="num">${g.qty}</td>
-            <td class="num">${g.newCases.size}</td><td class="num">${g.oldCases.size}</td>
-            <td class="num"><b>${money(g.paid)}</b></td><td class="num">${g.pending ? money(g.pending) : "—"}</td>
-            ${shareCell(g.paid, totalPaid, "var(--teal)")}</tr>`).join("")}
+            <tr><td class="wrap">${esc(g.service)}</td><td class="num">${g.cases.size}</td>
+            <td class="num">${g.newC.size}</td><td class="num">${g.oldC.size}</td>
+            ${moneyCell(g.paid, g.pending)}${shareCell(g.paid, totalPaid, "var(--teal)")}</tr>`).join("")}
           </tbody>
-          <tfoot><tr><td>Tổng cộng</td><td class="num">${new Set(lines.map(l => l.record.id)).size} bill</td><td class="num">${rows.reduce((a, g) => a + g.qty, 0)}</td>
-            <td></td><td></td><td class="num">${money(totalPaid)}</td><td class="num">${money(totalPending)}</td><td class="num">100%</td></tr></tfoot>
+          <tfoot><tr><td>Tổng</td><td></td><td></td><td></td>${moneyCell(totalPaid, totalPending)}<td></td></tr></tfoot>
         </table>
       </div>
-      <p class="rep-note">Số ca = số bill có dịch vụ đó. Một bill nhiều dịch vụ được tính 1 ca cho mỗi dịch vụ, nên tổng số ca các dòng có thể lớn hơn số bill.</p>
     </div>`;
 }
 
 /* ---------- 3) THEO NGUỒN KHÁCH HÀNG ---------- */
 function reportBySource(recs) {
-  const groups = groupStats(recs, sourceOf);
-  const totalPaid = sumPaid(recs.filter(r => r.status === STATUS.PAID));
-  const visits = recs.length;
+  const map = new Map();
+  recs.forEach(r => {
+    const key = sourceOf(r);
+    if (!map.has(key)) map.set(key, { key, visits: 0, newC: 0, oldC: 0, closed: 0, paid: 0, pending: 0, records: [] });
+    const g = map.get(key);
+    g.visits++;
+    g.records.push(r);
+    if (isOldCustomer(r)) g.oldC++; else g.newC++;
+    if (hasBill(r)) g.closed++;
+    if (r.status === STATUS.PAID) g.paid += Number(r.totalPaid) || 0;
+    if (isUnpaidBill(r)) g.pending += Number(r.totalPaid) || 0;
+  });
+  const groups = [...map.values()].sort((a, b) => b.paid - a.paid || b.visits - a.visits);
+  const totalPaid = groups.reduce((a, g) => a + g.paid, 0);
+
+  const detailRow = g => `
+    <tr class="sub"><td colspan="7"><div class="cust-mini">${[...g.records]
+      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(r => `
+      <span>${typeTag(r)} <b>${esc(r.name)}</b> · ${esc(fmtShortDate(r.date))}${r.doctor ? " · " + esc(r.doctor) : ""} ·
+        ${r.status === STATUS.PAID ? money(r.totalPaid) : isUnpaidBill(r) ? "chờ " + money(r.totalPaid) : "chưa chốt"}</span>`).join("")}
+    </div></td></tr>`;
 
   return `
     <div class="panel rep-section">
-      <h3>📍 Hiệu quả theo nguồn khách</h3>
-      ${barRowsHTML(groups, sourceColor, totalPaid)}
-    </div>
-    <div class="panel rep-section">
-      <h3>📋 Bảng chi tiết theo nguồn</h3>
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Nguồn khách</th><th class="num">Lượt khách</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Đã chốt</th><th class="num">Tỉ lệ chốt</th><th class="num">Thực thu</th><th class="num">Chờ thu</th><th class="num">% DT</th></tr></thead>
+          <thead><tr><th>Nguồn khách <small>(bấm để xem khách)</small></th><th class="num">Lượt</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Tỉ lệ chốt</th><th class="num">Thực thu</th><th class="num">% DT</th></tr></thead>
           <tbody>${groups.map(g => `
-            <tr><td><span class="dot-inline" style="background:${sourceColor(g.key)}"></span>${esc(g.key)}</td>
-            <td class="num">${g.visits}</td><td class="num">${g.newC}</td><td class="num">${g.oldC}</td>
-            <td class="num">${g.closed}</td><td class="num">${pct(g.closed, g.visits)}%</td>
-            <td class="num"><b>${money(g.paid)}</b></td><td class="num">${g.pending ? money(g.pending) : "—"}</td>
-            ${shareCell(g.paid, totalPaid, sourceColor(g.key))}</tr>`).join("")}
+            <tr class="clickable" data-src="${esc(g.key)}">
+              <td>${openSources.has(g.key) ? "▾" : "▸"} <span class="dot-inline" style="background:${sourceColor(g.key)}"></span>${esc(g.key)}</td>
+              <td class="num">${g.visits}</td><td class="num">${g.newC}</td><td class="num">${g.oldC}</td>
+              <td class="num">${pct(g.closed, g.visits)}%</td>
+              ${moneyCell(g.paid, g.pending)}${shareCell(g.paid, totalPaid, sourceColor(g.key))}
+            </tr>${openSources.has(g.key) ? detailRow(g) : ""}`).join("")}
           </tbody>
-          <tfoot><tr><td>Tổng cộng</td><td class="num">${visits}</td><td class="num">${groups.reduce((a, g) => a + g.newC, 0)}</td>
-            <td class="num">${groups.reduce((a, g) => a + g.oldC, 0)}</td><td class="num">${groups.reduce((a, g) => a + g.closed, 0)}</td>
-            <td class="num">${pct(groups.reduce((a, g) => a + g.closed, 0), visits)}%</td><td class="num">${money(totalPaid)}</td>
-            <td class="num">${money(groups.reduce((a, g) => a + g.pending, 0))}</td><td class="num">100%</td></tr></tfoot>
         </table>
       </div>
-    </div>
-    <div class="panel rep-section">
-      <h3>👥 Danh sách khách theo nguồn <small>· bấm vào từng nguồn để xem</small></h3>
-      ${groups.map(g => `
-        <details class="rep-details">
-          <summary><span class="dot-inline" style="background:${sourceColor(g.key)}"></span><b>${esc(g.key)}</b>
-            <span class="muted">· ${g.visits} lượt (🔵 ${g.newC} mới · 🟣 ${g.oldC} cũ) · ${money(g.paid)}</span></summary>
-          <div class="table-wrap">
-            <table class="rep-table">
-              <thead><tr><th>Ngày giờ</th><th>Khách hàng</th><th>Loại</th><th>SĐT</th><th>Bác sĩ</th><th>Trạng thái</th><th class="num">Thực thu</th></tr></thead>
-              <tbody>${[...g.records].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(r => `
-                <tr><td>${esc(fmtShortDate(r.date))} ${esc(r.time)}</td><td>${esc(r.name)}</td><td>${typeTag(r)}</td>
-                <td>${esc(r.phone || "—")}</td><td>${esc(r.doctor || "—")}</td>
-                <td><span class="chip ${statusClass(r.status)}">${esc(r.status || STATUS.WAITING)}</span></td>
-                <td class="num">${hasBill(r) ? money(r.totalPaid) : "—"}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        </details>`).join("")}
     </div>`;
 }
 
@@ -2605,39 +2526,36 @@ function reportMatrix(recs) {
     if (!services.has(l.service)) services.set(l.service, { service: l.service, total: cell(), sources: new Map() });
     const s = services.get(l.service);
     const src = sourceOf(l.record);
-    if (!s.sources.has(src)) s.sources.set(src, { "Khách mới": cell(), "Khách cũ": cell(), all: cell() });
+    if (!s.sources.has(src)) s.sources.set(src, { newC: cell(), oldC: cell(), all: cell() });
     const row = s.sources.get(src);
-    const type = isOldCustomer(l.record) ? "Khách cũ" : "Khách mới";
-    [s.total, row[type], row.all].forEach(c => {
+    [s.total, isOldCustomer(l.record) ? row.oldC : row.newC, row.all].forEach(c => {
       c.cases.add(l.record.id);
       if (l.paid) c.paid += l.net; else c.pending += l.net;
     });
   });
   const list = [...services.values()].sort((a, b) => b.total.paid - a.total.paid || b.total.pending - a.total.pending);
   const cellHTML = c => c.cases.size
-    ? `<td class="num"><b>${c.cases.size}</b> ca<small>${money(c.paid)}${c.pending ? " · chờ " + money(c.pending) : ""}</small></td>`
+    ? `<td class="num">${c.cases.size} ca<small>${money(c.paid)}${c.pending ? " · chờ " + money(c.pending) : ""}</small></td>`
     : `<td class="num muted">—</td>`;
 
   return `
-    <p class="rep-note top">Mỗi dịch vụ được chia theo <b>nguồn khách</b>, trong mỗi nguồn tách <b>🔵 Khách mới</b> và <b>🟣 Khách cũ</b>.
-      Mỗi ô ghi số ca và thực thu, nếu có thì kèm số tiền chờ thu.</p>
-    ${list.map((s, i) => {
-      const rows = [...s.sources.entries()].sort((a, b) => b[1].all.paid - a[1].all.paid || b[1].all.cases.size - a[1].all.cases.size);
-      return `
-      <details class="rep-details panel" ${i < 3 ? "open" : ""}>
-        <summary><b>🦷 ${esc(s.service)}</b>
-          <span class="muted">· ${s.total.cases.size} ca · ${money(s.total.paid)}${s.total.pending ? " · chờ " + money(s.total.pending) : ""}</span></summary>
-        <div class="table-wrap">
-          <table class="rep-table matrix">
-            <thead><tr><th>Nguồn khách</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th></tr></thead>
-            <tbody>${rows.map(([src, r]) => `
-              <tr><td><span class="dot-inline" style="background:${sourceColor(src)}"></span>${esc(src)}</td>
-              ${cellHTML(r["Khách mới"])}${cellHTML(r["Khách cũ"])}${cellHTML(r.all)}</tr>`).join("")}
-            </tbody>
-          </table>
-        </div>
-      </details>`;
-    }).join("")}`;
+    <div class="panel rep-section">
+      <div class="table-wrap">
+        <table class="rep-table matrix">
+          <thead><tr><th>Dịch vụ</th><th>Nguồn</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th></tr></thead>
+          <tbody>${list.map(s => {
+            const rows = [...s.sources.entries()].sort((a, b) => b[1].all.paid - a[1].all.paid || b[1].all.cases.size - a[1].all.cases.size);
+            return rows.map(([src, r], i) => `
+              <tr class="${i === 0 ? "grp-start" : ""}">
+                ${i === 0 ? `<td class="wrap svc-cell" rowspan="${rows.length}"><b>${esc(s.service)}</b><small>${s.total.cases.size} ca · ${money(s.total.paid)}</small></td>` : ""}
+                <td><span class="dot-inline" style="background:${sourceColor(src)}"></span>${esc(src)}</td>
+                ${cellHTML(r.newC)}${cellHTML(r.oldC)}${cellHTML(r.all)}
+              </tr>`).join("");
+          }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
 }
 
 /* =====================================================================
@@ -2916,7 +2834,9 @@ function bindEvents() {
   $("#histStatus").addEventListener("change", renderHistory);
   $("#reportBody").addEventListener("click", e => {
     const b = e.target.closest("[data-rview]");
-    if (b) setReportView(b.dataset.rview);
+    if (b) { setReportView(b.dataset.rview); return; }
+    const src = e.target.closest("[data-src]");
+    if (src) toggleSource(src.dataset.src);
   });
   $("#billList").addEventListener("click", e => {
     const act = e.target.closest("[data-act]");
