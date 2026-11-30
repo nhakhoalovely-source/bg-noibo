@@ -174,6 +174,15 @@
   .ce-level select,.ce-note{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;outline:none}
   .ce-level select:focus,.ce-note:focus{border-color:var(--teal)}
   .ce-level-fixed{font-weight:600;color:var(--muted)}
+  .ce-price{display:flex;flex-direction:column;gap:4px}
+  .ce-price span{font-size:13px;font-weight:600;color:var(--muted)}
+  .ce-price input{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;outline:none;font-size:18px;font-weight:700}
+  .ce-price input:focus{border-color:var(--teal)}
+  .ce-price small{font-size:12px;color:var(--muted)}
+  .ce-price.invalid input{border-color:var(--red)}
+  .price-field input{font-size:22px;font-weight:800;color:var(--teal-dd)}
+  .price-hint{display:block;margin-top:6px;color:var(--muted);font-size:14px}
+  .price-field.invalid .price-hint{color:var(--red)}
   .ce-note{margin-top:10px}
   .stepper.sm button{width:46px;height:46px;font-size:24px;border-radius:12px}
   .stepper.sm .ce-qty{min-width:40px;text-align:center;font-size:20px;font-weight:800}
@@ -952,7 +961,7 @@ function renderServices() {
 function openService(index) {
   const s = state.services[index];
   if (!s) return;
-  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "" };
+  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "", price: null };
   showView("detail");
   renderDetail();
   window.scrollTo({ top: 0 });
@@ -973,6 +982,8 @@ function renderDetail() {
   const sel = state.selected;
   const lv = levels[sel.levelIndex];
   const tokens = tokensOf($("#svcSearch").value);
+  const range = priceRangeOf(s);
+  const price = currentPrice();
 
   el.innerHTML = `
     <div class="view-head">
@@ -992,7 +1003,12 @@ function renderDetail() {
     ${lv ? `
     <div class="confirm-box" id="confirmBox">
       <div class="confirm-title">${esc(s.name)} – <b>${esc(lv.level || "Tiêu chuẩn")}</b></div>
-      <div class="confirm-row"><span>Đơn giá</span><b>${money(lv.price)}${s.unit ? " / " + esc(s.unit) : ""}</b></div>
+      ${range ? `
+      <label class="field price-field" id="priceField"><span>Đơn giá áp dụng${s.unit ? " / " + esc(s.unit) : ""} – gõ giá theo ca</span>
+        <input id="priceInput" type="text" inputmode="numeric" value="${fmtNum(price)}" autocomplete="off">
+        <small class="price-hint">Trong khoảng <b>${money(range.min)}</b> – <b>${money(range.max)}</b></small>
+      </label>` : `
+      <div class="confirm-row"><span>Đơn giá</span><b>${money(lv.price)}${s.unit ? " / " + esc(s.unit) : ""}</b></div>`}
       <div class="confirm-row">
         <span>Số lượng</span>
         <div class="stepper">
@@ -1004,7 +1020,7 @@ function renderDetail() {
       <label class="field"><span>Ghi chú vị trí răng</span>
         <input id="noteInput" type="text" placeholder="VD: R16, R26" value="${esc(sel.note)}" autocomplete="off">
       </label>
-      <div class="confirm-row total"><span>Thành tiền</span><b id="lineTotal">${money((Number(lv.price) || 0) * sel.qty)}</b></div>
+      <div class="confirm-row total"><span>Thành tiền</span><b id="lineTotal">${money(price * sel.qty)}</b></div>
       <div class="confirm-actions">
         <button class="btn-outline btn-lg" data-act="save-continue">+ Lưu &amp; Tư vấn tiếp</button>
         <button class="btn-primary btn-lg" data-act="save-checkout">Xuất Bill / Chốt đơn →</button>
@@ -1013,10 +1029,55 @@ function renderDetail() {
   `;
 }
 
+/* ---------- Giá theo khoảng (dịch vụ có gói "Mức thấp nhất" / "Mức cao nhất") ---------- */
+const RANGE_MIN_LABEL = "Mức thấp nhất";
+const RANGE_MAX_LABEL = "Mức cao nhất";
+const CUSTOM_PRICE_LABEL = "Giá theo ca";
+
+function fmtNum(n) { return Math.round(Number(n) || 0).toLocaleString("vi-VN"); }
+function parseMoney(s) { return Number(String(s ?? "").replace(/\D/g, "")) || 0; }
+
+/** Trả về {min, max} nếu dịch vụ có giá theo khoảng, ngược lại null */
+function priceRangeOf(svc) {
+  if (!svc || !Array.isArray(svc.levels)) return null;
+  const lo = svc.levels.find(l => l.level === RANGE_MIN_LABEL);
+  const hi = svc.levels.find(l => l.level === RANGE_MAX_LABEL);
+  if (!lo || !hi) return null;
+  const a = Number(lo.price) || 0, b = Number(hi.price) || 0;
+  return { min: Math.min(a, b), max: Math.max(a, b) };
+}
+
+function inRange(range, price) { return !range || (price >= range.min && price <= range.max); }
+
+/** Tên gói lưu vào bill: đúng mức thấp/cao thì giữ tên, còn lại ghi "Giá theo ca" */
+function rangeLevelLabel(range, price) {
+  if (price === range.min) return RANGE_MIN_LABEL;
+  if (price === range.max) return RANGE_MAX_LABEL;
+  return CUSTOM_PRICE_LABEL;
+}
+
+/** Đơn giá đang áp dụng trong khung xác nhận */
+function currentPrice() {
+  const s = getSelectedService();
+  const lv = s && s.levels[state.selected.levelIndex];
+  if (!lv) return 0;
+  return state.selected.price != null ? state.selected.price : (Number(lv.price) || 0);
+}
+
+function onPriceInput(value) {
+  const range = priceRangeOf(getSelectedService());
+  state.selected.price = parseMoney(value);
+  $("#priceField")?.classList.toggle("invalid", !inRange(range, state.selected.price));
+  const lt = $("#lineTotal");
+  if (lt) lt.textContent = money(state.selected.price * state.selected.qty);
+}
+
 function selectLevel(i) {
+  const s = getSelectedService();
   state.selected.levelIndex = i;
   state.selected.qty = 1;
   state.selected.note = "";
+  state.selected.price = s && s.levels[i] ? Number(s.levels[i].price) || 0 : null;
   renderDetail();
   const box = $("#confirmBox");
   if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1025,23 +1086,28 @@ function selectLevel(i) {
 function setQty(n) {
   const qty = Math.min(99, Math.max(1, parseInt(n, 10) || 1));
   state.selected.qty = qty;
-  const s = getSelectedService();
-  const lv = s && s.levels[state.selected.levelIndex];
   const input = $("#qtyInput");
   if (input && String(input.value) !== String(qty)) input.value = qty;
   const lt = $("#lineTotal");
-  if (lt && lv) lt.textContent = money((Number(lv.price) || 0) * qty);
+  if (lt) lt.textContent = money(currentPrice() * qty);
 }
 
 function addSelectedToCart() {
   const s = getSelectedService();
   const lv = s && s.levels[state.selected.levelIndex];
   if (!lv) { toast("Vui lòng chọn cấp độ / gói", "warn"); return false; }
-  const price = Number(lv.price) || 0;
+  const range = priceRangeOf(s);
+  const price = currentPrice();
+  if (range && !inRange(range, price)) {
+    $("#priceField")?.classList.add("invalid");
+    $("#priceInput")?.focus();
+    toast(`Giá phải trong khoảng ${money(range.min)} – ${money(range.max)}`, "error", 4000);
+    return false;
+  }
   const qty = Math.min(99, Math.max(1, parseInt(state.selected.qty, 10) || 1));
   state.cart.push({
     name: s.name,
-    level: lv.level || "",
+    level: range ? rangeLevelLabel(range, price) : (lv.level || ""),
     unit: s.unit || "",
     price,
     qty,
@@ -1053,7 +1119,7 @@ function addSelectedToCart() {
 }
 
 function resetSelection() {
-  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "" };
+  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null };
 }
 
 function saveAndContinue() {
@@ -1117,7 +1183,14 @@ function cartEditorHTML() {
     const svc = findService(it.name);
     const levels = svc && Array.isArray(svc.levels) ? svc.levels : [];
     const curIdx = levels.findIndex(l => (l.level || "") === (it.level || ""));
-    const levelCtl = levels.length > 1 || (levels.length && curIdx < 0)
+    const range = priceRangeOf(svc);
+    const levelCtl = range
+      ? `<label class="ce-price">
+           <span>Đơn giá theo ca</span>
+           <input data-act="ce-price" data-i="${i}" type="text" inputmode="numeric" value="${fmtNum(it.price)}" autocomplete="off" aria-label="Đơn giá">
+           <small>Khoảng ${money(range.min)} – ${money(range.max)}</small>
+         </label>`
+      : levels.length > 1 || (levels.length && curIdx < 0)
       ? `<select data-act="ce-level" data-i="${i}" aria-label="Đổi cấp độ / gói">
            ${curIdx < 0 ? `<option value="__cur" selected>${esc(it.level || "Tiêu chuẩn")} – ${money(it.price)} (giá cũ)</option>` : ""}
            ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
@@ -1215,6 +1288,20 @@ function handleCartEditor(e) {
   } else if (e.type === "input" && act === "ce-note") {
     it.note = el.value;
     saveCart();
+  } else if (e.type === "input" && act === "ce-price") {
+    const range = priceRangeOf(findService(it.name));
+    el.closest(".ce-price")?.classList.toggle("invalid", !inRange(range, parseMoney(el.value)));
+  } else if (e.type === "change" && act === "ce-price") {
+    const range = priceRangeOf(findService(it.name));
+    const price = parseMoney(el.value);
+    if (!range) return;
+    if (!inRange(range, price)) {
+      toast(`Giá phải trong khoảng ${money(range.min)} – ${money(range.max)}`, "error", 4000);
+      el.value = fmtNum(it.price);              // trả lại giá cũ
+      el.closest(".ce-price")?.classList.remove("invalid");
+      return;
+    }
+    updateCartItem(i, { price, level: rangeLevelLabel(range, price) });
   }
 }
 
@@ -1747,8 +1834,12 @@ function bindEvents() {
   detail.addEventListener("input", e => {
     if (e.target.id === "noteInput") state.selected.note = e.target.value;
     if (e.target.id === "qtyInput" && e.target.value !== "") setQty(e.target.value);
+    if (e.target.id === "priceInput") onPriceInput(e.target.value);
   });
-  detail.addEventListener("change", e => { if (e.target.id === "qtyInput") setQty(e.target.value); });
+  detail.addEventListener("change", e => {
+    if (e.target.id === "qtyInput") setQty(e.target.value);
+    if (e.target.id === "priceInput") e.target.value = fmtNum(parseMoney(e.target.value));
+  });
 
   // Tab 1 – thanh giỏ hàng & xuất bill
   $("#cartBar").addEventListener("click", e => {
