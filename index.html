@@ -173,8 +173,18 @@
   .search-wrap input::-webkit-search-cancel-button{display:none}
   .clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#f1f5f9;font-size:18px}
   .svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-  .svc-card{text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:var(--radius);padding:16px;min-height:112px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;transition:transform .08s,border-color .15s}
-  .svc-card:active{transform:scale(.98);border-color:var(--teal)}
+  .svc-card{text-align:left;background:#fff;border:1px solid var(--line);border-left:6px solid var(--gc,var(--teal));border-radius:var(--radius);padding:16px;min-height:112px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;transition:transform .08s,border-color .15s}
+  .svc-card:active{transform:scale(.98)}
+  .svc-group{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:4px}
+  .svc-result-info{color:var(--muted);font-weight:600;margin:-6px 0 12px}
+  .group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .group-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:2px solid;border-radius:20px;padding:18px;min-height:150px;transition:transform .08s}
+  .group-card:active{transform:scale(.97)}
+  .group-card .gi{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px}
+  .group-card .gn{font-weight:800;font-size:18px;line-height:1.25;color:var(--gc)}
+  .group-card .gs{color:var(--muted);font-size:14px;margin-top:auto}
+  .group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:16px;padding:10px 12px;margin-bottom:14px;border-left:6px solid var(--gc)}
+  .group-head h2{margin:0;font-size:20px;color:var(--gc);flex:1;min-width:180px}
   .svc-name{font-weight:700;font-size:17px}
   .svc-sub{color:var(--muted);font-size:14px}
   .svc-price{color:var(--teal-d);font-weight:700;margin-top:auto}
@@ -486,9 +496,10 @@
       <div id="view-list" class="view">
         <div class="search-wrap">
           <span class="ico">🔍</span>
-          <input id="svcSearch" type="search" placeholder="Tìm dịch vụ: cao voi, implant, nho rang..." autocomplete="off" autocorrect="off" spellcheck="false">
+          <input id="svcSearch" type="search" placeholder="Gõ vài chữ để tìm: imp, su, nho, lcr..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <button id="svcClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm">✕</button>
         </div>
+        <div id="svcGroupHead"></div>
         <div id="svcGrid" class="svc-grid"></div>
       </div>
 
@@ -743,6 +754,7 @@ const state = {
   ckType: CUSTOMER_TYPES[0],
   activeTab: "customers",
   view: "list",
+  svcGroup: null,
   selected: { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null },
   filter: { preset: "today", start: todayVN(), end: todayVN() },
   docFilter: lsGet(LS.docFilter, "all"),
@@ -1553,48 +1565,193 @@ async function submitCheckin() {
 }
 
 /* =====================================================================
-   TAB – TƯ VẤN & BÁO GIÁ: DANH SÁCH DỊCH VỤ
+   TAB – TƯ VẤN & BÁO GIÁ: NHÓM DỊCH VỤ (CÓ MÀU) & TÌM KIẾM NHANH
    ===================================================================== */
+const SERVICE_GROUPS = [
+  { name: "Implant & ghép xương",         icon: "🔩", color: "#7c3aed" },
+  { name: "Răng sứ – Chụp & Cầu",         icon: "👑", color: "#db2777" },
+  { name: "Trám & phục hồi răng",         icon: "🦷", color: "#0d9488" },
+  { name: "Điều trị tủy (nội nha)",       icon: "💉", color: "#ea580c" },
+  { name: "Nha chu & cạo vôi",            icon: "🪥", color: "#0891b2" },
+  { name: "Nhổ răng & tiểu phẫu",         icon: "🩹", color: "#dc2626" },
+  { name: "Hàm giả tháo lắp",             icon: "😁", color: "#ca8a04" },
+  { name: "Tẩy trắng & nhạy cảm ngà",     icon: "✨", color: "#2563eb" },
+  { name: "Nha khoa trẻ em & phòng ngừa", icon: "🧒", color: "#16a34a" }
+];
+const OTHER_GROUP = "Dịch vụ khác";
+
+/** Tự xếp nhóm theo tên khi cột E "Nhóm dịch vụ" trong Sheet còn trống (cùng quy tắc với Code.gs) */
+function classifyService(name) {
+  const n = " " + norm(name) + " ";
+  const has = (...keys) => keys.some(k => n.includes(k));
+  if (has("rang sua", "tre em", "phong ngua sau", "du phong sau")) return "Nha khoa trẻ em & phòng ngừa";
+  if (has("implant")) return "Implant & ghép xương";
+  if (has("tay trang", "nhay cam nga")) return "Tẩy trắng & nhạy cảm ngà";
+  if (has(" tuy ", "cuong rang")) return "Điều trị tủy (nội nha)";
+  if (has(" nho ", "cat loi")) return "Nhổ răng & tiểu phẫu";
+  if (has("ham gia", "dem ham", "khop can")) return "Hàm giả tháo lắp";
+  if (has(" chup ", " cau ", " cui ")) return "Răng sứ – Chụp & Cầu";
+  if (has("quanh rang", "quanh than rang", "ap-xe", "ap xe", "cao rang", "lung lay")) return "Nha chu & cạo vôi";
+  if (has(" tram ", "han rang", "phuc hoi", "sau nga", "veneer")) return "Trám & phục hồi răng";
+  return OTHER_GROUP;
+}
+
+function groupOf(svc) { return (svc && String(svc.group || "").trim()) || classifyService(svc ? svc.name : ""); }
+
+function groupStyle(name) {
+  const g = SERVICE_GROUPS.find(x => x.name === name);
+  if (g) return g;
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return { name, icon: "🦷", color: DOCTOR_COLORS[h % DOCTOR_COLORS.length] };
+}
+
+/** [[tên nhóm, [{s, i}]], ...] theo thứ tự nhóm cố định, nhóm lạ xếp sau */
+function groupedServices() {
+  const map = new Map();
+  state.services.forEach((s, i) => {
+    const g = groupOf(s);
+    if (!map.has(g)) map.set(g, []);
+    map.get(g).push({ s, i });
+  });
+  const order = SERVICE_GROUPS.map(g => g.name);
+  return [...map.entries()].sort((a, b) => {
+    const ia = order.indexOf(a[0]), ib = order.indexOf(b[0]);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a[0].localeCompare(b[0]);
+  });
+}
+
+function priceSpan(levels) {
+  const prices = (levels || []).map(l => Number(l.price) || 0).filter(p => p > 0);
+  if (!prices.length) return "";
+  const min = Math.min(...prices), max = Math.max(...prices);
+  return min === max ? money(min) : `${money(min)} – ${money(max)}`;
+}
+
+/* ---------- Tìm kiếm nhanh: gõ vài chữ / chữ viết tắt là ra ---------- */
+function initialsOf(t) { return t.split(" ").map(w => w[0] || "").join(""); }
+function isSubsequence(q, t) {
+  let i = 0;
+  for (const ch of t) { if (ch === q[i]) i++; if (i === q.length) return true; }
+  return q.length === 0;
+}
+/** Điểm khớp càng cao càng lên đầu; 0 = không khớp.
+ *  Ưu tiên: khớp trong TÊN dịch vụ > khớp tên nhóm/gói; khớp đầu từ > khớp giữa từ; tên ngắn > tên dài.
+ *  Gõ có dấu (VD "sứ") được cộng điểm khi tên có đúng chữ đó. Hỗ trợ gõ viết tắt: "lcr" = Lấy cao răng. */
+function searchScore(s, q, qRaw) {
+  const name = norm(s.name);
+  const words = name.split(" ");
+  const hay = norm([s.unit, groupOf(s), ...(s.levels || []).map(l => l.level)].join(" "));
+  const hayWords = hay.split(" ");
+  const tokens = q.split(" ").filter(Boolean);
+  let score = 0;
+  for (const t of tokens) {
+    if (words.includes(t)) score += 40;
+    else if (words.some(w => w.startsWith(t))) score += 30;
+    else if (name.includes(t)) score += 15;
+    else if (hayWords.some(w => w.startsWith(t))) score += 8;
+    else if (hay.includes(t)) score += 4;
+    else { score = 0; break; }
+  }
+  if (score > 0) {
+    if (name.startsWith(q)) score += 50;
+    else if ((" " + name).includes(" " + q)) score += 25;
+    const raw = String(qRaw || "").toLowerCase().trim();
+    if (raw && raw !== q && String(s.name).toLowerCase().includes(raw)) score += 20;
+    return score - words.length * 0.5;
+  }
+  const compact = q.replace(/\s+/g, "");
+  const ini = initialsOf(name);
+  if (compact.length >= 2 && ini.startsWith(compact)) return 45;
+  if (compact.length >= 2 && ini.includes(compact)) return 35;
+  if (compact.length >= 3 && isSubsequence(compact, name.replace(/\s+/g, ""))) return 5;
+  return 0;
+}
+
 function fillServiceDatalist() {
   $("#svcNames").innerHTML = state.services.map(s => `<option value="${esc(s.name)}"></option>`).join("");
 }
 
+function groupCardHTML(g, list) {
+  const st = groupStyle(g);
+  const levels = list.flatMap(x => x.s.levels || []);
+  const prices = levels.map(l => Number(l.price) || 0).filter(p => p > 0);
+  return `
+    <button class="group-card" data-group="${esc(g)}" style="--gc:${st.color};background:${hexToRgba(st.color, .09)};border-color:${hexToRgba(st.color, .28)}">
+      <span class="gi" style="background:${hexToRgba(st.color, .16)}">${st.icon}</span>
+      <span class="gn">${esc(g)}</span>
+      <span class="gs">${list.length} dịch vụ${prices.length ? " · từ " + money(Math.min(...prices)) : ""}</span>
+    </button>`;
+}
+
+function serviceCardHTML(s, i, showGroup) {
+  const g = groupOf(s);
+  const st = groupStyle(g);
+  const levels = Array.isArray(s.levels) ? s.levels : [];
+  return `
+    <button class="svc-card" data-svc="${i}" style="--gc:${st.color};background:linear-gradient(180deg,${hexToRgba(st.color, .06)},#fff 60%)">
+      ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${st.icon} ${esc(g)}</span>` : ""}
+      <div class="svc-name">${esc(s.name)}</div>
+      <div class="svc-sub">${levels.length} cấp độ / gói${s.unit ? " · " + esc(s.unit) : ""}</div>
+      ${priceSpan(levels) ? `<div class="svc-price" style="color:${st.color}">${priceSpan(levels)}</div>` : ""}
+    </button>`;
+}
+
 function renderServices() {
   const grid = $("#svcGrid");
+  const head = $("#svcGroupHead");
   const raw = $("#svcSearch").value;
   $("#svcClear").classList.toggle("hidden", !raw);
 
   if (!state.services.length) {
+    head.innerHTML = "";
+    grid.className = "svc-grid";
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${state.loadingToday ? "⏳ Đang tải bảng giá..." : "Chưa có bảng giá. Bấm <b>⟳ Làm mới</b> để tải từ Google Sheet."}</div>`;
     return;
   }
 
-  const tokens = tokensOf(raw);
-  const cards = [];
-  state.services.forEach((s, i) => {
-    const levels = Array.isArray(s.levels) ? s.levels : [];
-    const hay = norm([s.name, s.unit, ...levels.map(l => l.level)].join(" "));
-    if (tokens.length && !tokens.every(t => hay.includes(t))) return;
+  // 1) Đang gõ tìm kiếm: hiện kết quả trên toàn bộ bảng giá
+  const q = norm(raw);
+  if (q) {
+    let results = state.services.map((s, i) => ({ s, i, score: searchScore(s, q, raw) }))
+      .filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
+    // Đã có kết quả khớp tốt thì bỏ các kết quả khớp lỏng
+    if (results.length && results[0].score >= 20) results = results.filter(x => x.score >= 20);
+    head.innerHTML = `<div class="svc-result-info">🔍 ${results.length} dịch vụ khớp với “${esc(raw)}”</div>`;
+    grid.className = "svc-grid";
+    grid.innerHTML = results.length
+      ? results.map(x => serviceCardHTML(x.s, x.i, true)).join("")
+      : `<div class="empty" style="grid-column:1/-1">Không tìm thấy dịch vụ nào. Thử gõ ngắn hơn, VD: “imp”, “su”, “nho”, “lcr”.</div>`;
+    return;
+  }
 
-    const prices = levels.map(l => Number(l.price) || 0).filter(p => p > 0);
-    const min = prices.length ? Math.min(...prices) : 0;
-    const nameHay = norm(s.name);
-    const matched = tokens.length && !tokens.every(t => nameHay.includes(t))
-      ? levels.filter(l => tokens.some(t => norm(l.level).includes(t))).slice(0, 3)
-      : [];
+  // 2) Chưa chọn nhóm: hiện các nhóm dịch vụ lớn
+  const groups = groupedServices();
+  if (state.svcGroup && !groups.some(([g]) => g === state.svcGroup)) state.svcGroup = null;
+  if (!state.svcGroup) {
+    head.innerHTML = "";
+    grid.className = "group-grid";
+    grid.innerHTML = groups.map(([g, list]) => groupCardHTML(g, list)).join("");
+    return;
+  }
 
-    cards.push(`
-      <button class="svc-card" data-svc="${i}">
-        <div class="svc-name">${esc(s.name)}</div>
-        <div class="svc-sub">${levels.length} cấp độ / gói${s.unit ? " · " + esc(s.unit) : ""}</div>
-        ${matched.length ? `<div class="svc-match">${matched.map(l => `<span>${esc(l.level)}</span>`).join("")}</div>` : ""}
-        ${min ? `<div class="svc-price">từ ${money(min)}</div>` : ""}
-      </button>`);
-  });
+  // 3) Đã chọn nhóm: hiện các dịch vụ chi tiết trong nhóm
+  const st = groupStyle(state.svcGroup);
+  const list = groups.find(([g]) => g === state.svcGroup)[1];
+  head.innerHTML = `
+    <div class="group-head" style="--gc:${st.color};background:${hexToRgba(st.color, .09)}">
+      <button class="btn-back" data-act="all-groups">← Tất cả nhóm</button>
+      <h2>${st.icon} ${esc(state.svcGroup)}</h2>
+      <span class="muted">${list.length} dịch vụ</span>
+    </div>`;
+  grid.className = "svc-grid";
+  grid.innerHTML = list.map(x => serviceCardHTML(x.s, x.i, false)).join("");
+}
 
-  grid.innerHTML = cards.length
-    ? cards.join("")
-    : `<div class="empty" style="grid-column:1/-1">Không tìm thấy dịch vụ phù hợp với “${esc(raw)}”</div>`;
+function openGroup(name) {
+  state.svcGroup = name || null;
+  renderServices();
+  window.scrollTo({ top: 0 });
 }
 
 function openService(index) {
@@ -1659,6 +1816,7 @@ function renderDetail() {
     <div class="view-head">
       <button class="btn-back" data-act="back-list">← Danh sách dịch vụ</button>
       <h2>${esc(s.name)}</h2>
+      <span class="unit-tag" style="color:${groupStyle(groupOf(s)).color};background:${hexToRgba(groupStyle(groupOf(s)).color, .12)}">${groupStyle(groupOf(s)).icon} ${esc(groupOf(s))}</span>
       ${s.unit ? `<span class="unit-tag">Đơn vị: ${esc(s.unit)}</span>` : ""}
     </div>
     <div class="level-list">
@@ -2315,17 +2473,15 @@ function billCardHTML(r) {
 }
 
 /* =====================================================================
-   TAB – BÁO CÁO DOANH THU (4 phần, mỗi phần 1 bảng chính)
-   1) Tổng quan doanh thu  2) Theo dịch vụ  3) Theo nguồn khách
-   4) Dịch vụ × Nguồn khách × Khách mới/cũ
-   Quy ước: "Thực thu" = đơn ĐÃ THANH TOÁN; "Chờ thu" = đơn đã chốt nhưng chưa thu.
+   TAB – BÁO CÁO DOANH THU (2 phần)
+   1) Tổng quan & Dịch vụ   2) Nguồn khách
+   Mỗi ô Khách mới / Khách cũ: DOANH THU chữ đậm ở trên, số người (số ca) chữ nhỏ ở dưới.
+   Quy ước: "Thực thu" = đơn ĐÃ THANH TOÁN; "chờ ..." = đơn đã chốt nhưng chưa thu.
    Doanh thu từng dịch vụ = thành tiền dịch vụ × (Thực thu ÷ Tổng gốc của bill).
    ===================================================================== */
 const REPORT_VIEWS = [
-  { key: "overview", label: "1. Tổng quan" },
-  { key: "service",  label: "2. Dịch vụ" },
-  { key: "source",   label: "3. Nguồn khách" },
-  { key: "matrix",   label: "4. Dịch vụ × Nguồn × Mới/Cũ" }
+  { key: "overview", label: "1. Tổng quan & Dịch vụ" },
+  { key: "source",   label: "2. Nguồn khách" }
 ];
 const UNKNOWN_SOURCE = "Không rõ nguồn";
 const METHOD_COLORS = { "Tiền mặt": "#16a34a", "Chuyển khoản": "#2563eb", "Quẹt thẻ": "#7c3aed" };
@@ -2342,6 +2498,23 @@ function sourceColor(name) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return DOCTOR_COLORS[h % DOCTOR_COLORS.length];
+}
+
+/** Ô thống kê gồm thực thu, chờ thu và tập mã hồ sơ (để đếm người / ca không trùng) */
+function newCell() { return { ids: new Set(), paid: 0, pending: 0 }; }
+function addToCell(c, id, amount, isPaid) {
+  c.ids.add(id);
+  if (isPaid) c.paid += amount; else c.pending += amount;
+}
+
+/** Ô hiển thị: doanh thu đậm ở trên, số người / ca nhỏ ở dưới */
+function statCell(c, unit) {
+  if (!c.ids.size) return `<td class="num muted">—</td>`;
+  return `<td class="num"><b>${money(c.paid)}</b><small>${c.ids.size} ${unit}${c.pending ? " · chờ " + money(c.pending) : ""}</small></td>`;
+}
+function shareCell(value, total, color) {
+  const p = pct(value, total);
+  return `<td class="num"><div class="share"><span>${p}%</span><i style="width:${Math.min(100, p)}%;background:${color}"></i></div></td>`;
 }
 
 /** Tách các bill đã chốt thành từng dòng dịch vụ, phân bổ chiết khấu theo tỉ lệ */
@@ -2361,15 +2534,6 @@ function serviceLines(records) {
   return out;
 }
 
-/** Ô tiền: thực thu, kèm dòng nhỏ "chờ ..." nếu có */
-function moneyCell(paid, pending) {
-  return `<td class="num"><b>${money(paid)}</b>${pending ? `<small>chờ ${money(pending)}</small>` : ""}</td>`;
-}
-function shareCell(value, total, color) {
-  const p = pct(value, total);
-  return `<td class="num"><div class="share"><span>${p}%</span><i style="width:${Math.min(100, p)}%;background:${color}"></i></div></td>`;
-}
-
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
@@ -2381,8 +2545,7 @@ function renderReport() {
     body.innerHTML = nav + `<div class="empty">${rangeEmptyText(false)}</div>`;
     return;
   }
-  const views = { overview: reportOverview, service: reportByService, source: reportBySource, matrix: reportMatrix };
-  body.innerHTML = nav + views[reportView](recs);
+  body.innerHTML = nav + (reportView === "source" ? reportBySource(recs) : reportOverview(recs));
 }
 
 function setReportView(key) {
@@ -2396,7 +2559,7 @@ function toggleSource(key) {
   renderReport();
 }
 
-/* ---------- 1) TỔNG QUAN DOANH THU ---------- */
+/* ---------- 1) TỔNG QUAN & DỊCH VỤ ---------- */
 function reportOverview(recs) {
   const paid = recs.filter(r => r.status === STATUS.PAID);
   const pending = recs.filter(isUnpaidBill);
@@ -2408,10 +2571,15 @@ function reportOverview(recs) {
   const methods = PAYMENT_METHODS.map(m => m.value);
   paid.forEach(r => { if (r.paymentMethod && !methods.includes(r.paymentMethod)) methods.push(r.paymentMethod); });
 
-  const days = [];
-  for (let d = state.filter.start; d <= state.filter.end; d = addDays(d, 1)) days.push(d);
-  const byDay = days.map(d => ({ d, paid: sumPaid(paid.filter(r => r.date === d)) }));
-  const maxDay = Math.max(...byDay.map(x => x.paid), 1);
+  // Dịch vụ × Khách mới / cũ
+  const map = new Map();
+  serviceLines(recs).forEach(l => {
+    if (!map.has(l.service)) map.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
+    const g = map.get(l.service);
+    [isOldCustomer(l.record) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
+  });
+  const rows = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending);
+  const svcTotal = rows.reduce((a, g) => a + g.all.paid, 0);
 
   return `
     <div class="kpi-grid">
@@ -2420,79 +2588,48 @@ function reportOverview(recs) {
       <div class="kpi k-visit"><small>Lượt khách</small><b>${visits}</b><span>🔵 ${visits - oldCount} mới · 🟣 ${oldCount} cũ</span></div>
       <div class="kpi k-rate"><small>Tỉ lệ chốt</small><b>${pct(closed, visits)}%</b><span>${closed}/${visits} khách</span></div>
     </div>
+    <div class="pay-split rep-section">${methods.map(m => {
+      const list = paid.filter(r => r.paymentMethod === m);
+      const amount = sumPaid(list);
+      const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
+      return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
+        <small>${icon} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
+    }).join("")}</div>
     <div class="panel rep-section">
-      <h3>💳 Hình thức thanh toán</h3>
-      <div class="pay-split">${methods.map(m => {
-        const list = paid.filter(r => r.paymentMethod === m);
-        const amount = sumPaid(list);
-        const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
-        return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
-          <small>${icon} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
-      }).join("")}</div>
-    </div>
-    ${days.length > 1 ? `
-    <div class="panel rep-section">
-      <h3>📅 Thực thu theo ngày</h3>
-      ${byDay.map(x => `
-        <div class="bar-row">
-          <div class="lbl">${esc(fmtShortDate(x.d))}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.paid / maxDay * 100)}%"></div></div>
-          <div class="val">${money(x.paid)}</div>
-        </div>`).join("")}
-    </div>` : ""}`;
-}
-
-/* ---------- 2) THEO DỊCH VỤ ---------- */
-function reportByService(recs) {
-  const lines = serviceLines(recs);
-  if (!lines.length) return `<div class="empty">Chưa có bill nào được chốt trong kỳ.</div>`;
-  const map = new Map();
-  lines.forEach(l => {
-    if (!map.has(l.service)) map.set(l.service, { service: l.service, cases: new Set(), newC: new Set(), oldC: new Set(), paid: 0, pending: 0 });
-    const g = map.get(l.service);
-    g.cases.add(l.record.id);
-    (isOldCustomer(l.record) ? g.oldC : g.newC).add(l.record.id);
-    if (l.paid) g.paid += l.net; else g.pending += l.net;
-  });
-  const rows = [...map.values()].sort((a, b) => b.paid - a.paid || b.pending - a.pending);
-  const totalPaid = rows.reduce((a, g) => a + g.paid, 0);
-  const totalPending = rows.reduce((a, g) => a + g.pending, 0);
-
-  return `
-    <div class="panel rep-section">
+      <h3>🦷 Doanh thu theo dịch vụ</h3>
+      ${rows.length ? `
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Dịch vụ</th><th class="num">Số ca</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Thực thu</th><th class="num">% DT</th></tr></thead>
-          <tbody>${rows.map(g => `
-            <tr><td class="wrap">${esc(g.service)}</td><td class="num">${g.cases.size}</td>
-            <td class="num">${g.newC.size}</td><td class="num">${g.oldC.size}</td>
-            ${moneyCell(g.paid, g.pending)}${shareCell(g.paid, totalPaid, "var(--teal)")}</tr>`).join("")}
+          <thead><tr><th>Dịch vụ</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
+          <tbody>${rows.map(g => {
+            const st = groupStyle(groupOf(findService(g.service) || { name: g.service }));
+            return `<tr><td class="wrap"><span class="dot-inline" style="background:${st.color}"></span>${esc(g.service)}</td>
+              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, svcTotal, st.color)}</tr>`;
+          }).join("")}
           </tbody>
-          <tfoot><tr><td>Tổng</td><td></td><td></td><td></td>${moneyCell(totalPaid, totalPending)}<td></td></tr></tfoot>
         </table>
-      </div>
+      </div>` : `<p class="hint-center">Chưa có bill nào được chốt trong kỳ.</p>`}
     </div>`;
 }
 
-/* ---------- 3) THEO NGUỒN KHÁCH HÀNG ---------- */
+/* ---------- 2) NGUỒN KHÁCH ---------- */
 function reportBySource(recs) {
   const map = new Map();
   recs.forEach(r => {
     const key = sourceOf(r);
-    if (!map.has(key)) map.set(key, { key, visits: 0, newC: 0, oldC: 0, closed: 0, paid: 0, pending: 0, records: [] });
+    if (!map.has(key)) map.set(key, { key, newC: newCell(), oldC: newCell(), all: newCell(), closed: 0, records: [] });
     const g = map.get(key);
-    g.visits++;
     g.records.push(r);
-    if (isOldCustomer(r)) g.oldC++; else g.newC++;
     if (hasBill(r)) g.closed++;
-    if (r.status === STATUS.PAID) g.paid += Number(r.totalPaid) || 0;
-    if (isUnpaidBill(r)) g.pending += Number(r.totalPaid) || 0;
+    const amount = hasBill(r) ? (Number(r.totalPaid) || 0) : 0;
+    const isPaid = r.status === STATUS.PAID;
+    [isOldCustomer(r) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, r.id, amount, isPaid));
   });
-  const groups = [...map.values()].sort((a, b) => b.paid - a.paid || b.visits - a.visits);
-  const totalPaid = groups.reduce((a, g) => a + g.paid, 0);
+  const groups = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.ids.size - a.all.ids.size);
+  const totalPaid = groups.reduce((a, g) => a + g.all.paid, 0);
 
   const detailRow = g => `
-    <tr class="sub"><td colspan="7"><div class="cust-mini">${[...g.records]
+    <tr class="sub"><td colspan="5"><div class="cust-mini">${[...g.records]
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(r => `
       <span>${typeTag(r)} <b>${esc(r.name)}</b> · ${esc(fmtShortDate(r.date))}${r.doctor ? " · " + esc(r.doctor) : ""} ·
         ${r.status === STATUS.PAID ? money(r.totalPaid) : isUnpaidBill(r) ? "chờ " + money(r.totalPaid) : "chưa chốt"}</span>`).join("")}
@@ -2502,57 +2639,19 @@ function reportBySource(recs) {
     <div class="panel rep-section">
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Nguồn khách <small>(bấm để xem khách)</small></th><th class="num">Lượt</th><th class="num">🔵 Mới</th><th class="num">🟣 Cũ</th><th class="num">Tỉ lệ chốt</th><th class="num">Thực thu</th><th class="num">% DT</th></tr></thead>
+          <thead><tr><th>Nguồn khách <small>(bấm để xem khách)</small></th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
           <tbody>${groups.map(g => `
             <tr class="clickable" data-src="${esc(g.key)}">
-              <td>${openSources.has(g.key) ? "▾" : "▸"} <span class="dot-inline" style="background:${sourceColor(g.key)}"></span>${esc(g.key)}</td>
-              <td class="num">${g.visits}</td><td class="num">${g.newC}</td><td class="num">${g.oldC}</td>
-              <td class="num">${pct(g.closed, g.visits)}%</td>
-              ${moneyCell(g.paid, g.pending)}${shareCell(g.paid, totalPaid, sourceColor(g.key))}
+              <td>${openSources.has(g.key) ? "▾" : "▸"} <span class="dot-inline" style="background:${sourceColor(g.key)}"></span>${esc(g.key)}
+                <small>chốt ${g.closed}/${g.records.length} (${pct(g.closed, g.records.length)}%)</small></td>
+              ${statCell(g.newC, "người")}${statCell(g.oldC, "người")}${statCell(g.all, "người")}
+              ${shareCell(g.all.paid, totalPaid, sourceColor(g.key))}
             </tr>${openSources.has(g.key) ? detailRow(g) : ""}`).join("")}
           </tbody>
-        </table>
-      </div>
-    </div>`;
-}
-
-/* ---------- 4) DỊCH VỤ × NGUỒN KHÁCH × KHÁCH MỚI / CŨ ---------- */
-function reportMatrix(recs) {
-  const lines = serviceLines(recs);
-  if (!lines.length) return `<div class="empty">Chưa có bill nào được chốt trong kỳ.</div>`;
-  const cell = () => ({ cases: new Set(), paid: 0, pending: 0 });
-  const services = new Map();
-  lines.forEach(l => {
-    if (!services.has(l.service)) services.set(l.service, { service: l.service, total: cell(), sources: new Map() });
-    const s = services.get(l.service);
-    const src = sourceOf(l.record);
-    if (!s.sources.has(src)) s.sources.set(src, { newC: cell(), oldC: cell(), all: cell() });
-    const row = s.sources.get(src);
-    [s.total, isOldCustomer(l.record) ? row.oldC : row.newC, row.all].forEach(c => {
-      c.cases.add(l.record.id);
-      if (l.paid) c.paid += l.net; else c.pending += l.net;
-    });
-  });
-  const list = [...services.values()].sort((a, b) => b.total.paid - a.total.paid || b.total.pending - a.total.pending);
-  const cellHTML = c => c.cases.size
-    ? `<td class="num">${c.cases.size} ca<small>${money(c.paid)}${c.pending ? " · chờ " + money(c.pending) : ""}</small></td>`
-    : `<td class="num muted">—</td>`;
-
-  return `
-    <div class="panel rep-section">
-      <div class="table-wrap">
-        <table class="rep-table matrix">
-          <thead><tr><th>Dịch vụ</th><th>Nguồn</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th></tr></thead>
-          <tbody>${list.map(s => {
-            const rows = [...s.sources.entries()].sort((a, b) => b[1].all.paid - a[1].all.paid || b[1].all.cases.size - a[1].all.cases.size);
-            return rows.map(([src, r], i) => `
-              <tr class="${i === 0 ? "grp-start" : ""}">
-                ${i === 0 ? `<td class="wrap svc-cell" rowspan="${rows.length}"><b>${esc(s.service)}</b><small>${s.total.cases.size} ca · ${money(s.total.paid)}</small></td>` : ""}
-                <td><span class="dot-inline" style="background:${sourceColor(src)}"></span>${esc(src)}</td>
-                ${cellHTML(r.newC)}${cellHTML(r.oldC)}${cellHTML(r.all)}
-              </tr>`).join("");
-          }).join("")}
-          </tbody>
+          <tfoot><tr><td>Tổng</td>
+            <td class="num">${money(groups.reduce((a, g) => a + g.newC.paid, 0))}<small>${groups.reduce((a, g) => a + g.newC.ids.size, 0)} người</small></td>
+            <td class="num">${money(groups.reduce((a, g) => a + g.oldC.paid, 0))}<small>${groups.reduce((a, g) => a + g.oldC.ids.size, 0)} người</small></td>
+            <td class="num">${money(totalPaid)}<small>${recs.length} người</small></td><td class="num">100%</td></tr></tfoot>
         </table>
       </div>
     </div>`;
@@ -2762,8 +2861,13 @@ function bindEvents() {
   $("#svcSearch").addEventListener("input", renderServices);
   $("#svcClear").addEventListener("click", () => { $("#svcSearch").value = ""; renderServices(); $("#svcSearch").focus(); });
   $("#svcGrid").addEventListener("click", e => {
+    const grp = e.target.closest("[data-group]");
+    if (grp) { openGroup(grp.dataset.group); return; }
     const card = e.target.closest("[data-svc]");
     if (card) openService(Number(card.dataset.svc));
+  });
+  $("#svcGroupHead").addEventListener("click", e => {
+    if (e.target.closest("[data-act='all-groups']")) openGroup(null);
   });
   $("#consultBanner").addEventListener("click", e => {
     if (e.target.closest("[data-act='clear-consult']")) clearConsult(true);
