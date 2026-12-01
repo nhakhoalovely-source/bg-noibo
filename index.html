@@ -617,38 +617,158 @@
     .tl-line .chip{grid-area:s;justify-self:end}
   }
 
-  /* ---------- Cổng Khách hàng VIP ---------- */
-  .vip-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .vip-pulse{animation:vipPulse 2s infinite}
-  @keyframes vipPulse{0%,100%{box-shadow:0 0 0 0 rgba(32,106,106,.45)}50%{box-shadow:0 0 0 12px rgba(32,106,106,0)}}
+  /* ---------- Cổng Khách hàng VIP – giao diện tối sang trọng ---------- */
+  body.role-vip{--vbg:#071312;--vcard:rgba(255,255,255,.045);--vline:rgba(255,255,255,.09);--vtext:#E7F1EF;--vmuted:#8EA8A4;--gold:#E2C27C;--gold-2:#C9A35A;--mint-glow:#5FD3C4;
+    background:radial-gradient(1200px 600px at 85% -10%,rgba(47,125,123,.35),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(226,194,124,.08),transparent 60%),var(--vbg);background-attachment:fixed;color:var(--vtext)}
+  body.role-vip .app-head{background:linear-gradient(160deg,#0C2726 0%,#123B3A 60%,#16494A 100%);box-shadow:0 20px 40px -24px rgba(0,0,0,.8);border-bottom:1px solid rgba(226,194,124,.18)}
+  body.role-vip #btnSound,body.role-vip #btnRefresh{display:none}
+  body.role-vip main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  .vip-hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px;margin-bottom:18px;border-radius:26px;background:linear-gradient(135deg,rgba(226,194,124,.13),rgba(47,125,123,.16) 55%,rgba(255,255,255,.03));border:1px solid rgba(226,194,124,.22)}
+  .vip-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(226,194,124,.22),transparent 70%);pointer-events:none}
+  .vip-eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .vip-eyebrow svg{width:15px;height:15px}
+  .vip-hero h2{color:#fff;font-size:24px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.25}
+  .vip-hero p{margin:0;color:var(--vmuted);font-size:14px;max-width:520px}
+  .vip-cta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:999px;font-weight:800;font-size:16px;color:#1B1405;background:linear-gradient(135deg,#F3DCA2,#D9B266 55%,#C9A35A);box-shadow:0 12px 26px -10px rgba(226,194,124,.6)}
+  .btn-gold:hover{filter:brightness(1.05)}
+  .vip-pulse{animation:vipPulse 2.2s infinite}
+  @keyframes vipPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,194,124,.45)}50%{box-shadow:0 0 0 12px rgba(226,194,124,0)}}
   .vip-contacts{display:flex;gap:8px;flex-wrap:wrap}
-  .vip-contact{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);font-weight:600;font-size:14px;text-decoration:none;box-shadow:var(--shadow);transition:var(--ease)}
+  .vip-contact{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--vline);color:var(--vtext);font-weight:600;font-size:14px;text-decoration:none;transition:var(--ease)}
   .vip-contact:active{transform:scale(.97)}
-  .vip-contact svg{color:var(--primary)}
-  .vip-form{max-width:760px}
-  .vip-form h3{font-size:20px;font-weight:700}
-  .vip-note{margin:-4px 0 8px;font-size:14px}
+  .vip-contact svg{color:var(--gold)}
+  /* Bảng giá trên nền tối */
+  body.role-vip .search-wrap input{background:rgba(255,255,255,.06);border-color:var(--vline);color:#fff;box-shadow:none}
+  body.role-vip .search-wrap input::placeholder{color:var(--vmuted)}
+  body.role-vip .search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(226,194,124,.14)}
+  body.role-vip .search-wrap .ico{color:var(--gold)}
+  body.role-vip .clear-btn{color:var(--vmuted)}
+  body.role-vip .group-card,body.role-vip .svc-card{background:var(--vcard)!important;border:1px solid var(--vline)!important;box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  body.role-vip .group-card:hover,body.role-vip .svc-card:hover{border-color:rgba(226,194,124,.45)!important;background:rgba(255,255,255,.07)!important}
+  body.role-vip .group-card .gi{background:rgba(255,255,255,.07)!important}
+  body.role-vip .group-card .gn,body.role-vip .svc-name{color:#fff}
+  body.role-vip .group-card .gs,body.role-vip .svc-sub,body.role-vip .muted{color:var(--vmuted)}
+  body.role-vip .svc-icon{background:rgba(255,255,255,.07)}
+  body.role-vip .svc-price{color:var(--gold)!important}
+  body.role-vip .unit{color:var(--vmuted)}
+  body.role-vip .group-head{background:var(--vcard)!important;border:1px solid var(--vline);box-shadow:none}
+  body.role-vip .group-head h2,body.role-vip .view-head h2{color:#fff}
+  body.role-vip .btn-back{background:rgba(255,255,255,.06);border-color:var(--vline);color:var(--gold);box-shadow:none}
+  body.role-vip .svc-result-info{color:var(--vmuted)}
+  body.role-vip #tab-vip .empty{background:transparent;border-color:var(--vline);color:var(--vmuted)}
+  body.role-vip .sk-card{background:var(--vcard);box-shadow:none}
+  body.role-vip .sk{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 37%,rgba(255,255,255,.05) 63%);background-size:400% 100%}
+  body.role-vip .unit-tag{background:rgba(255,255,255,.07)!important}
+  .svc-card{position:relative}
+  .vip-picked{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#1B1405;font-size:11.5px;font-weight:800}
+  .vip-picked svg{width:13px;height:13px}
+  /* Chi tiết dịch vụ */
+  .vip-levels{display:flex;flex-direction:column;gap:10px;max-width:780px}
+  .vip-level{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:center;background:var(--vcard);border:1px solid var(--vline);border-radius:20px;padding:16px 16px 16px 18px;transition:var(--ease)}
+  .vip-level.on{border-color:rgba(226,194,124,.6);background:linear-gradient(135deg,rgba(226,194,124,.12),rgba(255,255,255,.03))}
+  .vip-level .vl-name{font-weight:700;font-size:16px;color:#fff}
+  .vip-level small{display:block;color:var(--vmuted);font-size:12.5px;margin-top:2px}
+  .vip-level .vl-price{text-align:right}
+  .vip-level .vl-price .price{font-size:19px;color:var(--gold)}
+  .vl-add{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--vline);white-space:nowrap}
+  .vl-add svg{width:16px;height:16px}
+  .vip-level.on .vl-add{background:var(--gold);color:#1B1405;border-color:transparent}
+  .vip-detail-cta{margin-top:18px;max-width:780px;width:100%}
+  .vip-detail-note{max-width:780px;margin:12px 0 0;color:var(--vmuted);font-size:13px;display:flex;gap:6px;align-items:flex-start}
+  /* Thanh giỏ dịch vụ nổi dưới đáy */
+  .vip-bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:780px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:24px;background:rgba(12,32,31,.92);border:1px solid rgba(226,194,124,.3);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:barIn .4s cubic-bezier(.22,1,.36,1)}
+  @keyframes barIn{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+  .vip-bar .vb-info{flex:1;min-width:0;color:var(--vmuted);font-size:13px;line-height:1.35}
+  .vip-bar .vb-info b{display:block;color:#fff;font-size:16px}
+  .vip-bar .vb-info b span{color:var(--gold)}
+  .vip-bar .btn-gold{min-height:50px;padding:0 20px;font-size:15px}
+  /* Phiếu đặt lịch – tấm thẻ trượt từ trên xuống */
+  .vsheet{position:fixed;inset:0;z-index:55;display:flex;justify-content:center;align-items:flex-start}
+  .vsheet-backdrop{position:absolute;inset:0;background:rgba(2,8,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:vsFade .35s ease both}
+  .vsheet-card{position:relative;width:100%;max-width:660px;max-height:100dvh;overflow:auto;overscroll-behavior:contain;background:#FBFDFC;border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 20px) 20px 10px;box-shadow:0 40px 80px -20px rgba(0,0,0,.65);animation:vsDown .55s cubic-bezier(.22,1,.36,1) both}
+  body.role-vip .vsheet-card,body.role-vip .modal-card{color:var(--body)}
+  body.role-vip .vsheet-card .muted,body.role-vip .modal-card .muted{color:var(--muted)}
+  .vsheet-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#C9A35A,#F3DCA2,#C9A35A)}
+  .vsheet.closing .vsheet-card{animation:vsUp .32s cubic-bezier(.55,0,.75,.2) both}
+  .vsheet.closing .vsheet-backdrop{animation:vsFadeOut .32s ease both}
+  @keyframes vsDown{from{transform:translateY(-105%)}to{transform:none}}
+  @keyframes vsUp{from{transform:none}to{transform:translateY(-105%)}}
+  @keyframes vsFade{from{opacity:0}to{opacity:1}}
+  @keyframes vsFadeOut{from{opacity:1}to{opacity:0}}
+  .vs-stagger>*{animation:vsItem .5s cubic-bezier(.22,1,.36,1) both}
+  .vs-stagger>*:nth-child(1){animation-delay:.18s}.vs-stagger>*:nth-child(2){animation-delay:.24s}.vs-stagger>*:nth-child(3){animation-delay:.3s}
+  .vs-stagger>*:nth-child(4){animation-delay:.36s}.vs-stagger>*:nth-child(5){animation-delay:.42s}.vs-stagger>*:nth-child(6){animation-delay:.48s}
+  .vs-stagger>*:nth-child(n+7){animation-delay:.54s}
+  @keyframes vsItem{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  .vsheet-head{display:flex;align-items:flex-start;gap:12px}
+  .vsheet-head .vh-ic{width:48px;height:48px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1E6363,#2F7D7B);color:#F3DCA2}
+  .vsheet-head .vh-ic svg{width:24px;height:24px}
+  .vsheet-head h3{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin:0}
+  .vsheet-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .vsheet-x{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;background:var(--mint);color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+  .vs-sec{margin-top:16px;padding:16px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .vs-sec-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin-bottom:4px}
+  .vs-sec-title small{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);font-size:12.5px}
+  .vs-sec .field{margin:10px 0 0}
+  .vs-sec .field>span small{color:var(--muted-2)}
+  .vip-form .field-row{gap:10px}
+  .vc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 10px 6px;color:var(--muted);font-size:14px}
+  .vc-empty svg{width:30px;height:30px;color:var(--mint-2)}
+  .vc-list .ce-item{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}
+  .vc-range{font-size:12.5px;color:var(--muted);font-weight:600}
+  .vc-add{width:100%;margin-top:12px}
+  .vc-totals{margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#0F2929,#1E6363);color:#D8E8E6}
+  .vc-totals .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+  .vc-totals .row b{color:#fff}
+  .vc-totals .row.disc b{color:#F3DCA2}
+  .vc-totals .row.big{border-top:1px dashed rgba(255,255,255,.25);margin-top:6px;padding-top:10px;font-size:15px}
+  .vc-totals .row.big b{font-size:21px;color:#F3DCA2}
+  .vc-totals small{display:block;margin-top:6px;color:rgba(216,232,230,.75);font-size:12px}
+  .vs-opt{font-weight:500;color:var(--muted-2);font-size:12px}
+  .vip-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px -20px 0;padding:14px 20px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(251,253,252,0),#FBFDFC 26%)}
+  .vip-actions .btn-xl{min-height:58px}
+  .vip-actions #vToPrices{width:auto;min-height:58px;padding:0 18px}
+  .vip-actions .vsheet-grip{grid-column:1/-1}
+  .vip-actions .btn-xl{background:linear-gradient(135deg,#1E6363,#2F7D7B)}
+  .vsheet-grip{width:46px;height:5px;border-radius:999px;background:var(--mint-2);margin:4px auto 2px}
   .input-btn{display:flex;gap:8px}
   .input-btn input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;background:#fff;outline:none;font-weight:500}
   .input-btn input:focus{border-color:var(--primary)}
-  .vip-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-  .vip-levels{display:flex;flex-direction:column;gap:12px;max-width:760px}
-  .vip-level{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow)}
-  .vip-level .vl-name{font-weight:600;font-size:16px;color:var(--ink-2)}
-  .vip-level .vl-price{text-align:right}
-  .vip-level .vl-price .price{font-size:20px}
-  .vip-level button{grid-column:1/-1}
-  .vip-detail-cta{margin-top:18px;max-width:760px}
-  .vp-list{display:flex;flex-direction:column;gap:14px;max-height:58vh;overflow:auto;margin-top:4px}
+  .vp-list{display:flex;flex-direction:column;gap:14px;max-height:56vh;overflow:auto;margin-top:4px}
   .vp-head{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gc);font-size:15px;padding:4px 0}
   .vp-head small{color:var(--muted);font-weight:500;font-size:12px}
   .vp-items{display:flex;flex-wrap:wrap;gap:6px}
-  .vp-item{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--ink-2);text-align:left}
+  .vp-item{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--ink-2);text-align:left}
+  .vp-item.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .vp-item svg{width:15px;height:15px}
+  .vp-done{margin-top:14px}
   .vip-success{text-align:center}
   .vip-success .vs-icon svg{width:60px;height:60px;color:var(--paid-bar)}
   .vip-success h3{justify-content:center}
   .vip-success p{font-size:15px;line-height:1.6}
-  body.role-vip #btnSound{display:none}
+  .bk-svcs{margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--mint);font-size:13.5px}
+  .bk-svcs b{color:var(--ink-2)}
+  .bk-nodate{color:#B45309;font-weight:700}
+  @media (max-width:560px){
+    .vip-hero{padding:18px}
+    .vip-hero h2{font-size:20px}
+    .vip-cta,.vip-cta .btn-gold{width:100%}
+    .vip-level{grid-template-columns:1fr auto}
+    .vip-level .vl-price{text-align:right}
+    .vip-level .vl-add{grid-column:1/-1;justify-content:center}
+    .vsheet-card{border-radius:0 0 26px 26px;padding-left:16px;padding-right:16px}
+    .vtp-lbl{display:none}
+    .vip-actions #vToPrices{width:58px;padding:0}
+    .vip-actions .btn-xl{font-size:16px;padding:0 14px}
+    body.role-vip .group-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    body.role-vip .group-card{min-height:128px;padding:14px;gap:8px}
+    body.role-vip .group-card .gi{width:40px;height:40px}
+    body.role-vip .group-card .gn{font-size:14.5px}
+    body.role-vip .group-card .gs{font-size:11.5px}
+    .vip-actions{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+    .vip-form .field-row.vs-dt{grid-template-columns:1fr 1fr}
+  }
 
   /* ---------- Toast ---------- */
   .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:80;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:var(--shadow-lg)}
@@ -682,8 +802,6 @@
     .tl-row{grid-template-columns:44px 1fr;gap:22px}
     .tl-row::before{left:48px}
     .input-btn{flex-direction:column}
-    .vip-level{grid-template-columns:1fr}
-    .vip-level .vl-price{text-align:left}
   }
   @media (max-width:420px){
     .tabs button{gap:0;padding:0 14px}
@@ -820,39 +938,19 @@
 
     <!-- ========== CỔNG KHÁCH HÀNG VIP ========== -->
     <section id="tab-vip" class="tab-panel hidden">
-      <div class="vip-cta">
-        <button id="vipBookBtn" class="btn-primary btn-lg vip-pulse"><i data-lucide="calendar-plus"></i> Đặt lịch hẹn</button>
-        <div id="vipContacts" class="vip-contacts"></div>
-      </div>
-
-      <div id="vipForm" class="panel vip-form">
-        <h3><i data-lucide="calendar-heart"></i> Phiếu đặt lịch hẹn</h3>
-        <p class="muted vip-note">Quý khách vui lòng để lại thông tin, Lễ tân Nha khoa Lovely sẽ liên hệ xác nhận lịch với Bác sĩ.</p>
-        <div class="field-row">
-          <label class="field"><span>Họ tên khách hàng <em>*</em></span>
-            <input id="vName" type="text" placeholder="VD: Nguyễn Thị Mai" autocomplete="name"></label>
-          <label class="field"><span>Số điện thoại <em>*</em></span>
-            <input id="vPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel"></label>
+      <div class="vip-hero">
+        <div>
+          <div class="vip-eyebrow"><i data-lucide="gem"></i> Bảng giá dành riêng khách VIP</div>
+          <h2>Nụ cười đẹp bắt đầu từ đây</h2>
+          <p>Chọn một hoặc nhiều dịch vụ để xem chi phí dự kiến, rồi đặt lịch – Lễ tân Nha khoa Lovely sẽ gọi xác nhận.</p>
         </div>
-        <div class="field"><span>Dịch vụ quan tâm</span>
-          <div class="input-btn">
-            <input id="vInterest" type="text" placeholder="VD: Tẩy trắng răng, Implant..." autocomplete="off">
-            <button type="button" class="btn-outline" id="vPickSvc"><i data-lucide="list-checks"></i> Chọn từ Bảng giá</button>
-          </div>
-        </div>
-        <label class="field"><span>Tên đối tác giới thiệu</span>
-          <input id="vPartner" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off"></label>
-        <div class="field-row">
-          <label class="field"><span>Ngày hẹn <em>*</em></span><input id="vDate" type="date"></label>
-          <label class="field"><span>Giờ hẹn <em>*</em></span><input id="vTime" type="time" step="900" value="09:00"></label>
-        </div>
-        <div class="vip-actions">
-          <button id="vSubmit" class="btn-primary btn-xl"><i data-lucide="calendar-check"></i> Đặt lịch hẹn</button>
-          <button id="vToPrices" class="btn-ghost btn-lg btn-block">Xem bảng giá <i data-lucide="arrow-right"></i></button>
+        <div class="vip-cta">
+          <button id="vipBookBtn" class="btn-gold btn-lg vip-pulse"><i data-lucide="calendar-plus"></i> Đặt lịch hẹn</button>
+          <div id="vipContacts" class="vip-contacts"></div>
         </div>
       </div>
 
-      <div id="vipPrices" class="hidden">
+      <div id="vipPrices">
         <div class="search-wrap">
           <span class="ico"><i data-lucide="search"></i></span>
           <input id="vSearch" type="search" placeholder="Tìm dịch vụ: tẩy trắng, implant, bọc sứ..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -1005,6 +1103,61 @@
 
 <datalist id="svcNames"></datalist>
 <!-- Modal (bottom sheet) -->
+  <!-- Phiếu đặt lịch hẹn của Khách VIP: tấm thẻ trượt từ trên xuống -->
+  <div id="vipSheet" class="vsheet hidden" aria-hidden="true">
+    <div class="vsheet-backdrop" data-vs="close"></div>
+    <div class="vsheet-card" role="dialog" aria-modal="true" aria-labelledby="vsTitle">
+      <div id="vipForm" class="vip-form vs-stagger">
+        <div class="vsheet-head">
+          <span class="vh-ic"><i data-lucide="calendar-heart"></i></span>
+          <div>
+            <h3 id="vsTitle">Phiếu đặt lịch hẹn</h3>
+            <p>Để lại thông tin, Lễ tân Nha khoa Lovely sẽ gọi xác nhận lịch với Bác sĩ.</p>
+          </div>
+          <button class="vsheet-x" data-vs="close" aria-label="Đóng phiếu"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="vs-sec">
+          <div class="vs-sec-title"><i data-lucide="user-round"></i> Thông tin khách hàng</div>
+          <div class="field-row">
+            <label class="field"><span>Họ tên <em>*</em></span>
+              <input id="vName" type="text" placeholder="VD: Nguyễn Thị Mai" autocomplete="name"></label>
+            <label class="field"><span>Số điện thoại <em>*</em></span>
+              <input id="vPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel"></label>
+          </div>
+          <label class="field"><span>Đối tác giới thiệu <span class="vs-opt">(nếu có)</span></span>
+            <input id="vPartner" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off"></label>
+        </div>
+
+        <div class="vs-sec">
+          <div class="vs-sec-title"><i data-lucide="sparkles"></i> Dịch vụ quan tâm <small id="vCartCount"></small></div>
+          <div id="vCart" class="vc-list"></div>
+          <button type="button" class="btn-outline vc-add" id="vPickSvc"><i data-lucide="plus"></i> Thêm dịch vụ từ Bảng giá</button>
+          <div id="vTotals"></div>
+          <label class="field"><span>Ghi chú thêm <span class="vs-opt">(không bắt buộc)</span></span>
+            <input id="vInterest" type="text" placeholder="VD: Ê buốt răng hàm, muốn tư vấn niềng..." autocomplete="off"></label>
+        </div>
+
+        <div class="vs-sec">
+          <div class="vs-sec-title"><i data-lucide="clock"></i> Thời gian mong muốn <small>không bắt buộc</small></div>
+          <div class="field-row vs-dt">
+            <label class="field"><span>Ngày hẹn</span><input id="vDate" type="date"></label>
+            <label class="field"><span>Giờ hẹn</span><input id="vTime" type="time" step="900"></label>
+          </div>
+        </div>
+
+        <div class="vip-actions">
+          <button id="vSubmit" class="btn-primary btn-xl"><i data-lucide="calendar-check"></i> Gửi phiếu đặt lịch</button>
+          <button id="vToPrices" class="btn-ghost btn-lg" title="Xem bảng giá"><i data-lucide="book-open"></i> <span class="vtp-lbl">Bảng giá</span></button>
+          <div class="vsheet-grip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh dịch vụ đã chọn (Khách VIP) -->
+  <div id="vipBar" class="vip-bar hidden"></div>
+
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalBody"></div></div>
 <!-- Toast -->
 <div id="toast" class="toast"></div>
@@ -1074,7 +1227,8 @@ const LS = {
   docFilter: "lovely_doc_filter",
   sound: "lovely_sound",
   cashier: "lovely_last_cashier",
-  vipContact: "lovely_vip_contact"
+  vipContact: "lovely_vip_contact",
+  vipCart: "lovely_vip_cart"
 };
 
 /* =====================================================================
@@ -1170,7 +1324,8 @@ const state = {
   upcoming: [],              // lịch hẹn & khách đang xử lý từ hôm nay trở đi (cho chuông báo)
   knownUp: null,
   bookDraft: {},             // Lễ tân đang chọn Bác sĩ / giờ cho lịch hẹn (giữ khi tự làm mới)
-  vip: { view: "form", group: null, service: null },
+  vip: { view: "prices", group: null, service: null, sheet: false },
+  vipCart: [],               // dịch vụ Khách VIP chọn trong Phiếu đặt lịch (có chiết khấu %)
   tlStatus: "all",           // bộ lọc trạng thái ở trang Lịch khám
   custSection: null,         // phần đang xem ở trang Danh sách khách hàng
   reportTab: "doc",          // bảng chi tiết đang mở ở trang Báo cáo
@@ -1388,7 +1543,7 @@ function bookingCardHTML(r) {
       <div class="cust-head">
         <div>
           <div class="cust-name">${esc(r.name)}</div>
-          <div class="cust-meta">📅 Khách muốn hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""} · ${esc(r.id)}</div>
+          <div class="cust-meta">${/chưa chọn ngày/i.test(r.note || "") ? `<span class="bk-nodate">📅 Khách chưa chọn ngày${r.apptTime ? " (muốn " + esc(r.apptTime) + ")" : "/giờ"} – gọi hỏi lịch</span>` : `📅 Khách muốn hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : " (chưa chọn giờ)"}`} · ${esc(r.id)}</div>
         </div>
         <span class="chip booking">Chờ duyệt lịch</span>
       </div>
@@ -1396,7 +1551,7 @@ function bookingCardHTML(r) {
         <span class="tag src">${ic("gem")} Khách VIP</span>
         ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
       </div>
-      ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
+      ${Array.isArray(r.details) && r.details.length ? bookingSvcsHTML(r) : r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a></div>` : ""}
       <div class="book-ctl">
         <label><span>Bác sĩ</span><select data-bk="doctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
@@ -1414,6 +1569,19 @@ function bookingCardHTML(r) {
     </article>`;
 }
 
+/** Dịch vụ Khách VIP chọn sẵn trong phiếu + chi phí dự kiến (đã trừ chiết khấu) */
+function bookingSvcsHTML(r) {
+  const items = itemsOf(r);
+  const net = items.reduce((a, it) => a + (Number(it.subtotal) || 0), 0);
+  const gross = items.reduce((a, it) => a + itemGross(it), 0);
+  const hasRange = r.details.some(d => Number(d.priceMax) > 0);
+  const list = items.map(it => `${esc(it.name)}${it.level && it.level !== "Tiêu chuẩn" && it.level !== RANGE_MIN_LABEL ? " – " + esc(it.level) : ""}${it.qty > 1 ? " ×" + it.qty : ""}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}`).join(", ");
+  const extra = String(r.interest || "").split(" · ").slice(1).join(" · ");
+  return `<div class="bk-svcs">🦷 <b>${list}</b>
+    <div class="muted">Dự kiến ${hasRange ? "từ " : ""}<b>${money(net)}</b>${gross > net ? ` (giá niêm yết ${money(gross)})` : ""}</div>
+    ${extra ? `<div class="muted">💬 ${esc(extra)}</div>` : ""}</div>`;
+}
+
 /** Lễ tân xếp lịch: đẩy khách từ "Chờ duyệt lịch" sang Lịch khám.
  *  Nếu đổi ngày/giờ so với khách đặt, tự ghi lại giờ khách muốn ban đầu vào ghi chú. */
 async function scheduleBooking(id, btn) {
@@ -1429,7 +1597,7 @@ async function scheduleBooking(id, btn) {
   if (busy.some(t => Math.abs(toMinutes(t) - toMinutes(time)) < 30) &&
       !confirm(`${doctor} đã có lịch gần ${time} ngày ${fmtShortDate(date)} (${busy.join(", ")}). Vẫn xếp lịch?`)) return;
   const rec = (state.upcoming || []).find(x => x.id === id);
-  if (rec && (rec.date !== date || (rec.apptTime && rec.apptTime !== time))) {
+  if (rec && !/chưa chọn ngày/i.test(rec.note || "") && (rec.date !== date || (rec.apptTime && rec.apptTime !== time))) {
     const changed = `Khách đặt ${fmtShortDate(rec.date)}${rec.apptTime ? " " + rec.apptTime : ""} → Lễ tân xếp ${fmtShortDate(date)} ${time}`;
     if (!note.includes("Khách đặt")) note = note ? `${changed}. ${note}` : changed;
   }
@@ -1493,16 +1661,15 @@ function setCustDay(preset, value) {
 function isVipRole() { return !!state.session && state.session.roleKey === "vip"; }
 
 /* =====================================================================
-   CỔNG KHÁCH HÀNG VIP: PHIẾU ĐẶT LỊCH HẸN + XEM BẢNG GIÁ (không tính tiền)
+   CỔNG KHÁCH HÀNG VIP: BẢNG GIÁ NỀN TỐI + GIỎ NHIỀU DỊCH VỤ (CÓ CHIẾT KHẤU)
+   + PHIẾU ĐẶT LỊCH TRƯỢT TỪ TRÊN XUỐNG
    ===================================================================== */
 function renderVip() {
   if (!state.session || !isVipRole()) return;
   renderVipContacts();
+  renderVipBar();
   const v = state.vip;
-  $("#vipForm").classList.toggle("hidden", v.view !== "form");
-  $("#vipPrices").classList.toggle("hidden", v.view === "form");
   $("#vDate").min = todayVN();
-  if (v.view === "form") return;
 
   const grid = $("#vipGrid");
   const head = $("#vipGroupHead");
@@ -1514,7 +1681,7 @@ function renderVip() {
     grid.innerHTML = skeletonCards(6, "svc");
     return;
   }
-  // Chi tiết 1 dịch vụ: các gói + giá niêm yết + nút đặt lịch
+  // Chi tiết 1 dịch vụ: các gói + giá niêm yết + nút thêm vào phiếu
   if (v.view === "detail") {
     const s = state.services.find(x => x.name === v.service);
     if (!s) { v.view = "prices"; return renderVip(); }
@@ -1559,11 +1726,13 @@ function vipServiceCardHTML(s, showGroup) {
   const st = groupStyle(g);
   const levels = Array.isArray(s.levels) ? s.levels : [];
   const range = priceRangeOf(s);
+  const picked = state.vipCart.filter(it => it.name === s.name).length;
   return `
     <button class="svc-card" data-vsvc="${esc(s.name)}" style="--gc:${st.color}">
+      ${picked ? `<span class="vip-picked">${ic("check")} Đã chọn</span>` : ""}
       <div class="svc-top">
         <span class="svc-icon">${ic(st.icon)}</span>
-        ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .1)}">${esc(g)}</span>` : ""}
+        ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .14)}">${esc(g)}</span>` : ""}
       </div>
       <div class="svc-name">${esc(s.name)}</div>
       <div class="svc-sub">${range ? "Giá theo tình trạng" : levels.length + " gói dịch vụ"}</div>
@@ -1576,18 +1745,23 @@ function vipDetailHTML(s) {
   const range = priceRangeOf(s);
   const unit = s.unit ? `<span class="unit">/ ${esc(s.unit.toLowerCase())}</span>` : "";
   const levels = Array.isArray(s.levels) ? s.levels : [];
+  const inCart = lv => state.vipCart.some(it => it.name === s.name && (range ? true : (it.level || "") === (lv || "")));
+  const addBtn = (on, lvIdx) => `<button class="vl-add" data-vadd="${esc(s.name)}" data-vlv="${lvIdx}">${on ? `${ic("check")} Đã chọn` : `${ic("plus")} Chọn`}</button>`;
   const cards = range
-    ? `<div class="vip-level">
-         <div><div class="vl-name">Giá niêm yết</div><small class="muted">Giá cụ thể theo tình trạng răng – Bác sĩ tư vấn khi thăm khám</small></div>
+    ? `<div class="vip-level ${inCart() ? "on" : ""}">
+         <div><div class="vl-name">Giá niêm yết</div><small>Giá cụ thể theo tình trạng răng – Bác sĩ tư vấn khi thăm khám</small></div>
          <div class="vl-price"><b class="price">${money(range.min)} – ${money(range.max)}</b>${unit}</div>
-         <button class="btn-outline" data-vbook="${esc(s.name)}">📅 Đặt lịch hẹn dịch vụ này</button>
+         ${addBtn(inCart(), -1)}
        </div>`
-    : levels.map(l => `
-       <div class="vip-level">
+    : levels.map((l, i) => {
+        const on = inCart(l.level);
+        return `
+       <div class="vip-level ${on ? "on" : ""}">
          <div class="vl-name">${esc(l.level && l.level !== "Tiêu chuẩn" ? l.level : s.name)}</div>
          <div class="vl-price"><b class="price">${money(l.price)}</b>${unit}</div>
-         <button class="btn-outline" data-vbook="${esc(s.name + (l.level && l.level !== "Tiêu chuẩn" ? " – " + l.level : ""))}">📅 Đặt lịch hẹn gói này</button>
-       </div>`).join("");
+         ${addBtn(on, i)}
+       </div>`;
+      }).join("");
   return `
     <div class="view-head">
       <button class="btn-back" data-vact="back">← Bảng giá</button>
@@ -1595,7 +1769,8 @@ function vipDetailHTML(s) {
       <span class="unit-tag" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${ic(st.icon)} ${esc(groupOf(s))}</span>
     </div>
     <div class="vip-levels">${cards}</div>
-    <button class="btn-primary btn-lg btn-block vip-pulse vip-detail-cta" data-vbook="${esc(s.name)}">📅 Đặt lịch hẹn dịch vụ này</button>`;
+    <p class="vip-detail-note">${ic("info")} Chọn được nhiều dịch vụ – chi phí dự kiến và chiết khấu hiện trong Phiếu đặt lịch.</p>
+    <button class="btn-gold btn-lg btn-block vip-pulse vip-detail-cta" data-vbook="">${ic("calendar-plus")} Đặt lịch hẹn</button>`;
 }
 
 function renderVipContacts() {
@@ -1613,35 +1788,236 @@ function renderVipContacts() {
   box.dataset.done = "1";
 }
 
-/** Mở Phiếu đặt lịch, tự điền dịch vụ khách vừa xem */
-function openVipBooking(interest) {
-  state.vip.view = "form";
-  if (interest) $("#vInterest").value = interest;
+/* ---------- Giỏ dịch vụ của Khách VIP (giống giỏ của Bác sĩ, tính luôn chiết khấu %) ---------- */
+function saveVipCart() { lsSet(LS.vipCart, state.vipCart); }
+
+/** Thêm 1 dịch vụ vào phiếu: lvIdx = chỉ số gói; dịch vụ giá theo khoảng lấy mức thấp nhất làm dự kiến */
+function addVipItem(name, lvIdx) {
+  const s = findService(name);
+  if (!s) return false;
+  const levels = Array.isArray(s.levels) ? s.levels : [];
+  const range = priceRangeOf(s);
+  const lv = range ? null : levels[lvIdx >= 0 ? lvIdx : 0];
+  if (!range && !lv) return false;
+  state.vipCart.push(itemCalc({
+    name: s.name,
+    level: range ? RANGE_MIN_LABEL : (lv.level || ""),
+    unit: s.unit || "",
+    price: range ? range.min : (Number(lv.price) || 0),
+    priceMax: range ? range.max : 0,
+    qty: 1, note: "", discountName: "", discountPct: 0
+  }));
+  saveVipCart();
+  return true;
+}
+
+/** Bấm Chọn / Đã chọn trên trang chi tiết: bật / tắt dịch vụ trong phiếu */
+function toggleVipItem(name, lvIdx) {
+  const s = findService(name);
+  if (!s) return;
+  const range = priceRangeOf(s);
+  const lvName = range ? null : ((s.levels[lvIdx] || {}).level || "");
+  const idx = state.vipCart.findIndex(it => it.name === name && (range || (it.level || "") === lvName));
+  if (idx >= 0) {
+    state.vipCart.splice(idx, 1);
+    saveVipCart();
+    toast(`Đã bỏ: ${name}`);
+  } else if (addVipItem(name, lvIdx)) {
+    playSingleBeep();
+    toast(`✓ Đã thêm vào phiếu: ${name}${lvName && lvName !== "Tiêu chuẩn" ? " – " + lvName : ""}`, "success");
+  }
   renderVip();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  if (!$("#vName").value) setTimeout(() => $("#vName").focus(), 300);
+  renderVipCart();
+}
+
+/** Tổng phiếu: giá niêm yết, chiết khấu, dự kiến thanh toán (có khoảng nếu dịch vụ giá theo tình trạng) */
+function vipTotals() {
+  let gross = 0, net = 0, grossMax = 0, netMax = 0;
+  state.vipCart.forEach(it => {
+    itemCalc(it);
+    const f = 1 - (Number(it.discountPct) || 0) / 100;
+    const gMax = (Number(it.priceMax) || Number(it.price) || 0) * it.qty;
+    gross += it.gross; net += it.subtotal;
+    grossMax += gMax; netMax += Math.round(gMax * f);
+  });
+  return { gross, net, disc: gross - net, grossMax, netMax, discMax: grossMax - netMax, isRange: grossMax !== gross };
+}
+
+function moneyRange(a, b) { return a === b ? money(a) : `${money(a)} – ${money(b)}`; }
+
+function vipCartHTML() {
+  if (!state.vipCart.length) {
+    return `<div class="vc-empty">${ic("smile-plus")}Chưa chọn dịch vụ nào.<br><small>Bấm “Thêm dịch vụ” hoặc chọn trong Bảng giá.</small></div>`;
+  }
+  return state.vipCart.map((it, i) => {
+    const svc = findService(it.name);
+    const levels = svc && Array.isArray(svc.levels) ? svc.levels : [];
+    const range = priceRangeOf(svc);
+    const curIdx = levels.findIndex(l => (l.level || "") === (it.level || ""));
+    const st = groupStyle(groupOf(svc || { name: it.name }));
+    const levelCtl = range
+      ? `<div class="vc-range">Giá theo tình trạng: ${money(range.min)} – ${money(range.max)}${it.unit ? " / " + esc(it.unit.toLowerCase()) : ""}</div>`
+      : levels.length > 1
+        ? `<select data-vc="level" data-i="${i}" aria-label="Đổi gói">
+             ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
+           </select>`
+        : `<div class="ce-level-fixed">${it.level && it.level !== "Tiêu chuẩn" ? "Gói: " + esc(it.level) : ""}</div>`;
+    const f = 1 - (Number(it.discountPct) || 0) / 100;
+    const maxGross = (Number(it.priceMax) || 0) * it.qty;
+    const lineTotal = range && maxGross ? moneyRange(it.subtotal, Math.round(maxGross * f)) : money(it.subtotal);
+    return `
+      <div class="ce-item" style="border-left:5px solid ${st.color}">
+        <div class="ce-top">
+          <div>
+            <div class="ci-name">${esc(it.name)}</div>
+            <div class="ci-sub">${range ? "Từ " : "Đơn giá "}${money(it.price)}${it.unit ? " / " + esc(it.unit.toLowerCase()) : ""}</div>
+          </div>
+          <button class="btn-del" data-vc="del" data-i="${i}">🗑 Xóa</button>
+        </div>
+        <div class="ce-row">
+          <div class="ce-level">${levelCtl}</div>
+          <div class="stepper sm">
+            <button data-vc="minus" data-i="${i}" aria-label="Giảm">−</button>
+            <span class="ce-qty">${it.qty}</span>
+            <button data-vc="plus" data-i="${i}" aria-label="Tăng">+</button>
+          </div>
+        </div>
+        <label class="ce-pct"><span>Chiết khấu</span>
+          <span class="pct-input sm"><input data-vc="pct" data-i="${i}" type="text" inputmode="decimal" placeholder="0" value="${it.discountPct ? it.discountPct : ""}" autocomplete="off" aria-label="Chiết khấu %"><b>%</b></span>
+        </label>
+        <div class="ce-sub"><span>Thành tiền dự kiến${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span>
+          <b>${it.discountPct ? `<s class="old-price">${money(it.gross)}</s> ` : ""}${lineTotal}</b></div>
+      </div>`;
+  }).join("");
+}
+
+function vipTotalsHTML() {
+  if (!state.vipCart.length) return "";
+  const t = vipTotals();
+  return `
+    <div class="vc-totals">
+      <div class="row"><span>Tổng giá niêm yết</span><b>${moneyRange(t.gross, t.grossMax)}</b></div>
+      ${t.disc ? `<div class="row disc"><span>Chiết khấu</span><b>− ${moneyRange(t.disc, t.discMax)}</b></div>` : ""}
+      <div class="row big"><span>Dự kiến thanh toán</span><b>${moneyRange(t.net, t.netMax)}</b></div>
+      <small>Chi phí dự kiến – Bác sĩ sẽ tư vấn chính xác sau khi thăm khám.</small>
+    </div>`;
+}
+
+/** Vẽ lại giỏ trong phiếu (không vẽ khi đang gõ % để giữ con trỏ) */
+function renderVipCart(force = false) {
+  const box = $("#vCart");
+  if (!box) return;
+  const ae = document.activeElement;
+  if (!force && ae && box.contains(ae) && ae.dataset.vc === "pct") {
+    $("#vTotals").innerHTML = vipTotalsHTML();
+  } else {
+    box.innerHTML = vipCartHTML();
+    $("#vTotals").innerHTML = vipTotalsHTML();
+  }
+  $("#vCartCount").textContent = state.vipCart.length ? `${state.vipCart.length} dịch vụ` : "";
+  renderVipBar();
+}
+
+/** Thanh nổi dưới đáy: số dịch vụ đã chọn + chi phí dự kiến + nút Đặt lịch */
+function renderVipBar() {
+  const bar = $("#vipBar");
+  if (!bar) return;
+  const show = isVipRole() && state.vipCart.length > 0 && !state.vip.sheet;
+  bar.classList.toggle("hidden", !show);
+  if (!show) return;
+  const t = vipTotals();
+  bar.innerHTML = `
+    <div class="vb-info">${state.vipCart.length} dịch vụ đã chọn${t.disc ? " · đã trừ CK" : ""}
+      <b>Dự kiến <span>${t.isRange ? "từ " : ""}${money(t.net)}</span></b></div>
+    <button class="btn-gold" data-vbook="">${ic("calendar-plus")} Đặt lịch</button>`;
+}
+
+function handleVipCart(e) {
+  const el = e.target.closest("[data-vc]");
+  if (!el) return;
+  const i = Number(el.dataset.i);
+  const it = state.vipCart[i];
+  if (!it) return;
+  const act = el.dataset.vc;
+  const upd = changes => { Object.assign(it, changes); itemCalc(it); saveVipCart(); renderVipCart(e.type === "click" || e.type === "change"); renderVip(); };
+  if (e.type === "click") {
+    if (act === "del") { state.vipCart.splice(i, 1); saveVipCart(); renderVipCart(true); renderVip(); toast(`Đã bỏ: ${it.name}`); }
+    else if (act === "minus") upd({ qty: it.qty - 1 });
+    else if (act === "plus") upd({ qty: it.qty + 1 });
+  } else if (e.type === "change" && act === "level") {
+    const lv = (findService(it.name) || { levels: [] }).levels[Number(el.value)];
+    if (lv) upd({ level: lv.level || "", price: Number(lv.price) || 0 });
+  } else if (e.type === "input" && act === "pct") {
+    Object.assign(it, { discountPct: clampPct(el.value) });
+    itemCalc(it);
+    saveVipCart();
+    renderVipCart();
+  } else if (e.type === "change" && act === "pct") {
+    upd({ discountPct: clampPct(el.value) });
+  }
+}
+
+/* ---------- Phiếu đặt lịch: trượt từ trên xuống ---------- */
+function openVipSheet() {
+  const sh = $("#vipSheet");
+  if (!sh || !isVipRole()) return;
+  state.vip.sheet = true;
+  clearTimeout(state.vip.closeTimer);
+  sh.classList.remove("hidden", "closing");
+  sh.setAttribute("aria-hidden", "false");
+  // chạy lại hiệu ứng trượt xuống mỗi lần mở
+  sh.querySelectorAll(".vsheet-card,.vsheet-backdrop,.vs-stagger>*").forEach(n => { n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; });
+  sh.querySelector(".vsheet-card").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  renderVipCart(true);
+  renderVipBar();
+}
+
+function closeVipSheet() {
+  const sh = $("#vipSheet");
+  if (!sh || !state.vip.sheet) return;
+  state.vip.sheet = false;
+  sh.classList.add("closing");
+  sh.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  state.vip.closeTimer = setTimeout(() => { sh.classList.add("hidden"); sh.classList.remove("closing"); renderVipBar(); }, 320);
+}
+
+/** Mở Phiếu đặt lịch, tự thêm dịch vụ khách vừa xem (nếu có) */
+function openVipBooking(interest) {
+  if (interest) {
+    const s = findService(interest);
+    if (s && !state.vipCart.some(it => it.name === s.name)) addVipItem(s.name, 0);
+    else if (!s) $("#vInterest").value = interest;
+  }
+  openVipSheet();
+  if (!$("#vName").value) setTimeout(() => $("#vName").focus({ preventScroll: true }), 600);
 }
 
 function openVipPrices() {
+  closeVipSheet();
   state.vip.view = "prices";
   state.vip.service = null;
   renderVip();
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function restoreVipContact() {
   const c = lsGet(LS.vipContact, {});
   if (c.name) $("#vName").value = c.name;
   if (c.phone) $("#vPhone").value = c.phone;
+  const cart = lsGet(LS.vipCart, []);
+  state.vipCart = Array.isArray(cart) ? cart.map(itemCalc) : [];
 }
 
-/** Menu chọn nhanh dịch vụ từ bảng giá (bottom sheet) */
+/** Menu chọn nhanh nhiều dịch vụ từ bảng giá (bấm để chọn / bỏ, mở ngay trên phiếu) */
 function openVipPicker() {
   openModal(`
     <h3>🦷 Chọn dịch vụ quan tâm</h3>
     <div class="search-wrap"><span class="ico">🔍</span>
       <input id="vpSearch" type="search" placeholder="Gõ vài chữ để tìm..." autocomplete="off"></div>
-    <div id="vpList" class="vp-list"></div>`);
+    <div id="vpList" class="vp-list"></div>
+    <button class="btn-primary btn-lg btn-block vp-done" data-act="close-modal">Xong</button>`);
   renderVipPicker();
 }
 
@@ -1657,10 +2033,24 @@ function renderVipPicker() {
     const st = groupStyle(g);
     return `
       <div class="vp-group">
-        <button class="vp-head" data-vpick="${esc(g)}" style="--gc:${st.color}">${ic(st.icon)} ${esc(g)} <small>chọn cả nhóm</small></button>
-        <div class="vp-items">${items.map(x => `<button class="vp-item" data-vpick="${esc(x.s.name)}">${esc(x.s.name)}</button>`).join("")}</div>
+        <div class="vp-head" style="--gc:${st.color}">${ic(st.icon)} ${esc(g)} <small>${items.length} dịch vụ</small></div>
+        <div class="vp-items">${items.map(x => {
+          const on = state.vipCart.some(it => it.name === x.s.name);
+          return `<button class="vp-item ${on ? "on" : ""}" data-vpick="${esc(x.s.name)}">${on ? ic("check") : ic("plus")}${esc(x.s.name)}</button>`;
+        }).join("")}</div>
       </div>`;
   }).join("") || `<div class="sec-empty">Không tìm thấy dịch vụ phù hợp.</div>`;
+}
+
+/** Bấm 1 dịch vụ trong menu chọn nhanh: chọn / bỏ chọn */
+function pickVipService(name) {
+  const idx = state.vipCart.findIndex(it => it.name === name);
+  if (idx >= 0) state.vipCart.splice(idx, 1);
+  else addVipItem(name, 0);
+  saveVipCart();
+  renderVipPicker();
+  renderVipCart(true);
+  renderVip();
 }
 
 async function submitVipBooking() {
@@ -1672,17 +2062,28 @@ async function submitVipBooking() {
   const bad = (id, msg) => { $(id).closest(".field").classList.add("invalid"); $(id).focus(); toast(msg, "error"); };
   if (!name) return bad("#vName", "Vui lòng nhập họ tên");
   if (phone.replace(/\D/g, "").length < 9) return bad("#vPhone", "Vui lòng nhập số điện thoại hợp lệ");
-  if (!date) return bad("#vDate", "Vui lòng chọn ngày hẹn");
-  if (date < todayVN()) return bad("#vDate", "Ngày hẹn không được ở quá khứ");
-  if (!time) return bad("#vTime", "Vui lòng chọn giờ hẹn");
+  if (date && date < todayVN()) return bad("#vDate", "Ngày hẹn không được ở quá khứ");
   const p = vnParts();
+  const details = state.vipCart.map(it => {
+    itemCalc(it);
+    return { name: it.name, level: it.level || "", unit: it.unit || "", price: it.price, priceMax: Number(it.priceMax) || 0,
+             qty: it.qty, note: "", discountName: "", discountPct: it.discountPct, gross: it.gross, subtotal: it.subtotal };
+  });
+  const extra = $("#vInterest").value.trim();
+  const svcText = details.map(d => d.name + (d.level && d.level !== "Tiêu chuẩn" && d.level !== RANGE_MIN_LABEL ? " – " + d.level : "") + (d.qty > 1 ? " ×" + d.qty : "")).join(", ");
+  const t = vipTotals();
   const payload = {
     action: "vip_booking",
     id: `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}`,
     name, phone,
-    interest: $("#vInterest").value.trim(),
+    interest: [svcText, extra].filter(Boolean).join(" · "),
     partner: $("#vPartner").value.trim(),
-    date, time
+    date: date || todayVN(),
+    time: /^\d{2}:\d{2}$/.test(time) ? time : "",
+    noDate: !date,
+    details,
+    estimate: details.length ? t.net : 0,
+    note: !date ? (time ? `Khách chưa chọn ngày (muốn giờ ${time})` : "Khách chưa chọn ngày/giờ") : ""
   };
   lsSet(LS.vipContact, { name, phone });
   const btn = $("#vSubmit");
@@ -1693,21 +2094,29 @@ async function submitVipBooking() {
     const r = await submitAction(payload);
     if (!r.ok) { toast(r.message, "error", 4500); return; }
     playSingleBeep();
+    const when = date ? `vào <b>${time ? esc(time) + " " : ""}ngày ${esc(fmtDate(date))}</b>` : "";
+    const estimate = details.length ? `<p>Chi phí dự kiến: <b>${moneyRange(t.net, t.netMax)}</b>${t.disc ? " (đã trừ chiết khấu)" : ""}.</p>` : "";
+    state.vipCart = [];
+    saveVipCart();
     $("#vInterest").value = "";
     $("#vPartner").value = "";
     $("#vDate").value = "";
+    $("#vTime").value = "";
+    closeVipSheet();
+    renderVip();
     openModal(`
       <div class="vip-success">
         <div class="vs-icon">✅</div>
         <h3>Đặt lịch hẹn thành công!</h3>
-        <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b> vào <b>${esc(time)} ngày ${esc(fmtDate(date))}</b>${payload.interest ? ` cho dịch vụ <b>${esc(payload.interest)}</b>` : ""}.</p>
-        <p class="muted">Lễ tân sẽ liên hệ số <b>${esc(phone)}</b> để xác nhận lịch với Bác sĩ.${r.queued ? " (Đang mất mạng – lịch sẽ tự gửi khi có mạng.)" : ""}</p>
+        <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b> ${when}${payload.interest ? ` cho <b>${esc(payload.interest)}</b>` : ""}.</p>
+        ${estimate}
+        <p class="muted">Lễ tân sẽ liên hệ số <b>${esc(phone)}</b> để ${date ? "xác nhận lịch" : "hẹn ngày giờ phù hợp"} với Bác sĩ.${r.queued ? " (Đang mất mạng – lịch sẽ tự gửi khi có mạng.)" : ""}</p>
         <button class="btn-primary btn-lg btn-block" data-act="close-modal">Hoàn tất</button>
       </div>`);
   } finally {
     state.sending = false;
     btn.disabled = false;
-    btn.innerHTML = `${ic("calendar-check")} Đặt lịch hẹn`;
+    btn.innerHTML = `${ic("calendar-check")} Gửi phiếu đặt lịch`;
   }
 }
 
@@ -1997,7 +2406,8 @@ function startApp(session) {
   switchTab(r.tabs[0]);
   showView(canConsult() && state.cart.length && state.activeRecordId ? "checkout" : "list");
   renderAll();
-  if (isVipRole()) { restoreVipContact(); renderVip(); }
+  if (isVipRole()) { restoreVipContact(); renderVip(); setTimeout(() => openVipBooking(), 450); }
+  else { closeVipSheet(); $("#vipBar").classList.add("hidden"); }
 
   flushQueue().finally(() => loadToday(false));
   startAutoRefresh();
@@ -3594,7 +4004,7 @@ function loadRecordIntoConsult(rec) {
       !confirm(`Giỏ dịch vụ hiện tại sẽ được thay bằng phiếu của ${rec.name}. Tiếp tục?`)) return false;
 
   if (hasBill(rec)) state.cart = itemsOf(rec);
-  else if (state.activeRecordId !== rec.id) state.cart = [];
+  else if (state.activeRecordId !== rec.id) state.cart = Array.isArray(rec.details) ? itemsOf(rec) : [];   // khách VIP đã chọn sẵn dịch vụ
   state.activeRecordId = rec.id;
 
   $("#fName").value = rec.name || "";
@@ -4358,11 +4768,17 @@ function bindEvents() {
   $("#vSearch").addEventListener("input", renderVip);
   $("#vClear").addEventListener("click", () => { $("#vSearch").value = ""; renderVip(); });
   ["#vName", "#vPhone", "#vDate", "#vTime"].forEach(sel => $(sel).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
+  ["click", "change", "input"].forEach(t => $("#vCart").addEventListener(t, handleVipCart));
+  $("#vipSheet").addEventListener("click", e => { if (e.target.closest('[data-vs="close"]')) closeVipSheet(); });
+  $("#vipBar").addEventListener("click", e => { if (e.target.closest("[data-vbook]")) openVipBooking(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.vip.sheet && !state.modalOpen) closeVipSheet(); });
   $("#vipPrices").addEventListener("click", e => {
     const g = e.target.closest("[data-vgroup]");
     if (g) { state.vip.group = g.dataset.vgroup; renderVip(); window.scrollTo({ top: 0 }); return; }
     const sv = e.target.closest("[data-vsvc]");
     if (sv) { state.vip.service = sv.dataset.vsvc; state.vip.view = "detail"; renderVip(); window.scrollTo({ top: 0 }); return; }
+    const ad = e.target.closest("[data-vadd]");
+    if (ad) { toggleVipItem(ad.dataset.vadd, Number(ad.dataset.vlv)); return; }
     const bk = e.target.closest("[data-vbook]");
     if (bk) { openVipBooking(bk.dataset.vbook); return; }
     const a = e.target.closest("[data-vact]");
@@ -4482,7 +4898,7 @@ function bindEvents() {
     const it = e.target.closest("[data-interest]");
     if (it) { toggleCkInterest(it); return; }
     const vp = e.target.closest("[data-vpick]");
-    if (vp) { $("#vInterest").value = vp.dataset.vpick; closeModal(); toast(`Đã chọn: ${vp.dataset.vpick}`, "success"); return; }
+    if (vp) { pickVipService(vp.dataset.vpick); return; }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     if (act.dataset.act === "close-modal") closeModal();
