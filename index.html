@@ -1254,9 +1254,9 @@
           <div class="vs-sec-title"><i data-lucide="user-round"></i> Thông tin khách hàng</div>
           <div class="field-row">
             <label class="field"><span>Họ tên <em>*</em></span>
-              <input id="vName" type="text" placeholder="VD: Nguyễn Thị Mai" autocomplete="name"></label>
+              <input id="vName" type="text" placeholder="VD: Nguyễn Thị Mai" autocomplete="off" autocorrect="off" spellcheck="false"></label>
             <label class="field"><span>Số điện thoại <em>*</em></span>
-              <input id="vPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel"></label>
+              <input id="vPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off"></label>
           </div>
           <label class="field"><span>Đối tác giới thiệu <span class="vs-opt">(nếu có)</span></span>
             <input id="vPartner" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off"></label>
@@ -2149,13 +2149,21 @@ function openVipPrices() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/** Mỗi lần đăng nhập / mở lại cổng VIP: xóa trắng Phiếu đặt lịch để khách sau không thấy thông tin khách trước */
 function restoreVipContact() {
-  const c = lsGet(LS.vipContact, {});
-  if (c.name) $("#vName").value = c.name;
-  if (c.phone) $("#vPhone").value = c.phone;
-  state.vipDisc = clampPct(lsGet(LS.vipDisc, 0));
-  const cart = lsGet(LS.vipCart, []);
-  state.vipCart = Array.isArray(cart) ? cart.map(itemCalc) : [];
+  ["#vName", "#vPhone", "#vPartner", "#vInterest", "#vDate", "#vTime", "#vDisc", "#vSearch"].forEach(sel => {
+    const el = $(sel);
+    if (el) { el.value = ""; el.closest(".field")?.classList.remove("invalid"); }
+  });
+  lsRemove(LS.vipContact);
+  lsRemove(LS.vipCart);
+  lsRemove(LS.vipDisc);
+  state.vipDisc = 0;
+  state.vipCart = [];
+  state.vip.view = "prices";
+  state.vip.group = null;
+  state.vip.service = null;
+  if ($("#vCart")) renderVipCart(true);
 }
 
 /** Menu chọn nhanh nhiều dịch vụ từ bảng giá (bấm để chọn / bỏ, mở ngay trên phiếu) */
@@ -2234,7 +2242,6 @@ async function submitVipBooking() {
     estimate: details.length ? t.net : 0,
     note: !date ? (time ? `Khách chưa chọn ngày (muốn giờ ${time})` : "Khách chưa chọn ngày/giờ") : ""
   };
-  lsSet(LS.vipContact, { name, phone });
   const btn = $("#vSubmit");
   state.sending = true;
   btn.disabled = true;
@@ -2249,10 +2256,7 @@ async function submitVipBooking() {
     saveVipCart();
     state.vipDisc = 0;
     lsSet(LS.vipDisc, 0);
-    $("#vInterest").value = "";
-    $("#vPartner").value = "";
-    $("#vDate").value = "";
-    $("#vTime").value = "";
+    restoreVipContact();     // gửi xong xóa trắng phiếu (kể cả tên, SĐT)
     closeVipSheet();
     renderVip();
     openModal(`
@@ -2530,7 +2534,9 @@ function checkPin() {
 
 function logout() {
   if (!confirm("Thoát và đổi vai trò?")) return;
+  const wasVip = isVipRole();
   lsRemove(LS.session);
+  if (wasVip) { closeVipSheet(); restoreVipContact(); $("#vipBar").classList.add("hidden"); }
   state.session = null;
   stopAutoRefresh();
   closeModal();
