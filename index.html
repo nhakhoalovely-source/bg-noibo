@@ -1976,6 +1976,7 @@ async function submitCheckin() {
   closeModal();
   renderCustomers();
   renderTabBadges();
+  playAlert("customer");   // máy Lễ tân cũng kêu ngay khi tự tiếp nhận khách
   toast(r.queued ? `📴 Mất mạng – đã lưu ${name} vào hàng đợi, sẽ tự đồng bộ` : `✅ Đã tiếp nhận ${name}${payload.doctor ? " → " + payload.doctor : ""}`, r.queued ? "warn" : "success", 3500);
   if (!r.queued) loadToday(true);
 }
