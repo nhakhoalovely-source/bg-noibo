@@ -570,17 +570,20 @@
   .chip.canceled{background:#E5E7EB;color:#4B5563}
   /* ---------- Dải thông báo ---------- */
   .alert-bar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:70;width:min(720px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px}
-  .alert-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 16px 36px -12px rgba(15,41,41,.35);border-left:5px solid var(--primary);cursor:pointer;animation:alertIn .3s cubic-bezier(.2,.8,.2,1)}
+  .alert-item{--ac:#EA580C;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;background:var(--ac);color:#fff;border-radius:18px;padding:10px 10px 10px 12px;box-shadow:0 18px 38px -12px rgba(15,41,41,.45),0 0 0 3px rgba(255,255,255,.9);cursor:pointer;animation:alertIn .3s cubic-bezier(.2,.8,.2,1),alertGlow 1.6s ease-in-out .3s 4}
   @keyframes alertIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
-  .alert-item.k-bill{border-left-color:var(--paid-bar)}
-  .alert-item.k-booking{border-left-color:#DB2777}
-  .alert-item.k-schedule{border-left-color:#0891B2}
-  .al-ico{width:38px;height:38px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;color:var(--primary)}
-  .al-text b{display:block;font-size:14px;color:var(--ink-2)}
-  .al-text small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .al-time{font-size:12px;color:var(--muted)}
-  .al-go{min-height:38px;padding:0 14px;border-radius:999px;background:var(--primary);color:#fff;font-weight:700;font-size:13px}
-  .al-x{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+  @keyframes alertGlow{0%,100%{box-shadow:0 18px 38px -12px rgba(15,41,41,.45),0 0 0 3px rgba(255,255,255,.9)}50%{box-shadow:0 18px 38px -12px rgba(15,41,41,.45),0 0 0 3px rgba(255,255,255,.9),0 0 0 10px color-mix(in srgb,var(--ac) 35%,transparent)}}
+  .alert-item.k-customer{--ac:#EA580C}
+  .alert-item.k-bill{--ac:#059669}
+  .alert-item.k-booking{--ac:#DB2777}
+  .alert-item.k-schedule{--ac:#0369A1}
+  .al-ico{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:#fff}
+  .al-ico svg{width:21px;height:21px}
+  .al-text b{display:block;font-size:15px;font-weight:800;color:#fff}
+  .al-text small{display:block;font-size:13px;color:rgba(255,255,255,.92);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .al-time{font-size:12px;color:rgba(255,255,255,.85);font-weight:600}
+  .al-go{min-height:38px;padding:0 16px;border-radius:999px;background:#fff;color:var(--ac);font-weight:800;font-size:13px}
+  .al-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center}
   .rep-switch{margin-bottom:14px}
 
   /* ---------- Trang Lịch khám (mỗi khách 1 dòng) ---------- */
@@ -617,79 +620,54 @@
     .tl-line .chip{grid-area:s;justify-self:end}
   }
 
-  /* ---------- Cổng Khách hàng VIP – giao diện tối sang trọng ---------- */
-  body.role-vip{--vbg:#071312;--vcard:rgba(255,255,255,.045);--vline:rgba(255,255,255,.09);--vtext:#E7F1EF;--vmuted:#8EA8A4;--gold:#E2C27C;--gold-2:#C9A35A;--mint-glow:#5FD3C4;
-    background:radial-gradient(1200px 600px at 85% -10%,rgba(47,125,123,.35),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(226,194,124,.08),transparent 60%),var(--vbg);background-attachment:fixed;color:var(--vtext)}
-  body.role-vip .app-head{background:linear-gradient(160deg,#0C2726 0%,#123B3A 60%,#16494A 100%);box-shadow:0 20px 40px -24px rgba(0,0,0,.8);border-bottom:1px solid rgba(226,194,124,.18)}
+  /* ---------- Cổng Khách hàng VIP (cùng tông xanh với Bác sĩ & Lễ tân) ---------- */
   body.role-vip #btnSound,body.role-vip #btnRefresh{display:none}
   body.role-vip main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-  .vip-hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px;margin-bottom:18px;border-radius:26px;background:linear-gradient(135deg,rgba(226,194,124,.13),rgba(47,125,123,.16) 55%,rgba(255,255,255,.03));border:1px solid rgba(226,194,124,.22)}
-  .vip-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(226,194,124,.22),transparent 70%);pointer-events:none}
-  .vip-eyebrow{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .vip-hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px;margin-bottom:18px;border-radius:26px;background:var(--grad-head);color:#fff;box-shadow:0 18px 36px -20px rgba(15,41,41,.55)}
+  .vip-hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+  .vip-eyebrow{display:inline-flex;align-items:center;gap:6px;color:#D8E8E6;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
   .vip-eyebrow svg{width:15px;height:15px}
   .vip-hero h2{color:#fff;font-size:24px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.25}
-  .vip-hero p{margin:0;color:var(--vmuted);font-size:14px;max-width:520px}
+  .vip-hero p{margin:0;color:rgba(255,255,255,.85);font-size:14px;max-width:520px}
   .vip-cta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
-  .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:999px;font-weight:800;font-size:16px;color:#1B1405;background:linear-gradient(135deg,#F3DCA2,#D9B266 55%,#C9A35A);box-shadow:0 12px 26px -10px rgba(226,194,124,.6)}
-  .btn-gold:hover{filter:brightness(1.05)}
+  .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:999px;font-weight:800;font-size:16px;color:#fff;background:var(--primary);box-shadow:0 10px 22px -10px rgba(32,106,106,.6)}
+  .btn-gold:hover{background:var(--primary-dk)}
+  .vip-hero .btn-gold{background:#fff;color:var(--primary);box-shadow:0 12px 26px -10px rgba(0,0,0,.35)}
   .vip-pulse{animation:vipPulse 2.2s infinite}
-  @keyframes vipPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,194,124,.45)}50%{box-shadow:0 0 0 12px rgba(226,194,124,0)}}
+  @keyframes vipPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+  .vip-detail-cta.vip-pulse{animation-name:vipPulse2}
+  @keyframes vipPulse2{0%,100%{box-shadow:0 0 0 0 rgba(32,106,106,.45)}50%{box-shadow:0 0 0 12px rgba(32,106,106,0)}}
   .vip-contacts{display:flex;gap:8px;flex-wrap:wrap}
-  .vip-contact{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--vline);color:var(--vtext);font-weight:600;font-size:14px;text-decoration:none;transition:var(--ease)}
+  .vip-contact{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:var(--ease)}
   .vip-contact:active{transform:scale(.97)}
-  .vip-contact svg{color:var(--gold)}
-  /* Bảng giá trên nền tối */
-  body.role-vip .search-wrap input{background:rgba(255,255,255,.06);border-color:var(--vline);color:#fff;box-shadow:none}
-  body.role-vip .search-wrap input::placeholder{color:var(--vmuted)}
-  body.role-vip .search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(226,194,124,.14)}
-  body.role-vip .search-wrap .ico{color:var(--gold)}
-  body.role-vip .clear-btn{color:var(--vmuted)}
-  body.role-vip .group-card,body.role-vip .svc-card{background:var(--vcard)!important;border:1px solid var(--vline)!important;box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  body.role-vip .group-card:hover,body.role-vip .svc-card:hover{border-color:rgba(226,194,124,.45)!important;background:rgba(255,255,255,.07)!important}
-  body.role-vip .group-card .gi{background:rgba(255,255,255,.07)!important}
-  body.role-vip .group-card .gn,body.role-vip .svc-name{color:#fff}
-  body.role-vip .group-card .gs,body.role-vip .svc-sub,body.role-vip .muted{color:var(--vmuted)}
-  body.role-vip .svc-icon{background:rgba(255,255,255,.07)}
-  body.role-vip .svc-price{color:var(--gold)!important}
-  body.role-vip .unit{color:var(--vmuted)}
-  body.role-vip .group-head{background:var(--vcard)!important;border:1px solid var(--vline);box-shadow:none}
-  body.role-vip .group-head h2,body.role-vip .view-head h2{color:#fff}
-  body.role-vip .btn-back{background:rgba(255,255,255,.06);border-color:var(--vline);color:var(--gold);box-shadow:none}
-  body.role-vip .svc-result-info{color:var(--vmuted)}
-  body.role-vip #tab-vip .empty{background:transparent;border-color:var(--vline);color:var(--vmuted)}
-  body.role-vip .sk-card{background:var(--vcard);box-shadow:none}
-  body.role-vip .sk{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 37%,rgba(255,255,255,.05) 63%);background-size:400% 100%}
-  body.role-vip .unit-tag{background:rgba(255,255,255,.07)!important}
   .svc-card{position:relative}
-  .vip-picked{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#1B1405;font-size:11.5px;font-weight:800}
+  .vip-picked{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--primary);color:#fff;font-size:11.5px;font-weight:800}
   .vip-picked svg{width:13px;height:13px}
   /* Chi tiết dịch vụ */
   .vip-levels{display:flex;flex-direction:column;gap:10px;max-width:780px}
-  .vip-level{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:center;background:var(--vcard);border:1px solid var(--vline);border-radius:20px;padding:16px 16px 16px 18px;transition:var(--ease)}
-  .vip-level.on{border-color:rgba(226,194,124,.6);background:linear-gradient(135deg,rgba(226,194,124,.12),rgba(255,255,255,.03))}
-  .vip-level .vl-name{font-weight:700;font-size:16px;color:#fff}
-  .vip-level small{display:block;color:var(--vmuted);font-size:12.5px;margin-top:2px}
+  .vip-level{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:center;background:#fff;border:1.5px solid transparent;border-radius:20px;padding:16px 16px 16px 18px;box-shadow:var(--shadow);transition:var(--ease)}
+  .vip-level.on{border-color:var(--primary);background:var(--mint)}
+  .vip-level .vl-name{font-weight:700;font-size:16px;color:var(--ink-2)}
+  .vip-level small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
   .vip-level .vl-price{text-align:right}
-  .vip-level .vl-price .price{font-size:19px;color:var(--gold)}
-  .vl-add{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--vline);white-space:nowrap}
+  .vip-level .vl-price .price{font-size:19px}
+  .vl-add{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;background:#fff;color:var(--primary);border:1.5px solid var(--mint-2);white-space:nowrap}
   .vl-add svg{width:16px;height:16px}
-  .vip-level.on .vl-add{background:var(--gold);color:#1B1405;border-color:transparent}
+  .vip-level.on .vl-add{background:var(--primary);color:#fff;border-color:var(--primary)}
   .vip-detail-cta{margin-top:18px;max-width:780px;width:100%}
-  .vip-detail-note{max-width:780px;margin:12px 0 0;color:var(--vmuted);font-size:13px;display:flex;gap:6px;align-items:flex-start}
-  /* Thanh giỏ dịch vụ nổi dưới đáy */
-  .vip-bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:780px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:24px;background:rgba(12,32,31,.92);border:1px solid rgba(226,194,124,.3);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:barIn .4s cubic-bezier(.22,1,.36,1)}
+  .vip-detail-note{max-width:780px;margin:12px 0 0;color:var(--muted);font-size:13px;display:flex;gap:6px;align-items:flex-start}
+  /* Thanh dịch vụ đã chọn – giống thanh giỏ của Bác sĩ */
+  .vip-bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:780px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:24px;background:var(--ink);box-shadow:var(--shadow-lg);animation:barIn .4s cubic-bezier(.22,1,.36,1)}
   @keyframes barIn{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
-  .vip-bar .vb-info{flex:1;min-width:0;color:var(--vmuted);font-size:13px;line-height:1.35}
+  .vip-bar .vb-info{flex:1;min-width:0;color:rgba(255,255,255,.75);font-size:13px;line-height:1.35}
   .vip-bar .vb-info b{display:block;color:#fff;font-size:16px}
-  .vip-bar .vb-info b span{color:var(--gold)}
-  .vip-bar .btn-gold{min-height:50px;padding:0 20px;font-size:15px}
-  /* Phiếu đặt lịch – tấm thẻ trượt từ trên xuống */
+  .vip-bar .vb-info b span{color:#7FD1C7}
+  .vip-bar .btn-gold{min-height:50px;padding:0 20px;font-size:15px;background:#fff;color:var(--ink)}
+  /* Phiếu đặt lịch – trượt từ trên xuống */
   .vsheet{position:fixed;inset:0;z-index:55;display:flex;justify-content:center;align-items:flex-start}
-  .vsheet-backdrop{position:absolute;inset:0;background:rgba(2,8,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:vsFade .35s ease both}
-  .vsheet-card{position:relative;width:100%;max-width:660px;max-height:100dvh;overflow:auto;overscroll-behavior:contain;background:#FBFDFC;border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 20px) 20px 10px;box-shadow:0 40px 80px -20px rgba(0,0,0,.65);animation:vsDown .55s cubic-bezier(.22,1,.36,1) both}
-  body.role-vip .vsheet-card,body.role-vip .modal-card{color:var(--body)}
-  body.role-vip .vsheet-card .muted,body.role-vip .modal-card .muted{color:var(--muted)}
-  .vsheet-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#C9A35A,#F3DCA2,#C9A35A)}
+  .vsheet-backdrop{position:absolute;inset:0;background:rgba(15,41,41,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:vsFade .35s ease both}
+  .vsheet-card{position:relative;width:100%;max-width:660px;max-height:100dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--body);border-radius:0 0 32px 32px;padding:calc(env(safe-area-inset-top) + 20px) 20px 10px;box-shadow:0 40px 80px -20px rgba(15,41,41,.5);animation:vsDown .55s cubic-bezier(.22,1,.36,1) both}
+  .vsheet-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad-head)}
   .vsheet.closing .vsheet-card{animation:vsUp .32s cubic-bezier(.55,0,.75,.2) both}
   .vsheet.closing .vsheet-backdrop{animation:vsFadeOut .32s ease both}
   @keyframes vsDown{from{transform:translateY(-105%)}to{transform:none}}
@@ -702,35 +680,36 @@
   .vs-stagger>*:nth-child(n+7){animation-delay:.54s}
   @keyframes vsItem{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
   .vsheet-head{display:flex;align-items:flex-start;gap:12px}
-  .vsheet-head .vh-ic{width:48px;height:48px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1E6363,#2F7D7B);color:#F3DCA2}
+  .vsheet-head .vh-ic{width:48px;height:48px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--grad-head);color:#fff}
   .vsheet-head .vh-ic svg{width:24px;height:24px}
   .vsheet-head h3{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin:0}
   .vsheet-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
-  .vsheet-x{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;background:var(--mint);color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+  .vsheet-x{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;background:#fff;color:var(--ink-2);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
   .vs-sec{margin-top:16px;padding:16px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
   .vs-sec-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin-bottom:4px}
   .vs-sec-title small{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);font-size:12.5px}
   .vs-sec .field{margin:10px 0 0}
-  .vs-sec .field>span small{color:var(--muted-2)}
   .vip-form .field-row{gap:10px}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 10px 6px;color:var(--muted);font-size:14px}
   .vc-empty svg{width:30px;height:30px;color:var(--mint-2)}
   .vc-list .ce-item{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}
   .vc-range{font-size:12.5px;color:var(--muted);font-weight:600}
   .vc-add{width:100%;margin-top:12px}
-  .vc-totals{margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#0F2929,#1E6363);color:#D8E8E6}
+  .vc-disc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--mint);border:1.5px solid var(--mint-2)}
+  .vc-disc span{font-size:14px;font-weight:700;color:var(--ink-2)}
+  .vc-disc span small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .vc-totals{margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--ink);color:#D8E8E6}
   .vc-totals .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
   .vc-totals .row b{color:#fff}
-  .vc-totals .row.disc b{color:#F3DCA2}
+  .vc-totals .row.disc b{color:#FCA5A5}
   .vc-totals .row.big{border-top:1px dashed rgba(255,255,255,.25);margin-top:6px;padding-top:10px;font-size:15px}
-  .vc-totals .row.big b{font-size:21px;color:#F3DCA2}
+  .vc-totals .row.big b{font-size:21px;color:#7FD1C7}
   .vc-totals small{display:block;margin-top:6px;color:rgba(216,232,230,.75);font-size:12px}
   .vs-opt{font-weight:500;color:var(--muted-2);font-size:12px}
-  .vip-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px -20px 0;padding:14px 20px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(251,253,252,0),#FBFDFC 26%)}
+  .vip-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px -20px 0;padding:14px 20px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(243,247,246,0),var(--bg) 26%)}
   .vip-actions .btn-xl{min-height:58px}
-  .vip-actions #vToPrices{width:auto;min-height:58px;padding:0 18px}
+  .vip-actions #vToPrices{width:auto;min-height:58px;padding:0 18px;background:#fff;box-shadow:var(--shadow)}
   .vip-actions .vsheet-grip{grid-column:1/-1}
-  .vip-actions .btn-xl{background:linear-gradient(135deg,#1E6363,#2F7D7B)}
   .vsheet-grip{width:46px;height:5px;border-radius:999px;background:var(--mint-2);margin:4px auto 2px}
   .input-btn{display:flex;gap:8px}
   .input-btn input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;background:#fff;outline:none;font-weight:500}
@@ -758,6 +737,7 @@
     .vip-level .vl-price{text-align:right}
     .vip-level .vl-add{grid-column:1/-1;justify-content:center}
     .vsheet-card{border-radius:0 0 26px 26px;padding-left:16px;padding-right:16px}
+    .vip-actions{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
     .vtp-lbl{display:none}
     .vip-actions #vToPrices{width:58px;padding:0}
     .vip-actions .btn-xl{font-size:16px;padding:0 14px}
@@ -766,7 +746,6 @@
     body.role-vip .group-card .gi{width:40px;height:40px}
     body.role-vip .group-card .gn{font-size:14.5px}
     body.role-vip .group-card .gs{font-size:11.5px}
-    .vip-actions{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
     .vip-form .field-row.vs-dt{grid-template-columns:1fr 1fr}
   }
 
@@ -1133,6 +1112,8 @@
           <div class="vs-sec-title"><i data-lucide="sparkles"></i> Dịch vụ quan tâm <small id="vCartCount"></small></div>
           <div id="vCart" class="vc-list"></div>
           <button type="button" class="btn-outline vc-add" id="vPickSvc"><i data-lucide="plus"></i> Thêm dịch vụ từ Bảng giá</button>
+          <label class="vc-disc hidden" id="vDiscBox"><span>Chiết khấu trên tổng bill<small>Nhập % ưu đãi (nếu có)</small></span>
+            <span class="pct-input sm"><input id="vDisc" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Chiết khấu % trên tổng bill"><b>%</b></span></label>
           <div id="vTotals"></div>
           <label class="field"><span>Ghi chú thêm <span class="vs-opt">(không bắt buộc)</span></span>
             <input id="vInterest" type="text" placeholder="VD: Ê buốt răng hàm, muốn tư vấn niềng..." autocomplete="off"></label>
@@ -1228,7 +1209,8 @@ const LS = {
   sound: "lovely_sound",
   cashier: "lovely_last_cashier",
   vipContact: "lovely_vip_contact",
-  vipCart: "lovely_vip_cart"
+  vipCart: "lovely_vip_cart",
+  vipDisc: "lovely_vip_disc"
 };
 
 /* =====================================================================
@@ -1325,6 +1307,7 @@ const state = {
   knownUp: null,
   bookDraft: {},             // Lễ tân đang chọn Bác sĩ / giờ cho lịch hẹn (giữ khi tự làm mới)
   vip: { view: "prices", group: null, service: null, sheet: false },
+  vipDisc: 0,                // % chiết khấu Khách VIP nhập trên tổng bill
   vipCart: [],               // dịch vụ Khách VIP chọn trong Phiếu đặt lịch (có chiết khấu %)
   tlStatus: "all",           // bộ lọc trạng thái ở trang Lịch khám
   custSection: null,         // phần đang xem ở trang Danh sách khách hàng
@@ -1575,10 +1558,12 @@ function bookingSvcsHTML(r) {
   const net = items.reduce((a, it) => a + (Number(it.subtotal) || 0), 0);
   const gross = items.reduce((a, it) => a + itemGross(it), 0);
   const hasRange = r.details.some(d => Number(d.priceMax) > 0);
-  const list = items.map(it => `${esc(it.name)}${it.level && it.level !== "Tiêu chuẩn" && it.level !== RANGE_MIN_LABEL ? " – " + esc(it.level) : ""}${it.qty > 1 ? " ×" + it.qty : ""}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}`).join(", ");
+  const pcts = [...new Set(items.map(it => Number(it.discountPct) || 0))];
+  const totalPct = pcts.length === 1 ? pcts[0] : 0;      // khách VIP: chiết khấu % trên tổng bill
+  const list = items.map(it => `${esc(it.name)}${it.level && it.level !== "Tiêu chuẩn" && it.level !== RANGE_MIN_LABEL ? " – " + esc(it.level) : ""}${it.qty > 1 ? " ×" + it.qty : ""}${!totalPct && it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}`).join(", ");
   const extra = String(r.interest || "").split(" · ").slice(1).join(" · ");
   return `<div class="bk-svcs">🦷 <b>${list}</b>
-    <div class="muted">Dự kiến ${hasRange ? "từ " : ""}<b>${money(net)}</b>${gross > net ? ` (giá niêm yết ${money(gross)})` : ""}</div>
+    <div class="muted">Dự kiến ${hasRange ? "từ " : ""}<b>${money(net)}</b>${gross > net ? ` (giá niêm yết ${money(gross)}${totalPct ? `, chiết khấu ${totalPct}% trên tổng` : ""})` : ""}</div>
     ${extra ? `<div class="muted">💬 ${esc(extra)}</div>` : ""}</div>`;
 }
 
@@ -1832,15 +1817,24 @@ function toggleVipItem(name, lvIdx) {
 
 /** Tổng phiếu: giá niêm yết, chiết khấu, dự kiến thanh toán (có khoảng nếu dịch vụ giá theo tình trạng) */
 function vipTotals() {
-  let gross = 0, net = 0, grossMax = 0, netMax = 0;
+  let gross = 0, grossMax = 0;
   state.vipCart.forEach(it => {
+    it.discountPct = 0;                       // chiết khấu tính trên tổng bill, không theo từng dịch vụ
     itemCalc(it);
-    const f = 1 - (Number(it.discountPct) || 0) / 100;
-    const gMax = (Number(it.priceMax) || Number(it.price) || 0) * it.qty;
-    gross += it.gross; net += it.subtotal;
-    grossMax += gMax; netMax += Math.round(gMax * f);
+    gross += it.gross;
+    grossMax += (Number(it.priceMax) || Number(it.price) || 0) * it.qty;
   });
-  return { gross, net, disc: gross - net, grossMax, netMax, discMax: grossMax - netMax, isRange: grossMax !== gross };
+  const pct = clampPct(state.vipDisc);
+  const disc = Math.round(gross * pct / 100), discMax = Math.round(grossMax * pct / 100);
+  return { pct, gross, net: gross - disc, disc, grossMax, netMax: grossMax - discMax, discMax, isRange: grossMax !== gross };
+}
+
+/** Khách nhập % chiết khấu trên tổng bill */
+function setVipDisc(v) {
+  state.vipDisc = clampPct(v);
+  lsSet(LS.vipDisc, state.vipDisc);
+  $("#vTotals").innerHTML = vipTotalsHTML();
+  renderVipBar();
 }
 
 function moneyRange(a, b) { return a === b ? money(a) : `${money(a)} – ${money(b)}`; }
@@ -1862,9 +1856,8 @@ function vipCartHTML() {
              ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
            </select>`
         : `<div class="ce-level-fixed">${it.level && it.level !== "Tiêu chuẩn" ? "Gói: " + esc(it.level) : ""}</div>`;
-    const f = 1 - (Number(it.discountPct) || 0) / 100;
     const maxGross = (Number(it.priceMax) || 0) * it.qty;
-    const lineTotal = range && maxGross ? moneyRange(it.subtotal, Math.round(maxGross * f)) : money(it.subtotal);
+    const lineTotal = range && maxGross ? moneyRange(it.gross, maxGross) : money(it.gross);
     return `
       <div class="ce-item" style="border-left:5px solid ${st.color}">
         <div class="ce-top">
@@ -1882,11 +1875,7 @@ function vipCartHTML() {
             <button data-vc="plus" data-i="${i}" aria-label="Tăng">+</button>
           </div>
         </div>
-        <label class="ce-pct"><span>Chiết khấu</span>
-          <span class="pct-input sm"><input data-vc="pct" data-i="${i}" type="text" inputmode="decimal" placeholder="0" value="${it.discountPct ? it.discountPct : ""}" autocomplete="off" aria-label="Chiết khấu %"><b>%</b></span>
-        </label>
-        <div class="ce-sub"><span>Thành tiền dự kiến${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span>
-          <b>${it.discountPct ? `<s class="old-price">${money(it.gross)}</s> ` : ""}${lineTotal}</b></div>
+        <div class="ce-sub"><span>Thành tiền</span><b>${lineTotal}</b></div>
       </div>`;
   }).join("");
 }
@@ -1897,7 +1886,7 @@ function vipTotalsHTML() {
   return `
     <div class="vc-totals">
       <div class="row"><span>Tổng giá niêm yết</span><b>${moneyRange(t.gross, t.grossMax)}</b></div>
-      ${t.disc ? `<div class="row disc"><span>Chiết khấu</span><b>− ${moneyRange(t.disc, t.discMax)}</b></div>` : ""}
+      ${t.disc ? `<div class="row disc"><span>Chiết khấu ${t.pct}% trên tổng bill</span><b>− ${moneyRange(t.disc, t.discMax)}</b></div>` : ""}
       <div class="row big"><span>Dự kiến thanh toán</span><b>${moneyRange(t.net, t.netMax)}</b></div>
       <small>Chi phí dự kiến – Bác sĩ sẽ tư vấn chính xác sau khi thăm khám.</small>
     </div>`;
@@ -1915,6 +1904,8 @@ function renderVipCart(force = false) {
     $("#vTotals").innerHTML = vipTotalsHTML();
   }
   $("#vCartCount").textContent = state.vipCart.length ? `${state.vipCart.length} dịch vụ` : "";
+  $("#vDiscBox").classList.toggle("hidden", !state.vipCart.length);
+  if (document.activeElement !== $("#vDisc")) $("#vDisc").value = state.vipDisc ? state.vipDisc : "";
   renderVipBar();
 }
 
@@ -1927,7 +1918,7 @@ function renderVipBar() {
   if (!show) return;
   const t = vipTotals();
   bar.innerHTML = `
-    <div class="vb-info">${state.vipCart.length} dịch vụ đã chọn${t.disc ? " · đã trừ CK" : ""}
+    <div class="vb-info">${state.vipCart.length} dịch vụ đã chọn${t.disc ? ` · CK ${t.pct}%` : ""}
       <b>Dự kiến <span>${t.isRange ? "từ " : ""}${money(t.net)}</span></b></div>
     <button class="btn-gold" data-vbook="">${ic("calendar-plus")} Đặt lịch</button>`;
 }
@@ -2006,6 +1997,7 @@ function restoreVipContact() {
   const c = lsGet(LS.vipContact, {});
   if (c.name) $("#vName").value = c.name;
   if (c.phone) $("#vPhone").value = c.phone;
+  state.vipDisc = clampPct(lsGet(LS.vipDisc, 0));
   const cart = lsGet(LS.vipCart, []);
   state.vipCart = Array.isArray(cart) ? cart.map(itemCalc) : [];
 }
@@ -2064,14 +2056,15 @@ async function submitVipBooking() {
   if (phone.replace(/\D/g, "").length < 9) return bad("#vPhone", "Vui lòng nhập số điện thoại hợp lệ");
   if (date && date < todayVN()) return bad("#vDate", "Ngày hẹn không được ở quá khứ");
   const p = vnParts();
+  const t = vipTotals();
+  // % chiết khấu trên tổng bill áp đều cho từng dòng -> Bác sĩ mở giỏ là đúng tổng đã giảm
   const details = state.vipCart.map(it => {
-    itemCalc(it);
-    return { name: it.name, level: it.level || "", unit: it.unit || "", price: it.price, priceMax: Number(it.priceMax) || 0,
-             qty: it.qty, note: "", discountName: "", discountPct: it.discountPct, gross: it.gross, subtotal: it.subtotal };
+    const line = itemCalc(Object.assign({}, it, { discountPct: t.pct }));
+    return { name: line.name, level: line.level || "", unit: line.unit || "", price: line.price, priceMax: Number(line.priceMax) || 0,
+             qty: line.qty, note: "", discountName: t.pct ? "Khách VIP" : "", discountPct: line.discountPct, gross: line.gross, subtotal: line.subtotal };
   });
   const extra = $("#vInterest").value.trim();
   const svcText = details.map(d => d.name + (d.level && d.level !== "Tiêu chuẩn" && d.level !== RANGE_MIN_LABEL ? " – " + d.level : "") + (d.qty > 1 ? " ×" + d.qty : "")).join(", ");
-  const t = vipTotals();
   const payload = {
     action: "vip_booking",
     id: `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}`,
@@ -2095,9 +2088,11 @@ async function submitVipBooking() {
     if (!r.ok) { toast(r.message, "error", 4500); return; }
     playSingleBeep();
     const when = date ? `vào <b>${time ? esc(time) + " " : ""}ngày ${esc(fmtDate(date))}</b>` : "";
-    const estimate = details.length ? `<p>Chi phí dự kiến: <b>${moneyRange(t.net, t.netMax)}</b>${t.disc ? " (đã trừ chiết khấu)" : ""}.</p>` : "";
+    const estimate = details.length ? `<p>Chi phí dự kiến: <b>${moneyRange(t.net, t.netMax)}</b>${t.disc ? ` (đã trừ chiết khấu ${t.pct}%)` : ""}.</p>` : "";
     state.vipCart = [];
     saveVipCart();
+    state.vipDisc = 0;
+    lsSet(LS.vipDisc, 0);
     $("#vInterest").value = "";
     $("#vPartner").value = "";
     $("#vDate").value = "";
@@ -4771,6 +4766,8 @@ function bindEvents() {
   $("#vClear").addEventListener("click", () => { $("#vSearch").value = ""; renderVip(); });
   ["#vName", "#vPhone", "#vDate", "#vTime"].forEach(sel => $(sel).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
   ["click", "change", "input"].forEach(t => $("#vCart").addEventListener(t, handleVipCart));
+  $("#vDisc").addEventListener("input", e => setVipDisc(e.target.value));
+  $("#vDisc").addEventListener("change", e => { setVipDisc(e.target.value); e.target.value = state.vipDisc ? state.vipDisc : ""; });
   $("#vipSheet").addEventListener("click", e => { if (e.target.closest('[data-vs="close"]')) closeVipSheet(); });
   $("#vipBar").addEventListener("click", e => { if (e.target.closest("[data-vbook]")) openVipBooking(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && state.vip.sheet && !state.modalOpen) closeVipSheet(); });
