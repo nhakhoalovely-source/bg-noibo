@@ -349,6 +349,16 @@
   .rep-table td.num,.rep-table th.num{text-align:right}
   .rep-table tfoot td{font-weight:800;border-bottom:none;color:var(--teal-d)}
 
+  /* ---------- Chọn nhóm quan tâm, giảm giá dịch vụ ---------- */
+  .interest-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .interest-chips button{min-height:46px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px}
+  .interest-chips button.active{border-color:var(--gc);color:var(--gc);background:#f8fafc;box-shadow:inset 0 0 0 1px var(--gc)}
+  .field>span small{font-weight:500}
+  .disc-tag{display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}
+  .old-price{color:var(--muted);font-weight:500;font-size:.75em;margin-right:4px}
+  .ce-disc{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;margin-top:10px;outline:none}
+  .ce-disc:focus{border-color:var(--teal)}
+
   /* ---------- Report (gọn) ---------- */
   .rep-nav{margin-bottom:14px}
   .pay-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
@@ -524,7 +534,7 @@
               <label class="field"><span>Số điện thoại</span>
                 <input id="fPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off">
               </label>
-              <label class="field"><span>Bác sĩ</span>
+              <label class="field"><span>Bác sĩ điều trị</span>
                 <select id="fDoctor"></select>
               </label>
             </div>
@@ -540,7 +550,7 @@
               </div>
             </div>
             <div class="field-row">
-              <label class="field"><span>Mã chiết khấu</span>
+              <label class="field"><span>Mã chiết khấu cả bill</span>
                 <select id="fDiscount"></select>
               </label>
               <label class="field"><span>Quà tặng kèm</span>
@@ -549,7 +559,8 @@
             </div>
             <div class="totals">
               <div class="row"><span>Tổng tiền gốc</span><b id="tTotal">0 đ</b></div>
-              <div class="row discount"><span>Chiết khấu <small id="tDiscountName"></small></span><b id="tDiscount">0 đ</b></div>
+              <div class="row discount hidden" id="tItemDiscRow"><span>Giảm giá theo dịch vụ</span><b id="tItemDisc">0 đ</b></div>
+              <div class="row discount"><span>Mã chiết khấu cả bill <small id="tDiscountName"></small></span><b id="tDiscount">0 đ</b></div>
               <div class="row grand"><span>THỰC THU</span><b id="tPaid">0 đ</b></div>
             </div>
             <button id="btnSubmit" class="btn-primary btn-xl">GỬI BILL CHO LỄ TÂN</button>
@@ -665,7 +676,8 @@ const LS = {
   queue: "lovely_queue_v2",
   cart: "lovely_cart_v2",
   doctor: "lovely_last_doctor",
-  docFilter: "lovely_doc_filter"
+  docFilter: "lovely_doc_filter",
+  cashier: "lovely_last_cashier"
 };
 
 /* =====================================================================
@@ -752,6 +764,7 @@ const state = {
   savedForm: savedCart.form || {},
   fType: (savedCart.form && savedCart.form.type) || CUSTOMER_TYPES[0],
   ckType: CUSTOMER_TYPES[0],
+  ckInterest: new Set(),
   activeTab: "customers",
   view: "list",
   svcGroup: null,
@@ -937,7 +950,8 @@ function normalizeConfig(cfg) {
     doctors: Array.isArray(cfg.doctors) ? cfg.doctors : [],
     discounts: Array.isArray(cfg.discounts) ? cfg.discounts : [],
     gifts: Array.isArray(cfg.gifts) ? cfg.gifts : [],
-    sources: Array.isArray(cfg.sources) ? cfg.sources : []
+    sources: Array.isArray(cfg.sources) ? cfg.sources : [],
+    cashiers: Array.isArray(cfg.cashiers) ? cfg.cashiers : []
   };
 }
 
@@ -1030,7 +1044,8 @@ function normRecord(r) {
     gift: String(r.gift || ""),
     totalPaid: Number(r.totalPaid) || 0,
     status: String(r.status || ""),
-    paymentMethod: String(r.paymentMethod || "")
+    paymentMethod: String(r.paymentMethod || ""),
+    cashier: String(r.cashier || "")
   };
 }
 
@@ -1270,7 +1285,7 @@ function applyLocalTo(list, p, pending, includesToday) {
       totalPaid: p.totalPaid, status: next
     });
   } else if (p.action === "pay") {
-    Object.assign(r, { status: STATUS.PAID, paymentMethod: p.paymentMethod });
+    Object.assign(r, { status: STATUS.PAID, paymentMethod: p.paymentMethod, cashier: p.cashier || "" });
   }
   if (pending) r._pending = true;
 }
@@ -1345,7 +1360,7 @@ function doctorColor(name) {
 }
 
 function doctorTag(name) {
-  if (!name) return `<span class="tag src">👨‍⚕️ Chưa chỉ định BS</span>`;
+  if (!name) return `<span class="tag src">👨‍⚕️ Chưa chọn bác sĩ</span>`;
   const c = doctorColor(name);
   return `<span class="tag doc" style="background:${hexToRgba(c, .12)};color:${c}"><span class="dot"></span>${esc(name)}</span>`;
 }
@@ -1439,7 +1454,7 @@ function billMiniHTML(r) {
   const items = itemsOf(r);
   if (!items.length) return "";
   return `<div class="bill-mini"><ul>${items.map(it =>
-    `<li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}</span><span>${money(it.subtotal)}</span></li>`).join("")}
+    `<li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span><span>${money(it.subtotal)}</span></li>`).join("")}
     </ul><div class="tot"><span>Thực thu</span><span>${money(r.totalPaid)}</span></div></div>`;
 }
 
@@ -1448,7 +1463,7 @@ function customerCardHTML(r) {
   const paid = r.status === STATUS.PAID;
   const actions = [];
   if (paid) {
-    actions.push(`<div class="locked">✓ Đã thanh toán${r.paymentMethod ? " · " + esc(r.paymentMethod) : ""}</div>`);
+    actions.push(`<div class="locked">${paidLabel(r)}</div>`);
   } else {
     if (canConsult()) {
       if (hasBill(r)) actions.push(`<button class="btn-outline" data-act="edit-bill" data-id="${esc(r.id)}">✏️ Chỉnh sửa dịch vụ</button>`);
@@ -1489,8 +1504,10 @@ function renderTabBadges() {
 function openCheckinModal() {
   if (!canCheckin()) return;
   state.ckType = CUSTOMER_TYPES[0];
+  state.ckInterest = new Set();
   const docOpts = state.config.doctors.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   const srcOpts = state.config.sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  const groups = groupedServices().map(([g]) => g);
   openModal(`
     <h3>+ Tiếp nhận khách mới</h3>
     <label class="field" id="ckNameField"><span>Tên khách hàng <em>*</em></span>
@@ -1499,12 +1516,17 @@ function openCheckinModal() {
     <label class="field"><span>Số điện thoại (tùy chọn)</span>
       <input id="ckPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off">
     </label>
-    <label class="field"><span>Dịch vụ quan tâm</span>
-      <input id="ckInterest" type="text" list="svcNames" placeholder="VD: Cạo vôi răng, Implant..." autocomplete="off">
-    </label>
+    <div class="field"><span>Dịch vụ quan tâm <small>(chọn 1 hoặc nhiều nhóm)</small></span>
+      <div class="interest-chips" id="ckInterest">
+        ${groups.length ? groups.map(g => {
+          const st = groupStyle(g);
+          return `<button type="button" data-interest="${esc(g)}" style="--gc:${st.color}">${st.icon} ${esc(g)}</button>`;
+        }).join("") : `<small class="muted">Chưa có nhóm dịch vụ – bấm ⟳ Làm mới để tải bảng giá.</small>`}
+      </div>
+    </div>
     <div class="field-row">
-      <label class="field"><span>Bác sĩ chỉ định</span>
-        <select id="ckDoctor"><option value="">— Chưa chỉ định —</option>${docOpts}</select>
+      <label class="field"><span>Bác sĩ điều trị</span>
+        <select id="ckDoctor"><option value="">— Chưa chọn bác sĩ —</option>${docOpts}</select>
       </label>
       <label class="field"><span>Nguồn khách</span>
         <select id="ckSource"><option value="">— Chọn nguồn —</option>${srcOpts}</select>
@@ -1540,7 +1562,7 @@ async function submitCheckin() {
     id: genRecordId(),
     name,
     phone: $("#ckPhone").value.trim(),
-    interest: $("#ckInterest").value.trim(),
+    interest: [...(state.ckInterest || [])].join(", "),
     doctor: $("#ckDoctor").value,
     source: $("#ckSource").value,
     customerType: state.ckType
@@ -1757,7 +1779,14 @@ function openGroup(name) {
 function openService(index) {
   const s = state.services[index];
   if (!s) return;
-  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "", price: null };
+  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "", price: null, discountName: "" };
+  // Dịch vụ giá theo khoảng hoặc chỉ 1 mức giá: vào thẳng phiếu, không cần chọn gói
+  if (isDirectService(s)) {
+    const range = priceRangeOf(s);
+    const idx = range ? Math.max(0, s.levels.findIndex(l => l.level === RANGE_MIN_LABEL)) : 0;
+    state.selected.levelIndex = idx;
+    state.selected.price = Number(s.levels[idx].price) || 0;
+  }
   showView("detail");
   renderDetail();
   window.scrollTo({ top: 0 });
@@ -1801,6 +1830,59 @@ function currentPrice() {
   return state.selected.price != null ? state.selected.price : (Number(lv.price) || 0);
 }
 
+function toggleCkInterest(btn) {
+  const g = btn.dataset.interest;
+  if (!state.ckInterest) state.ckInterest = new Set();
+  if (state.ckInterest.has(g)) state.ckInterest.delete(g); else state.ckInterest.add(g);
+  btn.classList.toggle("active", state.ckInterest.has(g));
+}
+
+function paidLabel(r) {
+  return `✓ Đã thanh toán${r.paymentMethod ? " · " + esc(r.paymentMethod) : ""}${r.cashier ? " · Thu: " + esc(r.cashier) : ""}`;
+}
+
+function isDirectService(s) {
+  return !!priceRangeOf(s) || (Array.isArray(s.levels) && s.levels.length === 1);
+}
+
+/** Mã giảm % dùng để giảm giá từng dịch vụ (lấy các mã loại "percent" trong tab CauHinh) */
+function percentDiscounts() { return state.config.discounts.filter(d => d.type === "percent"); }
+
+function discountOptionsHTML(selected) {
+  const list = percentDiscounts();
+  let html = `<option value="">Không giảm</option>` +
+    list.map(d => `<option value="${esc(d.name)}" ${d.name === selected ? "selected" : ""}>${esc(d.name)} (−${d.value}%)</option>`).join("");
+  if (selected && !list.some(d => d.name === selected)) html += `<option value="${esc(selected)}" selected>${esc(selected)} (mã cũ)</option>`;
+  return html;
+}
+
+/** Tính lại thành tiền 1 dòng dịch vụ: gross = giá × SL, subtotal = gross sau giảm % */
+function itemCalc(it) {
+  const price = Number(it.price) || 0;
+  const qty = Math.min(99, Math.max(1, parseInt(it.qty, 10) || 1));
+  const pctOff = Math.min(100, Math.max(0, Number(it.discountPct) || 0));
+  const gross = price * qty;
+  return Object.assign(it, { qty, gross, discountPct: pctOff, subtotal: Math.round(gross * (1 - pctOff / 100)) });
+}
+
+function itemGross(it) { return Number(it.gross) || (Number(it.price) || 0) * (Number(it.qty) || 1); }
+
+function selectedDiscount() {
+  return percentDiscounts().find(d => d.name === state.selected.discountName) || null;
+}
+
+function lineTotalHTML() {
+  const gross = currentPrice() * state.selected.qty;
+  const d = selectedDiscount();
+  if (!d) return money(gross);
+  return `<s class="old-price">${money(gross)}</s> ${money(Math.round(gross * (1 - d.value / 100)))}`;
+}
+
+function updateLineTotal() {
+  const lt = $("#lineTotal");
+  if (lt) lt.innerHTML = lineTotalHTML();
+}
+
 function renderDetail() {
   const el = $("#view-detail");
   const s = getSelectedService();
@@ -1810,15 +1892,19 @@ function renderDetail() {
   const lv = levels[sel.levelIndex];
   const tokens = tokensOf($("#svcSearch").value);
   const range = priceRangeOf(s);
+  const direct = isDirectService(s);
   const price = currentPrice();
+  const st = groupStyle(groupOf(s));
+  const showLevel = lv && !range && lv.level && lv.level !== "Tiêu chuẩn";
 
   el.innerHTML = `
     <div class="view-head">
       <button class="btn-back" data-act="back-list">← Danh sách dịch vụ</button>
       <h2>${esc(s.name)}</h2>
-      <span class="unit-tag" style="color:${groupStyle(groupOf(s)).color};background:${hexToRgba(groupStyle(groupOf(s)).color, .12)}">${groupStyle(groupOf(s)).icon} ${esc(groupOf(s))}</span>
+      <span class="unit-tag" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${st.icon} ${esc(groupOf(s))}</span>
       ${s.unit ? `<span class="unit-tag">Đơn vị: ${esc(s.unit)}</span>` : ""}
     </div>
+    ${direct ? "" : `
     <div class="level-list">
       ${levels.map((l, i) => {
         const hit = tokens.length && tokens.some(t => norm(l.level).includes(t));
@@ -1827,10 +1913,10 @@ function renderDetail() {
           <span class="level-price">${money(l.price)}</span>
         </button>`;
       }).join("")}
-    </div>
+    </div>`}
     ${lv ? `
-    <div class="confirm-box" id="confirmBox">
-      <div class="confirm-title">${esc(s.name)} – <b>${esc(lv.level || "Tiêu chuẩn")}</b></div>
+    <div class="confirm-box" id="confirmBox" style="border-color:${st.color}">
+      <div class="confirm-title">${esc(s.name)}${showLevel ? ` – <b>${esc(lv.level)}</b>` : ""}</div>
       ${range ? `
       <label class="field price-field" id="priceField"><span>Đơn giá áp dụng${s.unit ? " / " + esc(s.unit) : ""} – gõ giá theo ca</span>
         <input id="priceInput" type="text" inputmode="numeric" value="${fmtNum(price)}" autocomplete="off">
@@ -1845,10 +1931,14 @@ function renderDetail() {
           <button data-act="qty-plus" aria-label="Tăng">+</button>
         </div>
       </div>
+      ${percentDiscounts().length ? `
+      <label class="field"><span>Mã giảm giá dịch vụ (%)</span>
+        <select id="discSelect">${discountOptionsHTML(sel.discountName)}</select>
+      </label>` : ""}
       <label class="field"><span>Ghi chú vị trí răng</span>
         <input id="noteInput" type="text" placeholder="VD: R16, R26" value="${esc(sel.note)}" autocomplete="off">
       </label>
-      <div class="confirm-row total"><span>Thành tiền</span><b id="lineTotal">${money(price * sel.qty)}</b></div>
+      <div class="confirm-row total"><span>Thành tiền</span><b id="lineTotal">${lineTotalHTML()}</b></div>
       <div class="confirm-actions">
         <button class="btn-outline btn-lg" data-act="save-continue">+ Lưu &amp; Tư vấn tiếp</button>
         <button class="btn-primary btn-lg" data-act="save-checkout">Xuất Bill / Chốt đơn →</button>
@@ -1861,8 +1951,7 @@ function onPriceInput(value) {
   const range = priceRangeOf(getSelectedService());
   state.selected.price = parseMoney(value);
   $("#priceField")?.classList.toggle("invalid", !inRange(range, state.selected.price));
-  const lt = $("#lineTotal");
-  if (lt) lt.textContent = money(state.selected.price * state.selected.qty);
+  updateLineTotal();
 }
 
 function selectLevel(i) {
@@ -1881,8 +1970,7 @@ function setQty(n) {
   state.selected.qty = qty;
   const input = $("#qtyInput");
   if (input && String(input.value) !== String(qty)) input.value = qty;
-  const lt = $("#lineTotal");
-  if (lt) lt.textContent = money(currentPrice() * qty);
+  updateLineTotal();
 }
 
 function addSelectedToCart() {
@@ -1897,22 +1985,23 @@ function addSelectedToCart() {
     toast(`Giá phải trong khoảng ${money(range.min)} – ${money(range.max)}`, "error", 4000);
     return false;
   }
-  const qty = Math.min(99, Math.max(1, parseInt(state.selected.qty, 10) || 1));
-  state.cart.push({
+  const d = selectedDiscount();
+  state.cart.push(itemCalc({
     name: s.name,
     level: range ? rangeLevelLabel(range, price) : (lv.level || ""),
     unit: s.unit || "",
     price,
-    qty,
+    qty: state.selected.qty,
     note: (state.selected.note || "").trim(),
-    subtotal: price * qty
-  });
+    discountName: d ? d.name : "",
+    discountPct: d ? Number(d.value) || 0 : 0
+  }));
   saveCart();
   return true;
 }
 
 function resetSelection() {
-  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null };
+  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null, discountName: "" };
 }
 
 function saveAndContinue() {
@@ -1974,11 +2063,13 @@ function cartEditorHTML() {
   if (!state.cart.length) {
     return `<div class="empty">🛒 Giỏ dịch vụ đang trống.<br><button class="btn-outline" data-act="add-more">+ Chọn dịch vụ</button></div>`;
   }
+  const hasPct = percentDiscounts().length > 0;
   return state.cart.map((it, i) => {
     const svc = findService(it.name);
     const levels = svc && Array.isArray(svc.levels) ? svc.levels : [];
     const curIdx = levels.findIndex(l => (l.level || "") === (it.level || ""));
     const range = priceRangeOf(svc);
+    const st = groupStyle(groupOf(svc || { name: it.name }));
     const levelCtl = range
       ? `<label class="ce-price">
            <span>Đơn giá theo ca</span>
@@ -1990,9 +2081,10 @@ function cartEditorHTML() {
              ${curIdx < 0 ? `<option value="__cur" selected>${esc(it.level || "Tiêu chuẩn")} – ${money(it.price)} (giá cũ)</option>` : ""}
              ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
            </select>`
-        : `<div class="ce-level-fixed">Gói: ${esc(it.level || "Tiêu chuẩn")}</div>`;
+        : `<div class="ce-level-fixed">${it.level && it.level !== "Tiêu chuẩn" ? "Gói: " + esc(it.level) : ""}</div>`;
+    const gross = itemGross(it);
     return `
-      <div class="ce-item">
+      <div class="ce-item" style="border-left:5px solid ${st.color}">
         <div class="ce-top">
           <div>
             <div class="ci-name">${esc(it.name)}</div>
@@ -2008,8 +2100,11 @@ function cartEditorHTML() {
             <button data-act="ce-plus" data-i="${i}" aria-label="Tăng">+</button>
           </div>
         </div>
+        ${hasPct || it.discountName ? `
+        <select class="ce-disc" data-act="ce-disc" data-i="${i}" aria-label="Mã giảm giá dịch vụ">${discountOptionsHTML(it.discountName)}</select>` : ""}
         <input class="ce-note" data-act="ce-note" data-i="${i}" type="text" placeholder="Ghi chú vị trí răng (VD: R16, R26)" value="${esc(it.note)}" autocomplete="off">
-        <div class="ce-sub"><span>Thành tiền</span><b>${money(it.subtotal)}</b></div>
+        <div class="ce-sub"><span>Thành tiền${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span>
+          <b>${it.discountPct ? `<s class="old-price">${money(gross)}</s> ` : ""}${money(it.subtotal)}</b></div>
       </div>`;
   }).join("");
 }
@@ -2018,8 +2113,7 @@ function updateCartItem(i, changes) {
   const it = state.cart[i];
   if (!it) return;
   Object.assign(it, changes);
-  it.qty = Math.min(99, Math.max(1, parseInt(it.qty, 10) || 1));
-  it.subtotal = (Number(it.price) || 0) * it.qty;
+  itemCalc(it);
   saveCart();
   renderCartViews();
 }
@@ -2080,6 +2174,10 @@ function handleCartEditor(e) {
     const svc = findService(it.name);
     const lv = svc && svc.levels[Number(el.value)];
     if (lv) updateCartItem(i, { level: lv.level || "", price: Number(lv.price) || 0 });
+  } else if (e.type === "change" && act === "ce-disc") {
+    const d = percentDiscounts().find(x => x.name === el.value);
+    if (!el.value) updateCartItem(i, { discountName: "", discountPct: 0 });
+    else if (d) updateCartItem(i, { discountName: d.name, discountPct: Number(d.value) || 0 });
   } else if (e.type === "input" && act === "ce-note") {
     it.note = el.value;
     saveCart();
@@ -2148,21 +2246,25 @@ function setFType(t, persist = true) {
   if (persist) saveCart();
 }
 
+/** Tổng gốc → trừ giảm % từng dịch vụ → trừ mã chiết khấu cả bill → Thực thu */
 function computeTotals() {
-  const total = state.cart.reduce((a, b) => a + (Number(b.subtotal) || 0), 0);
+  const gross = state.cart.reduce((a, b) => a + itemGross(b), 0);
+  const net = state.cart.reduce((a, b) => a + (Number(b.subtotal) || 0), 0);
   const code = state.config.discounts.find(d => d.name === $("#fDiscount").value) || null;
   let amount = 0;
   if (code) {
     const v = Number(code.value) || 0;
-    amount = code.type === "percent" ? Math.round(total * v / 100) : v;
-    amount = Math.min(Math.max(amount, 0), total);
+    amount = code.type === "percent" ? Math.round(net * v / 100) : v;
+    amount = Math.min(Math.max(amount, 0), net);
   }
-  return { total, code, amount, paid: total - amount };
+  return { total: gross, gross, net, itemDisc: gross - net, code, amount, paid: net - amount };
 }
 
 function renderTotals() {
   const t = computeTotals();
-  $("#tTotal").textContent = money(t.total);
+  $("#tTotal").textContent = money(t.gross);
+  $("#tItemDiscRow").classList.toggle("hidden", !t.itemDisc);
+  $("#tItemDisc").textContent = "− " + money(t.itemDisc);
   $("#tDiscount").textContent = t.amount ? "− " + money(t.amount) : "0 đ";
   $("#tDiscountName").textContent = t.code ? `(${t.code.name})` : "";
   $("#tPaid").textContent = money(t.paid);
@@ -2329,12 +2431,18 @@ function itemsOf(r) {
   if (Array.isArray(d)) {
     return d.map(x => {
       const price = Number(x.price) || 0, qty = Number(x.qty) || 1;
-      return { name: x.name || "", level: x.level || "", unit: x.unit || "", price, qty, note: x.note || "", subtotal: Number(x.subtotal) || price * qty };
+      const pctOff = Number(x.discountPct) || 0;
+      const gross = Number(x.gross) || price * qty;
+      return {
+        name: x.name || "", level: x.level || "", unit: x.unit || "", price, qty, note: x.note || "",
+        discountName: x.discountName || "", discountPct: pctOff, gross,
+        subtotal: Number(x.subtotal) || Math.round(gross * (1 - pctOff / 100))
+      };
     });
   }
   if (d && typeof d === "string") {
     const total = Number(r.totalOriginal) || 0;
-    return [{ name: d, level: "", unit: "", price: total, qty: 1, note: "", subtotal: total }];
+    return [{ name: d, level: "", unit: "", price: total, qty: 1, note: "", discountName: "", discountPct: 0, gross: total, subtotal: total }];
   }
   return [];
 }
@@ -2457,7 +2565,7 @@ function billCardHTML(r) {
       <div class="bill-patient"><b>${esc(r.name)}</b>${r.phone ? ` · 📞 ${esc(r.phone)}` : ""}</div>
       <div class="cust-tags">${typeTag(r)}${doctorTag(r.doctor)}${r.source ? `<span class="tag src">📍 ${esc(r.source)}</span>` : ""}</div>
       ${items.length ? `<ul class="bill-items">${items.map(it => `
-        <li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}${it.note ? ` <small>(${esc(it.note)})</small>` : ""}</span><span>${money(it.subtotal)}</span></li>`).join("")}
+        <li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}${it.note ? ` <small>(${esc(it.note)})</small>` : ""}</span><span>${money(it.subtotal)}</span></li>`).join("")}
       </ul>` : ""}
       <div class="bill-sum">
         <div class="r"><span>Tổng gốc</span><span>${money(total)}</span></div>
@@ -2467,25 +2575,21 @@ function billCardHTML(r) {
       </div>
       ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
       ${isPaid
-        ? `<div class="locked">✓ Đã thanh toán${r.paymentMethod ? " · " + esc(r.paymentMethod) : ""}</div>`
+        ? `<div class="locked">${paidLabel(r)}</div>`
         : `<div class="card-actions">${actions.join("")}</div>`}
     </article>`;
 }
 
 /* =====================================================================
-   TAB – BÁO CÁO DOANH THU (2 phần)
-   1) Tổng quan & Dịch vụ   2) Nguồn khách
+   TAB – BÁO CÁO DOANH THU (1 trang)
+   Tổng quan → Doanh thu theo Bác sĩ → theo Dịch vụ → theo Nguồn khách.
    Mỗi ô Khách mới / Khách cũ: DOANH THU chữ đậm ở trên, số người (số ca) chữ nhỏ ở dưới.
    Quy ước: "Thực thu" = đơn ĐÃ THANH TOÁN; "chờ ..." = đơn đã chốt nhưng chưa thu.
-   Doanh thu từng dịch vụ = thành tiền dịch vụ × (Thực thu ÷ Tổng gốc của bill).
+   Doanh thu từng dịch vụ = thành tiền dịch vụ (sau giảm % dịch vụ) × (Thực thu ÷ tổng các dịch vụ của bill).
    ===================================================================== */
-const REPORT_VIEWS = [
-  { key: "overview", label: "1. Tổng quan & Dịch vụ" },
-  { key: "source",   label: "2. Nguồn khách" }
-];
 const UNKNOWN_SOURCE = "Không rõ nguồn";
+const NO_DOCTOR_LABEL = "Chưa chọn bác sĩ";
 const METHOD_COLORS = { "Tiền mặt": "#16a34a", "Chuyển khoản": "#2563eb", "Quẹt thẻ": "#7c3aed" };
-let reportView = lsGet("lovely_report_view", "overview");
 const openSources = new Set();
 
 function isOldCustomer(r) { return r.customerType === "Khách cũ"; }
@@ -2517,13 +2621,13 @@ function shareCell(value, total, color) {
   return `<td class="num"><div class="share"><span>${p}%</span><i style="width:${Math.min(100, p)}%;background:${color}"></i></div></td>`;
 }
 
-/** Tách các bill đã chốt thành từng dòng dịch vụ, phân bổ chiết khấu theo tỉ lệ */
+/** Tách các bill đã chốt thành từng dòng dịch vụ, phân bổ chiết khấu cả bill theo tỉ lệ */
 function serviceLines(records) {
   const out = [];
   records.filter(hasBill).forEach(r => {
     const items = itemsOf(r);
-    const gross = items.reduce((a, it) => a + (Number(it.subtotal) || 0), 0);
-    const ratio = gross > 0 ? (Number(r.totalPaid) || 0) / gross : 0;
+    const base = items.reduce((a, it) => a + (Number(it.subtotal) || 0), 0);
+    const ratio = base > 0 ? (Number(r.totalPaid) || 0) / base : 0;
     items.forEach(it => out.push({
       service: it.name || "(Không tên)",
       net: Math.round((Number(it.subtotal) || 0) * ratio),
@@ -2537,21 +2641,16 @@ function serviceLines(records) {
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
-  if (!REPORT_VIEWS.some(v => v.key === reportView)) reportView = "overview";
-  const nav = `<div class="seg rep-nav">${REPORT_VIEWS.map(v =>
-    `<button data-rview="${v.key}" class="${v.key === reportView ? "active" : ""}">${v.label}</button>`).join("")}</div>`;
   const recs = state.range;
   if (!recs.length) {
-    body.innerHTML = nav + `<div class="empty">${rangeEmptyText(false)}</div>`;
+    body.innerHTML = `<div class="empty">${rangeEmptyText(false)}</div>`;
     return;
   }
-  body.innerHTML = nav + (reportView === "source" ? reportBySource(recs) : reportOverview(recs));
-}
-
-function setReportView(key) {
-  reportView = key;
-  lsSet("lovely_report_view", key);
-  renderReport();
+  body.innerHTML = reportSummary(recs)
+    + recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
+        k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs)
+    + reportServiceTable(recs)
+    + recordGroupTable("src", "📍 Doanh thu theo Nguồn khách", "Nguồn khách", sourceOf, sourceColor, "người", recs);
 }
 
 function toggleSource(key) {
@@ -2559,27 +2658,16 @@ function toggleSource(key) {
   renderReport();
 }
 
-/* ---------- 1) TỔNG QUAN & DỊCH VỤ ---------- */
-function reportOverview(recs) {
+/* ---------- Tổng quan ---------- */
+function reportSummary(recs) {
   const paid = recs.filter(r => r.status === STATUS.PAID);
   const pending = recs.filter(isUnpaidBill);
   const totalPaid = sumPaid(paid);
   const visits = recs.length;
   const oldCount = recs.filter(isOldCustomer).length;
   const closed = recs.filter(hasBill).length;
-
   const methods = PAYMENT_METHODS.map(m => m.value);
   paid.forEach(r => { if (r.paymentMethod && !methods.includes(r.paymentMethod)) methods.push(r.paymentMethod); });
-
-  // Dịch vụ × Khách mới / cũ
-  const map = new Map();
-  serviceLines(recs).forEach(l => {
-    if (!map.has(l.service)) map.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
-    const g = map.get(l.service);
-    [isOldCustomer(l.record) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
-  });
-  const rows = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending);
-  const svcTotal = rows.reduce((a, g) => a + g.all.paid, 0);
 
   return `
     <div class="kpi-grid">
@@ -2594,29 +2682,14 @@ function reportOverview(recs) {
       const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
       return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
         <small>${icon} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
-    }).join("")}</div>
-    <div class="panel rep-section">
-      <h3>🦷 Doanh thu theo dịch vụ</h3>
-      ${rows.length ? `
-      <div class="table-wrap">
-        <table class="rep-table">
-          <thead><tr><th>Dịch vụ</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
-          <tbody>${rows.map(g => {
-            const st = groupStyle(groupOf(findService(g.service) || { name: g.service }));
-            return `<tr><td class="wrap"><span class="dot-inline" style="background:${st.color}"></span>${esc(g.service)}</td>
-              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, svcTotal, st.color)}</tr>`;
-          }).join("")}
-          </tbody>
-        </table>
-      </div>` : `<p class="hint-center">Chưa có bill nào được chốt trong kỳ.</p>`}
-    </div>`;
+    }).join("")}</div>`;
 }
 
-/* ---------- 2) NGUỒN KHÁCH ---------- */
-function reportBySource(recs) {
+/* ---------- Bảng theo nhóm hồ sơ (Bác sĩ / Nguồn khách), bấm dòng để xem khách ---------- */
+function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, recs) {
   const map = new Map();
   recs.forEach(r => {
-    const key = sourceOf(r);
+    const key = keyFn(r);
     if (!map.has(key)) map.set(key, { key, newC: newCell(), oldC: newCell(), all: newCell(), closed: 0, records: [] });
     const g = map.get(key);
     g.records.push(r);
@@ -2625,35 +2698,68 @@ function reportBySource(recs) {
     const isPaid = r.status === STATUS.PAID;
     [isOldCustomer(r) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, r.id, amount, isPaid));
   });
-  const groups = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.ids.size - a.all.ids.size);
+  const groups = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending || b.records.length - a.records.length);
   const totalPaid = groups.reduce((a, g) => a + g.all.paid, 0);
+  const sum = f => groups.reduce((a, g) => a + f(g), 0);
 
   const detailRow = g => `
     <tr class="sub"><td colspan="5"><div class="cust-mini">${[...g.records]
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(r => `
-      <span>${typeTag(r)} <b>${esc(r.name)}</b> · ${esc(fmtShortDate(r.date))}${r.doctor ? " · " + esc(r.doctor) : ""} ·
+      <span>${typeTag(r)} <b>${esc(r.name)}</b> · ${esc(fmtShortDate(r.date))}${kind !== "doc" && r.doctor ? " · " + esc(r.doctor) : ""}${kind !== "src" && r.source ? " · " + esc(r.source) : ""} ·
         ${r.status === STATUS.PAID ? money(r.totalPaid) : isUnpaidBill(r) ? "chờ " + money(r.totalPaid) : "chưa chốt"}</span>`).join("")}
     </div></td></tr>`;
 
   return `
     <div class="panel rep-section">
+      <h3>${title} <small>· bấm từng dòng để xem khách</small></h3>
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Nguồn khách <small>(bấm để xem khách)</small></th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
-          <tbody>${groups.map(g => `
-            <tr class="clickable" data-src="${esc(g.key)}">
-              <td>${openSources.has(g.key) ? "▾" : "▸"} <span class="dot-inline" style="background:${sourceColor(g.key)}"></span>${esc(g.key)}
+          <thead><tr><th>${colLabel}</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
+          <tbody>${groups.map(g => {
+            const k = `${kind}:${g.key}`;
+            return `
+            <tr class="clickable" data-src="${esc(k)}">
+              <td>${openSources.has(k) ? "▾" : "▸"} <span class="dot-inline" style="background:${colorFn(g.key)}"></span>${esc(g.key)}
                 <small>chốt ${g.closed}/${g.records.length} (${pct(g.closed, g.records.length)}%)</small></td>
-              ${statCell(g.newC, "người")}${statCell(g.oldC, "người")}${statCell(g.all, "người")}
-              ${shareCell(g.all.paid, totalPaid, sourceColor(g.key))}
-            </tr>${openSources.has(g.key) ? detailRow(g) : ""}`).join("")}
+              ${statCell(g.newC, unit)}${statCell(g.oldC, unit)}${statCell(g.all, unit)}
+              ${shareCell(g.all.paid, totalPaid, colorFn(g.key))}
+            </tr>${openSources.has(k) ? detailRow(g) : ""}`;
+          }).join("")}
           </tbody>
           <tfoot><tr><td>Tổng</td>
-            <td class="num">${money(groups.reduce((a, g) => a + g.newC.paid, 0))}<small>${groups.reduce((a, g) => a + g.newC.ids.size, 0)} người</small></td>
-            <td class="num">${money(groups.reduce((a, g) => a + g.oldC.paid, 0))}<small>${groups.reduce((a, g) => a + g.oldC.ids.size, 0)} người</small></td>
-            <td class="num">${money(totalPaid)}<small>${recs.length} người</small></td><td class="num">100%</td></tr></tfoot>
+            <td class="num">${money(sum(g => g.newC.paid))}<small>${sum(g => g.newC.ids.size)} ${unit}</small></td>
+            <td class="num">${money(sum(g => g.oldC.paid))}<small>${sum(g => g.oldC.ids.size)} ${unit}</small></td>
+            <td class="num">${money(totalPaid)}<small>${recs.length} ${unit}</small></td><td class="num">100%</td></tr></tfoot>
         </table>
       </div>
+    </div>`;
+}
+
+/* ---------- Bảng theo dịch vụ ---------- */
+function reportServiceTable(recs) {
+  const map = new Map();
+  serviceLines(recs).forEach(l => {
+    if (!map.has(l.service)) map.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
+    const g = map.get(l.service);
+    [isOldCustomer(l.record) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
+  });
+  const rows = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending);
+  const total = rows.reduce((a, g) => a + g.all.paid, 0);
+  return `
+    <div class="panel rep-section">
+      <h3>🦷 Doanh thu theo Dịch vụ</h3>
+      ${rows.length ? `
+      <div class="table-wrap">
+        <table class="rep-table">
+          <thead><tr><th>Dịch vụ</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
+          <tbody>${rows.map(g => {
+            const st = groupStyle(groupOf(findService(g.service) || { name: g.service }));
+            return `<tr><td class="wrap"><span class="dot-inline" style="background:${st.color}"></span>${esc(g.service)}</td>
+              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, total, st.color)}</tr>`;
+          }).join("")}
+          </tbody>
+        </table>
+      </div>` : `<p class="hint-center">Chưa có bill nào được chốt trong kỳ.</p>`}
     </div>`;
 }
 
@@ -2677,6 +2783,7 @@ function openPayModal(id) {
   if (r.status === STATUS.PAID) { toast("Đơn này đã thanh toán", "warn"); return; }
   if (!isUnpaidBill(r)) { toast("Khách chưa chốt dịch vụ, chưa thể thanh toán", "warn"); return; }
   state.payMethod = "";
+  const lastCashier = lsGet(LS.cashier, "");
   openModal(`
     <h3>💵 Xác nhận thanh toán</h3>
     <div class="pay-info">
@@ -2688,6 +2795,10 @@ function openPayModal(id) {
     <div class="pay-methods">
       ${PAYMENT_METHODS.map(m => `<button class="pay-method" data-method="${esc(m.value)}">${m.icon} ${esc(m.value)}</button>`).join("")}
     </div>
+    <label class="field" id="payCashierField"><span>Người thu tiền <em>*</em></span>
+      <input id="payCashier" type="text" list="cashierList" placeholder="Nhập hoặc chọn tên người thu" value="${esc(lastCashier)}" autocomplete="off">
+      <datalist id="cashierList">${state.config.cashiers.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+    </label>
     <div class="modal-actions">
       <button class="btn-ghost btn-lg" data-act="close-modal">Hủy</button>
       <button class="btn-success btn-lg" id="btnConfirmPay" data-act="confirm-pay" data-id="${esc(r.id)}" disabled>Xác nhận đã thu</button>
@@ -2702,10 +2813,18 @@ function choosePayMethod(method) {
 
 async function confirmPay(id) {
   if (!state.payMethod) { toast("Vui lòng chọn hình thức thanh toán", "warn"); return; }
+  const cashier = $("#payCashier").value.trim();
+  if (!cashier) {
+    $("#payCashierField").classList.add("invalid");
+    $("#payCashier").focus();
+    toast("Vui lòng nhập người thu tiền", "error");
+    return;
+  }
+  lsSet(LS.cashier, cashier);
   const btn = $("#btnConfirmPay");
   btn.disabled = true;
   btn.textContent = "⏳ Đang xử lý...";
-  const payload = { action: "pay", id, paymentMethod: state.payMethod };
+  const payload = { action: "pay", id, paymentMethod: state.payMethod, cashier };
   const r = await submitAction(payload);
   if (!r.ok) {
     toast(r.message, "error", 4500);
@@ -2720,7 +2839,7 @@ async function confirmPay(id) {
   renderReport();
   if (r.queued) toast("📴 Mất mạng – đã lưu thanh toán vào hàng đợi, sẽ tự đồng bộ", "warn", 4500);
   else {
-    toast(`✅ Đã thu ${money(findRecord(id)?.totalPaid)} (${payload.paymentMethod})`, "success");
+    toast(`✅ Đã thu ${money(findRecord(id)?.totalPaid)} (${payload.paymentMethod} · ${cashier})`, "success");
     saveCache();
     loadToday(true);
   }
@@ -2896,6 +3015,7 @@ function bindEvents() {
   detail.addEventListener("change", e => {
     if (e.target.id === "qtyInput") setQty(e.target.value);
     if (e.target.id === "priceInput") e.target.value = fmtNum(parseMoney(e.target.value));
+    if (e.target.id === "discSelect") { state.selected.discountName = e.target.value; updateLineTotal(); }
   });
 
   // Tư vấn – thanh giỏ dịch vụ, ngăn kéo & phiếu xuất bill
@@ -2937,8 +3057,6 @@ function bindEvents() {
   $("#histSearch").addEventListener("input", renderHistory);
   $("#histStatus").addEventListener("change", renderHistory);
   $("#reportBody").addEventListener("click", e => {
-    const b = e.target.closest("[data-rview]");
-    if (b) { setReportView(b.dataset.rview); return; }
     const src = e.target.closest("[data-src]");
     if (src) toggleSource(src.dataset.src);
   });
@@ -2956,6 +3074,8 @@ function bindEvents() {
     if (m) { choosePayMethod(m.dataset.method); return; }
     const t = e.target.closest("#ckTypeSeg [data-type]");
     if (t) { setCkType(t.dataset.type); return; }
+    const it = e.target.closest("[data-interest]");
+    if (it) { toggleCkInterest(it); return; }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     if (act.dataset.act === "close-modal") closeModal();
@@ -2964,6 +3084,7 @@ function bindEvents() {
   });
   $("#modal").addEventListener("input", e => {
     if (e.target.id === "ckName") $("#ckNameField").classList.remove("invalid");
+    if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
   });
 
   // Mạng
