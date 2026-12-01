@@ -513,6 +513,70 @@
   .pay-method.active{border-color:var(--primary);background:var(--mint);box-shadow:0 0 0 3px rgba(32,106,106,.12)}
   .modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
 
+  /* ---------- Danh sách khách: lọc ngày, 3 khu vực, Timeline ---------- */
+  .day-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .day-input{height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;background:#fff;font-weight:600;outline:none}
+  .day-input:focus{border-color:var(--primary)}
+  .cust-sec{margin-bottom:20px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+  .sec-head h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;color:var(--ink-2)}
+  .sec-head h3 svg{color:var(--primary)}
+  .sec-head small{color:var(--muted);font-size:12.5px;font-weight:500}
+  .sec-count{min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--mint);color:var(--primary);font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .sec-empty{background:#fff;border:1.5px dashed var(--mint-2);border-radius:18px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+  .chip.booking{background:#FCE7F3;color:#BE185D}
+  .chip.scheduled{background:#CFFAFE;color:#0E7490}
+  .booking-card{background:linear-gradient(180deg,#FFF7FB,#fff 55%)}
+  .book-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .book-ctl label:first-child{grid-column:1/-1}
+  .book-ctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+  .book-ctl select,.book-ctl input{height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 10px;background:#fff;font-size:15px;min-width:0;outline:none}
+  .book-ctl select:focus,.book-ctl input:focus{border-color:var(--primary)}
+  .timeline{position:relative;display:flex;flex-direction:column;gap:14px}
+  .timeline::before{content:"";position:absolute;left:68px;top:10px;bottom:10px;width:2px;background:var(--mint-2);border-radius:2px}
+  .tl-row{position:relative;display:grid;grid-template-columns:56px 1fr;gap:26px;align-items:start}
+  .tl-row::before{content:"";position:absolute;left:61px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--dc);border:3px solid #fff;box-shadow:0 0 0 2px var(--dc)}
+  .tl-time{text-align:right;padding-top:12px}
+  .tl-time b{display:block;font-size:17px;font-weight:800;color:var(--ink-2)}
+  .tl-time small{font-size:11px;color:var(--muted);font-weight:500}
+  .tl-body .cust{max-width:760px}
+  .timeline .sec-empty,.timeline .sk-grid{margin-left:0}
+  .paid-box summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink-2);padding:10px 4px;font-size:16px}
+  .paid-box .cust-list{margin-top:10px}
+
+  /* ---------- Cổng Khách hàng VIP ---------- */
+  .vip-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .vip-pulse{animation:vipPulse 2s infinite}
+  @keyframes vipPulse{0%,100%{box-shadow:0 0 0 0 rgba(32,106,106,.45)}50%{box-shadow:0 0 0 12px rgba(32,106,106,0)}}
+  .vip-contacts{display:flex;gap:8px;flex-wrap:wrap}
+  .vip-contact{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);font-weight:600;font-size:14px;text-decoration:none;box-shadow:var(--shadow);transition:var(--ease)}
+  .vip-contact:active{transform:scale(.97)}
+  .vip-contact svg{color:var(--primary)}
+  .vip-form{max-width:760px}
+  .vip-form h3{font-size:20px;font-weight:700}
+  .vip-note{margin:-4px 0 8px;font-size:14px}
+  .input-btn{display:flex;gap:8px}
+  .input-btn input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;background:#fff;outline:none;font-weight:500}
+  .input-btn input:focus{border-color:var(--primary)}
+  .vip-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .vip-levels{display:flex;flex-direction:column;gap:12px;max-width:760px}
+  .vip-level{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .vip-level .vl-name{font-weight:600;font-size:16px;color:var(--ink-2)}
+  .vip-level .vl-price{text-align:right}
+  .vip-level .vl-price .price{font-size:20px}
+  .vip-level button{grid-column:1/-1}
+  .vip-detail-cta{margin-top:18px;max-width:760px}
+  .vp-list{display:flex;flex-direction:column;gap:14px;max-height:58vh;overflow:auto;margin-top:4px}
+  .vp-head{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gc);font-size:15px;padding:4px 0}
+  .vp-head small{color:var(--muted);font-weight:500;font-size:12px}
+  .vp-items{display:flex;flex-wrap:wrap;gap:6px}
+  .vp-item{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--ink-2);text-align:left}
+  .vip-success{text-align:center}
+  .vip-success .vs-icon svg{width:60px;height:60px;color:var(--paid-bar)}
+  .vip-success h3{justify-content:center}
+  .vip-success p{font-size:15px;line-height:1.6}
+  body.role-vip #btnSound{display:none}
+
   /* ---------- Toast ---------- */
   .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:80;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:var(--shadow-lg)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -539,6 +603,14 @@
     .pay-method{flex-direction:row;min-height:58px}
     .role-btn small{display:none}
   }
+  @media (max-width:640px){
+    .timeline::before{left:54px}
+    .tl-row{grid-template-columns:44px 1fr;gap:22px}
+    .tl-row::before{left:48px}
+    .input-btn{flex-direction:column}
+    .vip-level{grid-template-columns:1fr}
+    .vip-level .vl-price{text-align:left}
+  }
   @media (max-width:420px){
     .tabs button{gap:0;padding:0 14px}
     .tabs .nav-short{display:none}
@@ -560,8 +632,8 @@
       <p class="login-hint">Chọn vai trò để đăng nhập</p>
       <div class="role-grid">
         <button class="role-btn" data-role="doctor"><span class="role-ic"><i data-lucide="stethoscope"></i></span><b>Bác sĩ</b><small>Khám &amp; tư vấn</small></button>
-        <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Tiếp đón &amp; thu ngân</small></button>
-        <button class="role-btn" data-role="manager"><span class="role-ic"><i data-lucide="crown"></i></span><b>Quản lý</b><small>Toàn quyền</small></button>
+        <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Toàn quyền</small></button>
+        <button class="role-btn" data-role="vip"><span class="role-ic"><i data-lucide="gem"></i></span><b>Khách VIP</b><small>Bảng giá &amp; đặt lịch</small></button>
       </div>
     </div>
     <div id="pinArea" class="hidden">
@@ -633,9 +705,72 @@
         </div>
         <button id="btnCheckin" class="btn-primary btn-lg hidden"><i data-lucide="user-plus"></i> Tiếp nhận khách mới</button>
       </div>
+      <div class="day-filter">
+        <div class="seg" id="custDayBtns">
+          <button data-day="today">Hôm nay</button>
+          <button data-day="tomorrow">Ngày mai</button>
+          <button data-day="custom">Tùy chỉnh</button>
+        </div>
+        <input type="date" id="custDayInput" class="day-input hidden">
+      </div>
       <div id="custStats" class="cust-stats"></div>
+      <!-- 1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân thấy) -->
+      <div id="bookingSection" class="cust-sec"></div>
       <div id="docFilter" class="doc-filter"></div>
-      <div id="custList" class="cust-list"></div>
+      <!-- 2) Khách chờ tại sảnh -->
+      <div id="lobbySection" class="cust-sec"></div>
+      <!-- 3) Timeline lịch khám các Bác sĩ -->
+      <div class="cust-sec">
+        <div class="sec-head"><h3><i data-lucide="calendar-range"></i> Timeline lịch khám các Bác sĩ <span class="sec-count" id="timelineCount">0</span></h3>
+          <small>Xếp theo giờ hẹn / giờ đến · lọc Bác sĩ ở thanh phía trên</small></div>
+        <div id="custList" class="timeline"></div>
+      </div>
+      <div id="paidSection" class="cust-sec"></div>
+    </section>
+
+    <!-- ========== CỔNG KHÁCH HÀNG VIP ========== -->
+    <section id="tab-vip" class="tab-panel hidden">
+      <div class="vip-cta">
+        <button id="vipBookBtn" class="btn-primary btn-lg vip-pulse"><i data-lucide="calendar-plus"></i> Đặt lịch hẹn</button>
+        <div id="vipContacts" class="vip-contacts"></div>
+      </div>
+
+      <div id="vipForm" class="panel vip-form">
+        <h3><i data-lucide="calendar-heart"></i> Phiếu đặt lịch hẹn</h3>
+        <p class="muted vip-note">Quý khách vui lòng để lại thông tin, Lễ tân Nha khoa Lovely sẽ liên hệ xác nhận lịch với Bác sĩ.</p>
+        <div class="field-row">
+          <label class="field"><span>Họ tên khách hàng <em>*</em></span>
+            <input id="vName" type="text" placeholder="VD: Nguyễn Thị Mai" autocomplete="name"></label>
+          <label class="field"><span>Số điện thoại <em>*</em></span>
+            <input id="vPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="tel"></label>
+        </div>
+        <div class="field"><span>Dịch vụ quan tâm</span>
+          <div class="input-btn">
+            <input id="vInterest" type="text" placeholder="VD: Tẩy trắng răng, Implant..." autocomplete="off">
+            <button type="button" class="btn-outline" id="vPickSvc"><i data-lucide="list-checks"></i> Chọn từ Bảng giá</button>
+          </div>
+        </div>
+        <label class="field"><span>Tên đối tác giới thiệu</span>
+          <input id="vPartner" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off"></label>
+        <div class="field-row">
+          <label class="field"><span>Ngày hẹn <em>*</em></span><input id="vDate" type="date"></label>
+          <label class="field"><span>Giờ hẹn <em>*</em></span><input id="vTime" type="time" step="900" value="09:00"></label>
+        </div>
+        <div class="vip-actions">
+          <button id="vSubmit" class="btn-primary btn-xl"><i data-lucide="calendar-check"></i> Đặt lịch hẹn</button>
+          <button id="vToPrices" class="btn-ghost btn-lg btn-block">Xem bảng giá <i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div id="vipPrices" class="hidden">
+        <div class="search-wrap">
+          <span class="ico"><i data-lucide="search"></i></span>
+          <input id="vSearch" type="search" placeholder="Tìm dịch vụ: tẩy trắng, implant, bọc sứ..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button id="vClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm"><i data-lucide="x"></i></button>
+        </div>
+        <div id="vipGroupHead"></div>
+        <div id="vipGrid" class="group-grid"></div>
+      </div>
     </section>
 
     <!-- ========== TAB: TƯ VẤN & BÁO GIÁ ========== -->
@@ -797,15 +932,24 @@ const LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGWCAY
 
 /** Vai trò, mã PIN và các tab được phép xem */
 const ROLES = {
-  doctor:    { label: "Bác sĩ",  icon: "stethoscope", pin: "1111", tabs: ["customers", "consult"] },
-  reception: { label: "Lễ tân",  icon: "concierge-bell", pin: "2222", tabs: ["customers", "history", "report"] },
-  manager:   { label: "Quản lý", icon: "crown", pin: "9999", tabs: ["customers", "consult", "history", "report"] }
+  doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pin: "1111", tabs: ["customers", "consult"] },
+  reception: { label: "Lễ tân",         icon: "concierge-bell", pin: "9999", tabs: ["customers", "consult", "history", "report"] },
+  vip:       { label: "Khách hàng VIP", icon: "gem",            pin: "0000", tabs: ["vip"] }
+};
+
+/** Liên hệ nhanh hiển thị cho Khách hàng VIP – điền SĐT / link thật (để nguyên "DAN_..." thì nút sẽ ẩn) */
+const CONTACT = {
+  phone: "DAN_SO_DIEN_THOAI",          // VD: "0901 234 567"
+  zalo: "DAN_LINK_ZALO",               // VD: "https://zalo.me/0901234567"
+  facebook: "DAN_LINK_FACEBOOK",       // VD: "https://www.facebook.com/nhakhoalovely"
+  tiktok: "DAN_LINK_TIKTOK"            // VD: "https://www.tiktok.com/@nhakhoalovely"
 };
 const TAB_META = {
   customers: { label: "Danh sách khách hàng", short: "Khách hàng", icon: "users" },
   consult:   { label: "Tư vấn & Báo giá",     short: "Tư vấn",     icon: "stethoscope" },
   history:   { label: "Lịch sử Bill",         short: "Lịch sử",    icon: "receipt" },
-  report:    { label: "Báo cáo doanh thu",    short: "Báo cáo",    icon: "bar-chart-3" }
+  report:    { label: "Báo cáo doanh thu",    short: "Báo cáo",    icon: "bar-chart-3" },
+  vip:       { label: "Bảng giá & Đặt lịch",  short: "VIP",        icon: "gem" }
 };
 
 const SESSION_DAYS = 30;
@@ -819,6 +963,8 @@ const PAYMENT_METHODS = [
 ];
 const CUSTOMER_TYPES = ["Khách mới", "Khách cũ"];
 const STATUS = {
+  BOOKING: "Chờ duyệt lịch",
+  SCHEDULED: "Đã xếp lịch",
   WAITING: "Đang chờ",
   CONSULTING: "Đang khám",
   PENDING: "Chờ thanh toán",
@@ -835,7 +981,8 @@ const LS = {
   doctor: "lovely_last_doctor",
   docFilter: "lovely_doc_filter",
   sound: "lovely_sound",
-  cashier: "lovely_last_cashier"
+  cashier: "lovely_last_cashier",
+  vipContact: "lovely_vip_contact"
 };
 
 /* =====================================================================
@@ -926,6 +1073,12 @@ const state = {
   activeTab: "customers",
   view: "list",
   svcGroup: null,
+  custDate: todayVN(),       // ngày đang xem ở tab Danh sách khách hàng
+  custPicking: false,
+  upcoming: [],              // lịch hẹn & khách đang xử lý từ hôm nay trở đi (cho chuông báo)
+  knownUp: null,
+  bookDraft: {},             // Lễ tân đang chọn Bác sĩ / giờ cho lịch hẹn (giữ khi tự làm mới)
+  vip: { view: "form", group: null, service: null },
   selected: { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null },
   filter: { preset: "today", start: todayVN(), end: todayVN() },
   docFilter: lsGet(LS.docFilter, "all"),
@@ -1048,15 +1201,20 @@ function skeletonCards(n, kind = "card") {
   return `<div class="sk-grid">${Array(n).fill(card).join("")}</div>`;
 }
 
-/** Lời chào ở header theo vai trò */
 function renderGreeting() {
   const r = role();
   if (!r) return;
+  const day = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
+  const dayText = day.charAt(0).toUpperCase() + day.slice(1);
+  if (isVipRole()) {
+    $("#greetTitle").textContent = "Chào mừng Quý khách VIP";
+    $("#greetSub").textContent = `Nha khoa Lovely · Bảng giá & đặt lịch hẹn`;
+    return;
+  }
   const hour = Number(vnParts().hour);
   const part = hour < 11 ? "Chào buổi sáng" : hour < 14 ? "Chào buổi trưa" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
   $("#greetTitle").textContent = `${part}, ${r.label}`;
-  const day = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
-  $("#greetSub").textContent = `Nha khoa Lovely · ${day.charAt(0).toUpperCase() + day.slice(1)}`;
+  $("#greetSub").textContent = `Nha khoa Lovely · ${dayText}`;
 }
 
 /** iPad ngang / máy tính: tab Tư vấn chia 2 cột, có phiếu tạm tính bên phải */
@@ -1095,6 +1253,347 @@ function renderSideCart() {
         </div>
       </div>`;
   }).join("");
+}
+
+/** 1 tiếng "bíp" xác nhận thao tác của chính máy này */
+function playSingleBeep() {
+  if (!soundOn()) return;
+  try {
+    unlockAudio();
+    const ctx = state.audioCtx;
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.02;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 1046.5;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.7, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.36);
+  } catch (e) { /* bỏ qua nếu không phát được */ }
+}
+
+/** Chuông báo TO (2 hồi chuông) khi có việc mới từ máy khác */
+function playBillBell() { playAlert("bill"); }
+
+/** Thẻ lịch hẹn chờ duyệt (Lễ tân chọn Bác sĩ, ngày, giờ rồi Xếp lịch) */
+function bookingCardHTML(r) {
+  const d = state.bookDraft[r.id] || {};
+  const doctor = d.doctor ?? "";
+  const date = d.date ?? r.date;
+  const time = d.time ?? (r.apptTime || "");
+  const docOpts = state.config.doctors.map(x => `<option value="${esc(x)}" ${x === doctor ? "selected" : ""}>${esc(x)}</option>`).join("");
+  return `
+    <article class="cust booking-card ${state.newIds.has(r.id) ? "is-new" : ""}" style="--dc:#DB2777" data-bk-id="${esc(r.id)}">
+      <div class="cust-head">
+        <div>
+          <div class="cust-name">${esc(r.name)}</div>
+          <div class="cust-meta">📅 Khách hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""} · ${esc(r.id)}</div>
+        </div>
+        <span class="chip booking">Chờ duyệt lịch</span>
+      </div>
+      <div class="cust-tags">
+        <span class="tag src">${ic("gem")} Khách VIP</span>
+        ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
+      </div>
+      ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
+      ${r.phone ? `<div class="cust-line">📞 ${esc(r.phone)}</div>` : ""}
+      <div class="book-ctl">
+        <label><span>Bác sĩ</span><select data-bk="doctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
+        <label><span>Ngày</span><input type="date" data-bk="date" value="${esc(date)}"></label>
+        <label><span>Giờ hẹn</span><input type="time" data-bk="time" value="${esc(time)}"></label>
+      </div>
+      <div class="card-actions"><button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">✓ Xếp lịch</button></div>
+    </article>`;
+}
+
+/** Lễ tân xếp lịch: đẩy khách từ "Chờ duyệt lịch" xuống Timeline */
+async function scheduleBooking(id, btn) {
+  const card = btn.closest("[data-bk-id]");
+  const doctor = card.querySelector('[data-bk="doctor"]').value;
+  const date = card.querySelector('[data-bk="date"]').value;
+  const time = card.querySelector('[data-bk="time"]').value;
+  if (!doctor) { toast("Vui lòng chọn Bác sĩ", "error"); card.querySelector('[data-bk="doctor"]').focus(); return; }
+  if (!date) { toast("Vui lòng chọn ngày hẹn", "error"); return; }
+  if (!/^\d{2}:\d{2}$/.test(time)) { toast("Vui lòng nhập giờ hẹn", "error"); card.querySelector('[data-bk="time"]').focus(); return; }
+  btn.disabled = true;
+  btn.textContent = "⏳ Đang xếp lịch...";
+  const payload = { action: "confirm_schedule", id, doctor, date, time };
+  state.myActs[id] = Date.now();
+  const r = await submitAction(payload);
+  if (!r.ok) {
+    toast(r.message, "error", 4500);
+    btn.disabled = false;
+    btn.textContent = "✓ Xếp lịch";
+    return;
+  }
+  playSingleBeep();
+  applyLocal(payload, r.queued);
+  delete state.bookDraft[id];
+  const rec = (state.upcoming || []).find(x => x.id === id);
+  toast(r.queued ? "📴 Mất mạng – đã lưu xếp lịch vào hàng đợi" : `✅ Đã xếp lịch ${rec ? rec.name : ""} · ${doctor} · ${fmtShortDate(date)} ${time}`, r.queued ? "warn" : "success", 4000);
+  renderCustomers();
+  renderTabBadges();
+  if (!r.queued) loadToday(true);
+}
+
+function custDayLabel() {
+  const d = state.custDate;
+  if (d === todayVN()) return `Hôm nay ${fmtDate(d)}`;
+  if (d === addDays(todayVN(), 1)) return `Ngày mai ${fmtDate(d)}`;
+  return fmtDate(d);
+}
+
+function setCustDayButtons() {
+  const t = todayVN();
+  const preset = state.custDate === t ? "today" : state.custDate === addDays(t, 1) ? "tomorrow" : "custom";
+  $$("#custDayBtns button").forEach(b => b.classList.toggle("active", b.dataset.day === preset));
+  const inp = $("#custDayInput");
+  if (inp) { inp.classList.toggle("hidden", preset !== "custom" && !state.custPicking); inp.value = state.custDate; }
+}
+
+/** Bộ lọc ngày của tab Danh sách khách hàng: Hôm nay | Ngày mai | Tùy chỉnh */
+function setCustDay(preset, value) {
+  const t = todayVN();
+  if (preset === "custom" && !value) {
+    state.custPicking = true;
+    setCustDayButtons();
+    $("#custDayBtns [data-day='custom']").classList.add("active");
+    $("#custDayInput").classList.remove("hidden");
+    try { $("#custDayInput").showPicker(); } catch (e) { $("#custDayInput").focus(); }
+    return;
+  }
+  state.custPicking = false;
+  const date = preset === "today" ? t : preset === "tomorrow" ? addDays(t, 1) : value;
+  if (!date || date === state.custDate) { setCustDayButtons(); return; }
+  state.custDate = date;
+  state.today = [];
+  renderCustomers();
+  loadToday(false);
+}
+
+function isVipRole() { return !!state.session && state.session.roleKey === "vip"; }
+
+/* =====================================================================
+   CỔNG KHÁCH HÀNG VIP: PHIẾU ĐẶT LỊCH HẸN + XEM BẢNG GIÁ (không tính tiền)
+   ===================================================================== */
+function renderVip() {
+  if (!state.session || !isVipRole()) return;
+  renderVipContacts();
+  const v = state.vip;
+  $("#vipForm").classList.toggle("hidden", v.view !== "form");
+  $("#vipPrices").classList.toggle("hidden", v.view === "form");
+  $("#vDate").min = todayVN();
+  if (v.view === "form") return;
+
+  const grid = $("#vipGrid");
+  const head = $("#vipGroupHead");
+  const raw = $("#vSearch").value;
+  $("#vClear").classList.toggle("hidden", !raw);
+  if (!state.services.length) {
+    head.innerHTML = "";
+    grid.className = "svc-grid";
+    grid.innerHTML = skeletonCards(6, "svc");
+    return;
+  }
+  // Chi tiết 1 dịch vụ: các gói + giá niêm yết + nút đặt lịch
+  if (v.view === "detail") {
+    const s = state.services.find(x => x.name === v.service);
+    if (!s) { v.view = "prices"; return renderVip(); }
+    head.innerHTML = "";
+    grid.className = "";
+    grid.innerHTML = vipDetailHTML(s);
+    return;
+  }
+  const q = norm(raw);
+  if (q) {
+    let results = state.services.map((s, i) => ({ s, i, score: searchScore(s, q, raw) }))
+      .filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
+    if (results.length && results[0].score >= 20) results = results.filter(x => x.score >= 20);
+    head.innerHTML = `<div class="svc-result-info">🔍 ${results.length} dịch vụ khớp với “${esc(raw)}”</div>`;
+    grid.className = "svc-grid";
+    grid.innerHTML = results.length ? results.map(x => vipServiceCardHTML(x.s, true)).join("")
+      : `<div class="empty" style="grid-column:1/-1">Không tìm thấy dịch vụ. Thử gõ ngắn hơn, VD: “implant”, “su”, “tay trang”.</div>`;
+    return;
+  }
+  const groups = groupedServices();
+  if (v.group && !groups.some(([g]) => g === v.group)) v.group = null;
+  if (!v.group) {
+    head.innerHTML = "";
+    grid.className = "group-grid";
+    grid.innerHTML = groups.map(([g, list]) => groupCardHTML(g, list).replace('data-group=', 'data-vgroup=')).join("");
+    return;
+  }
+  const st = groupStyle(v.group);
+  const list = groups.find(([g]) => g === v.group)[1];
+  head.innerHTML = `
+    <div class="group-head" style="--gc:${st.color}">
+      <button class="btn-back" data-vact="groups">← Tất cả nhóm</button>
+      <h2>${ic(st.icon)} ${esc(v.group)}</h2>
+      <span class="muted">${list.length} dịch vụ</span>
+    </div>`;
+  grid.className = "svc-grid";
+  grid.innerHTML = list.map(x => vipServiceCardHTML(x.s, false)).join("");
+}
+
+function vipServiceCardHTML(s, showGroup) {
+  const g = groupOf(s);
+  const st = groupStyle(g);
+  const levels = Array.isArray(s.levels) ? s.levels : [];
+  const range = priceRangeOf(s);
+  return `
+    <button class="svc-card" data-vsvc="${esc(s.name)}" style="--gc:${st.color}">
+      <div class="svc-top">
+        <span class="svc-icon">${ic(st.icon)}</span>
+        ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .1)}">${esc(g)}</span>` : ""}
+      </div>
+      <div class="svc-name">${esc(s.name)}</div>
+      <div class="svc-sub">${range ? "Giá theo tình trạng" : levels.length + " gói dịch vụ"}</div>
+      ${priceSpan(levels) ? `<div class="svc-price">${priceSpan(levels)}${s.unit ? `<span class="unit">/ ${esc(s.unit.toLowerCase())}</span>` : ""}</div>` : ""}
+    </button>`;
+}
+
+function vipDetailHTML(s) {
+  const st = groupStyle(groupOf(s));
+  const range = priceRangeOf(s);
+  const unit = s.unit ? `<span class="unit">/ ${esc(s.unit.toLowerCase())}</span>` : "";
+  const levels = Array.isArray(s.levels) ? s.levels : [];
+  const cards = range
+    ? `<div class="vip-level">
+         <div><div class="vl-name">Giá niêm yết</div><small class="muted">Giá cụ thể theo tình trạng răng – Bác sĩ tư vấn khi thăm khám</small></div>
+         <div class="vl-price"><b class="price">${money(range.min)} – ${money(range.max)}</b>${unit}</div>
+         <button class="btn-outline" data-vbook="${esc(s.name)}">📅 Đặt lịch hẹn dịch vụ này</button>
+       </div>`
+    : levels.map(l => `
+       <div class="vip-level">
+         <div class="vl-name">${esc(l.level && l.level !== "Tiêu chuẩn" ? l.level : s.name)}</div>
+         <div class="vl-price"><b class="price">${money(l.price)}</b>${unit}</div>
+         <button class="btn-outline" data-vbook="${esc(s.name + (l.level && l.level !== "Tiêu chuẩn" ? " – " + l.level : ""))}">📅 Đặt lịch hẹn gói này</button>
+       </div>`).join("");
+  return `
+    <div class="view-head">
+      <button class="btn-back" data-vact="back">← Bảng giá</button>
+      <h2>${esc(s.name)}</h2>
+      <span class="unit-tag" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${ic(st.icon)} ${esc(groupOf(s))}</span>
+    </div>
+    <div class="vip-levels">${cards}</div>
+    <button class="btn-primary btn-lg btn-block vip-pulse vip-detail-cta" data-vbook="${esc(s.name)}">📅 Đặt lịch hẹn dịch vụ này</button>`;
+}
+
+function renderVipContacts() {
+  const box = $("#vipContacts");
+  if (!box || box.dataset.done) return;
+  const ok = v => v && !String(v).includes("DAN_");
+  const items = [
+    ok(CONTACT.phone) && `<a class="vip-contact" href="tel:${esc(CONTACT.phone.replace(/\s/g, ""))}">${ic("phone")} Gọi ${esc(CONTACT.phone)}</a>`,
+    ok(CONTACT.zalo) && `<a class="vip-contact" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")} Zalo</a>`,
+    ok(CONTACT.facebook) && `<a class="vip-contact" href="${esc(CONTACT.facebook)}" target="_blank" rel="noopener">${ic("facebook")} Facebook</a>`,
+    ok(CONTACT.tiktok) && `<a class="vip-contact" href="${esc(CONTACT.tiktok)}" target="_blank" rel="noopener">${ic("music-2")} TikTok</a>`
+  ].filter(Boolean);
+  box.innerHTML = items.join("");
+  box.classList.toggle("hidden", !items.length);
+  box.dataset.done = "1";
+}
+
+/** Mở Phiếu đặt lịch, tự điền dịch vụ khách vừa xem */
+function openVipBooking(interest) {
+  state.vip.view = "form";
+  if (interest) $("#vInterest").value = interest;
+  renderVip();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!$("#vName").value) setTimeout(() => $("#vName").focus(), 300);
+}
+
+function openVipPrices() {
+  state.vip.view = "prices";
+  state.vip.service = null;
+  renderVip();
+  window.scrollTo({ top: 0 });
+}
+
+function restoreVipContact() {
+  const c = lsGet(LS.vipContact, {});
+  if (c.name) $("#vName").value = c.name;
+  if (c.phone) $("#vPhone").value = c.phone;
+}
+
+/** Menu chọn nhanh dịch vụ từ bảng giá (bottom sheet) */
+function openVipPicker() {
+  openModal(`
+    <h3>🦷 Chọn dịch vụ quan tâm</h3>
+    <div class="search-wrap"><span class="ico">🔍</span>
+      <input id="vpSearch" type="search" placeholder="Gõ vài chữ để tìm..." autocomplete="off"></div>
+    <div id="vpList" class="vp-list"></div>`);
+  renderVipPicker();
+}
+
+function renderVipPicker() {
+  const box = $("#vpList");
+  if (!box) return;
+  const raw = $("#vpSearch") ? $("#vpSearch").value : "";
+  const q = norm(raw);
+  const groups = groupedServices();
+  box.innerHTML = groups.map(([g, list]) => {
+    const items = q ? list.filter(x => searchScore(x.s, q, raw) >= 20 || norm(g).includes(q)) : list;
+    if (!items.length) return "";
+    const st = groupStyle(g);
+    return `
+      <div class="vp-group">
+        <button class="vp-head" data-vpick="${esc(g)}" style="--gc:${st.color}">${ic(st.icon)} ${esc(g)} <small>chọn cả nhóm</small></button>
+        <div class="vp-items">${items.map(x => `<button class="vp-item" data-vpick="${esc(x.s.name)}">${esc(x.s.name)}</button>`).join("")}</div>
+      </div>`;
+  }).join("") || `<div class="sec-empty">Không tìm thấy dịch vụ phù hợp.</div>`;
+}
+
+async function submitVipBooking() {
+  if (state.sending) return;
+  const name = $("#vName").value.trim();
+  const phone = $("#vPhone").value.trim();
+  const date = $("#vDate").value;
+  const time = $("#vTime").value;
+  const bad = (id, msg) => { $(id).closest(".field").classList.add("invalid"); $(id).focus(); toast(msg, "error"); };
+  if (!name) return bad("#vName", "Vui lòng nhập họ tên");
+  if (phone.replace(/\D/g, "").length < 9) return bad("#vPhone", "Vui lòng nhập số điện thoại hợp lệ");
+  if (!date) return bad("#vDate", "Vui lòng chọn ngày hẹn");
+  if (date < todayVN()) return bad("#vDate", "Ngày hẹn không được ở quá khứ");
+  if (!time) return bad("#vTime", "Vui lòng chọn giờ hẹn");
+  const p = vnParts();
+  const payload = {
+    action: "vip_booking",
+    id: `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}`,
+    name, phone,
+    interest: $("#vInterest").value.trim(),
+    partner: $("#vPartner").value.trim(),
+    date, time
+  };
+  lsSet(LS.vipContact, { name, phone });
+  const btn = $("#vSubmit");
+  state.sending = true;
+  btn.disabled = true;
+  btn.textContent = "⏳ Đang gửi lịch hẹn...";
+  try {
+    const r = await submitAction(payload);
+    if (!r.ok) { toast(r.message, "error", 4500); return; }
+    playSingleBeep();
+    $("#vInterest").value = "";
+    $("#vPartner").value = "";
+    $("#vDate").value = "";
+    openModal(`
+      <div class="vip-success">
+        <div class="vs-icon">✅</div>
+        <h3>Đặt lịch hẹn thành công!</h3>
+        <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b> vào <b>${esc(time)} ngày ${esc(fmtDate(date))}</b>${payload.interest ? ` cho dịch vụ <b>${esc(payload.interest)}</b>` : ""}.</p>
+        <p class="muted">Lễ tân sẽ liên hệ số <b>${esc(phone)}</b> để xác nhận lịch với Bác sĩ.${r.queued ? " (Đang mất mạng – lịch sẽ tự gửi khi có mạng.)" : ""}</p>
+        <button class="btn-primary btn-lg btn-block" data-act="close-modal">Hoàn tất</button>
+      </div>`);
+  } finally {
+    state.sending = false;
+    btn.disabled = false;
+    btn.innerHTML = `${ic("calendar-check")} Đặt lịch hẹn`;
+  }
 }
 
 /* =====================================================================
@@ -1183,6 +1682,7 @@ function startApp(session) {
   const r = role();
   $("#loginScreen").classList.add("hidden");
   $("#app").classList.remove("hidden");
+  document.body.classList.toggle("role-vip", isVipRole());
   $("#roleLabel").innerHTML = `${ic(r.icon)} ${r.label}`;
   renderGreeting();
   $("#configWarn").classList.toggle("hidden", isConfigured());
@@ -1190,7 +1690,7 @@ function startApp(session) {
 
   renderTabs();
   renderSoundBtn();
-  if (soundOn() && !audioReady()) setTimeout(() => {
+  if (!isVipRole() && soundOn() && !audioReady()) setTimeout(() => {
     if (!audioReady()) toast("🔔 Chạm vào màn hình 1 lần để bật chuông báo khách mới / bill mới", "warn", 6000);
   }, 1500);
   loadCache();
@@ -1200,9 +1700,11 @@ function startApp(session) {
   renderQueueBadge();
   setPresetButtons();
   renderRangeLabel();
+  setCustDayButtons();
   switchTab(r.tabs[0]);
   showView(canConsult() && state.cart.length && state.activeRecordId ? "checkout" : "list");
   renderAll();
+  if (isVipRole()) { restoreVipContact(); renderVip(); }
 
   flushQueue().finally(() => loadToday(false));
   startAutoRefresh();
@@ -1213,17 +1715,20 @@ function renderTabs() {
   $("#tabsNav").innerHTML = r.tabs.map((t, i) =>
     `<button data-tab="${t}" title="${i + 1}. ${TAB_META[t].label}">${ic(TAB_META[t].icon)}<span class="nav-full">${TAB_META[t].label}</span><span class="nav-short">${TAB_META[t].short}</span><span class="tab-badge hidden" data-badge="${t}"></span></button>`
   ).join("");
+  // Khách VIP chỉ có 1 trang -> ẩn thanh điều hướng
+  $("#tabsNav").classList.toggle("hidden", r.tabs.length < 2);
 }
 
 function switchTab(tab) {
   if (!canTab(tab)) tab = role().tabs[0];
   state.activeTab = tab;
   $$("#tabsNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["customers", "consult", "history", "report"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
+  ["customers", "consult", "history", "report", "vip"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
   $("#rangeBar").classList.toggle("hidden", tab !== "history" && tab !== "report");
   if (tab === "customers") { renderCustomers(); }
   if (tab === "history" || tab === "report") ensureRangeLoaded();
   if (tab === "consult") { renderConsultBanner(); renderServices(); }
+  if (tab === "vip") renderVip();
   renderCartBar();
   window.scrollTo({ top: 0 });
 }
@@ -1271,7 +1776,8 @@ function saveCache() {
   lsSet(LS.cache, {
     services: state.services,
     config: state.config,
-    today: { date: todayVN(), records: state.today.filter(r => !r._pending) },
+    // Chỉ lưu offline danh sách của HÔM NAY
+    today: state.custDate === todayVN() ? { date: todayVN(), records: state.today.filter(r => !r._pending) } : (lsGet(LS.cache, {}).today || null),
     savedAt: Date.now()
   });
 }
@@ -1281,7 +1787,7 @@ function loadCache() {
   if (!c) return;
   state.services = Array.isArray(c.services) ? c.services : [];
   state.config = normalizeConfig(c.config);
-  if (c.today && c.today.date === todayVN() && Array.isArray(c.today.records)) state.today = c.today.records;
+  if (!isVipRole() && c.today && c.today.date === state.custDate && Array.isArray(c.today.records)) state.today = c.today.records;
   state.lastSync = c.savedAt ? new Date(c.savedAt) : null;
   mergeLocalPending();
 }
@@ -1357,7 +1863,9 @@ function normRecord(r) {
     totalPaid: Number(r.totalPaid) || 0,
     status: String(r.status || ""),
     paymentMethod: String(r.paymentMethod || ""),
-    cashier: String(r.cashier || "")
+    cashier: String(r.cashier || ""),
+    partner: String(r.partner || ""),
+    apptTime: String(r.apptTime || "")
   };
 }
 
@@ -1370,20 +1878,34 @@ function setRefreshing() {
   $("#btnRefresh").classList.toggle("loading", state.loadingToday || state.loadingRange);
 }
 
-/** Tải bảng giá + cấu hình + khách hàng HÔM NAY */
+/** Tải bảng giá + cấu hình + khách hàng của NGÀY đang xem ở tab Danh sách khách hàng (mặc định hôm nay).
+ *  Khách VIP: chỉ tải bảng giá. */
 async function loadToday(silent = false) {
   if (!isConfigured()) { if (!silent) toast("Chưa cấu hình API_URL", "error"); return; }
   const mySeq = ++state.seqToday;
-  const day = todayVN();
+  const day = state.custDate;
   state.loadingToday = true;
   setRefreshing();
   try {
+    if (isVipRole()) {
+      const url = `${API_URL}?mode=prices&key=${encodeURIComponent(API_KEY)}&_=${Date.now()}`;
+      const data = await parseJsonResponse(await fetchWithTimeout(url));
+      if (mySeq !== state.seqToday) return;
+      if (data.status !== "success") throw serverError(data.message || "Lỗi tải bảng giá");
+      state.services = Array.isArray(data.services) ? data.services : [];
+      state.lastSync = new Date();
+      saveCache();
+      renderVip();
+      return;
+    }
     const data = await apiGet(day, day);
     if (mySeq !== state.seqToday) return;
     applyBase(data);
     const recs = (Array.isArray(data.records) ? data.records : []).map(normRecord);
-    detectChanges(recs, day);
+    const upcoming = (Array.isArray(data.upcoming) ? data.upcoming : []).map(normRecord);
+    detectChanges(upcoming);
     state.today = recs;
+    state.upcoming = upcoming;
     mergeLocalPending();
     state.lastSync = new Date();
     saveCache();
@@ -1467,34 +1989,54 @@ async function refreshNow(silent = false) {
   else await loadToday(silent);
 }
 
-/** So với lần tải trước: có khách mới hoặc bill mới / bill vừa sửa -> chuông to + thông báo (mọi vai trò) */
-function detectChanges(recs, day) {
+/** Ma trận âm thanh (so với lần tải trước, dựa trên danh sách lịch hẹn & khách đang xử lý từ hôm nay trở đi):
+ *  - Lễ tân tiếp nhận / xếp lịch  -> máy Bác sĩ kêu chuông (máy Lễ tân tự kêu 1 tiếng lúc bấm)
+ *  - Bác sĩ gửi / sửa bill          -> máy Lễ tân kêu chuông (máy Bác sĩ tự kêu 1 tiếng lúc bấm)
+ *  - Khách VIP đặt lịch hẹn         -> máy Lễ tân kêu chuông, máy Bác sĩ im lặng (máy VIP tự kêu 1 tiếng)
+ *  - Máy Khách VIP không bao giờ kêu chuông báo. */
+function detectChanges(upcoming) {
+  if (isVipRole()) return;
   const mine = id => state.myCheckins.has(id) || (state.myActs[id] && Date.now() - state.myActs[id] < 60000);
   const billSig = r => `${r.status}|${r.totalPaid}`;
-  if (state.knownDate === day && state.knownIds) {
-    const newCustomers = recs.filter(r => !state.knownIds.has(r.id) && !hasBill(r) && !mine(r.id));
-    const newBills = recs.filter(r => isUnpaidBill(r) && state.knownBills.get(r.id) !== billSig(r) && !mine(r.id));
-    if (newCustomers.length) {
-      newCustomers.forEach(r => state.newIds.add(r.id));
-      notifyChange("customer", `🔔 Khách mới: ${newCustomers.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ")}`, newCustomers.length);
-    }
-    if (newBills.length && canCashier()) {
-      newBills.forEach(r => state.newIds.add(r.id));
-      const edited = newBills.every(r => state.knownIds.has(r.id) && r.status === STATUS.EDITED);
-      notifyChange("bill", `🧾 ${edited ? "Bill vừa chỉnh sửa" : "Bill mới cần thanh toán"}: ${newBills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, newBills.length);
+  const prev = state.knownUp;
+  if (prev) {
+    const bookings = [], customers = [], bills = [];
+    upcoming.forEach(r => {
+      if (mine(r.id)) return;
+      const before = prev.get(r.id);
+      if (r.status === STATUS.BOOKING && before === undefined) bookings.push(r);
+      else if ((r.status === STATUS.WAITING || r.status === STATUS.SCHEDULED) && (before === undefined || before === STATUS.BOOKING)) customers.push(r);
+      else if (isUnpaidBill(r) && state.knownBills.get(r.id) !== billSig(r)) bills.push(r);
+    });
+    const names = list => list.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ");
+    if (isDoctorRole()) {
+      if (customers.length) {
+        customers.forEach(r => state.newIds.add(r.id));
+        notifyChange("customer", `🔔 Khách mới / lịch khám mới: ${names(customers)}`, customers.length);
+      }
+    } else if (canCashier()) {
+      if (bookings.length) notifyChange("booking", `📅 Khách VIP đặt lịch hẹn: ${bookings.map(r => `${r.name} (${fmtShortDate(r.date)}${r.apptTime ? " " + r.apptTime : ""})`).join(", ")}`, bookings.length);
+      if (customers.length) {
+        customers.forEach(r => state.newIds.add(r.id));
+        notifyChange("customer", `🔔 Khách mới: ${names(customers)}`, customers.length);
+      }
+      if (bills.length) {
+        bills.forEach(r => state.newIds.add(r.id));
+        notifyChange("bill", `🧾 Bill cần thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length);
+      }
     }
   }
-  state.knownIds = new Set(recs.map(r => r.id));
-  state.knownBills = new Map(recs.filter(isUnpaidBill).map(r => [r.id, billSig(r)]));
-  state.knownDate = day;
+  state.knownUp = new Map(upcoming.map(r => [r.id, r.status]));
+  state.knownBills = new Map(upcoming.filter(isUnpaidBill).map(r => [r.id, billSig(r)]));
 }
 
-/** Chuông + thông báo + số đếm trên tiêu đề tab trình duyệt */
+/** Chuông to + thông báo + số đếm trên tiêu đề tab trình duyệt */
 function notifyChange(kind, message, count) {
-  playAlert(kind);
+  playBillBell();
   toast(message, "success", 7000);
   state.unseen += count;
-  document.title = `(${state.unseen}) ${kind === "bill" ? "Bill mới" : "Khách mới"} · Nha khoa Lovely`;
+  const label = kind === "bill" ? "Bill mới" : kind === "booking" ? "Lịch hẹn mới" : "Khách mới";
+  document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 
@@ -1585,20 +2127,33 @@ async function flushQueue() {
 
 /** Cập nhật ngay trên màn hình (cả khi đang chờ đồng bộ) */
 function applyLocal(p, pending) {
-  applyLocalTo(state.today, p, pending, true);
+  applyLocalTo(state.today, p, pending, state.custDate === todayVN());
   if (state.rangeKey) applyLocalTo(state.range, p, pending, state.filter.start <= todayVN() && state.filter.end >= todayVN());
+  if (state.upcoming) applyLocalTo(state.upcoming, p, pending, true);
 }
 
 function applyLocalTo(list, p, pending, includesToday) {
   let r = list.find(x => x.id === p.id);
+  if (p.action === "vip_booking") return;                 // máy Khách VIP không giữ danh sách bệnh nhân
   if (p.action === "checkin") {
     if (r || !includesToday) return;
     list.unshift({
       id: p.id, date: todayVN(), time: nowHM(), name: p.name, phone: p.phone, source: p.source,
       customerType: p.customerType, interest: p.interest, doctor: p.doctor, details: [],
       totalOriginal: 0, discount: "", gift: "", totalPaid: 0, status: STATUS.WAITING, paymentMethod: "",
-      _pending: !!pending
+      cashier: "", partner: "", apptTime: "", _pending: !!pending
     });
+    return;
+  }
+  if (p.action === "confirm_schedule") {
+    if (!r && list === state.today && p.date === state.custDate) {
+      const src = (state.upcoming || []).find(x => x.id === p.id);
+      if (src) { r = { ...src }; list.push(r); }
+    }
+    if (!r) return;
+    Object.assign(r, { status: STATUS.SCHEDULED, doctor: p.doctor, apptTime: p.time, date: p.date || r.date });
+    if (list === state.today && r.date !== state.custDate) list.splice(list.indexOf(r), 1);
+    if (pending) r._pending = true;
     return;
   }
   if (p.action === "save_bill" && !r) {
@@ -1608,7 +2163,7 @@ function applyLocalTo(list, p, pending, includesToday) {
   }
   if (!r) return;
   if (p.action === "start_consult") {
-    if (!r.status || r.status === STATUS.WAITING) r.status = STATUS.CONSULTING;
+    if (!r.status || r.status === STATUS.WAITING || r.status === STATUS.SCHEDULED) r.status = STATUS.CONSULTING;
     if (p.doctor && !r.doctor) r.doctor = p.doctor;
   } else if (p.action === "save_bill") {
     const next = (r.status === STATUS.PENDING || r.status === STATUS.EDITED) ? STATUS.EDITED : STATUS.PENDING;
@@ -1651,7 +2206,7 @@ function makeTicker(ms, onTick) {
 
 function startAutoRefresh() {
   stopAutoRefresh();
-  state.timer = makeTicker(AUTO_REFRESH_MS, async () => {
+  state.timer = makeTicker(isVipRole() ? 300000 : AUTO_REFRESH_MS, async () => {
     if (!state.session || !navigator.onLine) return;
     if (getQueue().length) await flushQueue();
     if (state.activeTab === "history" || state.activeTab === "report") {
@@ -1718,7 +2273,7 @@ function playAlert(kind = "customer") {
 }
 
 /** Giữ tên cũ để không vỡ chỗ gọi cũ */
-function playTing() { playAlert("customer"); }
+function playTing() { playBillBell(); }
 
 function renderSoundBtn() {
   const on = soundOn();
@@ -1736,7 +2291,7 @@ function toggleSound() {
   const on = !soundOn();
   lsSet(LS.sound, on ? "on" : "off");
   renderSoundBtn();
-  if (on) { unlockAudio(); playAlert("customer"); toast("Đã bật chuông báo – đây là tiếng chuông khi có khách mới", "success"); }
+  if (on) { unlockAudio(); playBillBell(); toast("Đã bật chuông báo – đây là tiếng chuông khi có việc mới", "success"); }
   else toast("Đã tắt chuông báo", "warn");
 }
 
@@ -1764,6 +2319,8 @@ function typeTag(r) {
 }
 
 function statusClass(s) {
+  if (s === STATUS.BOOKING) return "booking";
+  if (s === STATUS.SCHEDULED) return "scheduled";
   if (s === STATUS.WAITING) return "waiting";
   if (s === STATUS.CONSULTING) return "consulting";
   if (s === STATUS.EDITED) return "edited";
@@ -1775,15 +2332,16 @@ function hasBill(r) { return [STATUS.PENDING, STATUS.EDITED, STATUS.PAID].includ
 function isUnpaidBill(r) { return r.status === STATUS.PENDING || r.status === STATUS.EDITED; }
 
 function findRecord(id) {
-  return state.today.find(r => r.id === id) || state.range.find(r => r.id === id) || null;
+  return state.today.find(r => r.id === id) || state.range.find(r => r.id === id) ||
+    (state.upcoming || []).find(r => r.id === id) || null;
 }
 
 /* =====================================================================
    TAB – DANH SÁCH KHÁCH HÀNG
    ===================================================================== */
-/** Bác sĩ chỉ thấy khách chưa thanh toán; Lễ tân & Quản lý thấy tất cả trong ngày */
+/** Hồ sơ của ngày đang xem. Bác sĩ: ẩn "Chờ duyệt lịch" và khách "Đã thanh toán". */
 function visibleCustomerRecords() {
-  return state.today.filter(r => !isDoctorRole() || r.status !== STATUS.PAID);
+  return state.today.filter(r => r.status !== STATUS.BOOKING && (!isDoctorRole() || r.status !== STATUS.PAID));
 }
 
 function matchesDocFilter(r) {
@@ -1818,29 +2376,63 @@ function renderDocFilter(base) {
   $("#docFilter").innerHTML = html;
 }
 
+/** Tab Danh sách khách hàng: lọc ngày + 3 khu vực
+ *  1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân)  2) Khách chờ tại sảnh  3) Timeline lịch khám theo giờ */
 function renderCustomers() {
-  if (!state.session) return;
+  if (!state.session || !canTab("customers")) return;
+  setCustDayButtons();
   const base = visibleCustomerRecords();
   renderDocFilter(base);
-  const list = base.filter(matchesDocFilter)
-    .sort((a, b) => customerRank(a) - customerRank(b) || String(a.time).localeCompare(String(b.time)));
+  const shown = base.filter(matchesDocFilter);
+  const timeOf = r => r.apptTime || r.time || "99:99";
+  const lobby = shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
+  const timeline = shown.filter(r => [STATUS.SCHEDULED, STATUS.CONSULTING, STATUS.PENDING, STATUS.EDITED].includes(r.status))
+    .sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
+  const paid = shown.filter(r => r.status === STATUS.PAID);
+  const bookings = canCheckin()
+    ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).sort((a, b) => (a.date + timeOf(a)).localeCompare(b.date + timeOf(b)))
+    : [];
 
-  $("#custDate").textContent = `Hôm nay ${fmtDate(todayVN())}`;
-  const cnt = s => list.filter(r => r.status === s).length;
+  $("#custDate").textContent = custDayLabel();
+  const cnt = s => shown.filter(r => r.status === s).length;
   $("#custStats").innerHTML = `
-    <span class="stat-pill"><b>${cnt(STATUS.WAITING)}</b>Đang chờ</span>
+    ${canCheckin() ? `<span class="stat-pill"><b>${bookings.length}</b>Chờ hẹn lịch</span>` : ""}
+    <span class="stat-pill"><b>${lobby.length}</b>Chờ tại sảnh</span>
+    <span class="stat-pill"><b>${cnt(STATUS.SCHEDULED)}</b>Đã xếp lịch</span>
     <span class="stat-pill"><b>${cnt(STATUS.CONSULTING)}</b>Đang khám</span>
-    <span class="stat-pill"><b>${list.filter(isUnpaidBill).length}</b>Chờ thanh toán</span>
-    ${isDoctorRole() ? "" : `<span class="stat-pill"><b>${cnt(STATUS.PAID)}</b>Đã thanh toán</span>`}`;
+    <span class="stat-pill"><b>${shown.filter(isUnpaidBill).length}</b>Chờ thanh toán</span>
+    ${isDoctorRole() ? "" : `<span class="stat-pill"><b>${paid.length}</b>Đã thanh toán</span>`}`;
 
+  // 1) Khách chờ hẹn lịch
+  const bk = $("#bookingSection");
+  bk.innerHTML = canCheckin() ? `
+    <div class="sec-head"><h3>📅 Khách chờ hẹn lịch <span class="sec-count">${bookings.length}</span></h3>
+      <small>Khách VIP tự đặt · chọn Bác sĩ và giờ rồi bấm Xếp lịch</small></div>
+    ${bookings.length ? `<div class="cust-list">${bookings.map(bookingCardHTML).join("")}</div>`
+      : `<div class="sec-empty">Chưa có lịch hẹn nào chờ duyệt.</div>`}` : "";
+
+  // 2) Khách chờ tại sảnh
+  const loading = state.loadingToday && !state.today.length;
+  $("#lobbySection").innerHTML = `
+    <div class="sec-head"><h3>👥 Khách chờ tại sảnh <span class="sec-count">${lobby.length}</span></h3></div>
+    ${loading ? skeletonCards(2) : lobby.length ? `<div class="cust-list">${lobby.map(customerCardHTML).join("")}</div>`
+      : `<div class="sec-empty">${isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến."}</div>`}`;
+
+  // 3) Timeline lịch khám
   const el = $("#custList");
-  if (!list.length) {
-    if (state.loadingToday && !state.today.length) { el.innerHTML = skeletonCards(4); return; }
-    el.innerHTML = `<div class="empty" style="grid-column:1/-1">${ic("users")}${
-      isDoctorRole() ? "Chưa có khách nào đang chờ khám." : "Chưa có khách nào hôm nay. Bấm <b>+ Tiếp nhận khách mới</b> để thêm."}</div>`;
-    return;
-  }
-  el.innerHTML = list.map(customerCardHTML).join("");
+  if (loading) { el.innerHTML = skeletonCards(3); }
+  else if (!timeline.length) el.innerHTML = `<div class="sec-empty">Chưa có lịch khám nào trong ngày ${esc(fmtDate(state.custDate))}.</div>`;
+  else el.innerHTML = timeline.map(r => `
+    <div class="tl-row" style="--dc:${doctorColor(r.doctor)}">
+      <div class="tl-time"><b>${esc(timeOf(r) === "99:99" ? "--:--" : timeOf(r))}</b><small>${r.apptTime ? "giờ hẹn" : "giờ đến"}</small></div>
+      <div class="tl-body">${customerCardHTML(r)}</div>
+    </div>`).join("");
+  $("#timelineCount").textContent = timeline.length;
+
+  // Đã thanh toán (Lễ tân)
+  $("#paidSection").innerHTML = !isDoctorRole() && paid.length ? `
+    <details class="paid-box"><summary>✓ Đã thanh toán trong ngày <span class="sec-count">${paid.length}</span></summary>
+      <div class="cust-list">${paid.map(customerCardHTML).join("")}</div></details>` : "";
 }
 
 function billMiniHTML(r) {
@@ -1865,12 +2457,13 @@ function customerCardHTML(r) {
     if (canCashier() && isUnpaidBill(r)) actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thanh toán</button>`);
     if (!canConsult() && !hasBill(r)) actions.push(`<div class="wait-note">⏳ Chờ bác sĩ tư vấn</div>`);
   }
+  const when = r.apptTime ? `Hẹn ${esc(r.apptTime)}` : `Đến lúc ${esc(r.time || "--:--")}`;
   return `
     <article class="cust ${paid ? "is-paid" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" style="--dc:${color}">
       <div class="cust-head">
         <div>
           <div class="cust-name">${esc(r.name)}</div>
-          <div class="cust-meta">🕒 Đến lúc ${esc(r.time || "--:--")} · ${esc(r.id)}</div>
+          <div class="cust-meta">🕒 ${when} · ${esc(r.id)}</div>
         </div>
         <span class="chip ${statusClass(r.status)}">${esc(r.status || STATUS.WAITING)}</span>
       </div>
@@ -1878,6 +2471,7 @@ function customerCardHTML(r) {
         ${typeTag(r)}
         ${doctorTag(r.doctor)}
         ${r.source ? `<span class="tag src">📍 ${esc(r.source)}</span>` : ""}
+        ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line">📞 ${esc(r.phone)}</div>` : ""}
@@ -1889,8 +2483,10 @@ function customerCardHTML(r) {
 
 function renderTabBadges() {
   const waiting = visibleCustomerRecords().filter(r => r.status === STATUS.WAITING && matchesDocFilter(r)).length;
+  const bookings = canCheckin() ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).length : 0;
+  const n = waiting + bookings;
   const badge = $('[data-badge="customers"]');
-  if (badge) { badge.textContent = waiting; badge.classList.toggle("hidden", !waiting); }
+  if (badge) { badge.textContent = n; badge.classList.toggle("hidden", !n); }
 }
 
 /* ---------- Tiếp nhận khách mới (Lễ tân / Quản lý) ---------- */
@@ -1976,7 +2572,7 @@ async function submitCheckin() {
   closeModal();
   renderCustomers();
   renderTabBadges();
-  playAlert("customer");   // máy Lễ tân cũng kêu ngay khi tự tiếp nhận khách
+  playSingleBeep();   // máy Lễ tân kêu 1 tiếng xác nhận
   toast(r.queued ? `📴 Mất mạng – đã lưu ${name} vào hàng đợi, sẽ tự đồng bộ` : `✅ Đã tiếp nhận ${name}${payload.doctor ? " → " + payload.doctor : ""}`, r.queued ? "warn" : "success", 3500);
   if (!r.queued) loadToday(true);
 }
@@ -2800,6 +3396,7 @@ async function submitBill() {
   try {
     const r = await submitAction(payload);
     if (!r.ok) { toast(r.message, "error", 4500); loadToday(true); return; }
+    playSingleBeep();   // máy gửi bill kêu 1 tiếng xác nhận
     applyLocal(payload, r.queued);
     if (r.queued) toast(`📴 Mất mạng – đã lưu bill của ${name} vào hàng đợi, sẽ tự gửi khi có mạng`, "warn", 4500);
     else toast(isUpdate ? `💾 Đã cập nhật dịch vụ cho ${name}` : `✅ Đã gửi bill của ${name} cho Lễ tân`, "success", 3500);
@@ -3031,7 +3628,8 @@ function serviceLines(records) {
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
-  const recs = state.range;
+  // Lịch hẹn chưa đến (Chờ duyệt lịch / Đã xếp lịch) không tính là lượt khách
+  const recs = state.range.filter(r => r.status !== STATUS.BOOKING && r.status !== STATUS.SCHEDULED);
   if (!recs.length) {
     body.innerHTML = state.loadingRange ? skeletonCards(4, "kpi") : `<div class="empty">${ic("bar-chart-3")}${rangeEmptyText(false)}</div>`;
     return;
@@ -3391,13 +3989,52 @@ function bindEvents() {
     renderCustomers();
     renderTabBadges();
   });
-  $("#custList").addEventListener("click", e => {
+  ["#custList", "#lobbySection", "#paidSection"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const id = b.dataset.id;
     if (b.dataset.act === "consult") startConsult(id, b);
     else if (b.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
     else if (b.dataset.act === "pay") openPayModal(id);
+  }));
+  // Bộ lọc ngày & xếp lịch hẹn
+  $("#custDayBtns").addEventListener("click", e => {
+    const b = e.target.closest("[data-day]");
+    if (b) setCustDay(b.dataset.day);
+  });
+  $("#custDayInput").addEventListener("change", e => { if (e.target.value) setCustDay("custom", e.target.value); });
+  $("#bookingSection").addEventListener("click", e => {
+    const b = e.target.closest("[data-act='schedule']");
+    if (b) scheduleBooking(b.dataset.id, b);
+  });
+  ["input", "change"].forEach(ev => $("#bookingSection").addEventListener(ev, e => {
+    const f = e.target.closest("[data-bk]");
+    if (!f) return;
+    const id = f.closest("[data-bk-id]").dataset.bkId;
+    state.bookDraft[id] = { ...(state.bookDraft[id] || {}), [f.dataset.bk]: f.value };
+  }));
+
+  // Cổng Khách hàng VIP
+  $("#vipBookBtn").addEventListener("click", () => openVipBooking());
+  $("#vSubmit").addEventListener("click", submitVipBooking);
+  $("#vToPrices").addEventListener("click", openVipPrices);
+  $("#vPickSvc").addEventListener("click", openVipPicker);
+  $("#vSearch").addEventListener("input", renderVip);
+  $("#vClear").addEventListener("click", () => { $("#vSearch").value = ""; renderVip(); });
+  ["#vName", "#vPhone", "#vDate", "#vTime"].forEach(sel => $(sel).addEventListener("input", e => e.target.closest(".field").classList.remove("invalid")));
+  $("#vipPrices").addEventListener("click", e => {
+    const g = e.target.closest("[data-vgroup]");
+    if (g) { state.vip.group = g.dataset.vgroup; renderVip(); window.scrollTo({ top: 0 }); return; }
+    const sv = e.target.closest("[data-vsvc]");
+    if (sv) { state.vip.service = sv.dataset.vsvc; state.vip.view = "detail"; renderVip(); window.scrollTo({ top: 0 }); return; }
+    const bk = e.target.closest("[data-vbook]");
+    if (bk) { openVipBooking(bk.dataset.vbook); return; }
+    const a = e.target.closest("[data-vact]");
+    if (!a) return;
+    if (a.dataset.vact === "groups") state.vip.group = null;
+    if (a.dataset.vact === "back") { state.vip.view = "prices"; state.vip.service = null; }
+    renderVip();
+    window.scrollTo({ top: 0 });
   });
 
   // Tư vấn – tìm kiếm & chọn dịch vụ
@@ -3506,6 +4143,8 @@ function bindEvents() {
     if (t) { setCkType(t.dataset.type); return; }
     const it = e.target.closest("[data-interest]");
     if (it) { toggleCkInterest(it); return; }
+    const vp = e.target.closest("[data-vpick]");
+    if (vp) { $("#vInterest").value = vp.dataset.vpick; closeModal(); toast(`Đã chọn: ${vp.dataset.vpick}`, "success"); return; }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     if (act.dataset.act === "close-modal") closeModal();
@@ -3515,6 +4154,7 @@ function bindEvents() {
   $("#modal").addEventListener("input", e => {
     if (e.target.id === "ckName") $("#ckNameField").classList.remove("invalid");
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
+    if (e.target.id === "vpSearch") renderVipPicker();
   });
   $("#modal").addEventListener("change", e => {
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
