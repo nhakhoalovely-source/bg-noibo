@@ -131,6 +131,7 @@
   .btn-top{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13.5px}
   .btn-top .spin{display:inline-flex}
   .btn-top.muted-btn{opacity:.75}
+  .btn-top.needs-unlock{background:#FEF3C7!important;color:#B45309!important;border-color:#FDE68A;animation:pulse 1.6s infinite}
   .btn-top.loading .spin svg{animation:spin 1s linear infinite}
   .config-warn{margin:0 20px 16px;background:rgba(254,226,226,.95);color:#991B1B;text-align:center;padding:8px 16px;border-radius:14px;font-size:13.5px;font-weight:600}
 
@@ -1189,6 +1190,9 @@ function startApp(session) {
 
   renderTabs();
   renderSoundBtn();
+  if (soundOn() && !audioReady()) setTimeout(() => {
+    if (!audioReady()) toast("🔔 Chạm vào màn hình 1 lần để bật chuông báo khách mới / bill mới", "warn", 6000);
+  }, 1500);
   loadCache();
   refreshSelects();
   restoreConsultForm();
@@ -1474,7 +1478,7 @@ function detectChanges(recs, day) {
       newCustomers.forEach(r => state.newIds.add(r.id));
       notifyChange("customer", `🔔 Khách mới: ${newCustomers.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ")}`, newCustomers.length);
     }
-    if (newBills.length) {
+    if (newBills.length && canCashier()) {
       newBills.forEach(r => state.newIds.add(r.id));
       const edited = newBills.every(r => state.knownIds.has(r.id) && r.status === STATUS.EDITED);
       notifyChange("bill", `🧾 ${edited ? "Bill vừa chỉnh sửa" : "Bill mới cần thanh toán"}: ${newBills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, newBills.length);
@@ -1631,9 +1635,23 @@ function updateNetStatus() {
   el.querySelector("span").textContent = on ? "Online" : "Mất mạng";
 }
 
+/** Nhịp làm mới chạy trong Web Worker: khi tab ở nền, trình duyệt không giãn nhịp như setInterval thường */
+function makeTicker(ms, onTick) {
+  try {
+    const src = `setInterval(() => postMessage(1), ${ms});`;
+    const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    const worker = new Worker(url);
+    worker.onmessage = onTick;
+    return { stop() { worker.terminate(); URL.revokeObjectURL(url); } };
+  } catch (e) {
+    const id = setInterval(onTick, ms);
+    return { stop() { clearInterval(id); } };
+  }
+}
+
 function startAutoRefresh() {
   stopAutoRefresh();
-  state.timer = setInterval(async () => {
+  state.timer = makeTicker(AUTO_REFRESH_MS, async () => {
     if (!state.session || !navigator.onLine) return;
     if (getQueue().length) await flushQueue();
     if (state.activeTab === "history" || state.activeTab === "report") {
@@ -1642,17 +1660,22 @@ function startAutoRefresh() {
     } else if (!state.loadingToday) {
       loadToday(true);
     }
-  }, AUTO_REFRESH_MS);
+  });
 }
-function stopAutoRefresh() { if (state.timer) clearInterval(state.timer); state.timer = null; }
+function stopAutoRefresh() { if (state.timer) state.timer.stop(); state.timer = null; }
 
-/** Trình duyệt chỉ cho phát âm thanh sau một lần chạm – mở khoá ở lần chạm đầu tiên */
+/** Trình duyệt chỉ cho phát âm thanh sau khi người dùng chạm vào trang.
+ *  Gọi ở mọi lần chạm / gõ phím để chắc chắn chuông luôn sẵn sàng. */
 function unlockAudio() {
   try {
     if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+    if (state.audioCtx.state === "suspended") state.audioCtx.resume().then(renderSoundBtn).catch(() => {});
+    else renderSoundBtn();
   } catch (e) { /* trình duyệt không hỗ trợ */ }
 }
+
+/** Chuông đã thực sự phát được chưa (đã có ít nhất 1 lần chạm vào trang) */
+function audioReady() { return !!state.audioCtx && state.audioCtx.state === "running"; }
 
 function soundOn() { return lsGet(LS.sound, "on") !== "off"; }
 
@@ -1701,8 +1724,12 @@ function renderSoundBtn() {
   const on = soundOn();
   const btn = $("#btnSound");
   if (!btn) return;
-  btn.innerHTML = `${ic(on ? "bell-ring" : "bell-off")}<span class="lbl">${on ? "Chuông: Bật" : "Chuông: Tắt"}</span>`;
+  const locked = on && !audioReady();
+  btn.innerHTML = locked
+    ? `${ic("bell-ring")}<span class="lbl">Chạm để bật chuông</span>`
+    : `${ic(on ? "bell-ring" : "bell-off")}<span class="lbl">${on ? "Chuông: Bật" : "Chuông: Tắt"}</span>`;
   btn.classList.toggle("muted-btn", !on);
+  btn.classList.toggle("needs-unlock", locked);
 }
 
 function toggleSound() {
@@ -3307,7 +3334,7 @@ async function setupPWA() {
    ===================================================================== */
 function bindEvents() {
   // Mở khoá âm thanh ở lần chạm đầu tiên
-  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
 
   // Đăng nhập
   $("#rolePick").addEventListener("click", e => {
