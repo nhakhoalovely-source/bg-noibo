@@ -790,6 +790,69 @@
     .tabs button{gap:0;padding:0 14px}
     .tabs .nav-short{display:none}
   }
+
+  /* =====================================================================
+     PHƯƠNG ÁN A – TEAL CLINICAL LUXE: MÀU + HIỆU ỨNG + CHUYỂN ĐỘNG
+     ===================================================================== */
+  :root{
+    --primary:#1F6B68; --primary-2:#3E8F8A; --primary-dk:#17524F;
+    --ink:#0F2A2A; --ink-2:#133333; --bg:#F4F8F7;
+    --grad-head:linear-gradient(160deg,#134C4A 0%,#1F6B68 55%,#3E8F8A 100%);
+    --gold:#C9A35A; --gold-lt:#EAD49E; --gold-ink:#2A1E05;
+    --ease-out:cubic-bezier(.22,1,.36,1);
+  }
+  /* Kính mờ: thanh điều hướng, thanh giỏ dịch vụ */
+  .tabs{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 34px -12px rgba(15,42,42,.28),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+  .tabs button{transition:background .25s var(--ease-out),color .25s,box-shadow .25s}
+  .cart-bar,.vip-bar{background:rgba(15,42,42,.84);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+  .app-head{border-bottom:1px solid rgba(201,163,90,.25)}
+  /* Nút CTA Khách VIP: vàng champagne + vệt sáng lướt qua */
+  .btn-gold,.vip-hero .btn-gold,.vip-bar .btn-gold{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--gold-lt),var(--gold));color:var(--gold-ink);box-shadow:0 12px 26px -12px rgba(201,163,90,.75)}
+  .btn-gold:hover{background:linear-gradient(135deg,#F0DDAE,#C39A4E)}
+  .btn-gold::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:shine 4s ease-in-out infinite;pointer-events:none}
+  @keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+  .vip-pulse{animation:vipPulseGold 2.2s infinite}
+  @keyframes vipPulseGold{0%,100%{box-shadow:0 0 0 0 rgba(201,163,90,.5)}50%{box-shadow:0 0 0 12px rgba(201,163,90,0)}}
+  /* Chuyển trang mượt */
+  .tab-panel:not(.hidden),#view-list:not(.hidden),#view-detail:not(.hidden),#view-checkout:not(.hidden){animation:pageIn .32s var(--ease-out)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* Thẻ xuất hiện lần lượt khi đổi trang / đổi phần */
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level){animation:cardIn .42s var(--ease-out) both}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(2){animation-delay:.04s}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(3){animation-delay:.08s}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(4){animation-delay:.12s}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(5){animation-delay:.16s}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(6){animation-delay:.2s}
+  .stagger :is(.cust,.tl-line,.svc-card,.group-card,.vip-level):nth-child(n+7){animation-delay:.24s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  /* Phản hồi khi chạm: lún nhẹ + gợn sóng */
+  :is(.btn-primary,.btn-outline,.btn-ghost,.btn-success,.btn-gold,.tabs button,.role-btn,.keypad button,.vl-add,.al-go){position:relative;overflow:hidden}
+  :is(.btn-primary,.btn-outline,.btn-ghost,.btn-success,.btn-gold,.vl-add):active:not(:disabled){transform:scale(.96)}
+  .ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:ripple .55s ease-out forwards}
+  @keyframes ripple{to{transform:scale(1);opacity:0}}
+  /* Thẻ nổi nhẹ khi rê chuột (máy tính / iPad có chuột) */
+  @media (hover:hover){
+    .cust:hover,.svc-card:hover,.group-card:hover{transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(15,42,42,.25)}
+  }
+  /* Chấm "đang diễn ra" cho khách đang khám */
+  .chip.consulting::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:livePulse 1.4s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(109,40,217,.5)}50%{box-shadow:0 0 0 5px rgba(109,40,217,0)}}
+  /* Bảng kéo xuống để đóng */
+  .modal-card,.drawer-sheet{touch-action:pan-y}
+  .dragging{transition:none!important;animation:none!important}
+  .snap-back{transition:transform .3s var(--ease-out)!important}
+  /* Dải thông báo tự thu gọn thành chấm có số đếm */
+  .alert-pill{display:none;align-self:flex-end;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;background:#EA580C;color:#fff;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px rgba(234,88,12,.6),0 0 0 3px rgba(255,255,255,.9);animation:alertIn .3s var(--ease-out)}
+  .alert-pill svg{width:18px;height:18px}
+  .alert-bar.collapsed .alert-item{display:none}
+  .alert-bar.collapsed .alert-pill{display:inline-flex}
+  .alert-bar.collapsed{width:auto;left:auto;right:14px;top:auto;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));transform:none}
+  body.has-cartbar .alert-bar.collapsed{bottom:calc(var(--nav-h) + 118px + env(safe-area-inset-bottom))}
+  body.role-vip .alert-bar{display:none}
+  /* Tôn trọng cài đặt "Giảm chuyển động" của máy */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
 </style>
 </head>
 <body>
@@ -2193,7 +2256,7 @@ function renderAlerts() {
       <span class="al-time">${esc(a.at)}</span>
       <button class="al-go" data-alert-go="${a.id}">Xem</button>
       <button class="al-x" data-alert-x="${a.id}" aria-label="Tắt thông báo">✕</button>
-    </div>`).join("");
+    </div>`).join("") + (state.alerts.length ? `<button class="alert-pill" data-alert-expand="1">${ic("bell-ring")} ${state.alerts.length} thông báo mới</button>` : "");
   bar.classList.toggle("hidden", !state.alerts.length);
 }
 
@@ -2433,6 +2496,7 @@ function switchTab(tab) {
   if (tab === "consult") { renderConsultBanner(); renderServices(); }
   if (tab === "vip") renderVip();
   renderCartBar();
+  staggerIn($(`#tab-${tab}`));
   window.scrollTo({ top: 0 });
 }
 
@@ -2741,6 +2805,7 @@ function notifyChange(kind, message, count, target, sound = "bell") {
   state.alerts.unshift({ id: Date.now() + Math.random(), kind, label, message, target: target || { tab: "customers" }, at: nowHM() });
   state.alerts = state.alerts.slice(0, 4);
   renderAlerts();
+  scheduleAlertCollapse();
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 
@@ -3850,7 +3915,7 @@ function renderDrawer() {
   if (!state.drawerOpen) return;
   $("#drawerCount").textContent = `(${state.cart.length})`;
   $("#drawerList").innerHTML = cartEditorHTML();
-  $("#drawerTotal").textContent = money(cartTotal());
+  animateMoney($("#drawerTotal"), cartTotal());
   $("#drawerCheckout").disabled = !state.cart.length;
 }
 
@@ -3957,12 +4022,12 @@ function computeTotals() {
 
 function renderTotals() {
   const t = computeTotals();
-  $("#tTotal").textContent = money(t.gross);
+  animateMoney($("#tTotal"), t.gross);
   $("#tItemDiscRow").classList.toggle("hidden", !t.itemDisc);
   $("#tItemDisc").textContent = "− " + money(t.itemDisc);
   $("#tDiscount").textContent = t.amount ? "− " + money(t.amount) : "0 đ";
   $("#tDiscountName").textContent = t.code ? `(${t.code.name})` : "";
-  $("#tPaid").textContent = money(t.paid);
+  animateMoney($("#tPaid"), t.paid);
 }
 
 function renderCheckout() {
@@ -4650,6 +4715,105 @@ async function setupPWA() {
 /* =====================================================================
    GẮN SỰ KIỆN
    ===================================================================== */
+/* =====================================================================
+   HIỆU ỨNG & CHUYỂN ĐỘNG (Phương án A)
+   ===================================================================== */
+/** Thẻ trong trang hiện lần lượt (chỉ khi đổi trang / đổi phần, không lặp lại mỗi lần tự làm mới) */
+function staggerIn(el) {
+  if (!el) return;
+  el.classList.remove("stagger");
+  void el.offsetWidth;
+  el.classList.add("stagger");
+  clearTimeout(el._staggerT);
+  el._staggerT = setTimeout(() => el.classList.remove("stagger"), 900);
+}
+
+/** Số tiền chạy từ giá trị cũ sang giá trị mới */
+function animateMoney(el, value) {
+  if (!el) return;
+  const to = Math.round(Number(value) || 0);
+  const from = Number(el.dataset.v);
+  el.dataset.v = to;
+  if (!isFinite(from) || el.dataset.v === "" || from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = money(to);
+    return;
+  }
+  cancelAnimationFrame(el._raf);
+  const t0 = performance.now(), dur = 450;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = money(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+  clearTimeout(el._fin);
+  el._fin = setTimeout(() => { cancelAnimationFrame(el._raf); el.textContent = money(to); }, dur + 120);   // chốt số cuối dù trình duyệt tạm dừng hiệu ứng
+}
+
+/** Gợn sóng + rung nhẹ (Android) khi chạm nút */
+function setupRipple() {
+  const SEL = ".btn-primary,.btn-outline,.btn-ghost,.btn-success,.btn-gold,.tabs button,.role-btn,.keypad button,.vl-add,.al-go";
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(SEL);
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const s = document.createElement("span");
+    s.className = "ripple";
+    s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 600);
+    if (b.matches(".btn-primary,.btn-gold,.btn-success") && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  }, { passive: true });
+}
+
+/** Kéo bảng (bottom sheet) xuống để đóng */
+function enableSwipeClose(sheet, canStart, onClose) {
+  let y0 = null, dy = 0;
+  sheet.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !canStart(e)) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0) { sheet.style.transform = ""; return; }
+    sheet.classList.add("dragging");
+    sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  sheet.addEventListener("touchend", () => {
+    if (y0 === null) return;
+    y0 = null;
+    sheet.classList.remove("dragging");
+    if (dy > 110) {
+      sheet.style.transform = "";
+      onClose();
+    } else if (dy > 0) {
+      sheet.classList.add("snap-back");
+      sheet.style.transform = "";
+      setTimeout(() => sheet.classList.remove("snap-back"), 320);
+    }
+    dy = 0;
+  });
+}
+
+function setupSwipeSheets() {
+  const card = $("#modalBody");
+  enableSwipeClose(card, () => card.scrollTop <= 0 && !$("#modal").classList.contains("center"), closeModal);
+  const sheet = $("#cartDrawer .drawer-sheet");
+  if (sheet) enableSwipeClose(sheet, e => !e.target.closest(".drawer-body") || $(".drawer-body", sheet)?.scrollTop <= 0, closeCartDrawer);
+}
+
+/** Dải thông báo: sau 15 giây không có tin mới thì thu gọn thành chấm có số đếm */
+function scheduleAlertCollapse() {
+  const bar = $("#alertBar");
+  if (!bar) return;
+  bar.classList.remove("collapsed");
+  clearTimeout(state.alertCollapseT);
+  if (state.alerts.length) state.alertCollapseT = setTimeout(() => bar.classList.add("collapsed"), 15000);
+}
+
 function bindEvents() {
   // Mở khoá âm thanh ở lần chạm đầu tiên
   ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
@@ -4753,11 +4917,13 @@ function bindEvents() {
     if (!b) return;
     state.custSection = b.dataset.sec;
     renderCustomers();
+    staggerIn($("#tab-customers"));
   });
   // Dải thông báo
   $("#alertBar").addEventListener("click", e => {
     const x = e.target.closest("[data-alert-x]");
     if (x) { dismissAlert(x.dataset.alertX); return; }
+    if (e.target.closest("[data-alert-expand]")) { scheduleAlertCollapse(); return; }
     const item = e.target.closest("[data-alert]");
     if (item) openAlert(item.dataset.alert);
   });
@@ -4948,6 +5114,8 @@ document.addEventListener("DOMContentLoaded", () => {
   startIconObserver();
   setupPWA();
   bindEvents();
+  setupRipple();
+  setupSwipeSheets();
   const session = getSession();
   if (session) startApp(session);
   else showLogin();
