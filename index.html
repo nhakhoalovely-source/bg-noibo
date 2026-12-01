@@ -104,6 +104,14 @@
   .pin-dots span.on{background:#fff;transform:scale(1.1)}
   .pin-dots.shake{animation:shake .4s}
   @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+  .pin-vip{margin:16px 0 4px;text-align:left}
+  .pin-vip label{display:block;margin:0 4px 6px;font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
+  .pin-vip label em{color:#FECACA;font-style:normal}
+  .pin-vip select,.pin-vip input{width:100%;height:54px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.95);padding:0 16px;font-size:16px;font-weight:600;color:var(--ink);outline:none}
+  .pin-vip select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+  .pin-vip select+input:not(.hidden){margin-top:8px}
+  .pin-vip.invalid select,.pin-vip.invalid input{border-color:#FCA5A5;box-shadow:0 0 0 3px rgba(252,165,165,.5)}
+  #vPartner:read-only{background:var(--mint);border-color:var(--mint-2);color:var(--primary);font-weight:700}
   .pin-msg{min-height:22px;color:#FECACA;font-size:13.5px;font-weight:600}
   .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
   .keypad button{height:62px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;font-weight:700}
@@ -964,6 +972,12 @@
     <div id="pinArea" class="hidden">
       <div class="pin-card">
         <div class="pin-role" id="pinRoleLabel"></div>
+        <!-- Chỉ hiện khi đăng nhập cổng Khách VIP: chọn / nhập tên khách hàng VIP (đối tác) -->
+        <div id="pinVipBox" class="pin-vip hidden">
+          <label for="pinVipSel">Tên khách hàng VIP <em>*</em></label>
+          <select id="pinVipSel" class="hidden"></select>
+          <input id="pinVipName" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
         <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
         <div class="pin-msg" id="pinMsg"></div>
         <div class="keypad" id="keypad">
@@ -1380,6 +1394,7 @@ const LS = {
   cashier: "lovely_last_cashier",
   vipContact: "lovely_vip_contact",
   vipCart: "lovely_vip_cart",
+  vipPartners: "lovely_vip_partners",
   vipDisc: "lovely_vip_disc",
   svcFreq: "lovely_svc_freq"
 };
@@ -1612,7 +1627,7 @@ function renderGreeting() {
   const day = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
   const dayText = day.charAt(0).toUpperCase() + day.slice(1);
   if (isVipRole()) {
-    $("#greetTitle").textContent = "Chào mừng Quý khách VIP";
+    $("#greetTitle").textContent = state.session.vipName ? `Chào mừng ${state.session.vipName}` : "Chào mừng Quý khách VIP";
     $("#greetSub").textContent = `Nha khoa Lovely · Bảng giá & đặt lịch hẹn`;
     return;
   }
@@ -2179,6 +2194,9 @@ function restoreVipContact() {
   state.vipCart = [];
   state.vipFree = false;
   $("#vFree")?.classList.remove("on");
+  // Tên khách hàng VIP chọn lúc đăng nhập -> tự điền Đối tác giới thiệu (khóa, không sửa)
+  const vipName = state.session && state.session.vipName ? state.session.vipName : "";
+  if ($("#vPartner")) { $("#vPartner").value = vipName; $("#vPartner").readOnly = !!vipName; }
   state.vip.view = "prices";
   state.vip.group = null;
   state.vip.service = null;
@@ -2519,7 +2537,45 @@ function chooseRole(key) {
   $("#pinMsg").textContent = "";
   $("#rolePick").classList.add("hidden");
   $("#pinArea").classList.remove("hidden");
+  $("#pinVipBox").classList.toggle("hidden", key !== "vip");
+  if (key === "vip") { renderVipNamePicker(); fetchVipPartners(); }
   renderPin();
+}
+
+/** Danh sách Khách hàng VIP / Đối tác (cột H tab CauHinh) – giống ô chọn Người thu tiền */
+function renderVipNamePicker() {
+  const list = lsGet(LS.vipPartners, []);
+  const sel = $("#pinVipSel"), input = $("#pinVipName");
+  $("#pinVipBox").classList.remove("invalid");
+  if (Array.isArray(list) && list.length) {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">— Chọn tên khách hàng VIP —</option>` +
+      list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") +
+      `<option value="__other">Khác – tự nhập tên…</option>`;
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    sel.classList.remove("hidden");
+    input.classList.toggle("hidden", sel.value !== "__other");
+  } else {
+    sel.classList.add("hidden");
+    input.classList.remove("hidden");
+  }
+}
+
+async function fetchVipPartners() {
+  if (!isConfigured()) return;
+  try {
+    const data = await parseJsonResponse(await fetchWithTimeout(`${API_URL}?mode=prices&key=${encodeURIComponent(API_KEY)}&_=${Date.now()}`));
+    if (data.status === "success" && Array.isArray(data.partners)) {
+      lsSet(LS.vipPartners, data.partners);
+      if (state.loginRole === "vip") renderVipNamePicker();
+    }
+  } catch (e) {}
+}
+
+function vipNameInput() {
+  const sel = $("#pinVipSel");
+  if (!sel.classList.contains("hidden") && sel.value && sel.value !== "__other") return sel.value.trim();
+  return $("#pinVipName").value.trim();
 }
 
 function renderPin() {
@@ -2545,7 +2601,19 @@ function checkPin() {
     setTimeout(renderPin, 300);
     return;
   }
+  let vipName = "";
+  if (state.loginRole === "vip") {
+    vipName = vipNameInput();
+    if (!vipName) {
+      $("#pinVipBox").classList.add("invalid");
+      $("#pinMsg").textContent = "Vui lòng chọn hoặc nhập tên khách hàng VIP";
+      state.pin = "";
+      setTimeout(renderPin, 300);
+      return;
+    }
+  }
   const session = { roleKey: state.loginRole, exp: Date.now() + SESSION_DAYS * 86400000 };
+  if (vipName) session.vipName = vipName;
   lsSet(LS.session, session);
   state.pin = "";
   startApp(session);
@@ -2786,6 +2854,7 @@ async function loadToday(silent = false) {
       if (mySeq !== state.seqToday) return;
       if (data.status !== "success") throw serverError(data.message || "Lỗi tải bảng giá");
       state.services = Array.isArray(data.services) ? data.services : [];
+      if (Array.isArray(data.partners)) lsSet(LS.vipPartners, data.partners);
       state.lastSync = new Date();
       saveCache();
       renderVip();
@@ -5127,6 +5196,7 @@ function bindEvents() {
       return;
     }
     if (!state.loginRole) return;
+    if (e.target.closest && e.target.closest("input, select, textarea")) return;   // đang gõ tên khách VIP
     if (/^\d$/.test(e.key)) pressPin(e.key);
     else if (e.key === "Backspace") pressPin("del");
   });
@@ -5148,6 +5218,8 @@ function bindEvents() {
 
   // Danh sách khách hàng
   $("#btnCheckin").addEventListener("click", openCheckinModal);
+  $("#pinVipSel").addEventListener("change", () => { $("#pinVipBox").classList.remove("invalid"); $("#pinMsg").textContent = ""; $("#pinVipName").classList.toggle("hidden", $("#pinVipSel").value !== "__other"); if ($("#pinVipSel").value === "__other") $("#pinVipName").focus(); });
+  $("#pinVipName").addEventListener("input", () => { $("#pinVipBox").classList.remove("invalid"); $("#pinMsg").textContent = ""; });
   $("#custSearch").addEventListener("input", () => renderCustomers());
   $("#custSearchClear").addEventListener("click", () => { $("#custSearch").value = ""; renderCustomers(); $("#custSearch").focus(); });
   window.matchMedia("(min-width: 1100px)").addEventListener("change", () => { if (state.session) renderCustomers(); });
