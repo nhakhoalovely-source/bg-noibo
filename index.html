@@ -544,6 +544,40 @@
   .paid-box summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink-2);padding:10px 4px;font-size:16px}
   .paid-box .cust-list{margin-top:10px}
 
+  /* ---------- Trang Lịch khám (mỗi khách 1 dòng) ---------- */
+  .tl-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tl-stats button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13.5px;color:var(--body)}
+  .tl-stats button b{font-weight:800;color:var(--ink-2)}
+  .tl-stats button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tl-stats button.active b{color:#fff}
+  .tl-list{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .tl-list .sk-grid{padding:16px}
+  .tl-group{padding:9px 20px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+  .tl-line{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) 150px 116px 108px;align-items:center;gap:12px;padding:12px 18px 12px 22px;border-bottom:1px solid var(--line);cursor:pointer;transition:var(--ease)}
+  .tl-line:last-child{border-bottom:none}
+  .tl-line::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--dc)}
+  .tl-line:hover{background:var(--bg)}
+  .tl-line.is-paid{opacity:.6}
+  .tl-line.is-new{animation:flash 2.4s}
+  .tl-t{font-size:16px;font-weight:800;color:var(--ink-2)}
+  .tl-n{min-width:0}
+  .tl-n b{display:block;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-n small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-d{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-d .dot{width:9px;height:9px;border-radius:50%;background:var(--dc);flex:none}
+  .tl-line .chip{justify-self:start}
+  .tl-a{justify-self:end}
+  .tl-btn{min-height:40px;padding:0 16px;font-size:13.5px}
+  .tl-done{font-size:12.5px;color:var(--paid);font-weight:700;white-space:nowrap}
+  .tl-empty{padding:28px;text-align:center;color:var(--muted)}
+  .tabs.many .nav-full{display:none}
+  .tabs.many .nav-short{display:inline}
+  @media (max-width:760px){
+    .tl-line{grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"t n a" "t d s";row-gap:4px}
+    .tl-t{grid-area:t} .tl-n{grid-area:n} .tl-d{grid-area:d} .tl-a{grid-area:a}
+    .tl-line .chip{grid-area:s;justify-self:end}
+  }
+
   /* ---------- Cổng Khách hàng VIP ---------- */
   .vip-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .vip-pulse{animation:vipPulse 2s infinite}
@@ -706,12 +740,12 @@
         <button id="btnCheckin" class="btn-primary btn-lg hidden"><i data-lucide="user-plus"></i> Tiếp nhận khách mới</button>
       </div>
       <div class="day-filter">
-        <div class="seg" id="custDayBtns">
+        <div class="seg cust-day-btns" id="custDayBtns">
           <button data-day="today">Hôm nay</button>
           <button data-day="tomorrow">Ngày mai</button>
           <button data-day="custom">Tùy chỉnh</button>
         </div>
-        <input type="date" id="custDayInput" class="day-input hidden">
+        <input type="date" id="custDayInput" class="day-input cust-day-input hidden">
       </div>
       <div id="custStats" class="cust-stats"></div>
       <!-- 1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân thấy) -->
@@ -719,13 +753,28 @@
       <div id="docFilter" class="doc-filter"></div>
       <!-- 2) Khách chờ tại sảnh -->
       <div id="lobbySection" class="cust-sec"></div>
-      <!-- 3) Timeline lịch khám các Bác sĩ -->
-      <div class="cust-sec">
-        <div class="sec-head"><h3><i data-lucide="calendar-range"></i> Timeline lịch khám các Bác sĩ <span class="sec-count" id="timelineCount">0</span></h3>
-          <small>Xếp theo giờ hẹn / giờ đến · lọc Bác sĩ ở thanh phía trên</small></div>
-        <div id="custList" class="timeline"></div>
-      </div>
       <div id="paidSection" class="cust-sec"></div>
+    </section>
+
+    <!-- ========== TAB: LỊCH KHÁM (TIMELINE) ========== -->
+    <section id="tab-timeline" class="tab-panel hidden">
+      <div class="cust-top">
+        <div>
+          <h2>Lịch khám các Bác sĩ</h2>
+          <small id="tlDate"></small> · <small id="tlCount"></small>
+        </div>
+      </div>
+      <div class="day-filter">
+        <div class="seg cust-day-btns" id="tlDayBtns">
+          <button data-day="today">Hôm nay</button>
+          <button data-day="tomorrow">Ngày mai</button>
+          <button data-day="custom">Tùy chỉnh</button>
+        </div>
+        <input type="date" id="tlDayInput" class="day-input cust-day-input hidden">
+      </div>
+      <div id="tlStats" class="tl-stats"></div>
+      <div id="tlDocFilter" class="doc-filter"></div>
+      <div id="custList" class="tl-list"></div>
     </section>
 
     <!-- ========== CỔNG KHÁCH HÀNG VIP ========== -->
@@ -932,8 +981,8 @@ const LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGWCAY
 
 /** Vai trò, mã PIN và các tab được phép xem */
 const ROLES = {
-  doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pin: "1111", tabs: ["customers", "consult"] },
-  reception: { label: "Lễ tân",         icon: "concierge-bell", pin: "9999", tabs: ["customers", "consult", "history", "report"] },
+  doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pin: "1111", tabs: ["customers", "timeline", "consult"] },
+  reception: { label: "Lễ tân",         icon: "concierge-bell", pin: "9999", tabs: ["customers", "timeline", "consult", "history", "report"] },
   vip:       { label: "Khách hàng VIP", icon: "gem",            pin: "0000", tabs: ["vip"] }
 };
 
@@ -946,6 +995,7 @@ const CONTACT = {
 };
 const TAB_META = {
   customers: { label: "Danh sách khách hàng", short: "Khách hàng", icon: "users" },
+  timeline:  { label: "Lịch khám",            short: "Lịch khám",  icon: "calendar-range" },
   consult:   { label: "Tư vấn & Báo giá",     short: "Tư vấn",     icon: "stethoscope" },
   history:   { label: "Lịch sử Bill",         short: "Lịch sử",    icon: "receipt" },
   report:    { label: "Báo cáo doanh thu",    short: "Báo cáo",    icon: "bar-chart-3" },
@@ -1079,6 +1129,7 @@ const state = {
   knownUp: null,
   bookDraft: {},             // Lễ tân đang chọn Bác sĩ / giờ cho lịch hẹn (giữ khi tự làm mới)
   vip: { view: "form", group: null, service: null },
+  tlStatus: "all",           // bộ lọc trạng thái ở trang Lịch khám
   selected: { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null },
   filter: { preset: "today", start: todayVN(), end: todayVN() },
   docFilter: lsGet(LS.docFilter, "all"),
@@ -1350,20 +1401,22 @@ function custDayLabel() {
 function setCustDayButtons() {
   const t = todayVN();
   const preset = state.custDate === t ? "today" : state.custDate === addDays(t, 1) ? "tomorrow" : "custom";
-  $$("#custDayBtns button").forEach(b => b.classList.toggle("active", b.dataset.day === preset));
-  const inp = $("#custDayInput");
-  if (inp) { inp.classList.toggle("hidden", preset !== "custom" && !state.custPicking); inp.value = state.custDate; }
+  $$(".cust-day-btns button").forEach(b => b.classList.toggle("active", b.dataset.day === preset));
+  $$(".cust-day-input").forEach(inp => {
+    inp.classList.toggle("hidden", preset !== "custom" && !state.custPicking);
+    inp.value = state.custDate;
+  });
 }
 
-/** Bộ lọc ngày của tab Danh sách khách hàng: Hôm nay | Ngày mai | Tùy chỉnh */
+/** Bộ lọc ngày (dùng chung trang Khách hàng & Lịch khám): Hôm nay | Ngày mai | Tùy chỉnh */
 function setCustDay(preset, value) {
   const t = todayVN();
   if (preset === "custom" && !value) {
     state.custPicking = true;
     setCustDayButtons();
-    $("#custDayBtns [data-day='custom']").classList.add("active");
-    $("#custDayInput").classList.remove("hidden");
-    try { $("#custDayInput").showPicker(); } catch (e) { $("#custDayInput").focus(); }
+    $$(".cust-day-btns [data-day='custom']").forEach(b => b.classList.add("active"));
+    const inp = $(`#tab-${state.activeTab} .cust-day-input`) || $("#custDayInput");
+    try { inp.showPicker(); } catch (e) { inp.focus(); }
     return;
   }
   state.custPicking = false;
@@ -1596,6 +1649,68 @@ async function submitVipBooking() {
   }
 }
 
+/* ---------- Trang LỊCH KHÁM: mỗi khách 1 dòng, xếp theo giờ, chia buổi ---------- */
+function renderTimeline() {
+  if (!state.session || !canTab("timeline")) return;
+  setCustDayButtons();
+  const timeOf = r => r.apptTime || r.time || "";
+  const inDay = visibleCustomerRecords().filter(matchesDocFilter)
+    .filter(r => [STATUS.SCHEDULED, STATUS.CONSULTING, STATUS.PENDING, STATUS.EDITED, STATUS.PAID].includes(r.status));
+  const filters = [
+    ["all", "Tất cả", r => r.status !== STATUS.PAID],
+    [STATUS.SCHEDULED, "Đã xếp lịch", r => r.status === STATUS.SCHEDULED],
+    [STATUS.CONSULTING, "Đang khám", r => r.status === STATUS.CONSULTING],
+    ["unpaid", "Chờ thu", isUnpaidBill]
+  ];
+  if (!isDoctorRole()) filters.push([STATUS.PAID, "Đã thanh toán", r => r.status === STATUS.PAID]);
+  if (!filters.some(f => f[0] === state.tlStatus)) state.tlStatus = "all";
+  $("#tlStats").innerHTML = filters.map(([k, label, fn]) =>
+    `<button data-tls="${esc(k)}" class="${state.tlStatus === k ? "active" : ""}">${label} <b>${inDay.filter(fn).length}</b></button>`).join("");
+
+  const list = inDay.filter(filters.find(f => f[0] === state.tlStatus)[2]).sort((a, b) => (timeOf(a) || "99").localeCompare(timeOf(b) || "99"));
+  $("#tlDate").textContent = custDayLabel();
+  $("#tlCount").textContent = `${list.length} lượt khám`;
+
+  const el = $("#custList");
+  if (state.loadingToday && !state.today.length) { el.innerHTML = skeletonCards(3); return; }
+  if (!list.length) { el.innerHTML = `<div class="tl-empty">Chưa có lịch khám nào ${state.tlStatus === "all" ? "" : "ở mục này "}trong ngày ${esc(fmtDate(state.custDate))}.</div>`; return; }
+  const part = t => !t ? "Chưa có giờ" : t < "12:00" ? "Buổi sáng" : t < "18:00" ? "Buổi chiều" : "Buổi tối";
+  let html = "", last = null;
+  list.forEach(r => {
+    const p = part(timeOf(r));
+    if (p !== last) { html += `<div class="tl-group">${p}</div>`; last = p; }
+    html += timelineRowHTML(r, timeOf(r));
+  });
+  el.innerHTML = html;
+}
+
+/** 1 dòng gọn: Giờ · Tên · Bác sĩ · Trạng thái · 1 nút chính (bấm dòng để xem chi tiết) */
+function timelineRowHTML(r, time) {
+  const paid = r.status === STATUS.PAID;
+  let action = "";
+  if (paid) action = `<span class="tl-done">✓ ${esc(r.paymentMethod || "Đã thu")}</span>`;
+  else if (canCashier() && isUnpaidBill(r)) action = `<button class="btn-success tl-btn" data-act="pay" data-id="${esc(r.id)}">Thu tiền</button>`;
+  else if (canConsult() && hasBill(r)) action = `<button class="btn-outline tl-btn" data-act="edit-bill" data-id="${esc(r.id)}">Sửa</button>`;
+  else if (canConsult()) action = `<button class="btn-primary tl-btn" data-act="consult" data-id="${esc(r.id)}">${r.status === STATUS.CONSULTING ? "Tiếp tục" : "Khám"}</button>`;
+  const sub = hasBill(r) ? money(r.totalPaid) : (r.interest || (r.apptTime ? "Lịch hẹn" : "Khách đến trực tiếp"));
+  return `
+    <div class="tl-line ${paid ? "is-paid" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" data-act="open-rec" data-id="${esc(r.id)}" style="--dc:${doctorColor(r.doctor)}">
+      <b class="tl-t">${esc(time || "--:--")}</b>
+      <div class="tl-n"><b>${esc(r.name)}</b><small>${esc(sub)}</small></div>
+      <span class="tl-d"><i class="dot"></i>${esc(r.doctor || "Chưa chọn BS")}</span>
+      <span class="chip ${statusClass(r.status)}">${esc(r.status === STATUS.PENDING ? "Chờ thu" : r.status)}</span>
+      <div class="tl-a">${action}</div>
+    </div>`;
+}
+
+/** Bấm 1 dòng trong Lịch khám -> khung trượt chi tiết đầy đủ */
+function openRecordSheet(id) {
+  const r = findRecord(id);
+  if (!r) return;
+  openModal(`<h3>👤 Chi tiết khách hàng</h3>${customerCardHTML(r)}
+    <button class="btn-ghost btn-lg btn-block" style="margin-top:12px" data-act="close-modal">Đóng</button>`);
+}
+
 /* =====================================================================
    VAI TRÒ & QUYỀN
    ===================================================================== */
@@ -1715,17 +1830,18 @@ function renderTabs() {
   $("#tabsNav").innerHTML = r.tabs.map((t, i) =>
     `<button data-tab="${t}" title="${i + 1}. ${TAB_META[t].label}">${ic(TAB_META[t].icon)}<span class="nav-full">${TAB_META[t].label}</span><span class="nav-short">${TAB_META[t].short}</span><span class="tab-badge hidden" data-badge="${t}"></span></button>`
   ).join("");
-  // Khách VIP chỉ có 1 trang -> ẩn thanh điều hướng
+  // Khách VIP chỉ có 1 trang -> ẩn thanh điều hướng; nhiều tab -> dùng tên ngắn
   $("#tabsNav").classList.toggle("hidden", r.tabs.length < 2);
+  $("#tabsNav").classList.toggle("many", r.tabs.length > 4);
 }
 
 function switchTab(tab) {
   if (!canTab(tab)) tab = role().tabs[0];
   state.activeTab = tab;
   $$("#tabsNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["customers", "consult", "history", "report", "vip"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
+  ["customers", "timeline", "consult", "history", "report", "vip"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
   $("#rangeBar").classList.toggle("hidden", tab !== "history" && tab !== "report");
-  if (tab === "customers") { renderCustomers(); }
+  if (tab === "customers" || tab === "timeline") { renderCustomers(); }
   if (tab === "history" || tab === "report") ensureRangeLoaded();
   if (tab === "consult") { renderConsultBanner(); renderServices(); }
   if (tab === "vip") renderVip();
@@ -2374,10 +2490,11 @@ function renderDocFilter(base) {
   names.forEach(n => { html += chip(n, n, doctorColor(n), counts[n]); });
   if (counts[NO_DOCTOR]) html += chip(NO_DOCTOR, "Chưa chỉ định", "#94a3b8", counts[NO_DOCTOR]);
   $("#docFilter").innerHTML = html;
+  $("#tlDocFilter").innerHTML = html;
 }
 
-/** Tab Danh sách khách hàng: lọc ngày + 3 khu vực
- *  1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân)  2) Khách chờ tại sảnh  3) Timeline lịch khám theo giờ */
+/** Trang Danh sách khách hàng: 1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân)  2) Khách chờ tại sảnh.
+ *  Lịch khám theo giờ nằm ở trang riêng "Lịch khám" (renderTimeline). */
 function renderCustomers() {
   if (!state.session || !canTab("customers")) return;
   setCustDayButtons();
@@ -2386,26 +2503,20 @@ function renderCustomers() {
   const shown = base.filter(matchesDocFilter);
   const timeOf = r => r.apptTime || r.time || "99:99";
   const lobby = shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
-  const timeline = shown.filter(r => [STATUS.SCHEDULED, STATUS.CONSULTING, STATUS.PENDING, STATUS.EDITED].includes(r.status))
-    .sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
   const paid = shown.filter(r => r.status === STATUS.PAID);
   const bookings = canCheckin()
     ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).sort((a, b) => (a.date + timeOf(a)).localeCompare(b.date + timeOf(b)))
     : [];
 
   $("#custDate").textContent = custDayLabel();
-  const cnt = s => shown.filter(r => r.status === s).length;
   $("#custStats").innerHTML = `
     ${canCheckin() ? `<span class="stat-pill"><b>${bookings.length}</b>Chờ hẹn lịch</span>` : ""}
     <span class="stat-pill"><b>${lobby.length}</b>Chờ tại sảnh</span>
-    <span class="stat-pill"><b>${cnt(STATUS.SCHEDULED)}</b>Đã xếp lịch</span>
-    <span class="stat-pill"><b>${cnt(STATUS.CONSULTING)}</b>Đang khám</span>
-    <span class="stat-pill"><b>${shown.filter(isUnpaidBill).length}</b>Chờ thanh toán</span>
-    ${isDoctorRole() ? "" : `<span class="stat-pill"><b>${paid.length}</b>Đã thanh toán</span>`}`;
+    <span class="stat-pill"><b>${shown.filter(r => r.status === STATUS.SCHEDULED).length}</b>Lịch khám đã xếp</span>
+    <span class="stat-pill"><b>${shown.filter(isUnpaidBill).length}</b>Chờ thanh toán</span>`;
 
   // 1) Khách chờ hẹn lịch
-  const bk = $("#bookingSection");
-  bk.innerHTML = canCheckin() ? `
+  $("#bookingSection").innerHTML = canCheckin() ? `
     <div class="sec-head"><h3>📅 Khách chờ hẹn lịch <span class="sec-count">${bookings.length}</span></h3>
       <small>Khách VIP tự đặt · chọn Bác sĩ và giờ rồi bấm Xếp lịch</small></div>
     ${bookings.length ? `<div class="cust-list">${bookings.map(bookingCardHTML).join("")}</div>`
@@ -2418,21 +2529,12 @@ function renderCustomers() {
     ${loading ? skeletonCards(2) : lobby.length ? `<div class="cust-list">${lobby.map(customerCardHTML).join("")}</div>`
       : `<div class="sec-empty">${isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến."}</div>`}`;
 
-  // 3) Timeline lịch khám
-  const el = $("#custList");
-  if (loading) { el.innerHTML = skeletonCards(3); }
-  else if (!timeline.length) el.innerHTML = `<div class="sec-empty">Chưa có lịch khám nào trong ngày ${esc(fmtDate(state.custDate))}.</div>`;
-  else el.innerHTML = timeline.map(r => `
-    <div class="tl-row" style="--dc:${doctorColor(r.doctor)}">
-      <div class="tl-time"><b>${esc(timeOf(r) === "99:99" ? "--:--" : timeOf(r))}</b><small>${r.apptTime ? "giờ hẹn" : "giờ đến"}</small></div>
-      <div class="tl-body">${customerCardHTML(r)}</div>
-    </div>`).join("");
-  $("#timelineCount").textContent = timeline.length;
-
   // Đã thanh toán (Lễ tân)
   $("#paidSection").innerHTML = !isDoctorRole() && paid.length ? `
     <details class="paid-box"><summary>✓ Đã thanh toán trong ngày <span class="sec-count">${paid.length}</span></summary>
       <div class="cust-list">${paid.map(customerCardHTML).join("")}</div></details>` : "";
+
+  renderTimeline();
 }
 
 function billMiniHTML(r) {
@@ -3981,13 +4083,19 @@ function bindEvents() {
 
   // Danh sách khách hàng
   $("#btnCheckin").addEventListener("click", openCheckinModal);
-  $("#docFilter").addEventListener("click", e => {
+  ["#docFilter", "#tlDocFilter"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-doc]");
     if (!b) return;
     state.docFilter = b.dataset.doc;
     lsSet(LS.docFilter, state.docFilter);
     renderCustomers();
     renderTabBadges();
+  }));
+  $("#tlStats").addEventListener("click", e => {
+    const b = e.target.closest("[data-tls]");
+    if (!b) return;
+    state.tlStatus = b.dataset.tls;
+    renderTimeline();
   });
   ["#custList", "#lobbySection", "#paidSection"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
@@ -3996,13 +4104,14 @@ function bindEvents() {
     if (b.dataset.act === "consult") startConsult(id, b);
     else if (b.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
     else if (b.dataset.act === "pay") openPayModal(id);
+    else if (b.dataset.act === "open-rec") openRecordSheet(id);
   }));
   // Bộ lọc ngày & xếp lịch hẹn
-  $("#custDayBtns").addEventListener("click", e => {
+  $$(".cust-day-btns").forEach(el => el.addEventListener("click", e => {
     const b = e.target.closest("[data-day]");
     if (b) setCustDay(b.dataset.day);
-  });
-  $("#custDayInput").addEventListener("change", e => { if (e.target.value) setCustDay("custom", e.target.value); });
+  }));
+  $$(".cust-day-input").forEach(el => el.addEventListener("change", e => { if (e.target.value) setCustDay("custom", e.target.value); }));
   $("#bookingSection").addEventListener("click", e => {
     const b = e.target.closest("[data-act='schedule']");
     if (b) scheduleBooking(b.dataset.id, b);
@@ -4150,6 +4259,13 @@ function bindEvents() {
     if (act.dataset.act === "close-modal") closeModal();
     if (act.dataset.act === "confirm-pay") confirmPay(act.dataset.id);
     if (act.dataset.act === "save-checkin") submitCheckin();
+    if (["consult", "edit-bill", "pay"].includes(act.dataset.act)) {
+      const id = act.dataset.id;
+      closeModal();
+      if (act.dataset.act === "consult") startConsult(id, null);
+      else if (act.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
+      else openPayModal(id);
+    }
   });
   $("#modal").addEventListener("input", e => {
     if (e.target.id === "ckName") $("#ckNameField").classList.remove("invalid");
