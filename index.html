@@ -849,6 +849,82 @@
   .alert-bar.collapsed{width:auto;left:auto;right:14px;top:auto;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));transform:none}
   body.has-cartbar .alert-bar.collapsed{bottom:calc(var(--nav-h) + 118px + env(safe-area-inset-bottom))}
   body.role-vip .alert-bar{display:none}
+
+  /* =====================================================================
+     MỤC 3 – BỐ CỤC & ĐIỂM CHẠM CHO TỪNG VAI TRÒ
+     ===================================================================== */
+  /* Lễ tân: ô tìm khách theo SĐT / tên */
+  .cust-search{margin:4px 0 12px}
+  .cust-search input{height:52px}
+  /* Lễ tân: nút Tiếp nhận khách mới nổi cố định */
+  #btnCheckin{position:fixed;right:20px;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));z-index:38;min-height:58px;padding:0 24px;border-radius:999px;box-shadow:0 16px 34px -12px rgba(31,107,104,.75)}
+  #btnCheckin svg{width:22px;height:22px}
+  #tab-customers:not(.hidden){animation-name:pageFade}
+  @keyframes pageFade{from{opacity:0}to{opacity:1}}
+  #tab-customers{padding-bottom:70px}
+  .alert-bar.collapsed{right:auto;left:14px}
+  /* Nút gọi nhanh */
+  .call-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin-left:auto;border-radius:999px;background:var(--paid-bg);color:var(--paid);font-weight:800;font-size:13.5px;text-decoration:none}
+  .call-btn svg{width:16px;height:16px;color:var(--paid)!important}
+  .call-line{display:flex;align-items:center;gap:8px}
+  /* Lễ tân trên iPad ngang / máy tính: bảng điều phối 3 cột */
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .board-col{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:24px;background:rgba(255,255,255,.55);border:1px solid var(--line);min-height:240px}
+  .board-h{position:sticky;top:8px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-weight:800;color:var(--ink-2);font-size:14.5px}
+  .board-h svg{width:18px;height:18px}
+  .board-h b{margin-left:auto;min-width:28px;height:28px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:var(--bc)}
+  .board-col.k-booking{--bc:#DB2777} .board-col.k-lobby{--bc:#0369A1} .board-col.k-unpaid{--bc:#D97706}
+  .board-col .board-h svg{color:var(--bc)}
+  .board-col .cust{padding:16px 16px 16px 20px}
+  .board-col .sec-empty{background:transparent}
+  /* Lịch khám: vạch giờ hiện tại */
+  .tl-now{position:relative;display:flex;align-items:center;gap:8px;padding:2px 14px;height:22px}
+  .tl-now::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;background:#E11D48;border-radius:2px}
+  .tl-now span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#E11D48;color:#fff;font-size:11.5px;font-weight:800}
+  .tl-now span::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:nowBlink 1.2s ease-in-out infinite}
+  @keyframes nowBlink{50%{opacity:.25}}
+  /* Bác sĩ: dịch vụ hay dùng */
+  .fav-row{margin:-2px 0 16px}
+  .fav-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}
+  .fav-h svg{width:15px;height:15px;color:#D97706}
+  .fav-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .fav-chips::-webkit-scrollbar{display:none}
+  .fav-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:52px;max-width:260px;padding:0 16px 0 10px;border-radius:16px;background:#fff;border:1.5px solid var(--line);box-shadow:var(--shadow);font-weight:700;font-size:14px;color:var(--ink-2);text-align:left}
+  .fav-chip .fi{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff)}
+  .fav-chip .fi svg{width:17px;height:17px}
+  .fav-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Bác sĩ: tìm bằng giọng nói */
+  .mic-btn{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary);background:var(--mint)}
+  .mic-btn svg{width:20px;height:20px}
+  .mic-btn.on{background:#E11D48;color:#fff;animation:micPulse 1.2s infinite}
+  @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.5)}50%{box-shadow:0 0 0 10px rgba(225,29,72,0)}}
+  .search-wrap.has-mic input{padding-right:110px}
+  /* Bác sĩ: vùng chạm lớn hơn (≥ 52px) */
+  .stepper.sm button{width:52px;height:52px;font-size:24px;border-radius:16px}
+  .pct-input.sm input{height:52px;font-size:18px}
+  .btn-del{min-height:44px;padding:0 14px}
+  .ce-level select,.ce-note{height:52px}
+  /* Khách VIP: 3 bước trong Phiếu đặt lịch */
+  .vs-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+  .vs-steps button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;text-align:left;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .vs-steps button::before{content:"";display:block;width:100%;height:5px;border-radius:999px;background:var(--mint-2);transition:background .3s}
+  .vs-steps button span{display:inline-flex;align-items:center;gap:6px}
+  .vs-steps button i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--mint-2);color:var(--ink-2);font-size:11.5px;font-weight:800;transition:var(--ease)}
+  .vs-steps button.done{color:var(--primary)}
+  .vs-steps button.done::before{background:var(--primary)}
+  .vs-steps button.done i{background:var(--primary);color:#fff}
+  .vs-steps button.cur{color:var(--ink-2)}
+  .vs-steps button.cur::before{background:linear-gradient(90deg,var(--gold),var(--mint-2))}
+  .vs-steps button.cur i{background:var(--gold);color:var(--gold-ink)}
+  /* Khách VIP: pháo giấy khi đặt lịch thành công */
+  .confetti{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:confFall var(--d) cubic-bezier(.25,.6,.4,1) var(--delay) forwards}
+  @keyframes confFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+  @media (max-width:560px){
+    #btnCheckin{right:14px;width:62px;height:62px;min-height:0;padding:0}
+    #btnCheckin .fab-lbl{display:none}
+    .call-btn{min-height:44px}
+  }
   /* Tôn trọng cài đặt "Giảm chuyển động" của máy */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -943,7 +1019,7 @@
           <h2>Danh sách khách hàng</h2>
           <small id="custDate"></small> · <small id="syncInfo"></small>
         </div>
-        <button id="btnCheckin" class="btn-primary btn-lg hidden"><i data-lucide="user-plus"></i> Tiếp nhận khách mới</button>
+        <button id="btnCheckin" class="btn-primary btn-lg hidden" aria-label="Tiếp nhận khách mới"><i data-lucide="user-plus"></i> <span class="fab-lbl">Tiếp nhận khách mới</span></button>
       </div>
       <div class="day-filter">
         <div class="seg cust-day-btns" id="custDayBtns">
@@ -952,6 +1028,11 @@
           <button data-day="custom">Tùy chỉnh</button>
         </div>
         <input type="date" id="custDayInput" class="day-input cust-day-input hidden">
+      </div>
+      <div class="search-wrap cust-search">
+        <span class="ico"><i data-lucide="search"></i></span>
+        <input id="custSearch" type="search" placeholder="Tìm khách theo số điện thoại hoặc tên..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button id="custSearchClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm"><i data-lucide="x"></i></button>
       </div>
       <!-- Nút chuyển phần: Chờ hẹn lịch | Chờ tại sảnh | Chờ thanh toán | Đã thanh toán -->
       <div id="custStats" class="cust-stats"></div>
@@ -1163,7 +1244,13 @@
           <button class="vsheet-x" data-vs="close" aria-label="Đóng phiếu"><i data-lucide="x"></i></button>
         </div>
 
-        <div class="vs-sec">
+        <div class="vs-steps" id="vSteps">
+          <button type="button" data-step="1"><span><i>1</i> Thông tin</span></button>
+          <button type="button" data-step="2"><span><i>2</i> Dịch vụ</span></button>
+          <button type="button" data-step="3"><span><i>3</i> Thời gian</span></button>
+        </div>
+
+        <div class="vs-sec" id="vsSec1">
           <div class="vs-sec-title"><i data-lucide="user-round"></i> Thông tin khách hàng</div>
           <div class="field-row">
             <label class="field"><span>Họ tên <em>*</em></span>
@@ -1175,7 +1262,7 @@
             <input id="vPartner" type="text" placeholder="VD: BNI Connect, Hội Nữ tri thức..." autocomplete="off"></label>
         </div>
 
-        <div class="vs-sec">
+        <div class="vs-sec" id="vsSec2">
           <div class="vs-sec-title"><i data-lucide="sparkles"></i> Dịch vụ quan tâm <small id="vCartCount"></small></div>
           <div id="vCart" class="vc-list"></div>
           <button type="button" class="btn-outline vc-add" id="vPickSvc"><i data-lucide="plus"></i> Thêm dịch vụ từ Bảng giá</button>
@@ -1186,7 +1273,7 @@
             <input id="vInterest" type="text" placeholder="VD: Ê buốt răng hàm, muốn tư vấn niềng..." autocomplete="off"></label>
         </div>
 
-        <div class="vs-sec">
+        <div class="vs-sec" id="vsSec3">
           <div class="vs-sec-title"><i data-lucide="clock"></i> Thời gian mong muốn <small>không bắt buộc</small></div>
           <div class="field-row vs-dt">
             <label class="field"><span>Ngày hẹn</span><input id="vDate" type="date"></label>
@@ -1277,7 +1364,8 @@ const LS = {
   cashier: "lovely_last_cashier",
   vipContact: "lovely_vip_contact",
   vipCart: "lovely_vip_cart",
-  vipDisc: "lovely_vip_disc"
+  vipDisc: "lovely_vip_disc",
+  svcFreq: "lovely_svc_freq"
 };
 
 /* =====================================================================
@@ -1602,7 +1690,7 @@ function bookingCardHTML(r) {
         ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
       </div>
       ${Array.isArray(r.details) && r.details.length ? bookingSvcsHTML(r) : r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
-      ${r.phone ? `<div class="cust-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a></div>` : ""}
+      ${r.phone ? `<div class="cust-line call-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a> ${callBtnHTML(r.phone)}</div>` : ""}
       <div class="book-ctl">
         <label><span>Bác sĩ</span><select data-bk="doctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
         <label><span>Ngày</span><input type="date" data-bk="date" value="${esc(date)}"></label>
@@ -1973,6 +2061,7 @@ function renderVipCart(force = false) {
   $("#vCartCount").textContent = state.vipCart.length ? `${state.vipCart.length} dịch vụ` : "";
   $("#vDiscBox").classList.toggle("hidden", !state.vipCart.length);
   if (document.activeElement !== $("#vDisc")) $("#vDisc").value = state.vipDisc ? state.vipDisc : "";
+  updateVipSteps();
   renderVipBar();
 }
 
@@ -2175,6 +2264,7 @@ async function submitVipBooking() {
         <p class="muted">Lễ tân sẽ liên hệ số <b>${esc(phone)}</b> để ${date ? "xác nhận lịch" : "hẹn ngày giờ phù hợp"} với Bác sĩ.${r.queued ? " (Đang mất mạng – lịch sẽ tự gửi khi có mạng.)" : ""}</p>
         <button class="btn-primary btn-lg btn-block" data-act="close-modal">Hoàn tất</button>
       </div>`, true);
+    confettiBurst();
   } finally {
     state.sending = false;
     btn.disabled = false;
@@ -2209,11 +2299,21 @@ function renderTimeline() {
   if (!list.length) { el.innerHTML = `<div class="tl-empty">Chưa có lịch khám nào ${state.tlStatus === "all" ? "" : "ở mục này "}trong ngày ${esc(fmtDate(state.custDate))}.</div>`; return; }
   const part = t => !t ? "Chưa có giờ" : t < "12:00" ? "Buổi sáng" : t < "18:00" ? "Buổi chiều" : "Buổi tối";
   let html = "", last = null;
+  const isToday = state.custDate === todayVN();
+  const now = nowHM();
+  let nowDone = !isToday;
   list.forEach(r => {
-    const p = part(timeOf(r));
+    const t = timeOf(r);
+    const p = part(t);
+    if (!nowDone && (!t || t > now)) {
+      if (p === last) html += nowLineHTML();             // vạch "Bây giờ" nằm giữa các lượt khám trong buổi
+      else { html += `<div class="tl-group">${part(now)}</div>` + nowLineHTML(); last = part(now); }
+      nowDone = true;
+    }
     if (p !== last) { html += `<div class="tl-group">${p}</div>`; last = p; }
-    html += timelineRowHTML(r, timeOf(r));
+    html += timelineRowHTML(r, t);
   });
+  if (!nowDone) html += nowLineHTML();
   el.innerHTML = html;
 }
 
@@ -3174,8 +3274,11 @@ function renderCustomers() {
     unpaid: shown.filter(isUnpaidBill).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
     paid: shown.filter(r => r.status === STATUS.PAID).sort((a, b) => timeOf(b).localeCompare(timeOf(a)))
   };
+  const board = isBoardMode();
+  lists.board = [...lists.booking, ...lists.lobby, ...lists.unpaid];
   const sections = customerSections();
-  if (!sections.some(x => x.key === state.custSection)) state.custSection = canCheckin() && lists.booking.length ? "booking" : "lobby";
+  if (board) sections.unshift({ key: "board", label: "Bảng điều phối", icon: "layout-dashboard", show: true });
+  if (!sections.some(x => x.key === state.custSection)) state.custSection = board ? "board" : canCheckin() && lists.booking.length ? "booking" : "lobby";
   const sec = state.custSection;
 
   $("#custDate").textContent = custDayLabel();
@@ -3192,19 +3295,44 @@ function renderCustomers() {
     lobby: isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến.",
     unpaid: "Không có khách nào đang chờ thanh toán.",
     paid: "Chưa có khách nào thanh toán trong ngày."
-  }[sec];
+  };
+  empty.board = "";
+  const emptyText = empty[sec];
   const hint = {
     booking: "Khách VIP tự đặt · gọi xác nhận, chọn Bác sĩ và giờ rồi bấm Xếp lịch. Không hẹn được thì Lưu ghi chú hoặc Hủy lịch.",
     lobby: "Khách đã đến phòng khám, đang chờ Bác sĩ.",
     unpaid: "Bác sĩ đã chốt dịch vụ, chờ Lễ tân thu tiền.",
-    paid: `Khách đã thanh toán ngày ${fmtDate(state.custDate)}.`
+    paid: `Khách đã thanh toán ngày ${fmtDate(state.custDate)}.`,
+    board: ""
   }[sec];
   const card = sec === "booking" ? bookingCardHTML : customerCardHTML;
-  $("#bookingSection").innerHTML = `<p class="sec-hint">${esc(hint)}</p>
-    ${loading ? skeletonCards(2) : list.length ? `<div class="cust-list">${list.map(card).join("")}</div>` : `<div class="sec-empty">${empty}</div>`}`;
+  const anyCard = r => r.status === STATUS.BOOKING ? bookingCardHTML(r) : customerCardHTML(r);
+  const qRaw = ($("#custSearch")?.value || "").trim();
+  $("#custSearchClear")?.classList.toggle("hidden", !qRaw);
+  if (qRaw) {
+    // Đang tìm khách: hiện kết quả thay cho phần đang chọn
+    const found = searchCustomers(qRaw);
+    $("#docFilter").classList.add("hidden");
+    $("#bookingSection").innerHTML = `<p class="sec-hint">🔍 ${found.length} khách khớp với “${esc(qRaw)}” (ngày đang xem và lịch hẹn sắp tới)</p>
+      ${found.length ? `<div class="cust-list">${found.map(anyCard).join("")}</div>` : `<div class="sec-empty">Không tìm thấy khách. Thử gõ 3–4 số cuối điện thoại.</div>`}`;
+    found.filter(r => r.status === STATUS.BOOKING).forEach(r => updateBookingHint(r.id));
+  } else if (sec === "board") {
+    // Bảng điều phối 3 cột cho Lễ tân trên iPad ngang / máy tính
+    const cols = [["booking", "Chờ hẹn lịch", "calendar-clock", bookingCardHTML], ["lobby", "Chờ tại sảnh", "armchair", customerCardHTML], ["unpaid", "Chờ thanh toán", "wallet", customerCardHTML]];
+    $("#bookingSection").innerHTML = `<p class="sec-hint">Nhìn một lần thấy hết: lịch hẹn cần gọi · khách đang chờ Bác sĩ · khách chờ thu tiền.</p>
+      <div class="board">${cols.map(([k, label, icon, fn]) => `
+        <div class="board-col k-${k}">
+          <div class="board-h">${ic(icon)} ${label}<b>${lists[k].length}</b></div>
+          ${loading && k !== "booking" ? skeletonCards(1) : lists[k].length ? lists[k].map(fn).join("") : `<div class="sec-empty">${empty[k]}</div>`}
+        </div>`).join("")}</div>`;
+    lists.booking.forEach(r => updateBookingHint(r.id));
+  } else {
+    $("#bookingSection").innerHTML = `<p class="sec-hint">${esc(hint)}</p>
+      ${loading ? skeletonCards(2) : list.length ? `<div class="cust-list">${list.map(card).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}`;
+    if (sec === "booking") list.forEach(r => updateBookingHint(r.id));
+  }
   $("#lobbySection").innerHTML = "";
   $("#paidSection").innerHTML = "";
-  if (sec === "booking") list.forEach(r => updateBookingHint(r.id));
 
   renderTimeline();
 }
@@ -3248,7 +3376,7 @@ function customerCardHTML(r) {
         ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
-      ${r.phone ? `<div class="cust-line">📞 ${esc(r.phone)}</div>` : ""}
+      ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
       ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
       ${hasBill(r) ? billMiniHTML(r) : ""}
       ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
@@ -3520,7 +3648,7 @@ function renderServices() {
   const groups = groupedServices();
   if (state.svcGroup && !groups.some(([g]) => g === state.svcGroup)) state.svcGroup = null;
   if (!state.svcGroup) {
-    head.innerHTML = "";
+    head.innerHTML = favRowHTML();
     grid.className = "group-grid";
     grid.innerHTML = groups.map(([g, list]) => groupCardHTML(g, list)).join("");
     return;
@@ -3747,6 +3875,7 @@ function addSelectedToCart() {
     return false;
   }
   const p = selectedPct();
+  bumpServiceFreq(s.name);
   state.cart.push(itemCalc({
     name: s.name,
     level: range ? rangeLevelLabel(range, price) : (lv.level || ""),
@@ -4814,6 +4943,127 @@ function scheduleAlertCollapse() {
   if (state.alerts.length) state.alertCollapseT = setTimeout(() => bar.classList.add("collapsed"), 15000);
 }
 
+/* =====================================================================
+   MỤC 3 – BỐ CỤC & ĐIỂM CHẠM
+   ===================================================================== */
+/** Lễ tân trên iPad ngang / máy tính: hiện bảng điều phối 3 cột */
+function isBoardMode() { return canCheckin() && window.matchMedia("(min-width: 1100px)").matches; }
+
+/** Nút gọi nhanh cho số điện thoại khách */
+function callBtnHTML(phone) {
+  const tel = String(phone || "").replace(/[^\d+]/g, "");
+  return tel ? `<a class="call-btn" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${ic("phone-call")} Gọi</a>` : "";
+}
+
+/** Tìm khách theo SĐT (≥ 3 số) hoặc tên trong ngày đang xem + lịch hẹn sắp tới */
+function searchCustomers(raw) {
+  const q = norm(raw);
+  const digits = String(raw).replace(/\D/g, "");
+  const seen = new Set();
+  return [...visibleCustomerRecords(), ...(state.upcoming || [])].filter(r => {
+    if (seen.has(r.id)) return false;
+    seen.add(r.id);
+    const byPhone = digits.length >= 3 && String(r.phone || "").replace(/\D/g, "").includes(digits);
+    const byName = q && !/^\d+$/.test(q) && norm(r.name).includes(q);
+    return byPhone || byName;
+  });
+}
+
+/** Lịch khám: vạch đỏ "Bây giờ" */
+function nowLineHTML() { return `<div class="tl-now"><span>Bây giờ ${esc(nowHM())}</span></div>`; }
+
+/** Dịch vụ Bác sĩ hay chốt: đếm từ các bill đang có trong máy + số lần Bác sĩ thêm vào giỏ */
+function frequentServices(n = 8) {
+  const count = Object.assign({}, lsGet(LS.svcFreq, {}));
+  const recs = [...(state.today || []), ...(state.range || []), ...(state.upcoming || [])];
+  const seen = new Set();
+  recs.forEach(r => {
+    if (seen.has(r.id) || !hasBill(r)) return;
+    seen.add(r.id);
+    itemsOf(r).forEach(it => { if (it.name) count[it.name] = (count[it.name] || 0) + 1; });
+  });
+  return state.services.map((s, i) => ({ s, i, c: count[s.name] || 0 }))
+    .filter(x => x.c > 0).sort((a, b) => b.c - a.c).slice(0, n);
+}
+
+function bumpServiceFreq(name) {
+  const f = lsGet(LS.svcFreq, {});
+  f[name] = (f[name] || 0) + 1;
+  lsSet(LS.svcFreq, f);
+}
+
+function favRowHTML() {
+  const list = frequentServices();
+  if (list.length < 2) return "";
+  return `<div class="fav-row"><div class="fav-h">${ic("zap")} Dịch vụ hay dùng</div>
+    <div class="fav-chips">${list.map(({ s, i }) => {
+      const st = groupStyle(groupOf(s));
+      return `<button class="fav-chip" data-svc="${i}" style="--gc:${st.color}"><span class="fi">${ic(st.icon)}</span><span>${esc(s.name)}</span></button>`;
+    }).join("")}</div></div>`;
+}
+
+/** Tìm dịch vụ bằng giọng nói (Chrome / Safari có hỗ trợ) */
+function setupVoiceSearch(inputSel, onChange) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = $(inputSel);
+  if (!SR || !input) return;
+  const wrap = input.closest(".search-wrap");
+  wrap.classList.add("has-mic");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "mic-btn";
+  btn.setAttribute("aria-label", "Tìm bằng giọng nói");
+  btn.innerHTML = ic("mic");
+  wrap.appendChild(btn);
+  let rec = null;
+  btn.addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = "vi-VN";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    btn.classList.add("on");
+    rec.onresult = e => {
+      input.value = [...e.results].map(r => r[0].transcript).join(" ").trim();
+      onChange();
+    };
+    rec.onerror = e => { if (e.error === "not-allowed") toast("Hãy cho phép dùng micro để tìm bằng giọng nói", "warn", 4000); };
+    rec.onend = () => { btn.classList.remove("on"); rec = null; };
+    try { rec.start(); toast("🎤 Mời nói tên dịch vụ…"); } catch (err) { btn.classList.remove("on"); rec = null; }
+  });
+  refreshIcons();
+}
+
+/** Khách VIP: tô 3 bước Thông tin → Dịch vụ → Thời gian */
+function updateVipSteps() {
+  const box = $("#vSteps");
+  if (!box) return;
+  const done = [
+    !!$("#vName").value.trim() && $("#vPhone").value.replace(/\D/g, "").length >= 9,
+    state.vipCart.length > 0 || !!$("#vInterest").value.trim(),
+    !!$("#vDate").value
+  ];
+  const cur = done.indexOf(false);
+  box.querySelectorAll("[data-step]").forEach((b, i) => {
+    b.classList.toggle("done", done[i]);
+    b.classList.toggle("cur", i === cur);
+  });
+}
+
+/** Pháo giấy nhẹ khi đặt lịch thành công */
+function confettiBurst() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#1F6B68", "#3E8F8A", "#C9A35A", "#EAD49E", "#DB2777", "#7FD1C7"];
+  const box = document.createElement("div");
+  box.className = "confetti";
+  box.innerHTML = Array.from({ length: 60 }, () => {
+    const x = Math.round((Math.random() - .5) * 260);
+    return `<i style="left:${Math.round(Math.random() * 100)}%;background:${colors[Math.floor(Math.random() * colors.length)]};--x:${x}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--d:${(1.6 + Math.random() * 1.2).toFixed(2)}s;--delay:${(Math.random() * .35).toFixed(2)}s"></i>`;
+  }).join("");
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3400);
+}
+
 function bindEvents() {
   // Mở khoá âm thanh ở lần chạm đầu tiên
   ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
@@ -4864,6 +5114,10 @@ function bindEvents() {
 
   // Danh sách khách hàng
   $("#btnCheckin").addEventListener("click", openCheckinModal);
+  $("#custSearch").addEventListener("input", () => renderCustomers());
+  $("#custSearchClear").addEventListener("click", () => { $("#custSearch").value = ""; renderCustomers(); $("#custSearch").focus(); });
+  window.matchMedia("(min-width: 1100px)").addEventListener("change", () => { if (state.session) renderCustomers(); });
+  setupVoiceSearch("#svcSearch", renderServices);
   ["#docFilter", "#tlDocFilter"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-doc]");
     if (!b) return;
@@ -4939,7 +5193,12 @@ function bindEvents() {
   ["click", "change", "input"].forEach(t => $("#vCart").addEventListener(t, handleVipCart));
   $("#vDisc").addEventListener("input", e => setVipDisc(e.target.value));
   $("#vDisc").addEventListener("change", e => { setVipDisc(e.target.value); e.target.value = state.vipDisc ? state.vipDisc : ""; });
-  $("#vipSheet").addEventListener("click", e => { if (e.target.closest('[data-vs="close"]')) closeVipSheet(); });
+  $("#vipSheet").addEventListener("click", e => {
+    if (e.target.closest('[data-vs="close"]')) { closeVipSheet(); return; }
+    const st = e.target.closest("[data-step]");
+    if (st) $(`#vsSec${st.dataset.step}`).scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#vipForm").addEventListener("input", updateVipSteps);
   $("#vipBar").addEventListener("click", e => { if (e.target.closest("[data-vbook]")) openVipBooking(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && state.vip.sheet && !state.modalOpen) closeVipSheet(); });
   $("#vipPrices").addEventListener("click", e => {
@@ -4969,6 +5228,8 @@ function bindEvents() {
     if (card) openService(Number(card.dataset.svc));
   });
   $("#svcGroupHead").addEventListener("click", e => {
+    const fav = e.target.closest("[data-svc]");
+    if (fav) { openService(Number(fav.dataset.svc)); return; }
     if (e.target.closest("[data-act='all-groups']")) openGroup(null);
   });
   $("#consultBanner").addEventListener("click", e => {
