@@ -130,6 +130,7 @@
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(254,202,202,.7)}50%{box-shadow:0 0 0 7px rgba(254,202,202,0)}}
   .btn-top{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13.5px}
   .btn-top .spin{display:inline-flex}
+  .btn-top.muted-btn{opacity:.75}
   .btn-top.loading .spin svg{animation:spin 1s linear infinite}
   .config-warn{margin:0 20px 16px;background:rgba(254,226,226,.95);color:#991B1B;text-align:center;padding:8px 16px;border-radius:14px;font-size:13.5px;font-weight:600}
 
@@ -594,6 +595,7 @@
       <div class="top-actions">
         <button id="queueBadge" class="queue-badge hidden" title="Bấm để đồng bộ ngay"><i data-lucide="cloud-off"></i> <span id="queueCount">0</span> chưa đồng bộ</button>
         <span id="netStatus" class="net glass"><i></i><span>Online</span></span>
+        <button id="btnSound" class="btn-top glass" title="Bật/tắt chuông báo (bấm để nghe thử)"></button>
         <button id="btnRefresh" class="btn-top glass" title="Làm mới dữ liệu"><span class="spin"><i data-lucide="refresh-cw"></i></span><span class="lbl">Làm mới</span></button>
         <button id="btnLogout" class="btn-top glass" title="Thoát / Đổi vai trò"><i data-lucide="log-out"></i><span class="lbl">Thoát / Đổi vai trò</span></button>
       </div>
@@ -806,7 +808,7 @@ const TAB_META = {
 };
 
 const SESSION_DAYS = 30;
-const AUTO_REFRESH_MS = 15000;
+const AUTO_REFRESH_MS = 5000;
 const REQUEST_TIMEOUT_MS = 25000;
 const TZ = "Asia/Ho_Chi_Minh";
 const PAYMENT_METHODS = [
@@ -831,6 +833,7 @@ const LS = {
   cart: "lovely_cart_v2",
   doctor: "lovely_last_doctor",
   docFilter: "lovely_doc_filter",
+  sound: "lovely_sound",
   cashier: "lovely_last_cashier"
 };
 
@@ -939,6 +942,9 @@ const state = {
   knownDate: "",
   newIds: new Set(),
   myCheckins: new Set(),
+  myActs: {},              // mã hồ sơ máy này vừa thao tác -> không tự kêu chuông với chính mình
+  knownBills: new Map(),   // mã hồ sơ -> "trạng thái|thực thu" của bill chưa thu
+  unseen: 0,
   loginRole: null,
   pin: "",
   timer: null,
@@ -1182,6 +1188,7 @@ function startApp(session) {
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
 
   renderTabs();
+  renderSoundBtn();
   loadCache();
   refreshSelects();
   restoreConsultForm();
@@ -1371,7 +1378,7 @@ async function loadToday(silent = false) {
     if (mySeq !== state.seqToday) return;
     applyBase(data);
     const recs = (Array.isArray(data.records) ? data.records : []).map(normRecord);
-    detectNewWaiting(recs, day);
+    detectChanges(recs, day);
     state.today = recs;
     mergeLocalPending();
     state.lastSync = new Date();
@@ -1456,20 +1463,41 @@ async function refreshNow(silent = false) {
   else await loadToday(silent);
 }
 
-/** Phát hiện khách mới vào "Đang chờ" -> chuông "ting" cho Bác sĩ / Quản lý */
-function detectNewWaiting(recs, day) {
+/** So với lần tải trước: có khách mới hoặc bill mới / bill vừa sửa -> chuông to + thông báo (mọi vai trò) */
+function detectChanges(recs, day) {
+  const mine = id => state.myCheckins.has(id) || (state.myActs[id] && Date.now() - state.myActs[id] < 60000);
+  const billSig = r => `${r.status}|${r.totalPaid}`;
   if (state.knownDate === day && state.knownIds) {
-    const fresh = recs.filter(r => r.status === STATUS.WAITING && !state.knownIds.has(r.id) && !state.myCheckins.has(r.id));
-    const relevant = fresh.filter(r => state.docFilter === "all" || !r.doctor ||
-      r.doctor === state.docFilter || (state.docFilter === NO_DOCTOR && !r.doctor));
-    if (relevant.length && canConsult()) {
-      relevant.forEach(r => state.newIds.add(r.id));
-      playTing();
-      toast(`🔔 Khách mới: ${relevant.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ")}`, "success", 5000);
+    const newCustomers = recs.filter(r => !state.knownIds.has(r.id) && !hasBill(r) && !mine(r.id));
+    const newBills = recs.filter(r => isUnpaidBill(r) && state.knownBills.get(r.id) !== billSig(r) && !mine(r.id));
+    if (newCustomers.length) {
+      newCustomers.forEach(r => state.newIds.add(r.id));
+      notifyChange("customer", `🔔 Khách mới: ${newCustomers.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ")}`, newCustomers.length);
+    }
+    if (newBills.length) {
+      newBills.forEach(r => state.newIds.add(r.id));
+      const edited = newBills.every(r => state.knownIds.has(r.id) && r.status === STATUS.EDITED);
+      notifyChange("bill", `🧾 ${edited ? "Bill vừa chỉnh sửa" : "Bill mới cần thanh toán"}: ${newBills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, newBills.length);
     }
   }
   state.knownIds = new Set(recs.map(r => r.id));
+  state.knownBills = new Map(recs.filter(isUnpaidBill).map(r => [r.id, billSig(r)]));
   state.knownDate = day;
+}
+
+/** Chuông + thông báo + số đếm trên tiêu đề tab trình duyệt */
+function notifyChange(kind, message, count) {
+  playAlert(kind);
+  toast(message, "success", 7000);
+  state.unseen += count;
+  document.title = `(${state.unseen}) ${kind === "bill" ? "Bill mới" : "Khách mới"} · Nha khoa Lovely`;
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+
+function clearUnseen() {
+  if (!state.unseen) return;
+  state.unseen = 0;
+  document.title = "Nha khoa Lovely";
 }
 
 async function postAPI(payload) {
@@ -1606,7 +1634,7 @@ function updateNetStatus() {
 function startAutoRefresh() {
   stopAutoRefresh();
   state.timer = setInterval(async () => {
-    if (!state.session || document.hidden || !navigator.onLine) return;
+    if (!state.session || !navigator.onLine) return;
     if (getQueue().length) await flushQueue();
     if (state.activeTab === "history" || state.activeTab === "report") {
       if (!state.loadingRange && !state.modalOpen) loadRange(true);
@@ -1626,26 +1654,63 @@ function unlockAudio() {
   } catch (e) { /* trình duyệt không hỗ trợ */ }
 }
 
-/** Tiếng "ting" nhẹ 2 nốt bằng Web Audio API */
-function playTing() {
+function soundOn() { return lsGet(LS.sound, "on") !== "off"; }
+
+/** Chuông báo TO bằng Web Audio API.
+ *  kind = "customer": "ding-dong" 3 lần · kind = "bill": tiếng chuông máy tính tiền 2 lần */
+function playAlert(kind = "customer") {
+  if (!soundOn()) return;
   try {
     unlockAudio();
     const ctx = state.audioCtx;
     if (!ctx) return;
-    const t = ctx.currentTime;
-    [[1318.5, 0], [1760, 0.13]].forEach(([freq, delay]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t + delay);
-      gain.gain.exponentialRampToValueAtTime(0.22, t + delay + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.7);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t + delay);
-      osc.stop(t + delay + 0.75);
+    // Bộ nén giúp tiếng to nhưng không bị rè
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 6;
+    const master = ctx.createGain();
+    master.gain.value = 1;
+    comp.connect(master).connect(ctx.destination);
+
+    const t0 = ctx.currentTime + 0.02;
+    const notes = kind === "bill"
+      ? [[1046.5, 0], [1318.5, 0.12], [1568, 0.24], [2093, 0.36], [1046.5, 0.9], [1318.5, 1.02], [1568, 1.14], [2093, 1.26]]
+      : [[1318.5, 0], [1046.5, 0.32], [1318.5, 0.8], [1046.5, 1.12], [1318.5, 1.6], [1046.5, 1.92]];
+    notes.forEach(([freq, delay]) => {
+      [["triangle", 1], ["sine", 2]].forEach(([type, mult]) => {   // 2 lớp âm cho tiếng chuông dày và vang
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq * mult;
+        const peak = mult === 1 ? 0.9 : 0.35;
+        const len = kind === "bill" ? 0.45 : 0.6;
+        gain.gain.setValueAtTime(0.0001, t0 + delay);
+        gain.gain.exponentialRampToValueAtTime(peak, t0 + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + len);
+        osc.connect(gain).connect(comp);
+        osc.start(t0 + delay);
+        osc.stop(t0 + delay + len + 0.05);
+      });
     });
   } catch (e) { /* bỏ qua nếu không phát được */ }
+}
+
+/** Giữ tên cũ để không vỡ chỗ gọi cũ */
+function playTing() { playAlert("customer"); }
+
+function renderSoundBtn() {
+  const on = soundOn();
+  const btn = $("#btnSound");
+  if (!btn) return;
+  btn.innerHTML = `${ic(on ? "bell-ring" : "bell-off")}<span class="lbl">${on ? "Chuông: Bật" : "Chuông: Tắt"}</span>`;
+  btn.classList.toggle("muted-btn", !on);
+}
+
+function toggleSound() {
+  const on = !soundOn();
+  lsSet(LS.sound, on ? "on" : "off");
+  renderSoundBtn();
+  if (on) { unlockAudio(); playAlert("customer"); toast("Đã bật chuông báo – đây là tiếng chuông khi có khách mới", "success"); }
+  else toast("Đã tắt chuông báo", "warn");
 }
 
 /* =====================================================================
@@ -1872,6 +1937,7 @@ async function submitCheckin() {
   btn.disabled = true;
   btn.textContent = "⏳ Đang lưu...";
   state.myCheckins.add(payload.id);
+  state.myActs[payload.id] = Date.now();
   const r = await submitAction(payload);
   if (!r.ok) {
     toast(r.message, "error", 4500);
@@ -2697,6 +2763,7 @@ async function submitBill() {
     totalPaid: t.paid
   };
   if (doctor) lsSet(LS.doctor, doctor);
+  state.myActs[payload.id] = Date.now();
 
   const btn = $("#btnSubmit");
   state.sending = true;
@@ -3273,6 +3340,9 @@ function bindEvents() {
 
   // Header
   $("#btnLogout").addEventListener("click", logout);
+  $("#btnSound").addEventListener("click", toggleSound);
+  // Người dùng quay lại / chạm màn hình -> xoá số đếm trên tiêu đề tab
+  document.addEventListener("pointerdown", clearUnseen);
   $("#btnRefresh").addEventListener("click", () => refreshNow(false));
   $("#queueBadge").addEventListener("click", () => {
     if (!navigator.onLine) { toast("Đang mất mạng – sẽ tự đồng bộ khi có mạng trở lại", "warn"); return; }
