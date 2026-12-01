@@ -544,6 +544,45 @@
   .paid-box summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink-2);padding:10px 4px;font-size:16px}
   .paid-box .cust-list{margin-top:10px}
 
+  /* ---------- Nút chuyển phần (trang Khách hàng) ---------- */
+  .sec-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .sec-tabs::-webkit-scrollbar{display:none}
+  .sec-tabs button{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--body);box-shadow:0 2px 6px -3px rgba(32,106,106,.15)}
+  .sec-tabs button svg{width:18px;height:18px;color:var(--primary)}
+  .sec-tabs button b{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--mint);color:var(--primary);font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .sec-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 18px -8px rgba(32,106,106,.6)}
+  .sec-tabs button.active svg{color:#fff}
+  .sec-tabs button.active b{background:rgba(255,255,255,.25);color:#fff}
+  .sec-tabs button.has-items:not(.active)::after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#DB2777}
+  .sec-hint{margin:4px 2px 12px;color:var(--muted);font-size:13px;font-weight:500}
+  .note-line{background:#FFFBEB;border-radius:12px;padding:8px 12px;font-size:13.5px;color:#92400E}
+  .tel-link{color:var(--primary);font-weight:600;text-decoration:none}
+  .bk-hint{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:12px;padding:8px 12px}
+  .bk-hint.free{color:var(--paid);background:var(--paid-bg)}
+  .bk-hint.clash{color:#B91C1C;background:#FEE2E2;font-weight:600}
+  .bk-note{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+  .bk-note textarea{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:14.5px;color:var(--ink-2);resize:vertical;outline:none;min-height:56px}
+  .bk-note textarea:focus{border-color:var(--primary)}
+  .bk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bk-actions button:first-child{grid-column:1/-1}
+  .bk-actions button{min-height:48px;padding:0 12px;font-size:14px}
+  .bk-cancel{color:#B91C1C!important;background:#FEF2F2!important}
+  .chip.canceled{background:#E5E7EB;color:#4B5563}
+  /* ---------- Dải thông báo ---------- */
+  .alert-bar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:70;width:min(720px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px}
+  .alert-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 16px 36px -12px rgba(15,41,41,.35);border-left:5px solid var(--primary);cursor:pointer;animation:alertIn .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes alertIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+  .alert-item.k-bill{border-left-color:var(--paid-bar)}
+  .alert-item.k-booking{border-left-color:#DB2777}
+  .alert-item.k-schedule{border-left-color:#0891B2}
+  .al-ico{width:38px;height:38px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;color:var(--primary)}
+  .al-text b{display:block;font-size:14px;color:var(--ink-2)}
+  .al-text small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .al-time{font-size:12px;color:var(--muted)}
+  .al-go{min-height:38px;padding:0 14px;border-radius:999px;background:var(--primary);color:#fff;font-weight:700;font-size:13px}
+  .al-x{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+  .rep-switch{margin-bottom:14px}
+
   /* ---------- Trang Lịch khám (mỗi khách 1 dòng) ---------- */
   .tl-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .tl-stats button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13.5px;color:var(--body)}
@@ -638,6 +677,7 @@
     .role-btn small{display:none}
   }
   @media (max-width:640px){
+    .al-time{display:none}
     .timeline::before{left:54px}
     .tl-row{grid-template-columns:44px 1fr;gap:22px}
     .tl-row::before{left:48px}
@@ -690,6 +730,8 @@
 
 <!-- ===================== ỨNG DỤNG ===================== -->
 <div id="app" class="hidden">
+  <!-- Dải thông báo khi có chuông (bấm để tới đúng trang) -->
+  <div id="alertBar" class="alert-bar hidden"></div>
   <div class="app-head">
     <header class="topbar">
       <div class="brand">
@@ -747,11 +789,10 @@
         </div>
         <input type="date" id="custDayInput" class="day-input cust-day-input hidden">
       </div>
+      <!-- Nút chuyển phần: Chờ hẹn lịch | Chờ tại sảnh | Chờ thanh toán | Đã thanh toán -->
       <div id="custStats" class="cust-stats"></div>
-      <!-- 1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân thấy) -->
-      <div id="bookingSection" class="cust-sec"></div>
       <div id="docFilter" class="doc-filter"></div>
-      <!-- 2) Khách chờ tại sảnh -->
+      <div id="bookingSection" class="cust-sec"></div>
       <div id="lobbySection" class="cust-sec"></div>
       <div id="paidSection" class="cust-sec"></div>
     </section>
@@ -982,7 +1023,7 @@ const LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGWCAY
 /** Vai trò, mã PIN và các tab được phép xem */
 const ROLES = {
   doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pin: "1111", tabs: ["customers", "timeline", "consult"] },
-  reception: { label: "Lễ tân",         icon: "concierge-bell", pin: "9999", tabs: ["customers", "timeline", "consult", "history", "report"] },
+  reception: { label: "Lễ tân",         icon: "concierge-bell", pin: "9999", tabs: ["customers", "timeline", "consult", "report"] },
   vip:       { label: "Khách hàng VIP", icon: "gem",            pin: "0000", tabs: ["vip"] }
 };
 
@@ -1015,6 +1056,7 @@ const CUSTOMER_TYPES = ["Khách mới", "Khách cũ"];
 const STATUS = {
   BOOKING: "Chờ duyệt lịch",
   SCHEDULED: "Đã xếp lịch",
+  CANCELED: "Đã hủy lịch",
   WAITING: "Đang chờ",
   CONSULTING: "Đang khám",
   PENDING: "Chờ thanh toán",
@@ -1130,6 +1172,9 @@ const state = {
   bookDraft: {},             // Lễ tân đang chọn Bác sĩ / giờ cho lịch hẹn (giữ khi tự làm mới)
   vip: { view: "form", group: null, service: null },
   tlStatus: "all",           // bộ lọc trạng thái ở trang Lịch khám
+  custSection: null,         // phần đang xem ở trang Danh sách khách hàng
+  reportTab: "doc",          // bảng chi tiết đang mở ở trang Báo cáo
+  alerts: [],                // dải thông báo (bấm để chuyển trang)
   selected: { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null },
   filter: { preset: "today", start: todayVN(), end: todayVN() },
   docFilter: lsGet(LS.docFilter, "all"),
@@ -1330,19 +1375,20 @@ function playSingleBeep() {
 /** Chuông báo TO (2 hồi chuông) khi có việc mới từ máy khác */
 function playBillBell() { playAlert("bill"); }
 
-/** Thẻ lịch hẹn chờ duyệt (Lễ tân chọn Bác sĩ, ngày, giờ rồi Xếp lịch) */
+/** Thẻ lịch hẹn chờ duyệt: Lễ tân gọi xác nhận, chọn Bác sĩ / ngày / giờ, ghi chú rồi Xếp lịch (hoặc Lưu ghi chú / Hủy lịch) */
 function bookingCardHTML(r) {
   const d = state.bookDraft[r.id] || {};
   const doctor = d.doctor ?? "";
   const date = d.date ?? r.date;
   const time = d.time ?? (r.apptTime || "");
+  const note = d.note ?? (r.note || "");
   const docOpts = state.config.doctors.map(x => `<option value="${esc(x)}" ${x === doctor ? "selected" : ""}>${esc(x)}</option>`).join("");
   return `
     <article class="cust booking-card ${state.newIds.has(r.id) ? "is-new" : ""}" style="--dc:#DB2777" data-bk-id="${esc(r.id)}">
       <div class="cust-head">
         <div>
           <div class="cust-name">${esc(r.name)}</div>
-          <div class="cust-meta">📅 Khách hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""} · ${esc(r.id)}</div>
+          <div class="cust-meta">📅 Khách muốn hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""} · ${esc(r.id)}</div>
         </div>
         <span class="chip booking">Chờ duyệt lịch</span>
       </div>
@@ -1351,28 +1397,45 @@ function bookingCardHTML(r) {
         ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
-      ${r.phone ? `<div class="cust-line">📞 ${esc(r.phone)}</div>` : ""}
+      ${r.phone ? `<div class="cust-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a></div>` : ""}
       <div class="book-ctl">
         <label><span>Bác sĩ</span><select data-bk="doctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
         <label><span>Ngày</span><input type="date" data-bk="date" value="${esc(date)}"></label>
         <label><span>Giờ hẹn</span><input type="time" data-bk="time" value="${esc(time)}"></label>
       </div>
-      <div class="card-actions"><button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">✓ Xếp lịch</button></div>
+      <div class="bk-hint"></div>
+      <label class="bk-note"><span>Ghi chú (gọi chưa được, khách đổi giờ, lý do hủy...)</span>
+        <textarea data-bk="note" rows="2" placeholder="VD: Gọi 2 lần chưa nghe, hẹn gọi lại 15h">${esc(note)}</textarea></label>
+      <div class="bk-actions">
+        <button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">✓ Xếp lịch</button>
+        <button class="btn-outline" data-act="bk-note" data-id="${esc(r.id)}">💾 Lưu ghi chú</button>
+        <button class="btn-ghost bk-cancel" data-act="bk-cancel" data-id="${esc(r.id)}">✕ Hủy lịch</button>
+      </div>
     </article>`;
 }
 
-/** Lễ tân xếp lịch: đẩy khách từ "Chờ duyệt lịch" xuống Timeline */
+/** Lễ tân xếp lịch: đẩy khách từ "Chờ duyệt lịch" sang Lịch khám.
+ *  Nếu đổi ngày/giờ so với khách đặt, tự ghi lại giờ khách muốn ban đầu vào ghi chú. */
 async function scheduleBooking(id, btn) {
   const card = btn.closest("[data-bk-id]");
   const doctor = card.querySelector('[data-bk="doctor"]').value;
   const date = card.querySelector('[data-bk="date"]').value;
   const time = card.querySelector('[data-bk="time"]').value;
+  let note = card.querySelector('[data-bk="note"]').value.trim();
   if (!doctor) { toast("Vui lòng chọn Bác sĩ", "error"); card.querySelector('[data-bk="doctor"]').focus(); return; }
   if (!date) { toast("Vui lòng chọn ngày hẹn", "error"); return; }
   if (!/^\d{2}:\d{2}$/.test(time)) { toast("Vui lòng nhập giờ hẹn", "error"); card.querySelector('[data-bk="time"]').focus(); return; }
+  const busy = doctorBusyTimes(doctor, date, id);
+  if (busy.some(t => Math.abs(toMinutes(t) - toMinutes(time)) < 30) &&
+      !confirm(`${doctor} đã có lịch gần ${time} ngày ${fmtShortDate(date)} (${busy.join(", ")}). Vẫn xếp lịch?`)) return;
+  const rec = (state.upcoming || []).find(x => x.id === id);
+  if (rec && (rec.date !== date || (rec.apptTime && rec.apptTime !== time))) {
+    const changed = `Khách đặt ${fmtShortDate(rec.date)}${rec.apptTime ? " " + rec.apptTime : ""} → Lễ tân xếp ${fmtShortDate(date)} ${time}`;
+    if (!note.includes("Khách đặt")) note = note ? `${changed}. ${note}` : changed;
+  }
   btn.disabled = true;
   btn.textContent = "⏳ Đang xếp lịch...";
-  const payload = { action: "confirm_schedule", id, doctor, date, time };
+  const payload = { action: "confirm_schedule", id, doctor, date, time, note };
   state.myActs[id] = Date.now();
   const r = await submitAction(payload);
   if (!r.ok) {
@@ -1384,7 +1447,6 @@ async function scheduleBooking(id, btn) {
   playSingleBeep();
   applyLocal(payload, r.queued);
   delete state.bookDraft[id];
-  const rec = (state.upcoming || []).find(x => x.id === id);
   toast(r.queued ? "📴 Mất mạng – đã lưu xếp lịch vào hàng đợi" : `✅ Đã xếp lịch ${rec ? rec.name : ""} · ${doctor} · ${fmtShortDate(date)} ${time}`, r.queued ? "warn" : "success", 4000);
   renderCustomers();
   renderTabBadges();
@@ -1711,14 +1773,130 @@ function openRecordSheet(id) {
     <button class="btn-ghost btn-lg btn-block" style="margin-top:12px" data-act="close-modal">Đóng</button>`);
 }
 
+/** Dải thông báo ở đầu màn hình – bấm để tới đúng trang / phần, bấm ✕ để tắt */
+function renderAlerts() {
+  const bar = $("#alertBar");
+  if (!bar) return;
+  const icons = { bill: "💵", booking: "📅", schedule: "🩺", customer: "🔔" };
+  bar.innerHTML = state.alerts.map(a => `
+    <div class="alert-item k-${a.kind}" data-alert="${a.id}">
+      <span class="al-ico">${icons[a.kind] || "🔔"}</span>
+      <div class="al-text"><b>${esc(a.label)}</b><small>${esc(a.message)}</small></div>
+      <span class="al-time">${esc(a.at)}</span>
+      <button class="al-go" data-alert-go="${a.id}">Xem</button>
+      <button class="al-x" data-alert-x="${a.id}" aria-label="Tắt thông báo">✕</button>
+    </div>`).join("");
+  bar.classList.toggle("hidden", !state.alerts.length);
+}
+
+function openAlert(id) {
+  const a = state.alerts.find(x => String(x.id) === String(id));
+  state.alerts = state.alerts.filter(x => String(x.id) !== String(id));
+  renderAlerts();
+  clearUnseen();
+  if (!a) return;
+  if (a.target.section) state.custSection = a.target.section;
+  closeModal();
+  closeCartDrawer();
+  switchTab(a.target.tab);
+}
+
+function dismissAlert(id) {
+  state.alerts = state.alerts.filter(x => String(x.id) !== String(id));
+  renderAlerts();
+}
+
+/** Các phần của trang Danh sách khách hàng theo vai trò */
+function customerSections() {
+  const all = [
+    { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: canCheckin() },
+    { key: "lobby", label: "Chờ tại sảnh", icon: "armchair", show: true },
+    { key: "unpaid", label: "Chờ thanh toán", icon: "wallet", show: true },
+    { key: "paid", label: "Đã thanh toán", icon: "badge-check", show: !isDoctorRole() }
+  ];
+  return all.filter(x => x.show);
+}
+
+/** Giờ đã có lịch của 1 Bác sĩ trong 1 ngày (để Lễ tân tránh xếp trùng) */
+function doctorBusyTimes(doctor, date, exceptId) {
+  if (!doctor || !date) return [];
+  const seen = new Map();
+  [...(state.upcoming || []), ...state.today].forEach(r => {
+    if (r.id === exceptId || r.doctor !== doctor || r.date !== date) return;
+    if (![STATUS.SCHEDULED, STATUS.CONSULTING, STATUS.WAITING].includes(r.status)) return;
+    const t = r.apptTime || r.time;
+    if (t) seen.set(r.id, t);
+  });
+  return [...new Set(seen.values())].sort();
+}
+
+/** Gợi ý giờ trống / cảnh báo trùng giờ ngay dưới ô chọn Bác sĩ của thẻ lịch hẹn */
+function updateBookingHint(id) {
+  const card = document.querySelector(`[data-bk-id="${CSS.escape(id)}"]`);
+  if (!card) return;
+  const doctor = card.querySelector('[data-bk="doctor"]').value;
+  const date = card.querySelector('[data-bk="date"]').value;
+  const time = card.querySelector('[data-bk="time"]').value;
+  const el = card.querySelector(".bk-hint");
+  if (!doctor) { el.innerHTML = "Chọn Bác sĩ để xem các giờ đã có lịch."; el.className = "bk-hint"; return; }
+  const busy = doctorBusyTimes(doctor, date, id);
+  const clash = time && busy.some(t => Math.abs(toMinutes(t) - toMinutes(time)) < 30);
+  el.className = "bk-hint" + (clash ? " clash" : busy.length ? "" : " free");
+  el.innerHTML = busy.length
+    ? `${clash ? "⚠️ Trùng / sát giờ đã có lịch! " : ""}${esc(doctor)} đã có lịch ngày ${esc(fmtShortDate(date))}: <b>${busy.map(esc).join(", ")}</b>`
+    : `✓ ${esc(doctor)} chưa có lịch nào ngày ${esc(fmtShortDate(date))}.`;
+}
+
+function toMinutes(t) { const [h, m] = String(t || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); }
+
+/** Lưu ghi chú cho lịch hẹn mà chưa xếp được (VD: gọi chưa được) – lịch vẫn nằm ở "Chờ hẹn lịch" */
+async function saveBookingNote(id, btn) {
+  const card = btn.closest("[data-bk-id]");
+  const note = card.querySelector('[data-bk="note"]').value.trim();
+  if (!note) { toast("Vui lòng nhập nội dung ghi chú", "warn"); card.querySelector('[data-bk="note"]').focus(); return; }
+  btn.disabled = true;
+  const payload = { action: "booking_note", id, note };
+  state.myActs[id] = Date.now();
+  const r = await submitAction(payload);
+  btn.disabled = false;
+  if (!r.ok) { toast(r.message, "error", 4500); return; }
+  playSingleBeep();
+  applyLocal(payload, r.queued);
+  if (state.bookDraft[id]) delete state.bookDraft[id].note;
+  toast(r.queued ? "📴 Mất mạng – ghi chú sẽ tự đồng bộ" : "💾 Đã lưu ghi chú lịch hẹn", r.queued ? "warn" : "success");
+  renderCustomers();
+}
+
+/** Hủy lịch hẹn (khách không đến / báo hủy) – giữ lại ghi chú để tra cứu */
+async function cancelBooking(id, btn) {
+  const card = btn.closest("[data-bk-id]");
+  const note = card.querySelector('[data-bk="note"]').value.trim();
+  const rec = (state.upcoming || []).find(x => x.id === id);
+  if (!confirm(`Hủy lịch hẹn của ${rec ? rec.name : id}?${note ? "" : "\n(Nên nhập lý do vào ô Ghi chú trước khi hủy.)"}`)) return;
+  btn.disabled = true;
+  const payload = { action: "cancel_booking", id, note };
+  state.myActs[id] = Date.now();
+  const r = await submitAction(payload);
+  btn.disabled = false;
+  if (!r.ok) { toast(r.message, "error", 4500); return; }
+  playSingleBeep();
+  applyLocal(payload, r.queued);
+  delete state.bookDraft[id];
+  toast(r.queued ? "📴 Mất mạng – sẽ tự đồng bộ" : `Đã hủy lịch hẹn${rec ? " của " + rec.name : ""}`, r.queued ? "warn" : "success");
+  renderCustomers();
+  renderTabBadges();
+}
+
 /* =====================================================================
    VAI TRÒ & QUYỀN
    ===================================================================== */
 function role() { return state.session ? ROLES[state.session.roleKey] : null; }
 function canTab(tab) { const r = role(); return !!r && r.tabs.includes(tab); }
 function canConsult() { return canTab("consult"); }
-function canCashier() { return canTab("history"); }
-function canCheckin() { return canTab("history"); }
+/** Thu tiền: chỉ Lễ tân */
+function canCashier() { return !!state.session && state.session.roleKey === "reception"; }
+/** Tiếp nhận khách / xếp lịch: chỉ Lễ tân */
+function canCheckin() { return !!state.session && state.session.roleKey === "reception"; }
 function isDoctorRole() { return !!state.session && state.session.roleKey === "doctor"; }
 
 /* =====================================================================
@@ -1981,7 +2159,8 @@ function normRecord(r) {
     paymentMethod: String(r.paymentMethod || ""),
     cashier: String(r.cashier || ""),
     partner: String(r.partner || ""),
-    apptTime: String(r.apptTime || "")
+    apptTime: String(r.apptTime || ""),
+    note: String(r.note || "")
   };
 }
 
@@ -2109,50 +2288,48 @@ async function refreshNow(silent = false) {
  *  - Lễ tân tiếp nhận / xếp lịch  -> máy Bác sĩ kêu chuông (máy Lễ tân tự kêu 1 tiếng lúc bấm)
  *  - Bác sĩ gửi / sửa bill          -> máy Lễ tân kêu chuông (máy Bác sĩ tự kêu 1 tiếng lúc bấm)
  *  - Khách VIP đặt lịch hẹn         -> máy Lễ tân kêu chuông, máy Bác sĩ im lặng (máy VIP tự kêu 1 tiếng)
- *  - Máy Khách VIP không bao giờ kêu chuông báo. */
+ *  - Máy Khách VIP không bao giờ kêu chuông báo.
+ *  Mỗi lần chuông kêu sẽ thêm 1 dải thông báo ở đầu màn hình, bấm vào để tới đúng trang. */
 function detectChanges(upcoming) {
   if (isVipRole()) return;
   const mine = id => state.myCheckins.has(id) || (state.myActs[id] && Date.now() - state.myActs[id] < 60000);
   const billSig = r => `${r.status}|${r.totalPaid}`;
   const prev = state.knownUp;
   if (prev) {
-    const bookings = [], customers = [], bills = [];
+    const bookings = [], waiting = [], scheduled = [], bills = [];
     upcoming.forEach(r => {
       if (mine(r.id)) return;
       const before = prev.get(r.id);
       if (r.status === STATUS.BOOKING && before === undefined) bookings.push(r);
-      else if ((r.status === STATUS.WAITING || r.status === STATUS.SCHEDULED) && (before === undefined || before === STATUS.BOOKING)) customers.push(r);
+      else if (r.status === STATUS.WAITING && before === undefined) waiting.push(r);
+      else if (r.status === STATUS.SCHEDULED && (before === undefined || before === STATUS.BOOKING)) scheduled.push(r);
       else if (isUnpaidBill(r) && state.knownBills.get(r.id) !== billSig(r)) bills.push(r);
     });
     const names = list => list.map(r => r.name + (r.doctor ? " → " + r.doctor : "")).join(", ");
+    const when = r => `${fmtShortDate(r.date)}${r.apptTime ? " " + r.apptTime : ""}`;
+    [...waiting, ...scheduled, ...bills].forEach(r => state.newIds.add(r.id));
     if (isDoctorRole()) {
-      if (customers.length) {
-        customers.forEach(r => state.newIds.add(r.id));
-        notifyChange("customer", `🔔 Khách mới / lịch khám mới: ${names(customers)}`, customers.length);
-      }
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" });
+      if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline" });
     } else if (canCashier()) {
-      if (bookings.length) notifyChange("booking", `📅 Khách VIP đặt lịch hẹn: ${bookings.map(r => `${r.name} (${fmtShortDate(r.date)}${r.apptTime ? " " + r.apptTime : ""})`).join(", ")}`, bookings.length);
-      if (customers.length) {
-        customers.forEach(r => state.newIds.add(r.id));
-        notifyChange("customer", `🔔 Khách mới: ${names(customers)}`, customers.length);
-      }
-      if (bills.length) {
-        bills.forEach(r => state.newIds.add(r.id));
-        notifyChange("bill", `🧾 Bill cần thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length);
-      }
+      if (bookings.length) notifyChange("booking", `${bookings.length} khách VIP đặt lịch hẹn: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" });
+      if (bills.length) notifyChange("bill", `${bills.length} khách đang chờ thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "unpaid" });
     }
   }
   state.knownUp = new Map(upcoming.map(r => [r.id, r.status]));
   state.knownBills = new Map(upcoming.filter(isUnpaidBill).map(r => [r.id, billSig(r)]));
 }
 
-/** Chuông to + thông báo + số đếm trên tiêu đề tab trình duyệt */
-function notifyChange(kind, message, count) {
+/** Chuông to + dải thông báo bấm được + số đếm trên tiêu đề tab trình duyệt */
+function notifyChange(kind, message, count, target) {
   playBillBell();
-  toast(message, "success", 7000);
   state.unseen += count;
-  const label = kind === "bill" ? "Bill mới" : kind === "booking" ? "Lịch hẹn mới" : "Khách mới";
+  const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới" }[kind] || "Khách mới";
   document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
+  state.alerts.unshift({ id: Date.now() + Math.random(), kind, label, message, target: target || { tab: "customers" }, at: nowHM() });
+  state.alerts = state.alerts.slice(0, 4);
+  renderAlerts();
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 
@@ -2251,13 +2428,21 @@ function applyLocal(p, pending) {
 function applyLocalTo(list, p, pending, includesToday) {
   let r = list.find(x => x.id === p.id);
   if (p.action === "vip_booking") return;                 // máy Khách VIP không giữ danh sách bệnh nhân
+  if (p.action === "booking_note") {
+    if (r) { r.note = p.note; if (pending) r._pending = true; }
+    return;
+  }
+  if (p.action === "cancel_booking") {
+    if (r) { Object.assign(r, { status: STATUS.CANCELED, note: p.note }); if (pending) r._pending = true; }
+    return;
+  }
   if (p.action === "checkin") {
     if (r || !includesToday) return;
     list.unshift({
       id: p.id, date: todayVN(), time: nowHM(), name: p.name, phone: p.phone, source: p.source,
       customerType: p.customerType, interest: p.interest, doctor: p.doctor, details: [],
       totalOriginal: 0, discount: "", gift: "", totalPaid: 0, status: STATUS.WAITING, paymentMethod: "",
-      cashier: "", partner: "", apptTime: "", _pending: !!pending
+      cashier: "", partner: "", apptTime: "", note: "", _pending: !!pending
     });
     return;
   }
@@ -2268,6 +2453,7 @@ function applyLocalTo(list, p, pending, includesToday) {
     }
     if (!r) return;
     Object.assign(r, { status: STATUS.SCHEDULED, doctor: p.doctor, apptTime: p.time, date: p.date || r.date });
+    if (p.note !== undefined) r.note = p.note;
     if (list === state.today && r.date !== state.custDate) list.splice(list.indexOf(r), 1);
     if (pending) r._pending = true;
     return;
@@ -2437,6 +2623,7 @@ function typeTag(r) {
 function statusClass(s) {
   if (s === STATUS.BOOKING) return "booking";
   if (s === STATUS.SCHEDULED) return "scheduled";
+  if (s === STATUS.CANCELED) return "canceled";
   if (s === STATUS.WAITING) return "waiting";
   if (s === STATUS.CONSULTING) return "consulting";
   if (s === STATUS.EDITED) return "edited";
@@ -2457,7 +2644,7 @@ function findRecord(id) {
    ===================================================================== */
 /** Hồ sơ của ngày đang xem. Bác sĩ: ẩn "Chờ duyệt lịch" và khách "Đã thanh toán". */
 function visibleCustomerRecords() {
-  return state.today.filter(r => r.status !== STATUS.BOOKING && (!isDoctorRole() || r.status !== STATUS.PAID));
+  return state.today.filter(r => r.status !== STATUS.BOOKING && r.status !== STATUS.CANCELED && (!isDoctorRole() || r.status !== STATUS.PAID));
 }
 
 function matchesDocFilter(r) {
@@ -2493,7 +2680,8 @@ function renderDocFilter(base) {
   $("#tlDocFilter").innerHTML = html;
 }
 
-/** Trang Danh sách khách hàng: 1) Khách chờ hẹn lịch (Khách VIP gửi về – chỉ Lễ tân)  2) Khách chờ tại sảnh.
+/** Trang Danh sách khách hàng: nút chuyển giữa từng phần
+ *  Chờ hẹn lịch (Khách VIP – chỉ Lễ tân) | Chờ tại sảnh | Chờ thanh toán | Đã thanh toán (Lễ tân).
  *  Lịch khám theo giờ nằm ở trang riêng "Lịch khám" (renderTimeline). */
 function renderCustomers() {
   if (!state.session || !canTab("customers")) return;
@@ -2502,37 +2690,45 @@ function renderCustomers() {
   renderDocFilter(base);
   const shown = base.filter(matchesDocFilter);
   const timeOf = r => r.apptTime || r.time || "99:99";
-  const lobby = shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
-  const paid = shown.filter(r => r.status === STATUS.PAID);
-  const bookings = canCheckin()
-    ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).sort((a, b) => (a.date + timeOf(a)).localeCompare(b.date + timeOf(b)))
-    : [];
+  const lists = {
+    booking: canCheckin()
+      ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).sort((a, b) => (a.date + timeOf(a)).localeCompare(b.date + timeOf(b)))
+      : [],
+    lobby: shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
+    unpaid: shown.filter(isUnpaidBill).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
+    paid: shown.filter(r => r.status === STATUS.PAID).sort((a, b) => timeOf(b).localeCompare(timeOf(a)))
+  };
+  const sections = customerSections();
+  if (!sections.some(x => x.key === state.custSection)) state.custSection = canCheckin() && lists.booking.length ? "booking" : "lobby";
+  const sec = state.custSection;
 
   $("#custDate").textContent = custDayLabel();
-  $("#custStats").innerHTML = `
-    ${canCheckin() ? `<span class="stat-pill"><b>${bookings.length}</b>Chờ hẹn lịch</span>` : ""}
-    <span class="stat-pill"><b>${lobby.length}</b>Chờ tại sảnh</span>
-    <span class="stat-pill"><b>${shown.filter(r => r.status === STATUS.SCHEDULED).length}</b>Lịch khám đã xếp</span>
-    <span class="stat-pill"><b>${shown.filter(isUnpaidBill).length}</b>Chờ thanh toán</span>`;
+  $("#custStats").innerHTML = `<div class="sec-tabs">${sections.map(x => `
+    <button data-sec="${x.key}" class="${x.key === sec ? "active" : ""} ${x.key === "booking" && lists.booking.length ? "has-items" : ""}">
+      ${ic(x.icon)}<span>${x.label}</span><b>${lists[x.key].length}</b></button>`).join("")}</div>`;
+  // Bộ lọc Bác sĩ không áp dụng cho phần Chờ hẹn lịch (chưa có bác sĩ)
+  $("#docFilter").classList.toggle("hidden", sec === "booking");
 
-  // 1) Khách chờ hẹn lịch
-  $("#bookingSection").innerHTML = canCheckin() ? `
-    <div class="sec-head"><h3>📅 Khách chờ hẹn lịch <span class="sec-count">${bookings.length}</span></h3>
-      <small>Khách VIP tự đặt · chọn Bác sĩ và giờ rồi bấm Xếp lịch</small></div>
-    ${bookings.length ? `<div class="cust-list">${bookings.map(bookingCardHTML).join("")}</div>`
-      : `<div class="sec-empty">Chưa có lịch hẹn nào chờ duyệt.</div>`}` : "";
-
-  // 2) Khách chờ tại sảnh
-  const loading = state.loadingToday && !state.today.length;
-  $("#lobbySection").innerHTML = `
-    <div class="sec-head"><h3>👥 Khách chờ tại sảnh <span class="sec-count">${lobby.length}</span></h3></div>
-    ${loading ? skeletonCards(2) : lobby.length ? `<div class="cust-list">${lobby.map(customerCardHTML).join("")}</div>`
-      : `<div class="sec-empty">${isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến."}</div>`}`;
-
-  // Đã thanh toán (Lễ tân)
-  $("#paidSection").innerHTML = !isDoctorRole() && paid.length ? `
-    <details class="paid-box"><summary>✓ Đã thanh toán trong ngày <span class="sec-count">${paid.length}</span></summary>
-      <div class="cust-list">${paid.map(customerCardHTML).join("")}</div></details>` : "";
+  const loading = state.loadingToday && !state.today.length && sec !== "booking";
+  const list = lists[sec];
+  const empty = {
+    booking: "Chưa có lịch hẹn nào chờ duyệt.",
+    lobby: isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến.",
+    unpaid: "Không có khách nào đang chờ thanh toán.",
+    paid: "Chưa có khách nào thanh toán trong ngày."
+  }[sec];
+  const hint = {
+    booking: "Khách VIP tự đặt · gọi xác nhận, chọn Bác sĩ và giờ rồi bấm Xếp lịch. Không hẹn được thì Lưu ghi chú hoặc Hủy lịch.",
+    lobby: "Khách đã đến phòng khám, đang chờ Bác sĩ.",
+    unpaid: "Bác sĩ đã chốt dịch vụ, chờ Lễ tân thu tiền.",
+    paid: `Khách đã thanh toán ngày ${fmtDate(state.custDate)}.`
+  }[sec];
+  const card = sec === "booking" ? bookingCardHTML : customerCardHTML;
+  $("#bookingSection").innerHTML = `<p class="sec-hint">${esc(hint)}</p>
+    ${loading ? skeletonCards(2) : list.length ? `<div class="cust-list">${list.map(card).join("")}</div>` : `<div class="sec-empty">${empty}</div>`}`;
+  $("#lobbySection").innerHTML = "";
+  $("#paidSection").innerHTML = "";
+  if (sec === "booking") list.forEach(r => updateBookingHint(r.id));
 
   renderTimeline();
 }
@@ -2577,6 +2773,7 @@ function customerCardHTML(r) {
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line">📞 ${esc(r.phone)}</div>` : ""}
+      ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
       ${hasBill(r) ? billMiniHTML(r) : ""}
       ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
       <div class="card-actions">${actions.join("")}</div>
@@ -3730,17 +3927,25 @@ function serviceLines(records) {
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
-  // Lịch hẹn chưa đến (Chờ duyệt lịch / Đã xếp lịch) không tính là lượt khách
-  const recs = state.range.filter(r => r.status !== STATUS.BOOKING && r.status !== STATUS.SCHEDULED);
+  // Lịch hẹn chưa đến / đã hủy không tính là lượt khách
+  const recs = state.range.filter(r => ![STATUS.BOOKING, STATUS.SCHEDULED, STATUS.CANCELED].includes(r.status));
   if (!recs.length) {
     body.innerHTML = state.loadingRange ? skeletonCards(4, "kpi") : `<div class="empty">${ic("bar-chart-3")}${rangeEmptyText(false)}</div>`;
     return;
   }
+  const tabs = [
+    { key: "doc", label: "Theo Bác sĩ", icon: "stethoscope" },
+    { key: "svc", label: "Theo nhóm dịch vụ", icon: "layers" },
+    { key: "src", label: "Theo nguồn khách", icon: "map-pin" }
+  ];
+  if (!tabs.some(t => t.key === state.reportTab)) state.reportTab = "doc";
+  const detail = state.reportTab === "svc" ? reportServiceTable(recs)
+    : state.reportTab === "src" ? recordGroupTable("src", "📍 Doanh thu theo Nguồn khách", "Nguồn khách", sourceOf, sourceColor, "người", recs)
+    : recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
+        k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs);
   body.innerHTML = reportSummary(recs)
-    + recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
-        k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs)
-    + reportServiceTable(recs)
-    + recordGroupTable("src", "📍 Doanh thu theo Nguồn khách", "Nguồn khách", sourceOf, sourceColor, "người", recs);
+    + `<div class="seg rep-switch">${tabs.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`
+    + detail;
 }
 
 function toggleSource(key) {
@@ -4113,15 +4318,37 @@ function bindEvents() {
   }));
   $$(".cust-day-input").forEach(el => el.addEventListener("change", e => { if (e.target.value) setCustDay("custom", e.target.value); }));
   $("#bookingSection").addEventListener("click", e => {
-    const b = e.target.closest("[data-act='schedule']");
-    if (b) scheduleBooking(b.dataset.id, b);
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.act === "schedule") scheduleBooking(id, b);
+    else if (b.dataset.act === "bk-note") saveBookingNote(id, b);
+    else if (b.dataset.act === "bk-cancel") cancelBooking(id, b);
+    else if (b.dataset.act === "consult") startConsult(id, b);
+    else if (b.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
+    else if (b.dataset.act === "pay") openPayModal(id);
   });
   ["input", "change"].forEach(ev => $("#bookingSection").addEventListener(ev, e => {
     const f = e.target.closest("[data-bk]");
     if (!f) return;
     const id = f.closest("[data-bk-id]").dataset.bkId;
     state.bookDraft[id] = { ...(state.bookDraft[id] || {}), [f.dataset.bk]: f.value };
+    if (f.dataset.bk !== "note") updateBookingHint(id);
   }));
+  // Nút chuyển phần ở trang Danh sách khách hàng
+  $("#custStats").addEventListener("click", e => {
+    const b = e.target.closest("[data-sec]");
+    if (!b) return;
+    state.custSection = b.dataset.sec;
+    renderCustomers();
+  });
+  // Dải thông báo
+  $("#alertBar").addEventListener("click", e => {
+    const x = e.target.closest("[data-alert-x]");
+    if (x) { dismissAlert(x.dataset.alertX); return; }
+    const item = e.target.closest("[data-alert]");
+    if (item) openAlert(item.dataset.alert);
+  });
 
   // Cổng Khách hàng VIP
   $("#vipBookBtn").addEventListener("click", () => openVipBooking());
@@ -4233,6 +4460,8 @@ function bindEvents() {
   $("#histSearch").addEventListener("input", renderHistory);
   $("#histStatus").addEventListener("change", renderHistory);
   $("#reportBody").addEventListener("click", e => {
+    const rt = e.target.closest("[data-rtab]");
+    if (rt) { state.reportTab = rt.dataset.rtab; renderReport(); return; }
     const src = e.target.closest("[data-src]");
     if (src) toggleSource(src.dataset.src);
   });
