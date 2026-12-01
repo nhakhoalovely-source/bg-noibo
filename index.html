@@ -690,6 +690,17 @@
   .vs-sec-title small{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);font-size:12.5px}
   .vs-sec .field{margin:10px 0 0}
   .vip-form .field-row{gap:10px}
+  .vc-free{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:18px;border:1.5px dashed var(--mint-2);background:#fff;text-align:left;transition:var(--ease)}
+  .vc-free .vf-ic{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--mint);color:var(--primary)}
+  .vc-free .vf-ic svg{width:22px;height:22px}
+  .vc-free .vf-txt{flex:1;min-width:0}
+  .vc-free b{display:block;font-size:15px;font-weight:800;color:var(--ink-2)}
+  .vc-free small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .vc-free .vf-check{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--mint-2);display:flex;align-items:center;justify-content:center;color:transparent}
+  .vc-free .vf-check svg{width:16px;height:16px}
+  .vc-free.on{border-style:solid;border-color:var(--primary);background:var(--mint)}
+  .vc-free.on .vf-ic{background:var(--primary);color:#fff}
+  .vc-free.on .vf-check{background:var(--primary);border-color:var(--primary);color:#fff}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 10px 6px;color:var(--muted);font-size:14px}
   .vc-empty svg{width:30px;height:30px;color:var(--mint-2)}
   .vc-list .ce-item{box-shadow:none;border:1px solid var(--line);margin:10px 0 0}
@@ -1264,6 +1275,11 @@
 
         <div class="vs-sec" id="vsSec2">
           <div class="vs-sec-title"><i data-lucide="sparkles"></i> Dịch vụ quan tâm <small id="vCartCount"></small></div>
+          <button type="button" class="vc-free" id="vFree" aria-pressed="false">
+            <span class="vf-ic"><i data-lucide="stethoscope"></i></span>
+            <span class="vf-txt"><b>Khám &amp; tư vấn miễn phí</b><small>Chưa biết chọn dịch vụ gì? Bác sĩ khám và tư vấn, không tốn phí</small></span>
+            <span class="vf-check"><i data-lucide="check"></i></span>
+          </button>
           <div id="vCart" class="vc-list"></div>
           <button type="button" class="btn-outline vc-add" id="vPickSvc"><i data-lucide="plus"></i> Thêm dịch vụ từ Bảng giá</button>
           <label class="vc-disc hidden" id="vDiscBox"><span>Chiết khấu trên tổng bill<small>Nhập % ưu đãi (nếu có)</small></span>
@@ -1995,6 +2011,7 @@ function setVipDisc(v) {
 function moneyRange(a, b) { return a === b ? money(a) : `${money(a)} – ${money(b)}`; }
 
 function vipCartHTML() {
+  if (!state.vipCart.length && state.vipFree) return "";
   if (!state.vipCart.length) {
     return `<div class="vc-empty">${ic("smile-plus")}Chưa chọn dịch vụ nào.<br><small>Bấm “Thêm dịch vụ” hoặc chọn trong Bảng giá.</small></div>`;
   }
@@ -2160,6 +2177,8 @@ function restoreVipContact() {
   lsRemove(LS.vipDisc);
   state.vipDisc = 0;
   state.vipCart = [];
+  state.vipFree = false;
+  $("#vFree")?.classList.remove("on");
   state.vip.view = "prices";
   state.vip.group = null;
   state.vip.service = null;
@@ -2233,7 +2252,7 @@ async function submitVipBooking() {
     action: "vip_booking",
     id: `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}`,
     name, phone,
-    interest: [svcText, extra].filter(Boolean).join(" · "),
+    interest: [svcText, state.vipFree ? FREE_CONSULT_LABEL : "", extra].filter(Boolean).join(" · "),
     partner: $("#vPartner").value.trim(),
     date: date || todayVN(),
     time: /^\d{2}:\d{2}$/.test(time) ? time : "",
@@ -5040,13 +5059,22 @@ function setupVoiceSearch(inputSel, onChange) {
   refreshIcons();
 }
 
+/** Khách VIP chọn "Khám & tư vấn miễn phí" (khi chưa biết chọn dịch vụ gì) */
+const FREE_CONSULT_LABEL = "Khám & tư vấn miễn phí";
+function setVipFree(on) {
+  state.vipFree = !!on;
+  const b = $("#vFree");
+  if (b) { b.classList.toggle("on", state.vipFree); b.setAttribute("aria-pressed", String(state.vipFree)); }
+  renderVipCart(true);
+}
+
 /** Khách VIP: tô 3 bước Thông tin → Dịch vụ → Thời gian */
 function updateVipSteps() {
   const box = $("#vSteps");
   if (!box) return;
   const done = [
     !!$("#vName").value.trim() && $("#vPhone").value.replace(/\D/g, "").length >= 9,
-    state.vipCart.length > 0 || !!$("#vInterest").value.trim(),
+    state.vipCart.length > 0 || !!state.vipFree || !!$("#vInterest").value.trim(),
     !!$("#vDate").value
   ];
   const cur = done.indexOf(false);
@@ -5205,6 +5233,7 @@ function bindEvents() {
     if (st) $(`#vsSec${st.dataset.step}`).scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#vipForm").addEventListener("input", updateVipSteps);
+  $("#vFree").addEventListener("click", () => { setVipFree(!state.vipFree); if (state.vipFree) playSingleBeep(); });
   $("#vipBar").addEventListener("click", e => { if (e.target.closest("[data-vbook]")) openVipBooking(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && state.vip.sheet && !state.modalOpen) closeVipSheet(); });
   $("#vipPrices").addEventListener("click", e => {
