@@ -2698,6 +2698,7 @@ async function refreshNow(silent = false) {
  *  - Lễ tân tiếp nhận / xếp lịch  -> máy Bác sĩ kêu chuông (máy Lễ tân tự kêu 1 tiếng lúc bấm)
  *  - Bác sĩ gửi / sửa bill          -> máy Lễ tân kêu chuông (máy Bác sĩ tự kêu 1 tiếng lúc bấm)
  *  - Khách VIP đặt lịch hẹn         -> máy Lễ tân kêu chuông, máy Bác sĩ im lặng (máy VIP tự kêu 1 tiếng)
+ *  - Khách mới vào sảnh chờ         -> máy Bác sĩ kêu chuông, máy Lễ tân kêu 1 tiếng "tít"
  *  - Máy Khách VIP không bao giờ kêu chuông báo.
  *  Mỗi lần chuông kêu sẽ thêm 1 dải thông báo ở đầu màn hình, bấm vào để tới đúng trang. */
 function detectChanges(upcoming) {
@@ -2723,7 +2724,8 @@ function detectChanges(upcoming) {
       if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline" });
     } else if (canCashier()) {
       if (bookings.length) notifyChange("booking", `${bookings.length} khách VIP đặt lịch hẹn: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
-      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" });
+      // Lễ tân: khách mới vào sảnh chỉ kêu 1 tiếng "tít" (chuông to dành cho lịch hẹn VIP và bill)
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" }, "beep");
       if (bills.length) notifyChange("bill", `${bills.length} khách đang chờ thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "unpaid" });
     }
   }
@@ -2732,8 +2734,8 @@ function detectChanges(upcoming) {
 }
 
 /** Chuông to + dải thông báo bấm được + số đếm trên tiêu đề tab trình duyệt */
-function notifyChange(kind, message, count, target) {
-  playBillBell();
+function notifyChange(kind, message, count, target, sound = "bell") {
+  if (sound === "beep") playSingleBeep(); else playBillBell();
   state.unseen += count;
   const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới" }[kind] || "Khách mới";
   document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
