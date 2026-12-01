@@ -380,6 +380,8 @@
   .rep-table tr.clickable{cursor:pointer}
   .rep-table tr.clickable:hover td{background:#f8fafc}
   .rep-table tr.sub td{background:#f8fafc;white-space:normal}
+  .rep-table tr.svc-row td{background:#f8fafc;font-size:14px}
+  .rep-table tr.svc-row td:first-child{padding-left:44px;color:#334155}
   .cust-mini{display:flex;flex-wrap:wrap;gap:6px}
   .cust-mini span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px}
   .cust-mini .tag{font-size:10px;padding:1px 6px}
@@ -2731,29 +2733,48 @@ function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, recs) {
     </div>`;
 }
 
-/* ---------- Bảng theo dịch vụ ---------- */
+/* ---------- Bảng theo NHÓM dịch vụ, bấm nhóm để xem từng dịch vụ ---------- */
 function reportServiceTable(recs) {
-  const map = new Map();
+  const groups = new Map();
   serviceLines(recs).forEach(l => {
-    if (!map.has(l.service)) map.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
-    const g = map.get(l.service);
-    [isOldCustomer(l.record) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
+    const gName = groupOf(findService(l.service) || { name: l.service });
+    if (!groups.has(gName)) groups.set(gName, { name: gName, newC: newCell(), oldC: newCell(), all: newCell(), services: new Map() });
+    const g = groups.get(gName);
+    if (!g.services.has(l.service)) g.services.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
+    const sv = g.services.get(l.service);
+    const old = isOldCustomer(l.record);
+    [old ? g.oldC : g.newC, g.all, old ? sv.oldC : sv.newC, sv.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
   });
-  const rows = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending);
+  const byPaid = (a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending;
+  const rows = [...groups.values()].sort(byPaid);
   const total = rows.reduce((a, g) => a + g.all.paid, 0);
   return `
     <div class="panel rep-section">
-      <h3>🦷 Doanh thu theo Dịch vụ</h3>
+      <h3>🦷 Doanh thu theo Nhóm dịch vụ <small>· bấm từng nhóm để xem dịch vụ</small></h3>
       ${rows.length ? `
       <div class="table-wrap">
         <table class="rep-table">
-          <thead><tr><th>Dịch vụ</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
+          <thead><tr><th>Nhóm dịch vụ</th><th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Tổng</th><th class="num">% DT</th></tr></thead>
           <tbody>${rows.map(g => {
-            const st = groupStyle(groupOf(findService(g.service) || { name: g.service }));
-            return `<tr><td class="wrap"><span class="dot-inline" style="background:${st.color}"></span>${esc(g.service)}</td>
-              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, total, st.color)}</tr>`;
+            const st = groupStyle(g.name);
+            const k = `svc:${g.name}`;
+            const open = openSources.has(k);
+            return `
+            <tr class="clickable grp-row" data-src="${esc(k)}">
+              <td class="wrap">${open ? "▾" : "▸"} <span class="dot-inline" style="background:${st.color}"></span>${st.icon} <b>${esc(g.name)}</b>
+                <small>${g.services.size} dịch vụ</small></td>
+              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, total, st.color)}
+            </tr>${open ? [...g.services.values()].sort(byPaid).map(sv => `
+            <tr class="svc-row">
+              <td class="wrap">${esc(sv.service)}</td>
+              ${statCell(sv.newC, "ca")}${statCell(sv.oldC, "ca")}${statCell(sv.all, "ca")}${shareCell(sv.all.paid, total, st.color)}
+            </tr>`).join("") : ""}`;
           }).join("")}
           </tbody>
+          <tfoot><tr><td>Tổng</td>
+            <td class="num">${money(rows.reduce((a, g) => a + g.newC.paid, 0))}</td>
+            <td class="num">${money(rows.reduce((a, g) => a + g.oldC.paid, 0))}</td>
+            <td class="num">${money(total)}</td><td class="num">100%</td></tr></tfoot>
         </table>
       </div>` : `<p class="hint-center">Chưa có bill nào được chốt trong kỳ.</p>`}
     </div>`;
