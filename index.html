@@ -723,6 +723,10 @@
   .vp-item svg{width:15px;height:15px}
   .vp-done{margin-top:14px}
   .vip-success{text-align:center}
+  .modal.center{align-items:center;padding:16px}
+  .modal.center .modal-card{border-radius:28px;max-width:460px;padding-bottom:24px;animation:popIn .35s cubic-bezier(.22,1,.36,1)}
+  .modal.center .modal-card::before{display:none}
+  @keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
   .vip-success .vs-icon svg{width:60px;height:60px;color:var(--paid-bar)}
   .vip-success h3{justify-content:center}
   .vip-success p{font-size:15px;line-height:1.6}
@@ -2107,7 +2111,7 @@ async function submitVipBooking() {
         ${estimate}
         <p class="muted">Lễ tân sẽ liên hệ số <b>${esc(phone)}</b> để ${date ? "xác nhận lịch" : "hẹn ngày giờ phù hợp"} với Bác sĩ.${r.queued ? " (Đang mất mạng – lịch sẽ tự gửi khi có mạng.)" : ""}</p>
         <button class="btn-primary btn-lg btn-block" data-act="close-modal">Hoàn tất</button>
-      </div>`);
+      </div>`, true);
   } finally {
     state.sending = false;
     btn.disabled = false;
@@ -4487,7 +4491,8 @@ function reportServiceTable(recs) {
 /* =====================================================================
    THANH TOÁN (MODAL)
    ===================================================================== */
-function openModal(html) {
+function openModal(html, center = false) {
+  $("#modal").classList.toggle("center", !!center);   // thông báo ngắn (VD: đặt lịch thành công) hiện giữa màn hình
   $("#modalBody").innerHTML = html;
   $("#modal").classList.remove("hidden");
   state.modalOpen = true;
