@@ -14,467 +14,595 @@
 <link rel="manifest" id="manifestLink">
 <link rel="apple-touch-icon" id="appleIcon">
 <link rel="icon" id="favIcon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Bộ icon y khoa nét mảnh Lucide (cố định phiên bản để icon không bị đổi tên) -->
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <style>
+  /* =====================================================================
+     NHA KHOA LOVELY – MEDICAL & HEALTHCARE PREMIUM UI
+     ===================================================================== */
   :root{
-    --teal:#0d9488; --teal-d:#0f766e; --teal-dd:#115e59; --teal-l:#ccfbf1; --teal-xl:#f0fdfa;
-    --bg:#f3f6f7; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
-    --waiting-bg:#DBEAFE; --waiting:#1e40af; --waiting-bar:#3b82f6;
-    --consult-bg:#EDE9FE; --consult:#5b21b6; --consult-bar:#8b5cf6;
-    --pending-bg:#FFF3CD; --pending:#92400e; --pending-bar:#f59e0b;
-    --edited-bg:#FFE69C; --edited:#854d0e; --edited-bar:#eab308;
-    --paid-bg:#D1E7DD; --paid:#166534; --paid-bar:#16a34a;
-    --new-bg:#dbeafe; --new:#1d4ed8; --old-bg:#ede9fe; --old:#6d28d9;
-    --red:#dc2626; --radius:16px;
-    --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);
+    /* Màu chủ đạo */
+    --primary:#206A6A; --primary-2:#2F7D7B; --primary-dk:#1E6363;
+    --ink:#0F2929; --ink-2:#133333; --body:#334155; --muted:#64748B; --muted-2:#94A3B8;
+    --bg:#F3F7F6; --card:#FFFFFF; --mint:#EBF3F2; --mint-2:#D8E8E6; --line:#E3ECEA;
+    --grad:linear-gradient(160deg,#1E6363 0%,#4E9390 65%,#D8E8E6 100%);
+    --grad-head:linear-gradient(160deg,#1E6363 0%,#2F7D7B 55%,#4E9390 100%);
+    /* Tương thích tên biến cũ dùng trong mã JS */
+    --teal:#206A6A; --teal-d:#1E6363; --teal-dd:#0F2929; --teal-l:#D8E8E6; --teal-xl:#EBF3F2; --text:#334155;
+    /* Trạng thái */
+    --waiting-bg:#E0F2FE; --waiting:#0369A1; --waiting-bar:#38BDF8;
+    --consult-bg:#EDE9FE; --consult:#6D28D9; --consult-bar:#8B5CF6;
+    --pending-bg:#FEF3C7; --pending:#B45309; --pending-bar:#F59E0B;
+    --edited-bg:#FEF3C7; --edited:#B45309; --edited-bar:#D97706;
+    --paid-bg:#D1FAE5; --paid:#065F46; --paid-bar:#10B981;
+    --new-bg:#E0F2FE; --new:#0369A1; --old-bg:#F3E8FF; --old:#7E22CE;
+    --red:#DC2626;
+    /* Hình khối */
+    --radius:22px; --radius-sm:14px;
+    --shadow:0 10px 25px -5px rgba(32,106,106,.08),0 2px 6px -2px rgba(32,106,106,.06);
+    --shadow-lg:0 20px 45px -12px rgba(15,41,41,.22);
+    --ease:all .15s ease;
+    --nav-h:74px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
-  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
+  body{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;font-variant-numeric:tabular-nums}
+  h1,h2,h3{font-family:inherit;margin:0;color:var(--ink-2)}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;transition:var(--ease)}
+  button:active:not(:disabled){transform:scale(.97)}
   button:disabled{opacity:.5;cursor:not-allowed}
-  input,select{font:inherit;font-size:16px;color:var(--text)}
+  input,select{font:inherit;font-size:16px;color:var(--ink-2)}
   .hidden{display:none!important}
+  .muted{color:var(--muted)}
 
-  /* ---------- Buttons ---------- */
-  .btn-primary,.btn-outline,.btn-ghost,.btn-success{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;transition:transform .08s,background .15s}
-  .btn-primary:active,.btn-outline:active,.btn-ghost:active,.btn-success:active{transform:scale(.97)}
-  .btn-primary{background:var(--teal);color:#fff}
-  .btn-primary:hover{background:var(--teal-d)}
-  .btn-outline{background:#fff;color:var(--teal-d);border:2px solid var(--teal)}
-  .btn-ghost{background:#f1f5f9;color:var(--text)}
-  .btn-success{background:var(--paid-bar);color:#fff}
-  .btn-lg{min-height:58px;font-size:17px}
-  .btn-xl{min-height:66px;font-size:19px;letter-spacing:.3px;width:100%;border-radius:14px}
+  /* ---------- Icon Lucide ---------- */
+  .ic,svg.lucide{width:18px;height:18px;stroke-width:1.75;flex:none;vertical-align:-3px}
+  i.ic{display:inline-block}
+  .spin-ic{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .type-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px;vertical-align:1px}
+  .type-dot.new{background:var(--new)} .type-dot.old{background:var(--old)}
+
+  /* ---------- Nút ---------- */
+  .btn-primary,.btn-outline,.btn-ghost,.btn-success{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:-.005em}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 18px -8px rgba(32,106,106,.55)}
+  .btn-primary:hover{background:var(--primary-dk)}
+  .btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--mint-2)}
+  .btn-outline:hover{border-color:var(--primary)}
+  .btn-ghost{background:var(--mint);color:var(--ink-2)}
+  .btn-success{background:var(--paid-bar);color:#fff;box-shadow:0 8px 18px -8px rgba(16,185,129,.6)}
+  .btn-lg{min-height:56px;font-size:16px}
+  .btn-xl{min-height:62px;font-size:17px;width:100%}
   .btn-block{width:100%}
 
-  /* ---------- Login ---------- */
-  .login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,var(--teal) 0%,var(--teal-dd) 100%);z-index:100;overflow:auto}
-  .login-card{background:#fff;border-radius:28px;padding:28px 24px;width:100%;max-width:420px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-  .login-logo{display:block;width:170px;max-width:60%;height:auto;margin:0 auto 6px}
-  .login p{margin:6px 0 0;color:var(--muted)}
-  .role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-  .role-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border-radius:18px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:16px;color:var(--teal-dd)}
-  .role-btn .ico{font-size:34px;line-height:1}
-  .role-btn:active{transform:scale(.97);background:var(--teal-xl)}
-  .pin-role{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:var(--teal-xl);color:var(--teal-dd);padding:6px 14px;border-radius:999px;font-weight:700}
+  /* ---------- Đăng nhập ---------- */
+  .login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--grad);overflow:auto}
+  .login-inner{width:100%;max-width:440px;text-align:center;color:#fff}
+  .radar{position:relative;width:176px;height:176px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center}
+  .radar span{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);animation:radar 3.6s ease-out infinite}
+  .radar span:nth-child(2){animation-delay:1.2s} .radar span:nth-child(3){animation-delay:2.4s}
+  @keyframes radar{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+  .radar-core{position:relative;width:118px;height:118px;border-radius:50%;background:#fff;box-shadow:0 0 0 10px rgba(255,255,255,.14),0 18px 40px -10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .login-logo{width:92px;height:auto;display:block}
+  .login-title{color:#fff;font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .login-sub{margin:4px 0 0;color:rgba(255,255,255,.85);font-size:14px;font-weight:500}
+  .login-hint{margin:22px 0 10px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.06em}
+  .role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .role-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:20px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .role-btn:hover{background:rgba(255,255,255,.26)}
+  .role-btn .role-ic{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center}
+  .role-btn .role-ic svg{width:24px;height:24px}
+  .role-btn b{font-size:16px;font-weight:700}
+  .role-btn small{font-size:12px;color:rgba(255,255,255,.8);font-weight:500}
+  .pin-card{margin-top:18px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28);border-radius:26px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .pin-role{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--primary);padding:7px 16px;border-radius:999px;font-weight:700;font-size:14px}
   .pin-dots{display:flex;justify-content:center;gap:16px;margin:18px 0 8px}
-  .pin-dots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--teal);transition:background .15s}
-  .pin-dots span.on{background:var(--teal)}
+  .pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.85);transition:var(--ease)}
+  .pin-dots span.on{background:#fff;transform:scale(1.1)}
   .pin-dots.shake{animation:shake .4s}
   @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-  .pin-msg{min-height:22px;color:var(--red);font-size:14px;font-weight:600}
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
-  .keypad button{height:68px;border-radius:20px;background:var(--teal-xl);font-size:28px;font-weight:600;color:var(--teal-dd)}
-  .keypad button:active{background:var(--teal-l);transform:scale(.95)}
-  .link-btn{margin-top:14px;color:var(--teal-d);font-weight:600;min-height:44px;padding:0 12px}
+  .pin-msg{min-height:22px;color:#FECACA;font-size:13.5px;font-weight:600}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  .keypad button{height:62px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;font-size:24px;font-weight:700}
+  .keypad button:hover{background:rgba(255,255,255,.28)}
+  .login-btn{width:100%;min-height:56px;margin-top:16px;border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:16px;box-shadow:0 12px 24px -10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .link-btn{margin-top:10px;color:#fff;font-weight:600;min-height:44px;padding:0 12px;opacity:.9;display:inline-flex;align-items:center;gap:6px}
 
-  /* ---------- Header ---------- */
-  .app-head{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 1px 0 var(--line)}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;max-width:1200px;margin:0 auto}
-  .brand{display:flex;align-items:center;gap:10px}
-  .brand-logo{width:54px;height:54px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:3px;display:block}
-  .brand b{display:block;font-size:17px;color:var(--teal-dd)}
-  .brand small{display:block;color:var(--muted);font-size:13px}
-  .role-chip{display:inline-block;background:var(--teal-xl);color:var(--teal-d);padding:1px 8px;border-radius:999px;font-weight:600}
+  /* ---------- Header cong chuyển sắc ---------- */
+  .app-head{position:relative;z-index:30;background:var(--grad-head);border-bottom-left-radius:28px;border-bottom-right-radius:28px;box-shadow:0 14px 30px -18px rgba(15,41,41,.55)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 16px) 20px 22px;max-width:1240px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand-logo{width:56px;height:56px;flex:none;border-radius:18px;background:#fff;object-fit:contain;padding:4px;display:block;box-shadow:0 8px 18px -8px rgba(0,0,0,.35)}
+  .greet{color:#fff;font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+  .greet-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;color:rgba(255,255,255,.85);font-size:13px;font-weight:500}
+  .role-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);color:#fff;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12.5px}
+  .role-chip svg{width:14px;height:14px}
   .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .net{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:0 6px}
-  .net i{width:10px;height:10px;border-radius:50%;background:var(--paid-bar)}
-  .net.off i{background:var(--red)}
-  .net.off{color:var(--red);font-weight:600}
-  .queue-badge{background:#fee2e2;color:#b91c1c;border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;animation:pulse 2s infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
-  .btn-top{min-height:42px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;background:#f1f5f9}
-  .btn-top.teal{background:var(--teal-xl);color:var(--teal-d)}
-  .btn-top .spin{display:inline-block}
-  .btn-top.loading .spin{animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .tabs{display:flex;max-width:1200px;margin:0 auto;padding:0 8px;overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:1 0 auto;min-height:54px;padding:0 14px;font-weight:700;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  .tabs button.active{color:var(--teal-d);border-bottom-color:var(--teal)}
-  .tab-badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f97316;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
-  .config-warn{background:#fef2f2;color:#991b1b;text-align:center;padding:8px 16px;font-size:14px;font-weight:600}
+  .glass{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .glass:hover{background:rgba(255,255,255,.28)!important}
+  .net{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#fff;padding:0 12px;min-height:40px;border-radius:999px}
+  .net i{width:8px;height:8px;border-radius:50%;background:#6EE7B7;box-shadow:0 0 0 3px rgba(110,231,183,.25)}
+  .net.off i{background:#FCA5A5;box-shadow:0 0 0 3px rgba(252,165,165,.3)}
+  .queue-badge{display:inline-flex;align-items:center;gap:6px;background:#FEE2E2!important;color:#B91C1C!important;border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:13px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(254,202,202,.7)}50%{box-shadow:0 0 0 7px rgba(254,202,202,0)}}
+  .btn-top{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13.5px}
+  .btn-top .spin{display:inline-flex}
+  .btn-top.loading .spin svg{animation:spin 1s linear infinite}
+  .config-warn{margin:0 20px 16px;background:rgba(254,226,226,.95);color:#991B1B;text-align:center;padding:8px 16px;border-radius:14px;font-size:13.5px;font-weight:600}
 
-  /* ---------- Layout ---------- */
-  main{max-width:1200px;margin:0 auto;padding:16px 16px 40px}
-  body.has-cartbar main{padding-bottom:130px}
-  .view-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .view-head h2{margin:0;font-size:22px;flex:1;min-width:180px}
-  .btn-back{min-height:46px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:600;color:var(--teal-d)}
-  .unit-tag{background:var(--teal-xl);color:var(--teal-d);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600}
-  .empty{text-align:center;color:var(--muted);padding:40px 16px;background:#fff;border-radius:var(--radius);border:1px dashed var(--line)}
-  .empty .btn-outline{margin-top:12px}
-  .hint-center{text-align:center;color:var(--muted);margin:24px 0}
-  .panel{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-  .panel h3{margin:0 0 8px;font-size:18px;color:var(--teal-dd)}
+  /* ---------- Thanh điều hướng nổi dưới đáy ---------- */
+  .tabs{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;gap:4px;padding:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:calc(100% - 24px)}
+  .tabs button{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
+  .tabs button svg{width:20px;height:20px}
+  .tabs button.active{background:var(--primary);color:#fff;box-shadow:0 8px 18px -8px rgba(32,106,106,.7)}
+  .tabs .nav-short{display:none}
+  .tab-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F97316;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .tabs button.active .tab-badge{background:#fff;color:var(--primary)}
 
-  /* ---------- Status chips & tags ---------- */
-  .chip{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+  /* ---------- Bố cục chung ---------- */
+  main{max-width:1240px;margin:0 auto;padding:20px 16px calc(var(--nav-h) + 40px)}
+  body.has-cartbar main{padding-bottom:calc(var(--nav-h) + 130px)}
+  .view-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .view-head h2{font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink);flex:1;min-width:180px}
+  .btn-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--primary);box-shadow:var(--shadow)}
+  .unit-tag{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:var(--primary);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+  .panel{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .panel h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:17px;font-weight:600;color:var(--ink-2)}
+  .panel h3 small{font-size:12.5px;font-weight:500;color:var(--muted)}
+  .empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:40px 16px;background:#fff;border-radius:var(--radius);border:1.5px dashed var(--mint-2);font-size:14.5px}
+  .empty svg{width:32px;height:32px;color:var(--mint-2)}
+  .empty .btn-outline{margin-top:8px}
+  .hint-center{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted);margin:24px 0;font-size:14.5px}
+  .price{font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+  .unit{margin-left:4px;font-size:13px;font-weight:500;color:var(--muted-2)}
+
+  /* ---------- Skeleton loading ---------- */
+  .sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;grid-column:1/-1}
+  .sk-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+  .sk{border-radius:10px;background:linear-gradient(90deg,#EEF3F2 25%,#E0EAE8 37%,#EEF3F2 63%);background-size:400% 100%;animation:shimmer 1.3s ease infinite;height:14px}
+  .sk.h-lg{height:20px}.sk.h-btn{height:44px;border-radius:999px;margin-top:4px}
+  .sk.w40{width:40%}.sk.w60{width:60%}.sk.w80{width:80%}
+  @keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+  /* ---------- Chip trạng thái & nhãn ---------- */
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
   .chip.waiting{background:var(--waiting-bg);color:var(--waiting)}
   .chip.consulting{background:var(--consult-bg);color:var(--consult)}
   .chip.pending{background:var(--pending-bg);color:var(--pending)}
   .chip.edited{background:var(--edited-bg);color:var(--edited)}
   .chip.paid{background:var(--paid-bg);color:var(--paid)}
-  .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+  .tag svg{width:13px;height:13px}
   .tag.new{background:var(--new-bg);color:var(--new)}
   .tag.old{background:var(--old-bg);color:var(--old)}
-  .tag.src{background:#f1f5f9;color:#334155;font-weight:600}
-  .tag.doc .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .pending-sync{font-size:13px;color:#475569;font-weight:600}
+  .tag.src{background:var(--mint);color:var(--ink-2);font-weight:600;letter-spacing:0}
+  .tag.doc{letter-spacing:0}
+  .tag.doc .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pending-sync{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
 
-  /* ---------- Customers tab ---------- */
-  .cust-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-  .cust-top h2{margin:0;font-size:22px}
-  .cust-top small{color:var(--muted)}
-  .cust-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .cust-stats .stat-pill{background:#fff;border-radius:12px;padding:8px 14px;box-shadow:var(--shadow);font-size:14px;color:var(--muted)}
-  .cust-stats .stat-pill b{font-size:18px;color:var(--text);margin-right:4px}
-  .doc-filter{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:thin}
-  .doc-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;white-space:nowrap}
-  .doc-chip .dot{width:12px;height:12px;border-radius:50%}
-  .doc-chip .cnt{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#f1f5f9;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
-  .doc-chip.active{color:#fff}
+  /* ---------- Danh sách khách hàng ---------- */
+  .cust-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .cust-top h2{font-size:23px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .cust-top small{color:var(--muted);font-size:13px;font-weight:500}
+  .cust-stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .stat-pill{display:inline-flex;align-items:baseline;gap:6px;background:#fff;border-radius:999px;padding:9px 16px;box-shadow:var(--shadow);font-size:13px;font-weight:500;color:var(--muted)}
+  .stat-pill b{font-size:18px;font-weight:800;color:var(--ink)}
+  .doc-filter{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:4px;scrollbar-width:none}
+  .doc-filter::-webkit-scrollbar{display:none}
+  .doc-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--ink-2);box-shadow:0 2px 6px -3px rgba(32,106,106,.15)}
+  .doc-chip .dot{width:10px;height:10px;border-radius:50%}
+  .doc-chip .cnt{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--mint);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .doc-chip.active{color:#fff;box-shadow:0 8px 18px -8px rgba(15,41,41,.5)}
   .doc-chip.active .cnt{background:rgba(255,255,255,.25);color:#fff}
-  .cust-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-  .cust{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border-left:6px solid var(--dc,#94a3b8);display:flex;flex-direction:column;gap:8px}
-  .cust.is-paid{opacity:.72}
+  .cust-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .cust{position:relative;background:#fff;border-radius:var(--radius);padding:18px 18px 18px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:var(--ease)}
+  .cust::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--dc,#94A3B8);border-radius:22px 0 0 22px}
+  .cust.is-paid{opacity:.75}
   .cust.is-new{animation:flash 2.4s}
-  @keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(13,148,136,.45)}100%{box-shadow:var(--shadow)}}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(32,106,106,.35)}100%{box-shadow:var(--shadow)}}
   .cust-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .cust-name{font-weight:800;font-size:19px;line-height:1.25}
-  .cust-meta{color:var(--muted);font-size:13px}
+  .cust-name{font-weight:700;font-size:17px;line-height:1.3;color:var(--ink-2)}
+  .cust-meta{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px;font-weight:500;margin-top:2px}
+  .cust-meta svg{width:14px;height:14px}
   .cust-tags{display:flex;flex-wrap:wrap;gap:6px}
-  .cust-line{font-size:14px;color:#334155}
-  .bill-mini{background:#f8fafc;border-radius:12px;padding:8px 12px;font-size:14px}
+  .cust-line{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--body)}
+  .cust-line svg{width:16px;height:16px;color:var(--primary)}
+  .bill-mini{background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px}
   .bill-mini ul{list-style:none;margin:0;padding:0}
-  .bill-mini li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
-  .bill-mini li span:last-child{white-space:nowrap;font-weight:600}
-  .bill-mini .tot{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-weight:800;color:var(--teal-d)}
+  .bill-mini li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--body)}
+  .bill-mini li span:last-child{white-space:nowrap;font-weight:700;color:var(--ink-2)}
+  .bill-mini .tot{display:flex;justify-content:space-between;border-top:1px dashed var(--mint-2);margin-top:6px;padding-top:8px;font-weight:800;color:var(--primary);font-size:15.5px}
   .card-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px}
-  .card-actions button{min-height:54px}
-  .locked{background:var(--paid-bg);color:var(--paid);text-align:center;font-weight:800;border-radius:12px;padding:14px;margin-top:4px}
-  .wait-note{background:#f1f5f9;color:var(--muted);text-align:center;font-weight:600;border-radius:12px;padding:12px;margin-top:4px}
+  .card-actions button{min-height:52px}
+  .locked{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--paid-bg);color:var(--paid);text-align:center;font-weight:700;border-radius:999px;padding:13px;margin-top:4px;font-size:14px}
+  .wait-note{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--mint);color:var(--muted);text-align:center;font-weight:600;border-radius:999px;padding:12px;margin-top:4px;font-size:14px}
 
-  /* ---------- Segmented toggle ---------- */
+  /* ---------- Nút chọn Khách mới / cũ ---------- */
   .seg-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .seg-toggle button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800}
+  .seg-toggle button{min-height:52px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--muted)}
   .seg-toggle button[data-type="Khách mới"].active{background:var(--new-bg);border-color:var(--new);color:var(--new)}
   .seg-toggle button[data-type="Khách cũ"].active{background:var(--old-bg);border-color:var(--old);color:var(--old)}
 
-  /* ---------- Service search & grid ---------- */
-  .consult-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:600;background:#fff;box-shadow:var(--shadow);border-left:6px solid var(--dc,var(--teal))}
-  .consult-banner .who{font-size:16px}
-  .consult-banner .who small{display:block;color:var(--muted);font-weight:500}
-  .consult-banner button{min-height:42px;padding:0 14px;border-radius:10px;background:#f1f5f9;font-weight:700}
-  .search-wrap{position:relative;margin-bottom:16px}
-  .search-wrap .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:20px;pointer-events:none}
-  .search-wrap input{width:100%;height:60px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 56px 0 50px;font-size:18px;outline:none;transition:border .15s}
-  .search-wrap input:focus{border-color:var(--teal)}
-  .search-wrap input::-webkit-search-cancel-button{display:none}
-  .clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#f1f5f9;font-size:18px}
-  .svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-  .svc-card{text-align:left;background:#fff;border:1px solid var(--line);border-left:6px solid var(--gc,var(--teal));border-radius:var(--radius);padding:16px;min-height:112px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;transition:transform .08s,border-color .15s}
-  .svc-card:active{transform:scale(.98)}
-  .svc-group{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:4px}
-  .svc-result-info{color:var(--muted);font-weight:600;margin:-6px 0 12px}
-  .group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-  .group-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:2px solid;border-radius:20px;padding:18px;min-height:150px;transition:transform .08s}
-  .group-card:active{transform:scale(.97)}
-  .group-card .gi{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px}
-  .group-card .gn{font-weight:800;font-size:18px;line-height:1.25;color:var(--gc)}
-  .group-card .gs{color:var(--muted);font-size:14px;margin-top:auto}
-  .group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:16px;padding:10px 12px;margin-bottom:14px;border-left:6px solid var(--gc)}
-  .group-head h2{margin:0;font-size:20px;color:var(--gc);flex:1;min-width:180px}
-  .svc-name{font-weight:700;font-size:17px}
-  .svc-sub{color:var(--muted);font-size:14px}
-  .svc-price{color:var(--teal-d);font-weight:700;margin-top:auto}
-  .svc-match{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .svc-match span{background:var(--teal-xl);color:var(--teal-d);font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+  /* ---------- Tư vấn: bố cục 2 cột ---------- */
+  .consult-layout{display:block}
+  .consult-side{display:none}
+  @media (min-width:768px){
+    .consult-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:20px;align-items:start}
+    .consult-layout.is-checkout{display:block}
+    .consult-layout.is-checkout .consult-side{display:none}
+    .consult-side{display:block;position:sticky;top:16px}
+    .cart-bar{display:none!important}
+    body.has-cartbar main{padding-bottom:calc(var(--nav-h) + 40px)}
+  }
+  .side-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 140px)}
+  .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .side-head h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+  .side-head h3 svg{color:var(--primary)}
+  .side-count{background:var(--mint);color:var(--primary);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+  .side-who{display:flex;align-items:center;gap:8px;background:var(--mint);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .side-who svg{color:var(--primary)}
+  .side-cart{overflow:auto;display:flex;flex-direction:column;gap:8px;margin:0 -4px;padding:0 4px}
+  .side-item{position:relative;display:flex;justify-content:space-between;gap:10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--bg)}
+  .side-item::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--gc,var(--primary))}
+  .si-main{min-width:0}
+  .si-main b{display:block;font-size:14px;font-weight:600;color:var(--ink-2);line-height:1.35}
+  .si-main small{display:block;color:var(--muted);font-size:12.5px;font-weight:500;margin-top:2px}
+  .si-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .si-amt{font-weight:800;color:var(--primary);font-size:15px}
+  .stepper.xs{gap:4px}
+  .stepper.xs button{width:32px;height:32px;border-radius:10px;font-size:18px;border-width:1px}
+  .stepper.xs span{min-width:24px;text-align:center;font-weight:800;color:var(--ink-2)}
+  .si-del{width:32px;height:32px;border-radius:10px;background:#FEF2F2;color:var(--red);display:inline-flex;align-items:center;justify-content:center}
+  .si-del svg{width:15px;height:15px}
+  .side-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:28px 10px;font-size:14px;border:1.5px dashed var(--mint-2);border-radius:18px}
+  .side-empty svg{width:30px;height:30px;color:var(--mint-2)}
+  .side-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--mint-2);padding-top:12px;font-weight:600;color:var(--muted)}
+  .side-total b{font-size:22px;font-weight:800;color:var(--primary)}
 
-  /* ---------- Levels & confirm ---------- */
-  .level-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-  .level-item{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:66px;transition:border-color .15s,background .15s}
-  .level-item.hit{border-style:dashed;border-color:#5eead4}
-  .level-item.active{border-color:var(--teal);border-style:solid;background:var(--teal-xl);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
-  .level-name{font-weight:600}
-  .level-price{font-weight:800;color:var(--teal-d);white-space:nowrap}
-  .confirm-box{margin-top:16px;background:#fff;border:2px solid var(--teal);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(13,148,136,.15);scroll-margin-top:140px}
-  .confirm-title{font-size:18px;margin-bottom:12px}
-  .confirm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .confirm-row.total{border-bottom:none;font-size:20px}
-  .confirm-row.total b{color:var(--teal-d);font-size:24px}
+  /* ---------- Thanh thông tin khách đang tư vấn ---------- */
+  .consult-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:var(--radius);padding:14px 18px 14px 24px;margin-bottom:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+  .consult-banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--dc,var(--primary))}
+  .consult-banner .who{font-size:15px;color:var(--body)}
+  .consult-banner .who b{color:var(--ink-2)}
+  .consult-banner .who small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+  .consult-banner button{min-height:40px;padding:0 16px;border-radius:999px;background:var(--mint);font-weight:600;font-size:13.5px;color:var(--ink-2)}
+
+  /* ---------- Tìm kiếm & nhóm dịch vụ ---------- */
+  .search-wrap{position:relative;margin-bottom:16px}
+  .search-wrap .ico{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--primary);pointer-events:none;display:flex}
+  .search-wrap .ico svg{width:20px;height:20px}
+  .search-wrap input{width:100%;height:58px;border-radius:999px;border:1.5px solid var(--line);background:#fff;padding:0 56px 0 50px;font-size:16px;font-weight:500;outline:none;box-shadow:var(--shadow);transition:var(--ease)}
+  .search-wrap input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(32,106,106,.12)}
+  .search-wrap input::-webkit-search-cancel-button{display:none}
+  .clear-btn{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:var(--mint);color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+  .clear-btn:active{transform:translateY(-50%) scale(.95)}
+  .svc-result-info{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:13.5px;margin:-4px 0 12px}
+  .group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .group-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;border:1.5px solid;border-radius:var(--radius);padding:18px;min-height:150px;background:#fff!important;box-shadow:var(--shadow)}
+  .group-card:hover{transform:translateY(-2px)}
+  .group-card .gi{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gc)}
+  .group-card .gi svg{width:24px;height:24px}
+  .group-card .gn{font-weight:700;font-size:16.5px;line-height:1.3;color:var(--ink-2)}
+  .group-card .gs{color:var(--muted);font-size:12.5px;font-weight:500;margin-top:auto}
+  .group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:var(--radius);padding:12px 14px;margin-bottom:16px;background:#fff!important;box-shadow:var(--shadow)}
+  .group-head h2{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink);flex:1;min-width:180px}
+  .group-head h2 svg{color:var(--gc);width:22px;height:22px}
+  .svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .svc-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff!important;border:1px solid transparent;border-radius:var(--radius);padding:16px;min-height:150px;box-shadow:var(--shadow)}
+  .svc-card:hover{border-color:var(--mint-2);transform:translateY(-2px)}
+  .svc-top{display:flex;align-items:center;gap:10px}
+  .svc-icon{width:44px;height:44px;flex:none;border-radius:50%;background:#EBF3F2;color:var(--gc,var(--primary));display:flex;align-items:center;justify-content:center}
+  .svc-icon svg{width:21px;height:21px}
+  .svc-group{align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+  .svc-group svg{width:13px;height:13px}
+  .svc-name{font-weight:600;font-size:16px;line-height:1.35;color:var(--ink-2)}
+  .svc-sub{color:var(--muted);font-size:12.5px;font-weight:500}
+  .svc-price{margin-top:auto;font-weight:800;font-size:17px;color:var(--primary)!important}
+
+  /* ---------- Cấp độ & phiếu dịch vụ ---------- */
+  .level-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .level-item{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;min-height:64px;box-shadow:var(--shadow)}
+  .level-item.hit{border-style:dashed;border-color:var(--primary-2)}
+  .level-item.active{border-color:var(--primary);background:var(--mint);box-shadow:0 0 0 3px rgba(32,106,106,.12)}
+  .level-name{font-weight:600;color:var(--ink-2)}
+  .level-price{font-weight:800;color:var(--primary);white-space:nowrap;font-size:17px}
+  .confirm-box{margin-top:16px;background:#fff;border:1.5px solid var(--mint-2);border-radius:24px;padding:22px;box-shadow:var(--shadow);scroll-margin-top:120px}
+  .confirm-title{font-size:17px;font-weight:600;color:var(--ink-2);margin-bottom:12px}
+  .confirm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .confirm-row>span{font-weight:500;color:var(--body)}
+  .confirm-row b{font-weight:800;color:var(--primary);font-size:18px}
+  .confirm-row.total{border-bottom:none;padding-top:16px}
+  .confirm-row.total>span{font-weight:600;font-size:16px;color:var(--ink-2)}
+  .confirm-row.total b{font-size:22px}
   .stepper{display:flex;align-items:center;gap:8px}
-  .stepper button{width:56px;height:56px;border-radius:14px;background:var(--teal-xl);color:var(--teal-d);font-size:28px;font-weight:700;border:2px solid var(--teal-l)}
-  .stepper button:active{background:var(--teal-l)}
-  .stepper input{width:76px;height:56px;text-align:center;font-size:22px;font-weight:800;border:2px solid var(--line);border-radius:14px;-moz-appearance:textfield}
+  .stepper button{width:52px;height:52px;border-radius:16px;background:var(--mint);color:var(--primary);font-size:24px;font-weight:700;border:1.5px solid var(--mint-2)}
+  .stepper input{width:72px;height:52px;text-align:center;font-size:20px;font-weight:800;border:1.5px solid var(--line);border-radius:16px;-moz-appearance:textfield}
   .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 
-  /* ---------- Fields ---------- */
+  /* ---------- Ô nhập ---------- */
   .field{display:block;margin:12px 0}
-  .field>span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .field>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
   .field>span em{color:var(--red);font-style:normal}
-  .field input,.field select{width:100%;height:54px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;outline:none;transition:border .15s}
-  .field input:focus,.field select:focus{border-color:var(--teal)}
+  .field>span small{font-weight:500}
+  .field input,.field select{width:100%;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;background:#fff;outline:none;font-weight:500;transition:var(--ease)}
+  .field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(32,106,106,.1)}
   .field select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
-  .field.invalid input{border-color:var(--red)}
+  .field.invalid input,.field.invalid select{border-color:var(--red)}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .price-field input{font-size:22px;font-weight:800;color:var(--teal-dd)}
-  .price-hint{display:block;margin-top:6px;color:var(--muted);font-size:14px}
+  .price-field input{font-size:21px;font-weight:800;color:var(--primary)}
+  .price-hint{display:block;margin-top:6px;color:var(--muted);font-size:13px;font-weight:500}
   .price-field.invalid .price-hint{color:var(--red)}
+  .pct-input{display:flex;align-items:center;max-width:220px;border:1.5px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;transition:var(--ease)}
+  .pct-input:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(32,106,106,.1)}
+  .pct-input input{flex:1;min-width:0;height:52px;border:none!important;box-shadow:none!important;outline:none;padding:0 16px;font-size:19px;font-weight:800;background:transparent}
+  .pct-input b{padding:0 16px;color:var(--muted);font-size:17px}
+  .pct-field.invalid .pct-input{border-color:var(--red)}
+  .pct-input.sm{max-width:150px}
+  .pct-input.sm input{height:44px;font-size:16px}
+  .interest-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .interest-chips button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13.5px;color:var(--body)}
+  .interest-chips button svg{color:var(--gc)}
+  .interest-chips button.active{border-color:var(--gc);color:var(--gc);background:var(--mint);box-shadow:inset 0 0 0 1px var(--gc)}
+  .disc-tag{display:inline-block;background:#FEE2E2;color:#B91C1C;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:800}
+  .old-price{color:var(--muted-2);font-weight:500;font-size:.75em;margin-right:4px}
 
-  /* ---------- Cart bar ---------- */
-  .cart-bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--teal-dd);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.15)}
-  .cart-bar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .cart-bar-info{font-size:16px;flex:1;min-width:0}
-  .cart-bar-info b{font-size:18px}
-  .cart-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;color:#fff;min-height:56px;padding:4px 8px 4px 0;border-radius:12px}
-  .cart-open:active{background:rgba(255,255,255,.08)}
-  .cart-icon{position:relative;width:52px;height:52px;flex:none;border-radius:14px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:26px}
-  .cart-icon i{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#f97316;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--teal-dd)}
-  .cart-view{margin-left:auto;font-size:14px;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;white-space:nowrap}
-  .cb-who{display:inline-block;background:#fff;color:var(--teal-dd);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px}
-  .cart-bar .btn-primary{background:#fff;color:var(--teal-dd);min-height:56px;font-size:17px}
+  /* ---------- Thanh giỏ dịch vụ (điện thoại) ---------- */
+  .cart-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));z-index:35;background:var(--ink);color:#fff;padding:10px 12px;border-radius:24px;box-shadow:var(--shadow-lg)}
+  .cart-bar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .cart-bar-info{font-size:14px;flex:1;min-width:0}
+  .cart-bar-info b{font-size:16px}
+  .cart-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;color:#fff;min-height:52px;padding:2px 6px 2px 0;border-radius:16px}
+  .cart-icon{position:relative;width:48px;height:48px;flex:none;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+  .cart-icon svg{width:22px;height:22px}
+  .cart-icon i:not([data-lucide]){position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#F97316;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink)}
+  .cart-view{margin-left:auto;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .cb-who{display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-right:6px}
+  .cart-bar .btn-primary{background:#fff;color:var(--ink);min-height:52px}
 
-  /* ---------- Cart drawer ---------- */
-  .drawer{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}
-  .drawer-sheet{background:var(--bg);width:100%;max-width:760px;max-height:88vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:sheetUp .22s ease-out;overflow:hidden}
+  /* ---------- Bottom sheet: giỏ dịch vụ ---------- */
+  .drawer{position:fixed;inset:0;z-index:50;background:rgba(15,41,41,.45);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .drawer-sheet{position:relative;background:var(--bg);width:100%;max-width:760px;max-height:90vh;border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+  .drawer-sheet::before,.modal-card::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:999px;background:#CBD8D6}
   @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
-  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#fff;border-bottom:1px solid var(--line)}
-  .drawer-head h3{margin:0;font-size:19px;color:var(--teal-dd)}
-  .drawer-x{width:46px;height:46px;border-radius:50%;background:#f1f5f9;font-size:18px}
-  .drawer-body{overflow:auto;padding:12px 16px;flex:1;-webkit-overflow-scrolling:touch}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 14px;background:#fff}
+  .drawer-head h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+  .drawer-x{width:42px;height:42px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center}
+  .drawer-body{overflow:auto;padding:14px 16px;flex:1;-webkit-overflow-scrolling:touch}
   .drawer-foot{background:#fff;border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
   .drawer-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:600}
-  .drawer-total b{font-size:24px;color:var(--teal-d)}
+  .drawer-total b{font-size:22px;font-weight:800;color:var(--primary)}
   .drawer-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
-  .ce-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-  #cartList .ce-item{background:#f8fafc}
+  .ce-item{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  #cartList .ce-item{background:var(--bg);box-shadow:none}
   .ce-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .ci-name{font-weight:700}
-  .ci-sub{color:var(--muted);font-size:14px}
-  .btn-del{min-height:38px;padding:0 14px;border-radius:10px;background:#fef2f2;color:var(--red);font-weight:600;font-size:14px}
+  .ci-name{font-weight:600;color:var(--ink-2)}
+  .ci-sub{color:var(--muted);font-size:12.5px;font-weight:500}
+  .btn-del{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;background:#FEF2F2;color:var(--red);font-weight:600;font-size:13px}
   .ce-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .ce-level{flex:1;min-width:180px}
-  .ce-level select,.ce-note{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;outline:none}
-  .ce-level select:focus,.ce-note:focus{border-color:var(--teal)}
-  .ce-level-fixed{font-weight:600;color:var(--muted)}
+  .ce-level{flex:1;min-width:170px}
+  .ce-level select,.ce-note{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:#fff;outline:none}
+  .ce-level select:focus,.ce-note:focus{border-color:var(--primary)}
+  .ce-level-fixed{font-weight:600;color:var(--muted);font-size:13.5px}
   .ce-price{display:flex;flex-direction:column;gap:4px}
-  .ce-price span{font-size:13px;font-weight:600;color:var(--muted)}
-  .ce-price input{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;outline:none;font-size:18px;font-weight:700}
-  .ce-price input:focus{border-color:var(--teal)}
+  .ce-price span{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .ce-price input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:#fff;outline:none;font-size:17px;font-weight:700}
   .ce-price small{font-size:12px;color:var(--muted)}
   .ce-price.invalid input{border-color:var(--red)}
+  .ce-pct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600;color:var(--muted)}
   .ce-note{margin-top:10px}
-  .stepper.sm button{width:46px;height:46px;font-size:24px;border-radius:12px}
-  .stepper.sm .ce-qty{min-width:40px;text-align:center;font-size:20px;font-weight:800}
-  .ce-sub{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:15px}
-  .ce-sub b{color:var(--teal-d);font-size:18px}
+  .stepper.sm button{width:42px;height:42px;font-size:21px;border-radius:14px}
+  .stepper.sm .ce-qty{min-width:34px;text-align:center;font-size:18px;font-weight:800;color:var(--ink-2)}
+  .ce-sub{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+  .ce-sub b{color:var(--primary);font-size:17px;font-weight:800}
   .cart-add{margin-top:12px}
 
-  /* ---------- Checkout ---------- */
+  /* ---------- Phiếu xuất bill ---------- */
   .checkout-grid{display:grid;grid-template-columns:1fr;gap:16px}
   @media (min-width:900px){.checkout-grid{grid-template-columns:1.05fr 1fr;align-items:start}}
-  .totals{margin:16px 0;border-radius:14px;background:#f8fafc;padding:6px 16px}
-  .totals .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .totals{margin:16px 0;border-radius:18px;background:var(--bg);padding:6px 18px}
+  .totals .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--mint-2);font-size:14.5px}
+  .totals .row b{font-weight:700;color:var(--ink-2)}
   .totals .row.discount b{color:var(--red)}
   .totals .row.grand{border-bottom:none;align-items:center}
-  .totals .row.grand span{font-weight:800;font-size:18px;color:var(--teal-dd)}
-  .totals .row.grand b{font-size:30px;color:var(--teal-d)}
+  .totals .row.grand span{font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--ink-2)}
+  .totals .row.grand b{font-size:28px;font-weight:800;color:var(--primary)}
   .checkout-cancel{margin-top:10px}
 
-  /* ---------- Range filter (history + report) ---------- */
-  .filter-bar{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+  /* ---------- Bộ lọc thời gian (viên thuốc) ---------- */
+  .filter-bar{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
   .seg{display:flex;flex-wrap:wrap;gap:8px}
-  .seg button{min-height:48px;padding:0 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;background:#fff}
-  .seg button.active{background:var(--teal);border-color:var(--teal);color:#fff}
+  .seg button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px;background:#fff;color:var(--body)}
+  .seg button.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 18px -8px rgba(32,106,106,.6)}
   .custom-range{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
-  .custom-range label{display:flex;flex-direction:column;font-size:14px;font-weight:600;color:var(--muted);gap:4px}
-  .custom-range input{height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}
-  .hist-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
-  .hist-info b{color:var(--text)}
+  .custom-range label{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--muted);gap:4px}
+  .custom-range input{height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:#fff}
+  .hist-info{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px;font-weight:500;color:var(--muted)}
+  .hist-info b{color:var(--ink-2)}
 
-  /* ---------- History ---------- */
-  .hist-tools{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:12px}
-  .hist-tools input,.hist-tools select{height:52px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;width:100%;outline:none}
-  .hist-tools input:focus,.hist-tools select:focus{border-color:var(--teal)}
-  .hist-summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-  .stat{flex:1;min-width:150px;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
-  .stat small{display:block;color:var(--muted);font-size:13px}
-  .stat b{font-size:20px}
-  .stat.paid b{color:var(--paid)}
-  .stat.pending b{color:var(--pending)}
-  .bill-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
-  .bill{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border-left:6px solid var(--pending-bar);display:flex;flex-direction:column;gap:8px}
-  .bill.s-edited{border-left-color:var(--edited-bar)}
-  .bill.s-paid{border-left-color:var(--paid-bar)}
+  /* ---------- Lịch sử Bill ---------- */
+  .hist-tools{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:14px}
+  .hist-tools input,.hist-tools select{height:50px;border:1.5px solid var(--line);border-radius:999px;padding:0 18px;background:#fff;width:100%;outline:none;box-shadow:var(--shadow)}
+  .hist-tools input:focus,.hist-tools select:focus{border-color:var(--primary)}
+  .hist-summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .stat{flex:1;min-width:150px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}
+  .stat small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+  .stat b{font-size:20px;font-weight:800;color:var(--ink-2)}
+  .stat.paid b{color:var(--paid)} .stat.pending b{color:var(--pending)}
+  .bill-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .bill{position:relative;background:#fff;border-radius:var(--radius);padding:18px 18px 18px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;overflow:hidden}
+  .bill::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--pending-bar)}
+  .bill.s-edited::before{background:var(--edited-bar)}
+  .bill.s-paid::before{background:var(--paid-bar)}
   .bill-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .bill-id{font-weight:800;font-size:17px;letter-spacing:.3px}
-  .bill-time{color:var(--muted);font-size:13px}
-  .bill-patient{font-size:17px}
-  .bill-meta{color:var(--muted);font-size:14px}
-  .bill-items{list-style:none;margin:0;padding:8px 12px;background:#f8fafc;border-radius:12px;font-size:14px}
-  .bill-items li{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
-  .bill-items li span:last-child{white-space:nowrap;font-weight:600}
+  .bill-id{font-weight:700;font-size:16px;color:var(--ink-2);letter-spacing:.01em}
+  .bill-time{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px;font-weight:500}
+  .bill-patient{font-size:15px;color:var(--body);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .bill-patient b{color:var(--ink-2)}
+  .bill-items{list-style:none;margin:0;padding:10px 14px;background:var(--bg);border-radius:var(--radius-sm);font-size:14px}
+  .bill-items li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .bill-items li span:last-child{white-space:nowrap;font-weight:700;color:var(--ink-2)}
   .bill-sum{font-size:14px}
-  .bill-sum .r{display:flex;justify-content:space-between;padding:2px 0}
-  .bill-sum .r.grand{font-size:18px;font-weight:800;color:var(--teal-d);padding-top:6px}
+  .bill-sum .r{display:flex;justify-content:space-between;padding:2px 0;color:var(--body)}
+  .bill-sum .r.grand{font-size:17px;font-weight:800;color:var(--primary);padding-top:6px}
 
-  /* ---------- Report ---------- */
-  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-  .kpi{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border-top:5px solid var(--teal)}
-  .kpi small{display:block;color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.3px}
-  .kpi b{display:block;font-size:26px;margin:6px 0 2px;line-height:1.15}
-  .kpi span{color:var(--muted);font-size:13px}
-  .kpi.k-paid{border-top-color:var(--paid-bar)} .kpi.k-paid b{color:var(--paid)}
-  .kpi.k-pending{border-top-color:var(--pending-bar)} .kpi.k-pending b{color:var(--pending)}
-  .kpi.k-visit{border-top-color:var(--waiting-bar)}
-  .kpi.k-rate{border-top-color:var(--consult-bar)} .kpi.k-rate b{color:var(--consult)}
-  .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  /* ---------- Báo cáo ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{position:relative;background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--primary)}
+  .kpi small{display:block;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .kpi b{display:block;font-size:24px;font-weight:800;margin:6px 0 2px;line-height:1.15;color:var(--ink-2)}
+  .kpi span{color:var(--muted);font-size:12.5px;font-weight:500}
+  .kpi.k-paid::before{background:var(--paid-bar)} .kpi.k-paid b{color:var(--paid)}
+  .kpi.k-pending::before{background:var(--pending-bar)} .kpi.k-pending b{color:var(--pending)}
+  .kpi.k-visit::before{background:var(--waiting-bar)}
+  .kpi.k-rate::before{background:var(--consult-bar)} .kpi.k-rate b{color:var(--consult)}
   .rep-section{margin-bottom:16px}
-  .rep-section h3 small{color:var(--muted);font-weight:500;font-size:13px}
+  .pay-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .ps{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);border-left:5px solid var(--c)}
+  .ps small{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:12.5px}
+  .ps small svg{color:var(--c)}
+  .ps b{display:block;font-size:20px;font-weight:800;margin-top:4px;color:var(--ink-2)}
+  .ps span{color:var(--c);font-weight:800;font-size:13px}
   .bar-row{display:grid;grid-template-columns:minmax(110px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-  .bar-row:last-child{border-bottom:none}
-  .bar-row .lbl{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
-  .bar-row .lbl .dot{width:10px;height:10px;border-radius:50%;flex:none}
-  .bar-row .lbl small{display:block;color:var(--muted);font-weight:500}
-  .bar-track{height:12px;border-radius:999px;background:#f1f5f9;overflow:hidden}
-  .bar-fill{height:100%;border-radius:999px;background:var(--teal)}
-  .bar-row .val{text-align:right;font-weight:800;white-space:nowrap}
-  .bar-row .val small{display:block;color:var(--muted);font-weight:500}
-  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .bar-track{height:10px;border-radius:999px;background:var(--mint);overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:var(--primary)}
+  .bar-row .val{text-align:right;font-weight:800}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
   .rep-table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
-  .rep-table th,.rep-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-  .rep-table th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+  .rep-table th,.rep-table td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;color:var(--body)}
+  .rep-table th{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .rep-table td b{color:var(--ink-2);font-weight:800}
   .rep-table td.num,.rep-table th.num{text-align:right}
-  .rep-table tfoot td{font-weight:800;border-bottom:none;color:var(--teal-d)}
-
-  /* ---------- Chọn nhóm quan tâm, giảm giá dịch vụ ---------- */
-  .interest-chips{display:flex;flex-wrap:wrap;gap:8px}
-  .interest-chips button{min-height:46px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px}
-  .interest-chips button.active{border-color:var(--gc);color:var(--gc);background:#f8fafc;box-shadow:inset 0 0 0 1px var(--gc)}
-  .field>span small{font-weight:500}
-  .disc-tag{display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}
-  .old-price{color:var(--muted);font-weight:500;font-size:.75em;margin-right:4px}
-  .pct-input{display:flex;align-items:center;max-width:220px;border:2px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
-  .pct-input:focus-within{border-color:var(--teal)}
-  .pct-input input{flex:1;min-width:0;height:54px;border:none!important;outline:none;padding:0 14px;font-size:20px;font-weight:800;background:transparent}
-  .pct-input b{padding:0 14px;color:var(--muted);font-size:18px}
-  .pct-field.invalid .pct-input{border-color:var(--red)}
-  .pct-input.sm{max-width:160px}
-  .pct-input.sm input{height:46px;font-size:17px}
-  .ce-pct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;font-weight:600;color:var(--muted)}
-
-  /* ---------- Report (gọn) ---------- */
-  .rep-nav{margin-bottom:14px}
-  .pay-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-  .ps{border-radius:14px;padding:12px 14px;background:#f8fafc;border-left:5px solid var(--c)}
-  .ps small{display:block;color:var(--muted);font-weight:600}
-  .ps b{display:block;font-size:20px;margin-top:2px}
-  .ps span{color:var(--c);font-weight:800}
-  .share{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:110px;margin-left:auto}
-  .share span{min-width:44px;text-align:right}
-  .share i{display:block;height:8px;border-radius:4px;max-width:60px;flex:none}
-  .rep-table td.wrap{white-space:normal;min-width:180px}
   .rep-table td small,.rep-table th small{display:block;color:var(--muted);font-weight:500;font-size:12px;text-transform:none;letter-spacing:0}
-  .rep-table tr.clickable{cursor:pointer}
-  .rep-table tr.clickable:hover td{background:#f8fafc}
-  .rep-table tr.sub td{background:#f8fafc;white-space:normal}
-  .rep-table tr.svc-row td{background:#f8fafc;font-size:14px}
-  .rep-table tr.svc-row td:first-child{padding-left:44px;color:#334155}
+  .rep-table tfoot td{font-weight:800;border-bottom:none;color:var(--primary)}
+  .rep-table td.wrap{white-space:normal;min-width:180px}
+  .rep-table tr.clickable{cursor:pointer;transition:var(--ease)}
+  .rep-table tr.clickable:hover td{background:var(--bg)}
+  .rep-table tr.sub td{background:var(--bg);white-space:normal}
+  .rep-table tr.svc-row td{background:var(--bg);font-size:13.5px}
+  .rep-table tr.svc-row td:first-child{padding-left:44px;color:var(--body)}
+  .rep-table .chip{font-size:11.5px;padding:2px 8px}
+  .rep-table .tag{font-size:10.5px}
+  .share{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:110px;margin-left:auto}
+  .share span{min-width:44px;text-align:right;font-weight:600}
+  .share i{display:block;height:8px;border-radius:999px;max-width:60px;flex:none}
   .cust-mini{display:flex;flex-wrap:wrap;gap:6px}
-  .cust-mini span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px}
+  .cust-mini span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px}
   .cust-mini .tag{font-size:10px;padding:1px 6px}
-  .rep-table.matrix{min-width:560px}
-  .rep-table.matrix tr.grp-start td{border-top:2px solid var(--line)}
-  .rep-table.matrix td.svc-cell{vertical-align:top;background:#fbfdfd}
-  .muted{color:var(--muted)}
   .dot-inline{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
 
-  /* ---------- Modal & Toast ---------- */
-  .modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-  .modal-card{background:#fff;border-radius:22px;width:100%;max-width:520px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
-  .modal-card h3{margin:0 0 12px;font-size:20px}
-  .pay-info{color:var(--muted);line-height:1.8}
-  .pay-info b{color:var(--text)}
-  .pay-amount{margin:14px 0;background:var(--teal-xl);border-radius:16px;padding:16px;text-align:center}
-  .pay-amount span{display:block;color:var(--teal-d);font-weight:600}
-  .pay-amount b{font-size:34px;color:var(--teal-dd)}
-  .pay-methods{display:grid;gap:10px}
-  .pay-method{min-height:60px;border-radius:14px;border:2px solid var(--line);font-size:18px;font-weight:700;text-align:left;padding:0 18px;background:#fff}
-  .pay-method.active{border-color:var(--teal);background:var(--teal-xl);color:var(--teal-dd)}
+  /* ---------- Bottom sheet: modal ---------- */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(15,41,41,.45);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .modal-card{position:relative;background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:560px;padding:30px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg);max-height:92vh;overflow:auto;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)}
+  .modal-card h3{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .modal-card h3 svg{color:var(--primary);width:22px;height:22px}
+  .pay-info{color:var(--muted);line-height:1.9;font-size:14.5px}
+  .pay-info b{color:var(--ink-2)}
+  .pay-amount{margin:14px 0;background:var(--grad-head);border-radius:22px;padding:18px;text-align:center;color:#fff}
+  .pay-amount span{display:block;font-weight:600;font-size:13px;opacity:.85}
+  .pay-amount b{font-size:32px;font-weight:800;letter-spacing:-.02em}
+  .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pay-method{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;border-radius:18px;border:1.5px solid var(--line);font-size:14px;font-weight:700;background:#fff;color:var(--ink-2)}
+  .pay-method svg{width:24px;height:24px;color:var(--primary)}
+  .pay-method.active{border-color:var(--primary);background:var(--mint);box-shadow:0 0 0 3px rgba(32,106,106,.12)}
   .modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
-  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:80;background:#0f172a;color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast.success{background:var(--paid-bar)}
-  .toast.error{background:var(--red)}
-  .toast.warn{background:#d97706}
-  body.has-cartbar .toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:80;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:var(--shadow-lg)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.success{background:#047857} .toast.error{background:var(--red)} .toast.warn{background:#B45309}
+  body.has-cartbar .toast{bottom:calc(var(--nav-h) + 110px + env(safe-area-inset-bottom))}
+
+  /* ---------- Màn hình nhỏ ---------- */
   @media (max-width:900px){
     .kpi-grid{grid-template-columns:1fr 1fr}
-    .rep-grid{grid-template-columns:1fr}
   }
   @media (max-width:640px){
     .confirm-actions,.field-row,.hist-tools,.drawer-actions{grid-template-columns:1fr}
     .bill-list,.cust-list{grid-template-columns:1fr}
     .btn-top .lbl{display:none}
-    .view-head h2{font-size:19px}
+    .greet{font-size:21px}
+    .topbar{padding-left:16px;padding-right:16px}
+    .tabs button{padding:0 14px}
+    .tabs .nav-full{display:none}
+    .tabs .nav-short{display:inline}
     .cart-bar .btn-primary{width:100%}
     .cart-open{flex:1 1 100%}
-    .kpi b{font-size:21px}
-    .bar-row{grid-template-columns:1fr auto}
-    .bar-row .bar-track{grid-column:1 / -1;order:3}
+    .kpi b{font-size:20px}
+    .pay-methods{grid-template-columns:1fr}
+    .pay-method{flex-direction:row;min-height:58px}
+    .role-btn small{display:none}
+  }
+  @media (max-width:420px){
+    .tabs button{gap:0;padding:0 14px}
+    .tabs .nav-short{display:none}
   }
 </style>
 </head>
 <body>
 
-<!-- ===================== LOGIN ===================== -->
+<!-- ===================== ĐĂNG NHẬP ===================== -->
 <div id="loginScreen" class="login hidden">
-  <div class="login-card">
-    <img class="login-logo" id="loginLogo" alt="Nha khoa Lovely">
-    <p>Hệ thống tiếp đón · tư vấn · thu ngân</p>
+  <div class="login-inner">
+    <div class="radar">
+      <span></span><span></span><span></span>
+      <div class="radar-core"><img class="login-logo" id="loginLogo" alt="Nha khoa Lovely"></div>
+    </div>
+    <h1 class="login-title">Nha khoa Lovely</h1>
+    <p class="login-sub">Hệ thống tiếp đón · tư vấn · thu ngân</p>
     <div id="rolePick">
+      <p class="login-hint">Chọn vai trò để đăng nhập</p>
       <div class="role-grid">
-        <button class="role-btn" data-role="doctor"><span class="ico">🩺</span>Bác sĩ</button>
-        <button class="role-btn" data-role="reception"><span class="ico">💁</span>Lễ tân</button>
-        <button class="role-btn" data-role="manager"><span class="ico">👑</span>Quản lý</button>
+        <button class="role-btn" data-role="doctor"><span class="role-ic"><i data-lucide="stethoscope"></i></span><b>Bác sĩ</b><small>Khám &amp; tư vấn</small></button>
+        <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Tiếp đón &amp; thu ngân</small></button>
+        <button class="role-btn" data-role="manager"><span class="role-ic"><i data-lucide="crown"></i></span><b>Quản lý</b><small>Toàn quyền</small></button>
       </div>
     </div>
     <div id="pinArea" class="hidden">
-      <div class="pin-role" id="pinRoleLabel"></div>
-      <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
-      <div class="pin-msg" id="pinMsg"></div>
-      <div class="keypad" id="keypad">
-        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
-        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
-        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
-        <button style="visibility:hidden" tabindex="-1"></button><button data-key="0">0</button><button data-key="del" aria-label="Xóa">⌫</button>
+      <div class="pin-card">
+        <div class="pin-role" id="pinRoleLabel"></div>
+        <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+        <div class="pin-msg" id="pinMsg"></div>
+        <div class="keypad" id="keypad">
+          <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+          <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+          <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+          <button style="visibility:hidden" tabindex="-1"></button><button data-key="0">0</button><button data-key="del" aria-label="Xóa"><i data-lucide="delete"></i></button>
+        </div>
+        <button class="login-btn" id="btnLogin"><i data-lucide="log-in"></i> Đăng nhập</button>
       </div>
-      <button class="link-btn" id="btnBackRole">← Chọn vai trò khác</button>
+      <button class="link-btn" id="btnBackRole"><i data-lucide="arrow-left"></i> Chọn vai trò khác</button>
     </div>
   </div>
 </div>
 
-<!-- ===================== APP ===================== -->
+<!-- ===================== ỨNG DỤNG ===================== -->
 <div id="app" class="hidden">
   <div class="app-head">
     <header class="topbar">
       <div class="brand">
         <img class="brand-logo" id="brandLogo" alt="Nha khoa Lovely">
-        <div><b>Nha khoa Lovely</b><small>Vai trò: <span class="role-chip" id="roleLabel">—</span></small></div>
+        <div>
+          <h1 class="greet" id="greetTitle">Xin chào</h1>
+          <div class="greet-sub"><span class="role-chip" id="roleLabel">—</span><span id="greetSub"></span></div>
+        </div>
       </div>
       <div class="top-actions">
-        <button id="queueBadge" class="queue-badge hidden" title="Bấm để đồng bộ ngay">⚠️ <span id="queueCount">0</span> chưa đồng bộ</button>
-        <span id="netStatus" class="net"><i></i><span>Online</span></span>
-        <button id="btnRefresh" class="btn-top teal"><span class="spin">⟳</span> <span class="lbl">Làm mới</span></button>
-        <button id="btnLogout" class="btn-top">Thoát / Đổi vai trò</button>
+        <button id="queueBadge" class="queue-badge hidden" title="Bấm để đồng bộ ngay"><i data-lucide="cloud-off"></i> <span id="queueCount">0</span> chưa đồng bộ</button>
+        <span id="netStatus" class="net glass"><i></i><span>Online</span></span>
+        <button id="btnRefresh" class="btn-top glass" title="Làm mới dữ liệu"><span class="spin"><i data-lucide="refresh-cw"></i></span><span class="lbl">Làm mới</span></button>
+        <button id="btnLogout" class="btn-top glass" title="Thoát / Đổi vai trò"><i data-lucide="log-out"></i><span class="lbl">Thoát / Đổi vai trò</span></button>
       </div>
     </header>
-    <div id="configWarn" class="config-warn hidden">⚠️ Chưa cấu hình API_URL – hãy dán link Web App vào đầu file index.html</div>
-    <nav class="tabs" id="tabsNav"></nav>
+    <div id="configWarn" class="config-warn hidden"><i data-lucide="alert-triangle"></i> Chưa cấu hình API_URL – hãy dán link Web App vào đầu file index.html</div>
   </div>
+
+  <!-- Thanh điều hướng nổi dưới đáy (dựng theo vai trò) -->
+  <nav class="tabs" id="tabsNav"></nav>
 
   <main>
     <!-- Bộ lọc thời gian dùng chung cho Lịch sử Bill & Báo cáo -->
@@ -500,7 +628,7 @@
           <h2>Danh sách khách hàng</h2>
           <small id="custDate"></small> · <small id="syncInfo"></small>
         </div>
-        <button id="btnCheckin" class="btn-primary btn-lg hidden">+ Tiếp nhận khách mới</button>
+        <button id="btnCheckin" class="btn-primary btn-lg hidden"><i data-lucide="user-plus"></i> Tiếp nhận khách mới</button>
       </div>
       <div id="custStats" class="cust-stats"></div>
       <div id="docFilter" class="doc-filter"></div>
@@ -509,79 +637,97 @@
 
     <!-- ========== TAB: TƯ VẤN & BÁO GIÁ ========== -->
     <section id="tab-consult" class="tab-panel hidden">
-      <div id="consultBanner" class="consult-banner hidden"></div>
+      <div class="consult-layout" id="consultLayout">
+        <div class="consult-main">
+          <div id="consultBanner" class="consult-banner hidden"></div>
 
-      <div id="view-list" class="view">
-        <div class="search-wrap">
-          <span class="ico">🔍</span>
-          <input id="svcSearch" type="search" placeholder="Gõ vài chữ để tìm: imp, su, nho, lcr..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-          <button id="svcClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm">✕</button>
-        </div>
-        <div id="svcGroupHead"></div>
-        <div id="svcGrid" class="svc-grid"></div>
-      </div>
-
-      <div id="view-detail" class="view hidden"></div>
-
-      <div id="view-checkout" class="view hidden">
-        <div class="view-head">
-          <button class="btn-back" data-act="add-more">← Tư vấn thêm</button>
-          <h2 id="checkoutTitle">Xuất Bill</h2>
-        </div>
-        <div class="checkout-grid">
-          <div class="panel">
-            <h3>Dịch vụ chốt</h3>
-            <div id="cartList"></div>
-          </div>
-          <div class="panel">
-            <h3>Thông tin khách hàng</h3>
-            <label class="field" id="fieldName"><span>Tên khách hàng <em>*</em></span>
-              <input id="fName" type="text" placeholder="Nhập tên khách hàng" autocomplete="off">
-            </label>
-            <div class="field-row">
-              <label class="field"><span>Số điện thoại</span>
-                <input id="fPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off">
-              </label>
-              <label class="field"><span>Bác sĩ điều trị</span>
-                <select id="fDoctor"></select>
-              </label>
+          <div id="view-list" class="view">
+            <div class="search-wrap">
+              <span class="ico"><i data-lucide="search"></i></span>
+              <input id="svcSearch" type="search" placeholder="Gõ vài chữ để tìm: imp, su, nho, lcr..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+              <button id="svcClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm"><i data-lucide="x"></i></button>
             </div>
-            <div class="field-row">
-              <label class="field"><span>Nguồn khách</span>
-                <select id="fSource"></select>
-              </label>
-              <div class="field"><span>Phân loại</span>
-                <div class="seg-toggle" id="fTypeSeg">
-                  <button type="button" data-type="Khách mới">Khách mới</button>
-                  <button type="button" data-type="Khách cũ">Khách cũ</button>
+            <div id="svcGroupHead"></div>
+            <div id="svcGrid" class="svc-grid"></div>
+          </div>
+
+          <div id="view-detail" class="view hidden"></div>
+
+          <div id="view-checkout" class="view hidden">
+            <div class="view-head">
+              <button class="btn-back" data-act="add-more"><i data-lucide="arrow-left"></i> Tư vấn thêm</button>
+              <h2 id="checkoutTitle">Xuất Bill</h2>
+            </div>
+            <div class="checkout-grid">
+              <div class="panel">
+                <h3><i data-lucide="clipboard-list"></i> Dịch vụ chốt</h3>
+                <div id="cartList"></div>
+              </div>
+              <div class="panel">
+                <h3><i data-lucide="user-round"></i> Thông tin khách hàng</h3>
+                <label class="field" id="fieldName"><span>Tên khách hàng <em>*</em></span>
+                  <input id="fName" type="text" placeholder="Nhập tên khách hàng" autocomplete="off">
+                </label>
+                <div class="field-row">
+                  <label class="field"><span>Số điện thoại</span>
+                    <input id="fPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off">
+                  </label>
+                  <label class="field"><span>Bác sĩ điều trị</span>
+                    <select id="fDoctor"></select>
+                  </label>
                 </div>
+                <div class="field-row">
+                  <label class="field"><span>Nguồn khách</span>
+                    <select id="fSource"></select>
+                  </label>
+                  <div class="field"><span>Phân loại</span>
+                    <div class="seg-toggle" id="fTypeSeg">
+                      <button type="button" data-type="Khách mới">Khách mới</button>
+                      <button type="button" data-type="Khách cũ">Khách cũ</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <label class="field"><span>Mã chiết khấu cả bill</span>
+                    <select id="fDiscount"></select>
+                  </label>
+                  <label class="field"><span>Quà tặng kèm</span>
+                    <select id="fGift"></select>
+                  </label>
+                </div>
+                <div class="totals">
+                  <div class="row"><span>Tổng tiền gốc</span><b id="tTotal">0 đ</b></div>
+                  <div class="row discount hidden" id="tItemDiscRow"><span>Giảm giá theo dịch vụ</span><b id="tItemDisc">0 đ</b></div>
+                  <div class="row discount"><span>Mã chiết khấu cả bill <small id="tDiscountName"></small></span><b id="tDiscount">0 đ</b></div>
+                  <div class="row grand"><span>THỰC THU</span><b id="tPaid">0 đ</b></div>
+                </div>
+                <button id="btnSubmit" class="btn-primary btn-xl">GỬI BILL CHO LỄ TÂN</button>
+                <button id="btnCancelConsult" class="btn-ghost btn-block checkout-cancel">Hủy phiếu này</button>
               </div>
             </div>
-            <div class="field-row">
-              <label class="field"><span>Mã chiết khấu cả bill</span>
-                <select id="fDiscount"></select>
-              </label>
-              <label class="field"><span>Quà tặng kèm</span>
-                <select id="fGift"></select>
-              </label>
-            </div>
-            <div class="totals">
-              <div class="row"><span>Tổng tiền gốc</span><b id="tTotal">0 đ</b></div>
-              <div class="row discount hidden" id="tItemDiscRow"><span>Giảm giá theo dịch vụ</span><b id="tItemDisc">0 đ</b></div>
-              <div class="row discount"><span>Mã chiết khấu cả bill <small id="tDiscountName"></small></span><b id="tDiscount">0 đ</b></div>
-              <div class="row grand"><span>THỰC THU</span><b id="tPaid">0 đ</b></div>
-            </div>
-            <button id="btnSubmit" class="btn-primary btn-xl">GỬI BILL CHO LỄ TÂN</button>
-            <button id="btnCancelConsult" class="btn-ghost btn-block checkout-cancel">Hủy phiếu này</button>
           </div>
         </div>
+
+        <!-- Phiếu tư vấn tạm tính (iPad ngang / máy tính) -->
+        <aside class="consult-side" id="consultSide">
+          <div class="side-card">
+            <div class="side-head">
+              <h3><i data-lucide="clipboard-list"></i> Phiếu tư vấn tạm tính</h3>
+              <span class="side-count" id="sideCount">0 dịch vụ</span>
+            </div>
+            <div id="sideWho"></div>
+            <div id="sideCart" class="side-cart"></div>
+            <div class="side-total"><span>Tạm tính</span><b id="sideTotal">0 đ</b></div>
+            <button class="btn-primary btn-lg btn-block" id="sideCheckout" data-act="side-checkout"><i data-lucide="file-check-2"></i> Xuất Bill / Chốt đơn</button>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- ========== TAB: LỊCH SỬ BILL ========== -->
     <section id="tab-history" class="tab-panel hidden">
       <div class="hist-tools">
-        <input id="histSearch" type="search" placeholder="🔍 Tìm tên khách / Mã hồ sơ / SĐT" autocomplete="off">
+        <input id="histSearch" type="search" placeholder="Tìm tên khách / Mã hồ sơ / SĐT" autocomplete="off">
         <select id="histStatus">
           <option value="all">Tất cả trạng thái</option>
           <option value="pending">Chờ thanh toán</option>
@@ -598,31 +744,31 @@
     </section>
   </main>
 
-  <!-- Thanh giỏ dịch vụ -->
+  <!-- Thanh giỏ dịch vụ (điện thoại / iPad dọc) -->
   <div id="cartBar" class="cart-bar hidden">
     <div class="cart-bar-inner">
       <button class="cart-open" data-act="open-cart" aria-label="Mở giỏ dịch vụ">
-        <span class="cart-icon">🛒<i id="cartBadge">0</i></span>
+        <span class="cart-icon"><i data-lucide="clipboard-list"></i><i id="cartBadge">0</i></span>
         <span class="cart-bar-info" id="cartBarInfo"></span>
-        <span class="cart-view">Xem / Sửa ›</span>
+        <span class="cart-view">Xem / Sửa</span>
       </button>
-      <button class="btn-primary" data-act="go-checkout">Xuất Bill / Chốt đơn →</button>
+      <button class="btn-primary" data-act="go-checkout">Xuất Bill <i data-lucide="arrow-right"></i></button>
     </div>
   </div>
 
-  <!-- Giỏ dịch vụ (ngăn kéo từ dưới lên) -->
+  <!-- Giỏ dịch vụ (bottom sheet) -->
   <div id="cartDrawer" class="drawer hidden">
     <div class="drawer-sheet">
       <div class="drawer-head">
-        <h3>🛒 Giỏ dịch vụ <span id="drawerCount"></span></h3>
-        <button class="drawer-x" data-act="close-drawer" aria-label="Đóng">✕</button>
+        <h3><i data-lucide="clipboard-list"></i> Giỏ dịch vụ <span id="drawerCount"></span></h3>
+        <button class="drawer-x" data-act="close-drawer" aria-label="Đóng"><i data-lucide="x"></i></button>
       </div>
       <div id="drawerList" class="drawer-body"></div>
       <div class="drawer-foot">
         <div class="drawer-total"><span>Tạm tính</span><b id="drawerTotal">0 đ</b></div>
         <div class="drawer-actions">
-          <button class="btn-outline btn-lg" data-act="add-more">+ Tư vấn thêm</button>
-          <button class="btn-primary btn-lg" id="drawerCheckout" data-act="drawer-checkout">Xuất Bill / Chốt đơn →</button>
+          <button class="btn-outline btn-lg" data-act="add-more"><i data-lucide="plus"></i> Tư vấn thêm</button>
+          <button class="btn-primary btn-lg" id="drawerCheckout" data-act="drawer-checkout">Xuất Bill / Chốt đơn <i data-lucide="arrow-right"></i></button>
         </div>
       </div>
     </div>
@@ -630,7 +776,7 @@
 </div>
 
 <datalist id="svcNames"></datalist>
-<!-- Modal -->
+<!-- Modal (bottom sheet) -->
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalBody"></div></div>
 <!-- Toast -->
 <div id="toast" class="toast"></div>
@@ -648,15 +794,15 @@ const LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGWCAY
 
 /** Vai trò, mã PIN và các tab được phép xem */
 const ROLES = {
-  doctor:    { label: "Bác sĩ",  icon: "🩺", pin: "1111", tabs: ["customers", "consult"] },
-  reception: { label: "Lễ tân",  icon: "💁", pin: "2222", tabs: ["customers", "history", "report"] },
-  manager:   { label: "Quản lý", icon: "👑", pin: "9999", tabs: ["customers", "consult", "history", "report"] }
+  doctor:    { label: "Bác sĩ",  icon: "stethoscope", pin: "1111", tabs: ["customers", "consult"] },
+  reception: { label: "Lễ tân",  icon: "concierge-bell", pin: "2222", tabs: ["customers", "history", "report"] },
+  manager:   { label: "Quản lý", icon: "crown", pin: "9999", tabs: ["customers", "consult", "history", "report"] }
 };
 const TAB_META = {
-  customers: { label: "Danh sách khách hàng", icon: "👥" },
-  consult:   { label: "Tư vấn & Báo giá",     icon: "🩺" },
-  history:   { label: "Lịch sử Bill",         icon: "🧾" },
-  report:    { label: "Báo cáo doanh thu",    icon: "📊" }
+  customers: { label: "Danh sách khách hàng", short: "Khách hàng", icon: "users" },
+  consult:   { label: "Tư vấn & Báo giá",     short: "Tư vấn",     icon: "stethoscope" },
+  history:   { label: "Lịch sử Bill",         short: "Lịch sử",    icon: "receipt" },
+  report:    { label: "Báo cáo doanh thu",    short: "Báo cáo",    icon: "bar-chart-3" }
 };
 
 const SESSION_DAYS = 30;
@@ -664,9 +810,9 @@ const AUTO_REFRESH_MS = 15000;
 const REQUEST_TIMEOUT_MS = 25000;
 const TZ = "Asia/Ho_Chi_Minh";
 const PAYMENT_METHODS = [
-  { value: "Tiền mặt", icon: "💵" },
-  { value: "Chuyển khoản", icon: "🏦" },
-  { value: "Quẹt thẻ", icon: "💳" }
+  { value: "Tiền mặt", icon: "banknote" },
+  { value: "Chuyển khoản", icon: "landmark" },
+  { value: "Quẹt thẻ", icon: "credit-card" }
 ];
 const CUSTOMER_TYPES = ["Khách mới", "Khách cũ"];
 const STATUS = {
@@ -800,6 +946,151 @@ const state = {
 };
 
 /* =====================================================================
+   GIAO DIỆN: ICON LUCIDE, SKELETON, LỜI CHÀO, PHIẾU TẠM TÍNH
+   ===================================================================== */
+/** Thẻ icon Lucide nét mảnh */
+function ic(name, cls = "") { return `<i data-lucide="${name}" class="ic ${cls}"></i>`; }
+
+/** Emoji còn sót trong văn bản -> icon Lucide tương ứng (để giao diện đồng nhất, không còn emoji) */
+const EMOJI_ICONS = {
+  "📞": "phone", "🕒": "clock", "💬": "message-circle", "📍": "map-pin", "⏳": "loader-2", "✓": "check",
+  "✏": "pencil", "💵": "banknote", "🩺": "stethoscope", "👨‍⚕": "stethoscope", "🦷": "smile", "📅": "calendar",
+  "🔵": "__dot_new", "🟣": "__dot_old", "💳": "credit-card", "🧾": "receipt", "📊": "bar-chart-3", "👥": "users",
+  "👤": "user-round", "🛒": "clipboard-list", "🗑": "trash-2", "🔍": "search", "👆": "pointer", "⚠": "alert-triangle",
+  "📴": "wifi-off", "✅": "check-circle-2", "🔔": "bell-ring", "🌐": "wifi", "💾": "save", "🎁": "gift",
+  "🏦": "landmark", "💰": "coins", "⟳": "refresh-cw", "✕": "x", "⌫": "delete", "▸": "chevron-right", "▾": "chevron-down"
+};
+const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*️?|[✓✕⌫⟳▸▾])/gu;
+
+function makeIconEl(name) {
+  if (name === "__dot_new" || name === "__dot_old") {
+    const dot = document.createElement("span");
+    dot.className = "type-dot " + (name === "__dot_new" ? "new" : "old");
+    return dot;
+  }
+  const el = document.createElement("i");
+  el.setAttribute("data-lucide", name);
+  el.className = "ic" + (name === "loader-2" ? " spin-ic" : "");
+  return el;
+}
+
+function iconizeEmoji(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      const p = n.parentNode;
+      if (!p || ["SCRIPT", "STYLE", "TEXTAREA"].includes(p.nodeName)) return NodeFilter.FILTER_REJECT;
+      EMOJI_RE.lastIndex = 0;
+      return EMOJI_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => {
+    const text = n.nodeValue;
+    if (["OPTION", "TITLE"].includes(n.parentNode.nodeName)) {   // không chèn được icon vào <option>
+      n.nodeValue = text.replace(EMOJI_RE, "").replace(/\s{2,}/g, " ").trim();
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of text.matchAll(EMOJI_RE)) {
+      frag.append(text.slice(last, m.index));
+      const name = EMOJI_ICONS[m[0].replace(/️/g, "")];
+      if (name) frag.append(makeIconEl(name));
+      last = m.index + m[0].length;
+    }
+    frag.append(text.slice(last));
+    n.replaceWith(frag);
+  });
+}
+
+/** Gọi lucide.createIcons() sau MỌI lần vẽ lại giao diện (tự động qua MutationObserver) */
+let iconScheduled = false;
+let iconBusy = false;
+const iconObserver = new MutationObserver(() => { if (!iconBusy) refreshIcons(); });
+function refreshIcons() {
+  if (iconScheduled) return;
+  iconScheduled = true;
+  requestAnimationFrame(() => {
+    iconScheduled = false;
+    iconBusy = true;
+    try {
+      iconizeEmoji(document.body);
+      if (window.lucide && document.querySelector("i[data-lucide]")) {
+        window.lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
+      }
+    } catch (e) { /* bỏ qua: thiếu mạng thì icon không tải được */ }
+    finally {
+      iconObserver.takeRecords();
+      iconBusy = false;
+    }
+  });
+}
+function startIconObserver() {
+  iconObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  refreshIcons();
+}
+
+/** Khung thẻ xám nhấp nháy trong lúc tải dữ liệu */
+function skeletonCards(n, kind = "card") {
+  const card = kind === "svc"
+    ? `<div class="sk-card"><div class="sk h-lg" style="width:44px;height:44px;border-radius:50%"></div><div class="sk w80"></div><div class="sk w40"></div><div class="sk h-lg w60"></div></div>`
+    : kind === "kpi"
+      ? `<div class="sk-card"><div class="sk w40"></div><div class="sk h-lg w80"></div><div class="sk w60"></div></div>`
+      : `<div class="sk-card"><div class="sk h-lg w60"></div><div class="sk w40"></div><div class="sk w80"></div><div class="sk h-btn"></div></div>`;
+  return `<div class="sk-grid">${Array(n).fill(card).join("")}</div>`;
+}
+
+/** Lời chào ở header theo vai trò */
+function renderGreeting() {
+  const r = role();
+  if (!r) return;
+  const hour = Number(vnParts().hour);
+  const part = hour < 11 ? "Chào buổi sáng" : hour < 14 ? "Chào buổi trưa" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+  $("#greetTitle").textContent = `${part}, ${r.label}`;
+  const day = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
+  $("#greetSub").textContent = `Nha khoa Lovely · ${day.charAt(0).toUpperCase() + day.slice(1)}`;
+}
+
+/** iPad ngang / máy tính: tab Tư vấn chia 2 cột, có phiếu tạm tính bên phải */
+function isWideLayout() { return window.matchMedia("(min-width: 768px)").matches; }
+
+function renderSideCart() {
+  const box = $("#sideCart");
+  if (!box) return;
+  const rec = state.activeRecordId ? findRecord(state.activeRecordId) : null;
+  const who = rec ? rec.name : $("#fName").value.trim();
+  $("#sideWho").innerHTML = who ? `<div class="side-who">${ic("user-round")} ${esc(who)}${rec && rec.doctor ? ` · ${esc(rec.doctor)}` : ""}</div>` : "";
+  $("#sideCount").textContent = `${state.cart.length} dịch vụ`;
+  $("#sideTotal").textContent = money(cartTotal());
+  $("#sideCheckout").disabled = !state.cart.length;
+  if (!state.cart.length) {
+    box.innerHTML = `<div class="side-empty">${ic("clipboard-list")}<p>Chưa có dịch vụ nào.<br>Chọn dịch vụ bên trái để thêm vào phiếu.</p></div>`;
+    return;
+  }
+  box.innerHTML = state.cart.map((it, i) => {
+    const st = groupStyle(groupOf(findService(it.name) || { name: it.name }));
+    const level = it.level && it.level !== "Tiêu chuẩn" ? esc(it.level) + " · " : "";
+    return `
+      <div class="side-item" style="--gc:${st.color}">
+        <div class="si-main">
+          <b>${esc(it.name)}</b>
+          <small>${level}${money(it.price)}${it.unit ? " / " + esc(it.unit) : ""}${it.discountPct ? ` · <span class="disc-tag">−${it.discountPct}%</span>` : ""}</small>
+        </div>
+        <div class="si-right">
+          <span class="si-amt">${money(it.subtotal)}</span>
+          <div class="stepper xs">
+            <button data-act="ce-minus" data-i="${i}" aria-label="Giảm">−</button>
+            <span>${it.qty}</span>
+            <button data-act="ce-plus" data-i="${i}" aria-label="Tăng">+</button>
+            <button class="si-del" data-act="ce-del" data-i="${i}" aria-label="Xóa">${ic("trash-2")}</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* =====================================================================
    VAI TRÒ & QUYỀN
    ===================================================================== */
 function role() { return state.session ? ROLES[state.session.roleKey] : null; }
@@ -831,7 +1122,7 @@ function chooseRole(key) {
   if (!ROLES[key]) return;
   state.loginRole = key;
   state.pin = "";
-  $("#pinRoleLabel").textContent = `${ROLES[key].icon} ${ROLES[key].label} – nhập mã PIN`;
+  $("#pinRoleLabel").innerHTML = `${ic(ROLES[key].icon)} ${ROLES[key].label} – nhập mã PIN`;
   $("#pinMsg").textContent = "";
   $("#rolePick").classList.add("hidden");
   $("#pinArea").classList.remove("hidden");
@@ -885,7 +1176,8 @@ function startApp(session) {
   const r = role();
   $("#loginScreen").classList.add("hidden");
   $("#app").classList.remove("hidden");
-  $("#roleLabel").textContent = `${r.icon} ${r.label}`;
+  $("#roleLabel").innerHTML = `${ic(r.icon)} ${r.label}`;
+  renderGreeting();
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
 
@@ -908,7 +1200,7 @@ function startApp(session) {
 function renderTabs() {
   const r = role();
   $("#tabsNav").innerHTML = r.tabs.map((t, i) =>
-    `<button data-tab="${t}">${TAB_META[t].icon} ${i + 1}. ${TAB_META[t].label}<span class="tab-badge hidden" data-badge="${t}"></span></button>`
+    `<button data-tab="${t}" title="${i + 1}. ${TAB_META[t].label}">${ic(TAB_META[t].icon)}<span class="nav-full">${TAB_META[t].label}</span><span class="nav-short">${TAB_META[t].short}</span><span class="tab-badge hidden" data-badge="${t}"></span></button>`
   ).join("");
 }
 
@@ -930,6 +1222,7 @@ function showView(view) {
   $("#view-list").classList.toggle("hidden", view !== "list");
   $("#view-detail").classList.toggle("hidden", view !== "detail");
   $("#view-checkout").classList.toggle("hidden", view !== "checkout");
+  $("#consultLayout").classList.toggle("is-checkout", view === "checkout");
   renderCartBar();
 }
 
@@ -1450,8 +1743,8 @@ function renderCustomers() {
 
   const el = $("#custList");
   if (!list.length) {
-    el.innerHTML = `<div class="empty" style="grid-column:1/-1">${
-      state.loadingToday && !state.today.length ? "⏳ Đang tải danh sách khách..." :
+    if (state.loadingToday && !state.today.length) { el.innerHTML = skeletonCards(4); return; }
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1">${ic("users")}${
       isDoctorRole() ? "Chưa có khách nào đang chờ khám." : "Chưa có khách nào hôm nay. Bấm <b>+ Tiếp nhận khách mới</b> để thêm."}</div>`;
     return;
   }
@@ -1528,7 +1821,7 @@ function openCheckinModal() {
       <div class="interest-chips" id="ckInterest">
         ${groups.length ? groups.map(g => {
           const st = groupStyle(g);
-          return `<button type="button" data-interest="${esc(g)}" style="--gc:${st.color}">${st.icon} ${esc(g)}</button>`;
+          return `<button type="button" data-interest="${esc(g)}" style="--gc:${st.color}">${ic(st.icon)} ${esc(g)}</button>`;
         }).join("") : `<small class="muted">Chưa có nhóm dịch vụ – bấm ⟳ Làm mới để tải bảng giá.</small>`}
       </div>
     </div>
@@ -1598,15 +1891,15 @@ async function submitCheckin() {
    TAB – TƯ VẤN & BÁO GIÁ: NHÓM DỊCH VỤ (CÓ MÀU) & TÌM KIẾM NHANH
    ===================================================================== */
 const SERVICE_GROUPS = [
-  { name: "Implant & ghép xương",         icon: "🔩", color: "#7c3aed" },
-  { name: "Răng sứ – Chụp & Cầu",         icon: "👑", color: "#db2777" },
-  { name: "Trám & phục hồi răng",         icon: "🦷", color: "#0d9488" },
-  { name: "Điều trị tủy (nội nha)",       icon: "💉", color: "#ea580c" },
-  { name: "Nha chu & cạo vôi",            icon: "🪥", color: "#0891b2" },
-  { name: "Nhổ răng & tiểu phẫu",         icon: "🩹", color: "#dc2626" },
-  { name: "Hàm giả tháo lắp",             icon: "😁", color: "#ca8a04" },
-  { name: "Tẩy trắng & nhạy cảm ngà",     icon: "✨", color: "#2563eb" },
-  { name: "Nha khoa trẻ em & phòng ngừa", icon: "🧒", color: "#16a34a" }
+  { name: "Implant & ghép xương",         icon: "shield-plus", color: "#7c3aed" },
+  { name: "Răng sứ – Chụp & Cầu",         icon: "crown", color: "#db2777" },
+  { name: "Trám & phục hồi răng",         icon: "sparkles", color: "#0d9488" },
+  { name: "Điều trị tủy (nội nha)",       icon: "activity", color: "#ea580c" },
+  { name: "Nha chu & cạo vôi",            icon: "droplets", color: "#0891b2" },
+  { name: "Nhổ răng & tiểu phẫu",         icon: "scissors", color: "#dc2626" },
+  { name: "Hàm giả tháo lắp",             icon: "smile-plus", color: "#ca8a04" },
+  { name: "Tẩy trắng & nhạy cảm ngà",     icon: "sun", color: "#2563eb" },
+  { name: "Nha khoa trẻ em & phòng ngừa", icon: "baby", color: "#16a34a" }
 ];
 const OTHER_GROUP = "Dịch vụ khác";
 
@@ -1633,7 +1926,7 @@ function groupStyle(name) {
   if (g) return g;
   let h = 0;
   for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return { name, icon: "🦷", color: DOCTOR_COLORS[h % DOCTOR_COLORS.length] };
+  return { name, icon: "stethoscope", color: DOCTOR_COLORS[h % DOCTOR_COLORS.length] };
 }
 
 /** [[tên nhóm, [{s, i}]], ...] theo thứ tự nhóm cố định, nhóm lạ xếp sau */
@@ -1707,8 +2000,8 @@ function groupCardHTML(g, list) {
   const levels = list.flatMap(x => x.s.levels || []);
   const prices = levels.map(l => Number(l.price) || 0).filter(p => p > 0);
   return `
-    <button class="group-card" data-group="${esc(g)}" style="--gc:${st.color};background:${hexToRgba(st.color, .09)};border-color:${hexToRgba(st.color, .28)}">
-      <span class="gi" style="background:${hexToRgba(st.color, .16)}">${st.icon}</span>
+    <button class="group-card" data-group="${esc(g)}" style="--gc:${st.color};border-color:${hexToRgba(st.color, .22)}">
+      <span class="gi" style="background:${hexToRgba(st.color, .12)}">${ic(st.icon)}</span>
       <span class="gn">${esc(g)}</span>
       <span class="gs">${list.length} dịch vụ${prices.length ? " · từ " + money(Math.min(...prices)) : ""}</span>
     </button>`;
@@ -1719,11 +2012,14 @@ function serviceCardHTML(s, i, showGroup) {
   const st = groupStyle(g);
   const levels = Array.isArray(s.levels) ? s.levels : [];
   return `
-    <button class="svc-card" data-svc="${i}" style="--gc:${st.color};background:linear-gradient(180deg,${hexToRgba(st.color, .06)},#fff 60%)">
-      ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${st.icon} ${esc(g)}</span>` : ""}
+    <button class="svc-card" data-svc="${i}" style="--gc:${st.color}">
+      <div class="svc-top">
+        <span class="svc-icon">${ic(st.icon)}</span>
+        ${showGroup ? `<span class="svc-group" style="color:${st.color};background:${hexToRgba(st.color, .1)}">${esc(g)}</span>` : ""}
+      </div>
       <div class="svc-name">${esc(s.name)}</div>
-      <div class="svc-sub">${levels.length} cấp độ / gói${s.unit ? " · " + esc(s.unit) : ""}</div>
-      ${priceSpan(levels) ? `<div class="svc-price" style="color:${st.color}">${priceSpan(levels)}</div>` : ""}
+      <div class="svc-sub">${levels.length} cấp độ / gói</div>
+      ${priceSpan(levels) ? `<div class="svc-price">${priceSpan(levels)}${s.unit ? `<span class="unit">/ ${esc(s.unit)}</span>` : ""}</div>` : ""}
     </button>`;
 }
 
@@ -1736,7 +2032,7 @@ function renderServices() {
   if (!state.services.length) {
     head.innerHTML = "";
     grid.className = "svc-grid";
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${state.loadingToday ? "⏳ Đang tải bảng giá..." : "Chưa có bảng giá. Bấm <b>⟳ Làm mới</b> để tải từ Google Sheet."}</div>`;
+    grid.innerHTML = state.loadingToday || !state.lastSync ? skeletonCards(6, "svc") : `<div class="empty" style="grid-column:1/-1">${ic("clipboard-list")}Chưa có bảng giá. Bấm <b>Làm mới</b> để tải từ Google Sheet.</div>`;
     return;
   }
 
@@ -1771,7 +2067,7 @@ function renderServices() {
   head.innerHTML = `
     <div class="group-head" style="--gc:${st.color};background:${hexToRgba(st.color, .09)}">
       <button class="btn-back" data-act="all-groups">← Tất cả nhóm</button>
-      <h2>${st.icon} ${esc(state.svcGroup)}</h2>
+      <h2>${ic(st.icon)} ${esc(state.svcGroup)}</h2>
       <span class="muted">${list.length} dịch vụ</span>
     </div>`;
   grid.className = "svc-grid";
@@ -1902,7 +2198,7 @@ function renderDetail() {
     <div class="view-head">
       <button class="btn-back" data-act="back-list">← Danh sách dịch vụ</button>
       <h2>${esc(s.name)}</h2>
-      <span class="unit-tag" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${st.icon} ${esc(groupOf(s))}</span>
+      <span class="unit-tag" style="color:${st.color};background:${hexToRgba(st.color, .12)}">${ic(st.icon)} ${esc(groupOf(s))}</span>
       ${s.unit ? `<span class="unit-tag">Đơn vị: ${esc(s.unit)}</span>` : ""}
     </div>
     ${direct ? "" : `
@@ -1923,7 +2219,7 @@ function renderDetail() {
         <input id="priceInput" type="text" inputmode="numeric" value="${fmtNum(price)}" autocomplete="off">
         <small class="price-hint">Trong khoảng <b>${money(range.min)}</b> – <b>${money(range.max)}</b></small>
       </label>` : `
-      <div class="confirm-row"><span>Đơn giá</span><b>${money(lv.price)}${s.unit ? " / " + esc(s.unit) : ""}</b></div>`}
+      <div class="confirm-row"><span>Đơn giá</span><span><b>${money(lv.price)}</b>${s.unit ? `<span class="unit">/ ${esc(s.unit)}</span>` : ""}</span></div>`}
       <div class="confirm-row">
         <span>Số lượng</span>
         <div class="stepper">
@@ -1943,7 +2239,7 @@ function renderDetail() {
         <button class="btn-outline btn-lg" data-act="save-continue">+ Lưu &amp; Tư vấn tiếp</button>
         <button class="btn-primary btn-lg" data-act="save-checkout">Xuất Bill / Chốt đơn →</button>
       </div>
-    </div>` : `<p class="hint-center">👆 Chọn một cấp độ / gói để tiếp tục</p>`}
+    </div>` : `<p class="hint-center">${ic("pointer")} Chọn một cấp độ / gói để tiếp tục</p>`}
   `;
 }
 
@@ -2039,8 +2335,9 @@ function backToList() {
 }
 
 function renderCartBar() {
+  renderSideCart();
   const bar = $("#cartBar");
-  const show = !!state.session && state.activeTab === "consult" && state.view !== "checkout" && state.cart.length > 0;
+  const show = !!state.session && state.activeTab === "consult" && state.view !== "checkout" && state.cart.length > 0 && !isWideLayout();
   bar.classList.toggle("hidden", !show);
   document.body.classList.toggle("has-cartbar", show);
   if (!show) return;
@@ -2533,7 +2830,7 @@ function renderHistory() {
     <div class="stat paid"><small>Đã thu (${paid.length})</small><b>${money(sumPaid(paid))}</b></div>`;
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="empty" style="grid-column:1/-1">${rangeEmptyText(bills.length > 0)}</div>`;
+    list.innerHTML = state.loadingRange && !state.range.length ? skeletonCards(4) : `<div class="empty" style="grid-column:1/-1">${ic("receipt")}${rangeEmptyText(bills.length > 0)}</div>`;
     return;
   }
   list.innerHTML = filtered.map(billCardHTML).join("");
@@ -2641,7 +2938,7 @@ function renderReport() {
   const body = $("#reportBody");
   const recs = state.range;
   if (!recs.length) {
-    body.innerHTML = `<div class="empty">${rangeEmptyText(false)}</div>`;
+    body.innerHTML = state.loadingRange ? skeletonCards(4, "kpi") : `<div class="empty">${ic("bar-chart-3")}${rangeEmptyText(false)}</div>`;
     return;
   }
   body.innerHTML = reportSummary(recs)
@@ -2677,9 +2974,9 @@ function reportSummary(recs) {
     <div class="pay-split rep-section">${methods.map(m => {
       const list = paid.filter(r => r.paymentMethod === m);
       const amount = sumPaid(list);
-      const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "💰";
+      const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "coins";
       return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
-        <small>${icon} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
+        <small>${ic(icon)} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
     }).join("")}</div>`;
 }
 
@@ -2761,7 +3058,7 @@ function reportServiceTable(recs) {
             const open = openSources.has(k);
             return `
             <tr class="clickable grp-row" data-src="${esc(k)}">
-              <td class="wrap">${open ? "▾" : "▸"} <span class="dot-inline" style="background:${st.color}"></span>${st.icon} <b>${esc(g.name)}</b>
+              <td class="wrap">${open ? "▾" : "▸"} <span class="dot-inline" style="background:${st.color}"></span>${ic(st.icon)} <b>${esc(g.name)}</b>
                 <small>${g.services.size} dịch vụ</small></td>
               ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${statCell(g.all, "ca")}${shareCell(g.all.paid, total, st.color)}
             </tr>${open ? [...g.services.values()].sort(byPaid).map(sv => `
@@ -2810,7 +3107,7 @@ function openPayModal(id) {
     </div>
     <div class="pay-amount"><span>Số tiền cần thu</span><b>${money(r.totalPaid)}</b></div>
     <div class="pay-methods">
-      ${PAYMENT_METHODS.map(m => `<button class="pay-method" data-method="${esc(m.value)}">${m.icon} ${esc(m.value)}</button>`).join("")}
+      ${PAYMENT_METHODS.map(m => `<button class="pay-method" data-method="${esc(m.value)}">${ic(m.icon)} ${esc(m.value)}</button>`).join("")}
     </div>
     <label class="field" id="payCashierField"><span>Người thu tiền <em>*</em></span>
       ${state.config.cashiers.length ? `
@@ -2951,6 +3248,14 @@ function bindEvents() {
     if (b) chooseRole(b.dataset.role);
   });
   $("#btnBackRole").addEventListener("click", showLogin);
+  $("#btnLogin").addEventListener("click", () => {
+    if (state.pin.length === 4) checkPin();
+    else { $("#pinMsg").textContent = "Vui lòng nhập đủ 4 số mã PIN"; }
+  });
+  // Phiếu tư vấn tạm tính (cột phải)
+  $("#sideCart").addEventListener("click", handleCartEditor);
+  $("#sideCheckout").addEventListener("click", goCheckout);
+  window.addEventListener("resize", () => renderCartBar());
   $("#keypad").addEventListener("click", e => {
     const k = e.target.closest("[data-key]");
     if (k) pressPin(k.dataset.key);
@@ -3137,6 +3442,7 @@ function bindEvents() {
    KHỞI CHẠY
    ===================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  startIconObserver();
   setupPWA();
   bindEvents();
   const session = getSession();
