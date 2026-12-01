@@ -2796,8 +2796,12 @@ function openPayModal(id) {
       ${PAYMENT_METHODS.map(m => `<button class="pay-method" data-method="${esc(m.value)}">${m.icon} ${esc(m.value)}</button>`).join("")}
     </div>
     <label class="field" id="payCashierField"><span>Người thu tiền <em>*</em></span>
-      <input id="payCashier" type="text" list="cashierList" placeholder="Nhập hoặc chọn tên người thu" value="${esc(lastCashier)}" autocomplete="off">
-      <datalist id="cashierList">${state.config.cashiers.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+      ${state.config.cashiers.length ? `
+      <select id="payCashier">
+        <option value="">— Chọn người thu tiền —</option>
+        ${state.config.cashiers.map(c => `<option value="${esc(c)}" ${c === lastCashier ? "selected" : ""}>${esc(c)}</option>`).join("")}
+      </select>` : `
+      <input id="payCashier" type="text" placeholder="Nhập tên người thu (thêm danh sách ở cột G tab CauHinh)" value="${esc(lastCashier)}" autocomplete="off">`}
     </label>
     <div class="modal-actions">
       <button class="btn-ghost btn-lg" data-act="close-modal">Hủy</button>
@@ -3084,6 +3088,9 @@ function bindEvents() {
   });
   $("#modal").addEventListener("input", e => {
     if (e.target.id === "ckName") $("#ckNameField").classList.remove("invalid");
+    if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
+  });
+  $("#modal").addEventListener("change", e => {
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
   });
 
