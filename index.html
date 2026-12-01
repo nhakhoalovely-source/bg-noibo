@@ -356,8 +356,14 @@
   .field>span small{font-weight:500}
   .disc-tag{display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}
   .old-price{color:var(--muted);font-weight:500;font-size:.75em;margin-right:4px}
-  .ce-disc{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;margin-top:10px;outline:none}
-  .ce-disc:focus{border-color:var(--teal)}
+  .pct-input{display:flex;align-items:center;max-width:220px;border:2px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+  .pct-input:focus-within{border-color:var(--teal)}
+  .pct-input input{flex:1;min-width:0;height:54px;border:none!important;outline:none;padding:0 14px;font-size:20px;font-weight:800;background:transparent}
+  .pct-input b{padding:0 14px;color:var(--muted);font-size:18px}
+  .pct-field.invalid .pct-input{border-color:var(--red)}
+  .pct-input.sm{max-width:160px}
+  .pct-input.sm input{height:46px;font-size:17px}
+  .ce-pct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;font-weight:600;color:var(--muted)}
 
   /* ---------- Report (gọn) ---------- */
   .rep-nav{margin-bottom:14px}
@@ -1779,7 +1785,7 @@ function openGroup(name) {
 function openService(index) {
   const s = state.services[index];
   if (!s) return;
-  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "", price: null, discountName: "" };
+  state.selected = { serviceName: s.name, levelIndex: -1, qty: 1, note: "", price: null, discountPct: 0 };
   // Dịch vụ giá theo khoảng hoặc chỉ 1 mức giá: vào thẳng phiếu, không cần chọn gói
   if (isDirectService(s)) {
     const range = priceRangeOf(s);
@@ -1845,17 +1851,6 @@ function isDirectService(s) {
   return !!priceRangeOf(s) || (Array.isArray(s.levels) && s.levels.length === 1);
 }
 
-/** Mã giảm % dùng để giảm giá từng dịch vụ (lấy các mã loại "percent" trong tab CauHinh) */
-function percentDiscounts() { return state.config.discounts.filter(d => d.type === "percent"); }
-
-function discountOptionsHTML(selected) {
-  const list = percentDiscounts();
-  let html = `<option value="">Không giảm</option>` +
-    list.map(d => `<option value="${esc(d.name)}" ${d.name === selected ? "selected" : ""}>${esc(d.name)} (−${d.value}%)</option>`).join("");
-  if (selected && !list.some(d => d.name === selected)) html += `<option value="${esc(selected)}" selected>${esc(selected)} (mã cũ)</option>`;
-  return html;
-}
-
 /** Tính lại thành tiền 1 dòng dịch vụ: gross = giá × SL, subtotal = gross sau giảm % */
 function itemCalc(it) {
   const price = Number(it.price) || 0;
@@ -1867,15 +1862,19 @@ function itemCalc(it) {
 
 function itemGross(it) { return Number(it.gross) || (Number(it.price) || 0) * (Number(it.qty) || 1); }
 
-function selectedDiscount() {
-  return percentDiscounts().find(d => d.name === state.selected.discountName) || null;
+/** % giảm Bác sĩ tự nhập cho dịch vụ đang chọn (0–100) */
+function selectedPct() { return clampPct(state.selected.discountPct); }
+
+function clampPct(v) {
+  const n = parseFloat(String(v ?? "").replace(",", "."));
+  return isNaN(n) ? 0 : Math.min(100, Math.max(0, Math.round(n * 10) / 10));
 }
 
 function lineTotalHTML() {
   const gross = currentPrice() * state.selected.qty;
-  const d = selectedDiscount();
-  if (!d) return money(gross);
-  return `<s class="old-price">${money(gross)}</s> ${money(Math.round(gross * (1 - d.value / 100)))}`;
+  const p = selectedPct();
+  if (!p) return money(gross);
+  return `<s class="old-price">${money(gross)}</s> ${money(Math.round(gross * (1 - p / 100)))}`;
 }
 
 function updateLineTotal() {
@@ -1931,10 +1930,9 @@ function renderDetail() {
           <button data-act="qty-plus" aria-label="Tăng">+</button>
         </div>
       </div>
-      ${percentDiscounts().length ? `
-      <label class="field"><span>Mã giảm giá dịch vụ (%)</span>
-        <select id="discSelect">${discountOptionsHTML(sel.discountName)}</select>
-      </label>` : ""}
+      <label class="field pct-field" id="pctField"><span>Giảm giá dịch vụ (%) – Bác sĩ tự nhập</span>
+        <div class="pct-input"><input id="pctInput" type="text" inputmode="decimal" placeholder="0" value="${sel.discountPct ? sel.discountPct : ""}" autocomplete="off"><b>%</b></div>
+      </label>
       <label class="field"><span>Ghi chú vị trí răng</span>
         <input id="noteInput" type="text" placeholder="VD: R16, R26" value="${esc(sel.note)}" autocomplete="off">
       </label>
@@ -1985,7 +1983,7 @@ function addSelectedToCart() {
     toast(`Giá phải trong khoảng ${money(range.min)} – ${money(range.max)}`, "error", 4000);
     return false;
   }
-  const d = selectedDiscount();
+  const p = selectedPct();
   state.cart.push(itemCalc({
     name: s.name,
     level: range ? rangeLevelLabel(range, price) : (lv.level || ""),
@@ -1993,15 +1991,15 @@ function addSelectedToCart() {
     price,
     qty: state.selected.qty,
     note: (state.selected.note || "").trim(),
-    discountName: d ? d.name : "",
-    discountPct: d ? Number(d.value) || 0 : 0
+    discountName: "",
+    discountPct: p
   }));
   saveCart();
   return true;
 }
 
 function resetSelection() {
-  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null, discountName: "" };
+  state.selected = { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null, discountPct: 0 };
 }
 
 function saveAndContinue() {
@@ -2063,7 +2061,6 @@ function cartEditorHTML() {
   if (!state.cart.length) {
     return `<div class="empty">🛒 Giỏ dịch vụ đang trống.<br><button class="btn-outline" data-act="add-more">+ Chọn dịch vụ</button></div>`;
   }
-  const hasPct = percentDiscounts().length > 0;
   return state.cart.map((it, i) => {
     const svc = findService(it.name);
     const levels = svc && Array.isArray(svc.levels) ? svc.levels : [];
@@ -2100,8 +2097,9 @@ function cartEditorHTML() {
             <button data-act="ce-plus" data-i="${i}" aria-label="Tăng">+</button>
           </div>
         </div>
-        ${hasPct || it.discountName ? `
-        <select class="ce-disc" data-act="ce-disc" data-i="${i}" aria-label="Mã giảm giá dịch vụ">${discountOptionsHTML(it.discountName)}</select>` : ""}
+        <label class="ce-pct"><span>Giảm giá dịch vụ</span>
+          <span class="pct-input sm"><input data-act="ce-pct" data-i="${i}" type="text" inputmode="decimal" placeholder="0" value="${it.discountPct ? it.discountPct : ""}" autocomplete="off" aria-label="Giảm giá %"><b>%</b></span>
+        </label>
         <input class="ce-note" data-act="ce-note" data-i="${i}" type="text" placeholder="Ghi chú vị trí răng (VD: R16, R26)" value="${esc(it.note)}" autocomplete="off">
         <div class="ce-sub"><span>Thành tiền${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span>
           <b>${it.discountPct ? `<s class="old-price">${money(gross)}</s> ` : ""}${money(it.subtotal)}</b></div>
@@ -2174,10 +2172,8 @@ function handleCartEditor(e) {
     const svc = findService(it.name);
     const lv = svc && svc.levels[Number(el.value)];
     if (lv) updateCartItem(i, { level: lv.level || "", price: Number(lv.price) || 0 });
-  } else if (e.type === "change" && act === "ce-disc") {
-    const d = percentDiscounts().find(x => x.name === el.value);
-    if (!el.value) updateCartItem(i, { discountName: "", discountPct: 0 });
-    else if (d) updateCartItem(i, { discountName: d.name, discountPct: Number(d.value) || 0 });
+  } else if (e.type === "change" && act === "ce-pct") {
+    updateCartItem(i, { discountName: "", discountPct: clampPct(el.value) });
   } else if (e.type === "input" && act === "ce-note") {
     it.note = el.value;
     saveCart();
@@ -2274,7 +2270,7 @@ function renderCheckout() {
   const list = $("#cartList");
   // Không vẽ lại khi đang gõ ghi chú / giá để tránh mất con trỏ
   const ae = document.activeElement;
-  if (!list.contains(ae) || (ae.dataset.act !== "ce-note" && ae.dataset.act !== "ce-price")) {
+  if (!list.contains(ae) || !["ce-note", "ce-price", "ce-pct"].includes(ae.dataset.act)) {
     list.innerHTML = cartEditorHTML() +
       (state.cart.length ? `<button class="btn-outline btn-block cart-add" data-act="add-more">+ Thêm dịch vụ khác</button>` : "");
   }
@@ -3015,11 +3011,17 @@ function bindEvents() {
     if (e.target.id === "noteInput") state.selected.note = e.target.value;
     if (e.target.id === "qtyInput" && e.target.value !== "") setQty(e.target.value);
     if (e.target.id === "priceInput") onPriceInput(e.target.value);
+    if (e.target.id === "pctInput") {
+      const raw = parseFloat(e.target.value.replace(",", "."));
+      $("#pctField").classList.toggle("invalid", !isNaN(raw) && (raw < 0 || raw > 100));
+      state.selected.discountPct = clampPct(e.target.value);
+      updateLineTotal();
+    }
   });
   detail.addEventListener("change", e => {
     if (e.target.id === "qtyInput") setQty(e.target.value);
     if (e.target.id === "priceInput") e.target.value = fmtNum(parseMoney(e.target.value));
-    if (e.target.id === "discSelect") { state.selected.discountName = e.target.value; updateLineTotal(); }
+    if (e.target.id === "pctInput") e.target.value = selectedPct() ? selectedPct() : "";
   });
 
   // Tư vấn – thanh giỏ dịch vụ, ngăn kéo & phiếu xuất bill
