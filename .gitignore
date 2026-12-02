@@ -1,4 +1,5 @@
-# Chỉ đưa index.html lên GitHub Pages, các file khác giữ trên máy
+# Chỉ đưa 2 trang web lên GitHub Pages, các file khác giữ trên máy
 *
 !index.html
+!doitac.html
 !.gitignore

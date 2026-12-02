@@ -966,7 +966,7 @@
       <div class="role-grid">
         <button class="role-btn" data-role="doctor"><span class="role-ic"><i data-lucide="stethoscope"></i></span><b>Bác sĩ</b><small>Khám &amp; tư vấn</small></button>
         <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Toàn quyền</small></button>
-        <button class="role-btn" data-role="vip"><span class="role-ic"><i data-lucide="gem"></i></span><b>Khách VIP</b><small>Bảng giá &amp; đặt lịch</small></button>
+        <a class="role-btn" href="doitac.html" style="text-decoration:none;color:#fff"><span class="role-ic"><i data-lucide="heart-handshake"></i></span><b>Đối tác</b><small>Đặt lịch &amp; giới thiệu</small></a>
       </div>
     </div>
     <div id="pinArea" class="hidden">
@@ -3558,6 +3558,9 @@ function openCheckinModal() {
         <select id="ckSource"><option value="">— Chọn nguồn —</option>${srcOpts}</select>
       </label>
     </div>
+    <label class="field"><span>Mã giới thiệu Đối tác (nếu khách báo mã)</span>
+      <input id="ckRef" type="text" maxlength="12" placeholder="VD: LV7K3Q" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+    </label>
     <div class="field"><span>Phân loại</span>
       <div class="seg-toggle" id="ckTypeSeg">
         ${CUSTOMER_TYPES.map(t => `<button type="button" data-type="${t}" class="${t === state.ckType ? "active" : ""}">${t}</button>`).join("")}
@@ -3591,7 +3594,8 @@ async function submitCheckin() {
     interest: [...(state.ckInterest || [])].join(", "),
     doctor: $("#ckDoctor").value,
     source: $("#ckSource").value,
-    customerType: state.ckType
+    customerType: state.ckType,
+    refCode: ($("#ckRef")?.value || "").trim().toUpperCase()
   };
   const btn = $("#btnSaveCheckin");
   btn.disabled = true;
@@ -3610,6 +3614,9 @@ async function submitCheckin() {
   renderCustomers();
   renderTabBadges();
   playSingleBeep();   // máy Lễ tân kêu 1 tiếng xác nhận
+  const ckRes = r.res || {};
+  if (ckRes.warning) { toast("⚠️ " + ckRes.warning, "error", 6000); if (!r.queued) loadToday(true); return; }
+  if (ckRes.partner) { toast(`✅ Đã tiếp nhận ${name} · Đối tác: ${ckRes.partner} (${ckRes.bookType})`, "success", 4500); if (!r.queued) loadToday(true); return; }
   toast(r.queued ? `📴 Mất mạng – đã lưu ${name} vào hàng đợi, sẽ tự đồng bộ` : `✅ Đã tiếp nhận ${name}${payload.doctor ? " → " + payload.doctor : ""}`, r.queued ? "warn" : "success", 3500);
   if (!r.queued) loadToday(true);
 }
