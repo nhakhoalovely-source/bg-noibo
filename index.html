@@ -1347,12 +1347,10 @@ const ROLES = {
   vip:       { label: "Khách hàng VIP", icon: "gem",            pinLen: 4, tabs: ["vip"] }
 };
 
-/** Liên hệ nhanh hiển thị cho Khách hàng VIP – điền SĐT / link thật (để nguyên "DAN_..." thì nút sẽ ẩn) */
+/** Liên hệ nhanh hiển thị cho Khách hàng VIP (để trống / "DAN_..." thì nút sẽ ẩn) */
 const CONTACT = {
-  phone: "DAN_SO_DIEN_THOAI",          // VD: "0901 234 567"
-  zalo: "DAN_LINK_ZALO",               // VD: "https://zalo.me/0901234567"
-  facebook: "DAN_LINK_FACEBOOK",       // VD: "https://www.facebook.com/nhakhoalovely"
-  tiktok: "DAN_LINK_TIKTOK"            // VD: "https://www.tiktok.com/@nhakhoalovely"
+  phone: "0901 414 559",
+  zalo: "https://zalo.me/84901414559"
 };
 const TAB_META = {
   customers: { label: "Danh sách khách hàng", short: "Khách hàng", icon: "users" },
@@ -1954,9 +1952,7 @@ function renderVipContacts() {
   const ok = v => v && !String(v).includes("DAN_");
   const items = [
     ok(CONTACT.phone) && `<a class="vip-contact" href="tel:${esc(CONTACT.phone.replace(/\s/g, ""))}">${ic("phone")} Gọi ${esc(CONTACT.phone)}</a>`,
-    ok(CONTACT.zalo) && `<a class="vip-contact" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")} Zalo</a>`,
-    ok(CONTACT.facebook) && `<a class="vip-contact" href="${esc(CONTACT.facebook)}" target="_blank" rel="noopener">${ic("facebook")} Facebook</a>`,
-    ok(CONTACT.tiktok) && `<a class="vip-contact" href="${esc(CONTACT.tiktok)}" target="_blank" rel="noopener">${ic("music-2")} TikTok</a>`
+    ok(CONTACT.zalo) && `<a class="vip-contact" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")} Zalo</a>`
   ].filter(Boolean);
   box.innerHTML = items.join("");
   box.classList.toggle("hidden", !items.length);
