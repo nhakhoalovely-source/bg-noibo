@@ -20,7 +20,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Bộ icon y khoa nét mảnh Lucide (cố định phiên bản để icon không bị đổi tên) -->
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   /* =====================================================================
      NHA KHOA LOVELY – MEDICAL & HEALTHCARE PREMIUM UI
@@ -5723,86 +5722,6 @@ async function loadPartnerAdmin(silent = false) {
   renderPartnerAdmin(err);
 }
 
-/* ---------- Ngân hàng Việt Nam (mã BIN theo chuẩn VietQR / NAPAS) ---------- */
-const VN_BANKS = [
-  ["Vietcombank", "970436", "vcb|ngoaithuong"], ["VietinBank", "970415", "ctg|congthuong|viettin"], ["BIDV", "970418", "dautuvaphattrien|dautuphattrien"],
-  ["Agribank", "970405", "agri|nongnghiep"], ["Techcombank", "970407", "tcb|kythuong"], ["MB Bank", "970422", "mbbank|quandoi"],
-  ["ACB", "970416", "achau"], ["VPBank", "970432", "vpb|thinhvuong"], ["TPBank", "970423", "tpb|tienphong"],
-  ["Sacombank", "970403", "stb|saigonthuongtin"], ["HDBank", "970437", "hdb|phattrienthanhpho"], ["VIB", "970441", "quocte"],
-  ["SHB", "970443", "saigonhanoi"], ["Eximbank", "970431", "eib|xuatnhapkhau"], ["MSB", "970426", "maritime|hanghai"],
-  ["OCB", "970448", "phuongdong"], ["SeABank", "970440", "seab|dongnama"], ["LPBank", "970449", "lpb|lienviet|buudien"],
-  ["Nam A Bank", "970428", "nama"], ["Bac A Bank", "970409", "baca"], ["ABBANK", "970425", "abb|anbinh"],
-  ["VietBank", "970433", "vietnamthuongtin"], ["KienlongBank", "970452", "kienlong|klb"], ["PVcomBank", "970412", "pvcom|daichung"],
-  ["SCB", "970429", "saigonscb"], ["BaoViet Bank", "970438", "baoviet"], ["VietABank", "970427", "vieta"],
-  ["NCB", "970419", "quocdan"], ["Saigonbank", "970400", "saigoncongthuong"], ["BVBank", "970454", "banviet|vietcapital"],
-  ["PGBank", "970430", "xangdau|thinhvuongcongdong"], ["GPBank", "970408", "daukhitoancau"], ["Dong A Bank", "970406", "donga"],
-  ["Cake by VPBank", "546034", "cake"], ["Ubank by VPBank", "546035", "ubank"], ["Timo", "963388", "timo"],
-  ["Shinhan Bank", "970424", "shinhan"], ["Woori Bank", "970457", "woori"], ["UOB", "970458", "unitedoverseas"],
-  ["Public Bank", "970439", "publicbank"], ["HSBC", "458761", "hsbc"], ["Standard Chartered", "970410", "standardchartered"],
-  ["CIMB", "422589", "cimb"], ["Viettel Money", "971005", "viettelmoney|viettelpay"], ["VNPT Money", "971011", "vnptmoney|vnptpay"]
-];
-function bankKey(s) {
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
-    .replace(/\(.*?\)/g, " ").replace(/ngan hang|nh |tmcp|thuong mai co phan|bank/g, " ").replace(/[^a-z0-9]+/g, "");
-}
-/** Tìm ngân hàng từ chữ đã nhập (VD "Vietcombank", "NH Quân đội") -> [tên, BIN, ...] hoặc null */
-function findBank(text) {
-  const k = bankKey(text);
-  if (!k) return null;
-  return VN_BANKS.find(b => bankKey(b[0]) === k)
-    || VN_BANKS.find(b => b[2].split("|").some(a => k === a || (a.length >= 4 && k.includes(a))))
-    || VN_BANKS.find(b => bankKey(b[0]).length >= 3 && k.includes(bankKey(b[0]))) || null;
-}
-
-/* ---------- Mã VietQR (chuẩn EMVCo / NAPAS 247) – tạo ngay trên máy, không gửi số tài khoản ra ngoài ---------- */
-function emvField(id, value) { const v = String(value); return id + String(v.length).padStart(2, "0") + v; }
-function crc16ccitt(str) {
-  let crc = 0xFFFF;
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-/** Nội dung chuyển khoản: không dấu, chỉ chữ số và khoảng trắng, tối đa 25 ký tự */
-function transferInfo(s) {
-  return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
-    .replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 25);
-}
-function vietQrPayload(bin, accNo, amount, info) {
-  const acc = String(accNo || "").replace(/\s/g, "");
-  const merchant = emvField("00", "A000000727") + emvField("01", emvField("00", bin) + emvField("01", acc)) + emvField("02", "QRIBFTTA");
-  let s = emvField("00", "01") + emvField("01", amount ? "12" : "11") + emvField("38", merchant) + emvField("53", "704");
-  if (amount) s += emvField("54", String(Math.round(amount)));
-  s += emvField("58", "VN");
-  const add = transferInfo(info);
-  if (add) s += emvField("62", emvField("08", add));
-  s += "6304";
-  return s + crc16ccitt(s);
-}
-
-function withdrawQrOpen(id) {
-  const w = (state.wdList || []).find(x => x.id === id);
-  if (!w) return;
-  const bank = findBank(w.bank);
-  const acc = String(w.accNo || "").replace(/\s/g, "");
-  if (!bank || !/^\d{6,19}$/.test(acc)) {
-    return openModal(`<h3>Không tạo được mã VietQR</h3>
-      <p>${!bank ? `Chưa nhận diện được ngân hàng “<b>${esc(w.bank)}</b>”.` : "Số tài khoản không hợp lệ."} Vui lòng chuyển khoản thủ công:</p>
-      <p>🏦 ${esc(w.bank)} · <b>${esc(w.accNo)}</b> · ${esc(w.accName)}<br>Số tiền: <b>${money(w.amount)}</b> · Nội dung: <b>${esc(transferInfo("LOVELY HH " + w.id))}</b></p>
-      <button class="btn-ghost btn-lg btn-block" data-act="close-modal">Đóng</button>`);
-  }
-  const info = transferInfo("LOVELY HH " + w.id);
-  let img = "";
-  try { const q = qrcode(0, "M"); q.addData(vietQrPayload(bank[1], acc, w.amount, info)); q.make(); img = q.createDataURL(6, 2); } catch (e) {}
-  openModal(`<h3>📱 Quét mã để chuyển hoa hồng</h3>
-    <div style="text-align:center"><img src="${img}" alt="Mã VietQR" style="width:260px;max-width:80%;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line)"></div>
-    <div class="wd-bank" style="text-align:center;margin-top:10px">🏦 <b>${esc(bank[0])}</b> · ${esc(acc)}<br>Người nhận: <b>${esc(w.accName)}</b><br>
-      Số tiền: <b style="color:#B8893F;font-size:18px">${money(w.amount)}</b><br>Nội dung: <b>${esc(info)}</b></div>
-    <p class="sec-hint">Mở app ngân hàng → <b>Quét QR</b>. Số tiền và nội dung đã điền sẵn. <b>Kiểm tra tên người nhận</b> hiện trong app ngân hàng đúng là “${esc(w.accName)}” rồi mới xác nhận chuyển. Chuyển xong bấm <b>✓ Đã chuyển khoản</b>.</p>
-    <button class="btn-ghost btn-lg btn-block" data-act="close-modal">Đóng</button>`);
-}
-
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
 function loadXlsxLib() {
   if (window.XLSX) return Promise.resolve();
@@ -5839,9 +5758,9 @@ async function exportCommission(btn) {
       ...(res.commissions || []).map(c => [c.date, c.time, c.partnerId, c.partnerName, c.customer, c.service, c.amount, c.rate, c.commission, c.state, c.withdrawId, c.payId])
     ], [11, 7, 11, 22, 22, 30, 15, 6, 13, 18, 22, 22]), "Chi tiết hoa hồng");
     XLSX.utils.book_append_sheet(wb, sheet([
-      ["Mã yêu cầu", "Ngày gửi", "Mã đối tác", "Đối tác", "SĐT", "Ngân hàng", "Số tài khoản", "Chủ tài khoản", "Số tiền", "Trạng thái", "Ngày xử lý", "Người xử lý", "Ghi chú"],
-      ...(res.withdrawals || []).map(w => [w.id, w.created, w.partnerId, w.name, w.phone, w.bank, String(w.accNo || ""), w.accName, w.amount, w.status, w.doneAt, w.doneBy, w.note])
-    ], [22, 16, 11, 22, 13, 16, 18, 22, 13, 13, 16, 12, 30]), "Yêu cầu rút");
+      ["Mã yêu cầu", "Ngày gửi", "Mã đối tác", "Đối tác", "SĐT", "Số tiền", "Trạng thái", "Ngày xử lý", "Người xử lý", "Ghi chú"],
+      ...(res.withdrawals || []).map(w => [w.id, w.created, w.partnerId, w.name, w.phone, w.amount, w.status, w.doneAt, w.doneBy, w.note])
+    ], [22, 16, 11, 22, 13, 13, 13, 16, 12, 30]), "Yêu cầu rút");
     XLSX.writeFile(wb, `Hoa-hong-Doi-tac-${month}.xlsx`);
     toast(`✅ Đã tải file Excel tháng ${mm} (${(res.commissions || []).length} đợt hoa hồng)`, "success", 4000);
   } catch (e) {
@@ -5864,10 +5783,7 @@ function renderPartnerAdmin(err = "") {
     <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}">
       <div class="wd-top"><div><b>${esc(w.name)}</b> · ${esc(w.phone)}${callBtnHTML(w.phone)}<small>${esc(w.id)} · gửi ${esc(w.created)}</small></div>
         <div class="wd-amt">${money(w.amount)}</div></div>
-      ${w.bank && w.accNo
-        ? `<div class="wd-bank">🏦 ${esc(w.bank)} · <b>${esc(w.accNo)}</b> · ${esc(w.accName)}</div>
-           ${w.status === "Chờ duyệt chi" ? `<button class="btn-outline" style="margin-top:8px" data-act="wd-qr" data-id="${esc(w.id)}">📱 Mã VietQR chuyển khoản</button>` : ""}`
-        : `<div class="wd-bank">📞 ${w.status === "Chờ duyệt chi" ? "Gọi / Zalo đối tác để lấy thông tin nhận tiền, chuyển xong bấm <b>✓ Đã chuyển khoản</b>" : "Đã liên hệ đối tác trực tiếp"}</div>`}
+      <div class="wd-bank">📞 ${w.status === "Chờ duyệt chi" ? "Gọi / Zalo đối tác để thống nhất cách nhận tiền, chuyển xong bấm <b>✓ Đã chuyển khoản</b>" : "Đã liên hệ đối tác trực tiếp"}</div>
       <details class="wd-detail"><summary>Chi tiết ${String(w.detail || "").split("\n").filter(Boolean).length} đợt hoa hồng</summary>
         <ul>${String(w.detail || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
       ${w.note ? `<div class="wd-note">📝 ${esc(w.note)}</div>` : ""}
@@ -5892,7 +5808,7 @@ function renderPartnerAdmin(err = "") {
         <div><small>Đã chi</small><b>${money(p.sums.received)}</b></div>
       </div>
       <div class="wd-note">Đang chờ 7 ngày ${money(p.sums.pending)} · Có thể rút ${money(p.sums.available)} · Chờ duyệt chi ${money(p.sums.requested)}
-        ${p.hasBank ? ` · 🏦 ${esc(p.bank)} ${esc(p.accNo)}` : ""}</div>
+</div>
       <div class="card-actions">
         ${p.status === "Chờ duyệt" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">✕ Từ chối</button>
           <button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">✓ Duyệt</button>` : ""}
@@ -5938,7 +5854,7 @@ async function decideWithdraw(id, decision, btn) {
   if (decision === "reject") {
     note = (prompt(`Lý do từ chối yêu cầu ${money(w.amount)} của ${w.name}?`) || "").trim();
     if (!note) return toast("Cần nhập lý do từ chối", "warn");
-  } else if (!confirm(`Xác nhận ĐÃ CHUYỂN ${money(w.amount)} hoa hồng cho ${w.name} (${w.phone})${w.bank && w.accNo ? `\n${w.bank} · ${w.accNo} · ${w.accName}` : ""}?`)) return;
+  } else if (!confirm(`Xác nhận ĐÃ CHUYỂN ${money(w.amount)} hoa hồng cho ${w.name} (${w.phone})?`)) return;
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   let res;
   try { res = await postAPI({ action: "withdraw_decide", id, decision, note, by: "Kế toán" }); }
@@ -5989,7 +5905,6 @@ function bindPartnerAdminEvents() {
     if (act === "wd-paid") decideWithdraw(b.dataset.id, "paid", b);
     else if (act === "wd-reject") decideWithdraw(b.dataset.id, "reject", b);
     else if (act === "wd-reload") loadPartnerAdmin();
-    else if (act === "wd-qr") withdrawQrOpen(b.dataset.id);
     else if (act === "xl-export") exportCommission(b);
     else if (act === "pw-reset") resetPartnerPassword(b);
     else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
