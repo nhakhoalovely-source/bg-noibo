@@ -1590,7 +1590,7 @@ function accountHTML() {
         <span>Mã đối tác</span><b>${esc(p.id)}</b><span>Mã giới thiệu</span><b>${esc(p.ref)}</b>
         <span>Hoa hồng</span><b>${esc(p.rate || 10)}%</b></div></div>
     <div class="card"><h3>${ic("landmark")} Tài khoản nhận hoa hồng</h3>
-      <label class="field"><span>Ngân hàng</span><input id="aBank" type="text" placeholder="VD: Vietcombank" value="${esc(p.bank || "")}"></label>
+      <label class="field"><span>Ngân hàng</span>${bankSelectHTML(p.bank)}</label>
       <label class="field"><span>Số tài khoản</span><input id="aAccNo" type="text" inputmode="numeric" placeholder="${p.accNo ? esc(p.accNo) + " (nhập để đổi)" : "Số tài khoản"}"></label>
       <label class="field"><span>Chủ tài khoản</span><input id="aAccName" type="text" placeholder="VD: NGUYEN THI LAN" value="${esc(p.accName || "")}" style="text-transform:uppercase"></label>
       <button class="btn btn-primary btn-block" data-act="save-bank">${ic("save")} Lưu thông tin nhận tiền</button>
@@ -1612,6 +1612,47 @@ function accountHTML() {
         <button class="btn btn-outline" data-act="privacy">${ic("lock")} Chính sách bảo mật</button></div></div>
     <button class="btn btn-ghost btn-block btn-lg" data-act="logout">${ic("log-out")} Đăng xuất</button>
   </div>`;
+}
+
+/* ---------- Ngân hàng Việt Nam (mã BIN theo chuẩn VietQR / NAPAS) ---------- */
+const VN_BANKS = [
+  ["Vietcombank", "970436", "vcb|ngoaithuong"], ["VietinBank", "970415", "ctg|congthuong|viettin"], ["BIDV", "970418", "dautuvaphattrien|dautuphattrien"],
+  ["Agribank", "970405", "agri|nongnghiep"], ["Techcombank", "970407", "tcb|kythuong"], ["MB Bank", "970422", "mbbank|quandoi"],
+  ["ACB", "970416", "achau"], ["VPBank", "970432", "vpb|thinhvuong"], ["TPBank", "970423", "tpb|tienphong"],
+  ["Sacombank", "970403", "stb|saigonthuongtin"], ["HDBank", "970437", "hdb|phattrienthanhpho"], ["VIB", "970441", "quocte"],
+  ["SHB", "970443", "saigonhanoi"], ["Eximbank", "970431", "eib|xuatnhapkhau"], ["MSB", "970426", "maritime|hanghai"],
+  ["OCB", "970448", "phuongdong"], ["SeABank", "970440", "seab|dongnama"], ["LPBank", "970449", "lpb|lienviet|buudien"],
+  ["Nam A Bank", "970428", "nama"], ["Bac A Bank", "970409", "baca"], ["ABBANK", "970425", "abb|anbinh"],
+  ["VietBank", "970433", "vietnamthuongtin"], ["KienlongBank", "970452", "kienlong|klb"], ["PVcomBank", "970412", "pvcom|daichung"],
+  ["SCB", "970429", "saigonscb"], ["BaoViet Bank", "970438", "baoviet"], ["VietABank", "970427", "vieta"],
+  ["NCB", "970419", "quocdan"], ["Saigonbank", "970400", "saigoncongthuong"], ["BVBank", "970454", "banviet|vietcapital"],
+  ["PGBank", "970430", "xangdau|thinhvuongcongdong"], ["GPBank", "970408", "daukhitoancau"], ["Dong A Bank", "970406", "donga"],
+  ["Cake by VPBank", "546034", "cake"], ["Ubank by VPBank", "546035", "ubank"], ["Timo", "963388", "timo"],
+  ["Shinhan Bank", "970424", "shinhan"], ["Woori Bank", "970457", "woori"], ["UOB", "970458", "unitedoverseas"],
+  ["Public Bank", "970439", "publicbank"], ["HSBC", "458761", "hsbc"], ["Standard Chartered", "970410", "standardchartered"],
+  ["CIMB", "422589", "cimb"], ["Viettel Money", "971005", "viettelmoney|viettelpay"], ["VNPT Money", "971011", "vnptmoney|vnptpay"]
+];
+function bankKey(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
+    .replace(/\(.*?\)/g, " ").replace(/ngan hang|nh |tmcp|thuong mai co phan|bank/g, " ").replace(/[^a-z0-9]+/g, "");
+}
+/** Tìm ngân hàng từ chữ đã nhập (VD "Vietcombank", "NH Quân đội") -> [tên, BIN, ...] hoặc null */
+function findBank(text) {
+  const k = bankKey(text);
+  if (!k) return null;
+  return VN_BANKS.find(b => bankKey(b[0]) === k)
+    || VN_BANKS.find(b => b[2].split("|").some(a => k === a || (a.length >= 4 && k.includes(a))))
+    || VN_BANKS.find(b => bankKey(b[0]).length >= 3 && k.includes(bankKey(b[0]))) || null;
+}
+
+/** Danh sách chọn ngân hàng (chuẩn hoá tên để phòng khám tạo mã VietQR chuyển hoa hồng không nhầm) */
+function bankSelectHTML(cur) {
+  const hit = findBank(cur);
+  const val = hit ? hit[0] : "";
+  const keepOld = cur && !hit;
+  return `<select id="aBank"><option value="">— Chọn ngân hàng —</option>
+    ${keepOld ? `<option value="${esc(cur)}" selected>${esc(cur)} (đang dùng)</option>` : ""}
+    ${VN_BANKS.map(b => `<option value="${esc(b[0])}" ${b[0] === val ? "selected" : ""}>${esc(b[0])}</option>`).join("")}</select>`;
 }
 
 /* ---------- Thẻ Đối tác điện tử ---------- */
