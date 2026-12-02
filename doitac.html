@@ -139,7 +139,13 @@
   .why-stat small{font-size:13px;font-weight:700;margin-left:3px;color:rgba(234,212,158,.85)}
   .why-card b{display:block;font-size:13.5px;margin:4px 0 4px;color:#fff;line-height:1.35}
   .why-card p{margin:0;font-size:12px;line-height:1.45;color:rgba(255,255,255,.72)}
+  .why-cta{position:relative;z-index:1;display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .why-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;font-size:15px;
+    text-decoration:none;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35)}
+  .why-btn svg{width:18px;height:18px}
+  .why-btn.gold{color:#3B2A0A;border:0;background:linear-gradient(135deg,var(--gold-l),var(--gold));box-shadow:0 10px 22px -10px rgba(201,163,90,.9)}
   @media (max-width:560px){
+    .why-cta .why-btn{flex:1}
     .why-grid{grid-template-columns:1fr}
     .why-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;text-align:left;padding:12px 14px}
     .why-ic{grid-row:1/4;margin:0;align-self:center}
@@ -593,7 +599,6 @@
   <div class="ref-main">
     <div id="refForm"></div>
     <div id="refTrust"></div>
-    <div class="contacts" id="refContacts" style="justify-content:center;margin-top:16px"></div>
   </div>
 </section>
 
@@ -1074,6 +1079,10 @@ function trustHTML(list) {
         <span class="why-ic">${ic(w.icon)}</span>
         ${w.stat ? `<div class="why-stat">${esc(w.stat)}${w.unit ? `<small>${esc(w.unit)}</small>` : ""}</div>` : ""}
         <b>${esc(w.title)}</b><p>${esc(w.desc)}</p></div>`).join("")}</div>
+      <div class="why-cta">
+        <a class="why-btn gold" href="tel:${esc(CONTACT.phone.replace(/\s/g, ""))}">${ic("phone")}<span>Gọi ${esc(CONTACT.phone)}</span></a>
+        <a class="why-btn" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")}<span>Nhắn Zalo</span></a>
+      </div>
     </div>
     ${rating || rest.length ? `<div class="about">
       <div class="about-h">${ic("building-2")} Về Nha khoa Lovely</div>
