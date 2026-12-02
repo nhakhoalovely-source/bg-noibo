@@ -3458,7 +3458,13 @@ function customerRank(r) {
   return 3;
 }
 
-function renderDocFilter(base) {
+/** base: khách cả ngày (dùng cho Lịch khám) · secList: khách của mục đang chọn ở Danh sách khách hàng */
+function renderDocFilter(base, secList) {
+  $("#docFilter").innerHTML = docFilterHTML(secList || base);
+  $("#tlDocFilter").innerHTML = docFilterHTML(base);
+}
+
+function docFilterHTML(base) {
   const counts = {};
   base.forEach(r => { const k = r.doctor || NO_DOCTOR; counts[k] = (counts[k] || 0) + 1; });
   const names = [...state.config.doctors];
@@ -3474,8 +3480,7 @@ function renderDocFilter(base) {
   let html = chip("all", "Tất cả Bác sĩ", "#0f766e", base.length);
   names.forEach(n => { html += chip(n, n, doctorColor(n), counts[n]); });
   if (counts[NO_DOCTOR]) html += chip(NO_DOCTOR, "Chưa chỉ định", "#94a3b8", counts[NO_DOCTOR]);
-  $("#docFilter").innerHTML = html;
-  $("#tlDocFilter").innerHTML = html;
+  return html;
 }
 
 /** Trang Danh sách khách hàng: nút chuyển giữa từng phần
@@ -3485,7 +3490,6 @@ function renderCustomers() {
   if (!state.session || !canTab("customers")) return;
   setCustDayButtons();
   const base = visibleCustomerRecords();
-  renderDocFilter(base);
   const shown = base.filter(matchesDocFilter);
   const timeOf = r => r.apptTime || r.time || "99:99";
   const lists = {
@@ -3510,6 +3514,22 @@ function renderCustomers() {
   if (board) sections.unshift({ key: "board", label: "Bảng điều phối", icon: "layout-dashboard", show: true });
   if (!sections.some(x => x.key === state.custSection)) state.custSection = board ? "board" : canCheckin() && lists.booking.length ? "booking" : "lobby";
   const sec = state.custSection;
+  // Số trên các ô Bác sĩ = khách của MỤC ĐANG CHỌN (chưa lọc bác sĩ), để khớp với danh sách bên dưới
+  const secBase = {
+    lobby: base.filter(r => r.status === STATUS.WAITING || !r.status),
+    unpaid: base.filter(isUnpaidBill),
+    paid: base.filter(r => r.status === STATUS.PAID),
+    treating: (() => {
+      const seen = new Set();
+      return [...(state.upcoming || []), ...state.today].filter(r => {
+        if (seen.has(r.id) || !isTreating(r)) return false;
+        seen.add(r.id);
+        return true;
+      });
+    })()
+  };
+  secBase.board = [...secBase.lobby, ...secBase.unpaid];
+  renderDocFilter(base, secBase[sec] || base);
 
   $("#custDate").textContent = custDayLabel();
   $("#custStats").innerHTML = `<div class="sec-tabs">${sections.map(x => `
