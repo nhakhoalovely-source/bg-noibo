@@ -156,6 +156,7 @@
   .about-h svg{color:var(--gold);width:20px;height:20px}
   .rating{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF9EC,#FDF0D2);border:1.5px solid var(--gold-l);border-radius:20px;padding:16px 18px;margin-bottom:10px}
   .r-score{font-size:34px;font-weight:800;color:#7A5520;line-height:1;text-align:center;min-width:86px}
+  .r-g span{display:block;font-size:40px;color:#E0A526;line-height:1} .r-g small{display:block;font-size:12px;font-weight:800;color:#7A5520;margin-top:4px}
   .r-stars{font-size:15px;letter-spacing:1px;margin-top:6px} .r-stars i{font-style:normal;color:#E5D3AE} .r-stars i.on{color:#E0A526}
   .r-text b{display:block;color:#7A5520;font-size:14.5px} .r-text span{display:block;color:#8A6A3A;font-size:13px;margin-top:2px}
   .r-text a{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--gold),#B8893F);padding:7px 14px;border-radius:999px}
@@ -1062,14 +1063,17 @@ const WHY_LOVELY = [
   { icon: "heart-pulse", stat: "", unit: "", title: "Điều trị toàn diện", desc: "Chi phí rõ ràng trước khi làm, đồng hành đến khi hoàn thành." }
 ];
 function trustHTML(list) {
-  const info = (list || []).filter(x => x.type === "Phòng khám" && !isPlaceholder(x));
+  // Ô đánh giá còn chữ mẫu nhưng đã có link -> vẫn hiện nút xem đánh giá (không hiện điểm)
+  const info = (list || []).filter(x => x.type === "Phòng khám" && (!isPlaceholder(x) || (/đánh giá|review/i.test(x.title) && x.link)));
   const ex = (list || []).filter(x => x.type === "Chuyên gia");
   const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
   const rating = info.find(x => /đánh giá|review/i.test(x.title));
   const rest = info.filter(x => x !== rating);
   const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
-  const score = rm ? rm[1].replace(".", ",") : "";
-  const ratingText = rating ? rating.desc.replace(/\d+[.,]\d\s*★?/, "").replace(/^[\s·:–-]+/, "").trim() : "";
+  const ratingReal = rating && !isPlaceholder(rating);
+  const score = ratingReal && rm ? rm[1].replace(".", ",") : "";
+  const ratingText = !rating ? "" : ratingReal ? rating.desc.replace(/\d+[.,]\d\s*★?/, "").replace(/^[\s·:–-]+/, "").trim() || rating.desc
+    : "Xem nhận xét thực tế của khách hàng về Nha khoa Lovely";
   const stars = n => { const v = parseFloat(String(n).replace(",", ".")) || 5; return Array.from({ length: 5 }, (_, k) => `<i class="${k < Math.round(v) ? "on" : ""}">★</i>`).join(""); };
   const actLabel = x => /map/i.test(x.link) ? ["navigation", "Chỉ đường"] : ["external-link", "Xem"];
   return `<div class="trust">
@@ -1087,8 +1091,9 @@ function trustHTML(list) {
     ${rating || rest.length ? `<div class="about">
       <div class="about-h">${ic("building-2")} Về Nha khoa Lovely</div>
       ${rating ? `<div class="rating">
-        <div class="r-score">${esc(score || "5,0")}<div class="r-stars">${stars(score)}</div></div>
-        <div class="r-text"><b>Đánh giá trên Google</b><span>${esc(ratingText || rating.desc)}</span>
+        ${score ? `<div class="r-score">${esc(score)}<div class="r-stars">${stars(score)}</div></div>`
+          : `<div class="r-score r-g"><span>★</span><small>Google</small></div>`}
+        <div class="r-text"><b>Đánh giá trên Google</b><span>${esc(ratingText)}</span>
           ${rating.link ? `<a href="${esc(rating.link)}" target="_blank" rel="noopener">${ic("external-link")} Xem đánh giá</a>` : ""}</div></div>` : ""}
       ${rest.length ? `<div class="about-list">${rest.map(x => `<div class="about-row">
         <span class="ab-ic">${ic(icon(x.title))}</span>
