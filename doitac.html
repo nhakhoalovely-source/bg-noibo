@@ -978,20 +978,28 @@ async function loadPrices() {
   if (r.code === "UNAUTHORIZED") return state.session && state.session.token === tok ? sessionExpired() : undefined;
   if (r.code === "MUST_CHANGE") { state.session.mustChange = true; saveSession(state.session); return showForceChange(); }
   if (r.status === "success" && Array.isArray(r.services)) {
+    state.lastPricesAt = Date.now();
     state.services = r.services;
     lsSet(LS.services, r.services);
-    if (state.tab === "prices") render();
+    const typing = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if (state.tab === "prices" && !typing) render(false);
     if (state.sheetOpen) renderCart();
   }
 }
 
 async function loadMe(silent = false) {
   if (!state.session) return;
+  if (state.meLoading) return;                 // tránh gọi chồng khi mạng chậm
+  state.meLoading = true;
   const tok = state.session.token;
-  const r = await api({ action: "partner_me" });
+  let r;
+  try { r = await api({ action: "partner_me" }); } finally { state.meLoading = false; }
   if (!state.session || state.session.token !== tok) return;   // đã đăng xuất / đổi phiên trong lúc chờ
   if (r.status !== "success") { if (!silent && r.code !== "UNAUTHORIZED") toast(r.message, "error"); return; }
-  const before = state.me ? JSON.stringify([state.me.events, state.me.wallet, state.me.content, state.me.requests]) : "";
+  state.lastMeAt = Date.now();
+  renderLiveStamp();
+  const sig = d => JSON.stringify([d.events, d.wallet, d.content, d.requests, d.clients, d.bookings]);
+  const before = state.me ? sig(state.me) : "";
   state.me = r;
   state.session.profile = r.profile;
   saveSession(state.session);
@@ -1000,7 +1008,7 @@ async function loadMe(silent = false) {
   // Tự làm mới nền: chỉ vẽ lại khi có thay đổi (không làm giật trang đang xem)
   const busy = silent && (state.tab === "account" || document.querySelector(".video-box.playing") ||
     (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)));
-  if (state.tab !== "prices" && !busy && (!silent || before !== JSON.stringify([r.events, r.wallet, r.content, r.requests]))) render(!silent);
+  if (state.tab !== "prices" && !busy && (!silent || before !== sig(r))) render(!silent);
 }
 
 /* ---------- Trang chủ ---------- */
@@ -1468,11 +1476,31 @@ async function saveEmail() {
 }
 
 /* Tự làm mới mỗi 60 giây khi app đang mở (để có dấu đỏ khi khách đến / thanh toán) */
+/* Tự cập nhật liên tục: 20 giây / lần khi app đang mở; mở lại app / có mạng lại -> cập nhật ngay */
+const LIVE_MS = 20000;
+const PRICES_MS = 10 * 60000;
+function liveTick(force = false) {
+  if (state.mode !== "app" || !state.session || state.session.mustChange || state.sending) return;
+  if (document.visibilityState !== "visible" || !navigator.onLine) return;
+  if (!force && Date.now() - (state.lastMeAt || 0) < LIVE_MS - 1000) return;
+  loadMe(true);
+  if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
+}
 function startMePolling() {
   clearInterval(state.meTimer);
-  state.meTimer = setInterval(() => {
-    if (state.mode === "app" && state.session && document.visibilityState === "visible" && !state.sheetOpen && !state.sending) loadMe(true);
-  }, 60000);
+  state.meTimer = setInterval(() => liveTick(), LIVE_MS);
+  if (!state.liveBound) {
+    state.liveBound = true;
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") liveTick(true); });
+    window.addEventListener("focus", () => liveTick(true));
+    window.addEventListener("online", () => liveTick(true));
+    window.addEventListener("pageshow", e => { if (e.persisted) liveTick(true); });
+  }
+}
+function renderLiveStamp() {
+  if (!state.session || state.mode !== "app") return;
+  const p = vnParts(new Date(state.lastMeAt || Date.now()));
+  $("#hello").textContent = `Mã ${state.session.profile.ref} · cập nhật ${p.hour}:${p.minute}`;
 }
 
 /* ---------- Tài khoản ---------- */
