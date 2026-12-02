@@ -206,6 +206,10 @@
   .wd-reset input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px}
   .wd-temp{margin-top:12px;background:var(--mint);border-radius:14px;padding:12px 14px;font-size:14px}
   .wd-pass{font-size:22px;letter-spacing:.08em;color:var(--primary)}
+  .xl-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:-4px 0 14px;font-size:13px;color:var(--muted)}
+  .xl-bar span{font-weight:700}
+  .xl-bar select{min-height:34px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);font-size:13px;background:#fff}
+  .xl-bar button{min-height:34px;padding:0 14px;border-radius:999px;background:var(--mint);color:var(--primary);font-weight:800;font-size:13px}
   .pt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
   .pt-stats div{background:var(--mint);border-radius:12px;padding:8px 10px}
   .pt-stats small{display:block;color:var(--muted);font-size:11.5px}
@@ -5913,12 +5917,10 @@ function renderPartnerAdmin(err = "") {
       ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
       ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
     </div>
-    <div class="panel rep-section">
-      <h3>📊 Xuất Excel hoa hồng theo tháng</h3>
-      <div class="wd-reset" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="xlMonth" style="min-height:44px">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
-        <button class="btn-primary" data-act="xl-export">⬇️ Tải file Excel</button></div>
-      <p class="sec-hint" style="margin-top:8px">File gồm 3 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút (số tài khoản đầy đủ) – dùng để đối chiếu sổ sách.</p>
+    <div class="xl-bar" title="File Excel gồm 3 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
+      <span>📊 Excel hoa hồng</span>
+      <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+      <button data-act="xl-export">⬇ Tải</button>
     </div>
     <div class="panel rep-section">
       <h3>🤝 Danh sách Đối tác <small>· ${partners.length} tài khoản</small></h3>
