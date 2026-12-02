@@ -184,6 +184,32 @@
   .chip.pending{background:var(--pending-bg);color:var(--pending)}
   .chip.edited{background:var(--edited-bg);color:var(--edited)}
   .chip.paid{background:var(--paid-bg);color:var(--paid)}
+  .chip.installment{background:#E0E7FF;color:#3730A3}
+  /* Thu nhiều đợt & tiến độ điều trị */
+  .prog{margin-top:10px;background:var(--mint);border-radius:14px;padding:10px 12px}
+  .prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2)}
+  .prog-bar{height:8px;border-radius:999px;background:#fff;margin-top:6px;overflow:hidden}
+  .prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary-2),var(--primary))}
+  .prog-btn{min-height:34px;padding:0 12px;border-radius:999px;background:#fff;color:var(--primary);font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:4px}
+  .inst-line{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .inst-line b{color:var(--ink-2)} .inst-line .due{color:#B45309}
+  .pay-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .pay-sum div{background:var(--mint);border-radius:14px;padding:10px;text-align:center}
+  .pay-sum small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+  .pay-sum b{color:var(--ink-2);font-size:15px}
+  .pay-sum .due b{color:#B45309}
+  .amt-chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+  .amt-chips button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--mint);font-weight:700;font-size:13px;color:var(--primary)}
+  .pay-hist{list-style:none;margin:8px 0 12px;padding:0}
+  .pay-hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+  .pay-hist li:first-child{border-top:0}
+  .pay-hist .neg{color:var(--red)}
+  .pay-hist small{display:block;color:var(--muted);font-size:12px}
+  .prog-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 14px}
+  .prog-quick button{min-height:44px;border-radius:12px;background:var(--mint);font-weight:800;color:var(--primary)}
+  .prog-quick button.on{background:var(--primary);color:#fff}
+  .prog-range{width:100%;accent-color:var(--primary)}
+  .prog-big{text-align:center;font-size:40px;font-weight:800;color:var(--primary)}
   .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
   .tag svg{width:13px;height:13px}
   .tag.new{background:var(--new-bg);color:var(--new)}
@@ -1379,7 +1405,8 @@ const STATUS = {
   CONSULTING: "Đang khám",
   PENDING: "Chờ thanh toán",
   EDITED: "Đã chỉnh sửa",
-  PAID: "Đã thanh toán"
+  PAID: "Đã thanh toán",
+  INSTALLMENT: "Đang trả góp"      // đã thu 1 phần, còn các đợt sau
 };
 const NO_DOCTOR = "__none__";
 const DOCTOR_COLORS = ["#0d9488", "#2563eb", "#db2777", "#ea580c", "#7c3aed", "#16a34a", "#ca8a04", "#0891b2", "#dc2626", "#4f46e5"];
@@ -2424,6 +2451,7 @@ function customerSections() {
     { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: canCheckin() },
     { key: "lobby", label: "Chờ tại sảnh", icon: "armchair", show: true },
     { key: "unpaid", label: "Chờ thanh toán", icon: "wallet", show: true },
+    { key: "treating", label: "Đang điều trị", icon: "activity", show: true },
     { key: "paid", label: "Đã thanh toán", icon: "badge-check", show: !isDoctorRole() }
   ];
   return all.filter(x => x.show);
@@ -2848,7 +2876,11 @@ function normRecord(r) {
     cashier: String(r.cashier || ""),
     partner: String(r.partner || ""),
     apptTime: String(r.apptTime || ""),
-    note: String(r.note || "")
+    note: String(r.note || ""),
+    partnerId: String(r.partnerId || ""),
+    bookType: String(r.bookType || ""),
+    progress: r.progress === null || r.progress === undefined || r.progress === "" ? null : Number(r.progress) || 0,
+    collected: Number(r.collected) || 0
   };
 }
 
@@ -3185,7 +3217,13 @@ function applyLocalTo(list, p, pending, includesToday) {
       totalPaid: p.totalPaid, status: next
     });
   } else if (p.action === "pay") {
-    Object.assign(r, { status: STATUS.PAID, paymentMethod: p.paymentMethod, cashier: p.cashier || "" });
+    // Thu 1 đợt: cộng dồn số đã thu; đủ bill -> Đã thanh toán, chưa đủ -> Đang trả góp
+    const amt = p.amount === undefined ? remainingAmt(r) : Number(p.amount) || 0;
+    const collected = (Number(r.collected) || 0) + amt;
+    Object.assign(r, { collected, status: collected >= (Number(r.totalPaid) || 0) ? STATUS.PAID : STATUS.INSTALLMENT,
+      paymentMethod: p.paymentMethod, cashier: p.cashier || "" });
+  } else if (p.action === "set_progress") {
+    r.progress = Number(p.progress) || 0;
   }
   if (pending) r._pending = true;
 }
@@ -3338,10 +3376,26 @@ function statusClass(s) {
   if (s === STATUS.CONSULTING) return "consulting";
   if (s === STATUS.EDITED) return "edited";
   if (s === STATUS.PAID) return "paid";
+  if (s === STATUS.INSTALLMENT) return "installment";
   return "pending";
 }
 
-function hasBill(r) { return [STATUS.PENDING, STATUS.EDITED, STATUS.PAID].includes(r.status); }
+function hasBill(r) { return [STATUS.PENDING, STATUS.EDITED, STATUS.PAID, STATUS.INSTALLMENT].includes(r.status); }
+/** Số đã thu / còn phải thu của 1 hồ sơ (bill trả góp thu nhiều đợt) */
+function collectedAmt(r) {
+  if (r.status === STATUS.PAID) return Number(r.totalPaid) || 0;
+  if (r.status === STATUS.INSTALLMENT) return Number(r.collected) || 0;
+  return 0;
+}
+function remainingAmt(r) {
+  if (!isUnpaidBill(r) && r.status !== STATUS.INSTALLMENT) return 0;
+  return Math.max(0, (Number(r.totalPaid) || 0) - (Number(r.collected) || 0));
+}
+/** Đang điều trị: còn trả góp, hoặc Bác sĩ đã ghi tiến độ 1–99% */
+function isTreating(r) {
+  if (r.status === STATUS.CANCELED) return false;
+  return r.status === STATUS.INSTALLMENT || (r.progress > 0 && r.progress < 100);
+}
 function isUnpaidBill(r) { return r.status === STATUS.PENDING || r.status === STATUS.EDITED; }
 
 function findRecord(id) {
@@ -3406,7 +3460,15 @@ function renderCustomers() {
       : [],
     lobby: shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
     unpaid: shown.filter(isUnpaidBill).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
-    paid: shown.filter(r => r.status === STATUS.PAID).sort((a, b) => timeOf(b).localeCompare(timeOf(a)))
+    paid: shown.filter(r => r.status === STATUS.PAID).sort((a, b) => timeOf(b).localeCompare(timeOf(a))),
+    treating: (() => {
+      const seen = new Set();
+      return [...(state.upcoming || []), ...state.today].filter(r => {
+        if (seen.has(r.id) || !isTreating(r) || !matchesDocFilter(r)) return false;
+        seen.add(r.id);
+        return true;
+      }).sort((a, b) => (b.date + timeOf(b)).localeCompare(a.date + timeOf(a)));
+    })()
   };
   const board = isBoardMode();
   lists.board = [...lists.booking, ...lists.lobby, ...lists.unpaid];
@@ -3428,7 +3490,8 @@ function renderCustomers() {
     booking: "Chưa có lịch hẹn nào chờ duyệt.",
     lobby: isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến.",
     unpaid: "Không có khách nào đang chờ thanh toán.",
-    paid: "Chưa có khách nào thanh toán trong ngày."
+    paid: "Chưa có khách nào thanh toán trong ngày.",
+    treating: "Chưa có khách nào đang trả góp hoặc đang điều trị dở."
   };
   empty.board = "";
   const emptyText = empty[sec];
@@ -3437,6 +3500,7 @@ function renderCustomers() {
     lobby: "Khách đã đến phòng khám, đang chờ Bác sĩ.",
     unpaid: "Bác sĩ đã chốt dịch vụ, chờ Lễ tân thu tiền.",
     paid: `Khách đã thanh toán ngày ${fmtDate(state.custDate)}.`,
+    treating: "Khách đang trả góp hoặc điều trị nhiều buổi (mọi ngày) · thu đợt tiếp & cập nhật tiến độ tại đây.",
     board: ""
   }[sec];
   const card = sec === "booking" ? bookingCardHTML : customerCardHTML;
@@ -3491,8 +3555,10 @@ function customerCardHTML(r) {
       else actions.push(`<button class="btn-primary" data-act="consult" data-id="${esc(r.id)}">🩺 Khám &amp; Tư vấn →</button>`);
     }
     if (canCashier() && isUnpaidBill(r)) actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thanh toán</button>`);
+    if (canCashier() && r.status === STATUS.INSTALLMENT) actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thu đợt tiếp</button>`);
     if (!canConsult() && !hasBill(r)) actions.push(`<div class="wait-note">⏳ Chờ bác sĩ tư vấn</div>`);
   }
+  if (canCashier() && collectedAmt(r) > 0) actions.push(`<button class="btn-outline" data-act="pay-history" data-id="${esc(r.id)}">🧾 Lịch sử thu</button>`);
   const when = r.apptTime ? `Hẹn ${esc(r.apptTime)}` : `Đến lúc ${esc(r.time || "--:--")}`;
   return `
     <article class="cust ${paid ? "is-paid" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" style="--dc:${color}">
@@ -3513,9 +3579,30 @@ function customerCardHTML(r) {
       ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
       ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
       ${hasBill(r) ? billMiniHTML(r) : ""}
+      ${installmentLineHTML(r)}
+      ${progressHTML(r)}
       ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
       <div class="card-actions">${actions.join("")}</div>
     </article>`;
+}
+
+/** Dòng "Đã thu / Còn lại" cho bill trả góp */
+function installmentLineHTML(r) {
+  if (r.status !== STATUS.INSTALLMENT) return "";
+  return `<div class="inst-line">💳 Đã thu <b>${money(r.collected)}</b> / ${money(r.totalPaid)} <span class="due">· còn ${money(remainingAmt(r))}</span></div>`;
+}
+
+/** Thanh tiến độ điều trị (Bác sĩ / Lễ tân bấm để cập nhật) */
+function progressHTML(r) {
+  if (!hasBill(r) && r.progress === null) return "";
+  const p = r.progress || 0;
+  const canEdit = canConsult() || canCashier();
+  if (r.progress === null && !canEdit) return "";
+  return `<div class="prog">
+    <div class="prog-top"><span>🦷 Tiến độ điều trị: ${r.progress === null ? "<span class=\"muted\">chưa cập nhật</span>" : p + "%"}</span>
+      ${canEdit ? `<button class="prog-btn" data-act="progress" data-id="${esc(r.id)}">${ic("sliders-horizontal")} Cập nhật</button>` : ""}</div>
+    ${r.progress !== null ? `<div class="prog-bar"><i style="width:${p}%"></i></div>` : ""}
+  </div>`;
 }
 
 function renderTabBadges() {
@@ -4583,8 +4670,9 @@ function billCardHTML(r) {
   const actions = [];
   if (!isPaid) {
     if (canConsult()) actions.push(`<button class="btn-outline" data-act="edit-bill" data-id="${esc(r.id)}">✏️ Chỉnh sửa</button>`);
-    actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thanh toán</button>`);
+    actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 ${r.status === STATUS.INSTALLMENT ? "Thu đợt tiếp" : "Thanh toán"}</button>`);
   }
+  if (canCashier() && collectedAmt(r) > 0) actions.push(`<button class="btn-outline" data-act="pay-history" data-id="${esc(r.id)}">🧾 Lịch sử thu</button>`);
   return `
     <article class="bill s-${cls}">
       <div class="bill-head">
@@ -4604,10 +4692,13 @@ function billCardHTML(r) {
         ${discountAmt || r.discount ? `<div class="r"><span>Chiết khấu${r.discount ? " (" + esc(r.discount) + ")" : ""}</span><span>− ${money(discountAmt)}</span></div>` : ""}
         ${r.gift ? `<div class="r"><span>🎁 Quà tặng</span><span>${esc(r.gift)}</span></div>` : ""}
         <div class="r grand"><span>THỰC THU</span><span>${money(paidAmt)}</span></div>
+        ${r.status === STATUS.INSTALLMENT ? `<div class="r"><span>💳 Đã thu (trả góp)</span><span>${money(r.collected)}</span></div>
+        <div class="r"><span>Còn lại</span><span>${money(remainingAmt(r))}</span></div>` : ""}
       </div>
+      ${progressHTML(r)}
       ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
       ${isPaid
-        ? `<div class="locked">${paidLabel(r)}</div>`
+        ? `<div class="locked">${paidLabel(r)}</div>${actions.length ? `<div class="card-actions">${actions.join("")}</div>` : ""}`
         : `<div class="card-actions">${actions.join("")}</div>`}
     </article>`;
 }
@@ -4642,6 +4733,12 @@ function addToCell(c, id, amount, isPaid) {
   c.ids.add(id);
   if (isPaid) c.paid += amount; else c.pending += amount;
 }
+/** Bill trả góp: phần đã thu tính vào doanh thu, phần còn lại tính vào chờ thu */
+function addAmounts(c, id, paidAmt, pendingAmt) {
+  c.ids.add(id);
+  c.paid += paidAmt;
+  c.pending += pendingAmt;
+}
 
 /** Ô hiển thị: doanh thu đậm ở trên, số người / ca nhỏ ở dưới */
 function statCell(c, unit) {
@@ -4660,12 +4757,12 @@ function serviceLines(records) {
     const items = itemsOf(r);
     const base = items.reduce((a, it) => a + (Number(it.subtotal) || 0), 0);
     const ratio = base > 0 ? (Number(r.totalPaid) || 0) / base : 0;
-    items.forEach(it => out.push({
-      service: it.name || "(Không tên)",
-      net: Math.round((Number(it.subtotal) || 0) * ratio),
-      paid: r.status === STATUS.PAID,
-      record: r
-    }));
+    const paidShare = (Number(r.totalPaid) || 0) > 0 ? collectedAmt(r) / Number(r.totalPaid) : 0;
+    items.forEach(it => {
+      const net = Math.round((Number(it.subtotal) || 0) * ratio);
+      const paidNet = Math.round(net * paidShare);
+      out.push({ service: it.name || "(Không tên)", net, paid: r.status === STATUS.PAID, paidNet, pendingNet: net - paidNet, record: r });
+    });
   });
   return out;
 }
@@ -4701,9 +4798,10 @@ function toggleSource(key) {
 
 /* ---------- Tổng quan ---------- */
 function reportSummary(recs) {
-  const paid = recs.filter(r => r.status === STATUS.PAID);
-  const pending = recs.filter(isUnpaidBill);
-  const totalPaid = sumPaid(paid);
+  const paid = recs.filter(r => r.status === STATUS.PAID || r.status === STATUS.INSTALLMENT);
+  const pending = recs.filter(r => isUnpaidBill(r) || r.status === STATUS.INSTALLMENT);
+  const totalPaid = paid.reduce((a, r) => a + collectedAmt(r), 0);
+  const totalPending = pending.reduce((a, r) => a + remainingAmt(r), 0);
   const visits = recs.length;
   const oldCount = recs.filter(isOldCustomer).length;
   const closed = recs.filter(hasBill).length;
@@ -4712,14 +4810,14 @@ function reportSummary(recs) {
 
   return `
     <div class="kpi-grid">
-      <div class="kpi k-paid"><small>Thực thu</small><b>${money(totalPaid)}</b><span>${paid.length} đơn đã thanh toán</span></div>
-      <div class="kpi k-pending"><small>Chờ thu</small><b>${money(sumPaid(pending))}</b><span>${pending.length} đơn chưa thu</span></div>
+      <div class="kpi k-paid"><small>Thực thu</small><b>${money(totalPaid)}</b><span>${paid.length} đơn đã thu${paid.some(r => r.status === STATUS.INSTALLMENT) ? " (gồm trả góp)" : ""}</span></div>
+      <div class="kpi k-pending"><small>Chờ thu</small><b>${money(totalPending)}</b><span>${pending.length} đơn còn phải thu</span></div>
       <div class="kpi k-visit"><small>Lượt khách</small><b>${visits}</b><span>🔵 ${visits - oldCount} mới · 🟣 ${oldCount} cũ</span></div>
       <div class="kpi k-rate"><small>Tỉ lệ chốt</small><b>${pct(closed, visits)}%</b><span>${closed}/${visits} khách</span></div>
     </div>
     <div class="pay-split rep-section">${methods.map(m => {
       const list = paid.filter(r => r.paymentMethod === m);
-      const amount = sumPaid(list);
+      const amount = list.reduce((a, r) => a + collectedAmt(r), 0);
       const icon = (PAYMENT_METHODS.find(x => x.value === m) || {}).icon || "coins";
       return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
         <small>${ic(icon)} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
@@ -4735,9 +4833,8 @@ function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, recs) {
     const g = map.get(key);
     g.records.push(r);
     if (hasBill(r)) g.closed++;
-    const amount = hasBill(r) ? (Number(r.totalPaid) || 0) : 0;
-    const isPaid = r.status === STATUS.PAID;
-    [isOldCustomer(r) ? g.oldC : g.newC, g.all].forEach(c => addToCell(c, r.id, amount, isPaid));
+    const paidAmt = collectedAmt(r), pendingAmt = remainingAmt(r);
+    [isOldCustomer(r) ? g.oldC : g.newC, g.all].forEach(c => addAmounts(c, r.id, paidAmt, pendingAmt));
   });
   const groups = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending || b.records.length - a.records.length);
   const totalPaid = groups.reduce((a, g) => a + g.all.paid, 0);
@@ -4747,7 +4844,7 @@ function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, recs) {
     <tr class="sub"><td colspan="5"><div class="cust-mini">${[...g.records]
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(r => `
       <span>${typeTag(r)} <b>${esc(r.name)}</b> · ${esc(fmtShortDate(r.date))}${kind !== "doc" && r.doctor ? " · " + esc(r.doctor) : ""}${kind !== "src" && r.source ? " · " + esc(r.source) : ""} ·
-        ${r.status === STATUS.PAID ? money(r.totalPaid) : isUnpaidBill(r) ? "chờ " + money(r.totalPaid) : "chưa chốt"}</span>`).join("")}
+        ${r.status === STATUS.PAID ? money(r.totalPaid) : r.status === STATUS.INSTALLMENT ? "đã thu " + money(r.collected) + "/" + money(r.totalPaid) : isUnpaidBill(r) ? "chờ " + money(r.totalPaid) : "chưa chốt"}</span>`).join("")}
     </div></td></tr>`;
 
   return `
@@ -4786,7 +4883,7 @@ function reportServiceTable(recs) {
     if (!g.services.has(l.service)) g.services.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
     const sv = g.services.get(l.service);
     const old = isOldCustomer(l.record);
-    [old ? g.oldC : g.newC, g.all, old ? sv.oldC : sv.newC, sv.all].forEach(c => addToCell(c, l.record.id, l.net, l.paid));
+    [old ? g.oldC : g.newC, g.all, old ? sv.oldC : sv.newC, sv.all].forEach(c => addAmounts(c, l.record.id, l.paidNet, l.pendingNet));
   });
   const byPaid = (a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending;
   const rows = [...groups.values()].sort(byPaid);
@@ -4842,8 +4939,9 @@ function openPayModal(id) {
   const r = findRecord(id);
   if (!r) return;
   if (r.status === STATUS.PAID) { toast("Đơn này đã thanh toán", "warn"); return; }
-  if (!isUnpaidBill(r)) { toast("Khách chưa chốt dịch vụ, chưa thể thanh toán", "warn"); return; }
+  if (!isUnpaidBill(r) && r.status !== STATUS.INSTALLMENT) { toast("Khách chưa chốt dịch vụ, chưa thể thanh toán", "warn"); return; }
   state.payMethod = "";
+  const due = remainingAmt(r);
   const lastCashier = lsGet(LS.cashier, "");
   openModal(`
     <h3>💵 Xác nhận thanh toán</h3>
@@ -4852,7 +4950,19 @@ function openPayModal(id) {
       <div>Khách hàng: <b>${esc(r.name)}</b>${r.phone ? " · " + esc(r.phone) : ""}</div>
       ${r.doctor ? `<div>Bác sĩ: <b>${esc(r.doctor)}</b></div>` : ""}
     </div>
-    <div class="pay-amount"><span>Số tiền cần thu</span><b>${money(r.totalPaid)}</b></div>
+    <div class="pay-sum">
+      <div><small>Tổng bill</small><b>${money(r.totalPaid)}</b></div>
+      <div><small>Đã thu</small><b>${money(r.collected || 0)}</b></div>
+      <div class="due"><small>Còn lại</small><b>${money(due)}</b></div>
+    </div>
+    <label class="field" id="payAmountField"><span>Số tiền thu đợt này <em>*</em></span>
+      <input id="payAmount" type="text" inputmode="numeric" value="${fmtNum(due)}" autocomplete="off" data-due="${due}">
+    </label>
+    <div class="amt-chips">
+      <button type="button" data-act="pay-fill" data-v="${due}">Thu hết ${money(due)}</button>
+      ${due >= 2000000 ? `<button type="button" data-act="pay-fill" data-v="${Math.round(due / 2 / 1000) * 1000}">½ = ${money(Math.round(due / 2 / 1000) * 1000)}</button>` : ""}
+    </div>
+    <p class="sec-hint" style="margin:-4px 0 12px">Thu ít hơn số còn lại = trả góp: khách chuyển sang “Đang trả góp” và nằm ở mục <b>Đang điều trị</b> để thu đợt sau.</p>
     <div class="pay-methods">
       ${PAYMENT_METHODS.map(m => `<button class="pay-method" data-method="${esc(m.value)}">${ic(m.icon)} ${esc(m.value)}</button>`).join("")}
     </div>
@@ -4885,11 +4995,21 @@ async function confirmPay(id) {
     toast("Vui lòng nhập người thu tiền", "error");
     return;
   }
+  const due = Number($("#payAmount").dataset.due) || 0;
+  const amount = parseMoney($("#payAmount").value);
+  if (amount <= 0 || amount > due) {
+    $("#payAmountField").classList.add("invalid");
+    $("#payAmount").focus();
+    toast(amount > due ? `Số tiền thu lớn hơn số còn lại (${money(due)})` : "Vui lòng nhập số tiền thu đợt này", "error");
+    return;
+  }
   lsSet(LS.cashier, cashier);
   const btn = $("#btnConfirmPay");
   btn.disabled = true;
   btn.textContent = "⏳ Đang xử lý...";
-  const payload = { action: "pay", id, paymentMethod: state.payMethod, cashier, expected: Math.round(Number(findRecord(id)?.totalPaid) || 0) };
+  const p = vnParts();
+  const payload = { action: "pay", id, paymentMethod: state.payMethod, cashier, expected: Math.round(Number(findRecord(id)?.totalPaid) || 0),
+    amount, payId: `TT-${p.day}${p.month}-${p.hour}${p.minute}${p.second}${randTag()}` };
   const r = await submitAction(payload);
   if (!r.ok) {
     toast(r.message, "error", 6000);
@@ -4905,7 +5025,7 @@ async function confirmPay(id) {
   renderReport();
   if (r.queued) toast("📴 Mất mạng – đã lưu thanh toán vào hàng đợi, sẽ tự đồng bộ", "warn", 4500);
   else {
-    toast(`✅ Đã thu ${money(findRecord(id)?.totalPaid)} (${payload.paymentMethod} · ${cashier})`, "success");
+    toast(`✅ ${(r.res && r.res.message) || "Đã thu " + money(amount)} (${payload.paymentMethod} · ${cashier})`, "success", 4000);
     saveCache();
     loadToday(true);
   }
@@ -5215,7 +5335,145 @@ function confettiBurst() {
   setTimeout(() => box.remove(), 3400);
 }
 
+/* =====================================================================
+   GIAI ĐOẠN B: TIẾN ĐỘ ĐIỀU TRỊ · LỊCH SỬ THU NHIỀU ĐỢT · HOÀN TIỀN
+   ===================================================================== */
+function openProgressModal(id) {
+  const r = findRecord(id);
+  if (!r) return;
+  state.progDraft = r.progress === null ? 0 : r.progress;
+  openModal(`
+    <h3>🦷 Tiến độ điều trị</h3>
+    <div class="pay-info"><div>Khách hàng: <b>${esc(r.name)}</b> · ${esc(r.id)}</div>
+      ${r.interest ? `<div>Dịch vụ: <b>${esc(r.interest)}</b></div>` : ""}</div>
+    <div class="prog-big" id="progBig">${state.progDraft}%</div>
+    <input class="prog-range" id="progRange" type="range" min="0" max="100" step="5" value="${state.progDraft}">
+    <div class="prog-quick">${[0, 25, 50, 75, 100].map(v => `<button type="button" data-act="prog-set" data-v="${v}" class="${v === state.progDraft ? "on" : ""}">${v}%</button>`).join("")}</div>
+    <p class="sec-hint">Đối tác giới thiệu khách sẽ thấy tiến độ này (không thấy chẩn đoán / ghi chú). 1–99% = khách hiện ở mục <b>Đang điều trị</b>.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost btn-lg" data-act="close-modal">Hủy</button>
+      <button class="btn-primary btn-lg" data-act="prog-save" data-id="${esc(r.id)}">Lưu tiến độ</button>
+    </div>`);
+}
+
+function setProgDraft(v) {
+  state.progDraft = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  if ($("#progBig")) $("#progBig").textContent = state.progDraft + "%";
+  if ($("#progRange") && Number($("#progRange").value) !== state.progDraft) $("#progRange").value = state.progDraft;
+  $$("[data-act=prog-set]").forEach(b => b.classList.toggle("on", Number(b.dataset.v) === state.progDraft));
+}
+
+async function saveProgress(id, btn) {
+  const payload = { action: "set_progress", id, progress: state.progDraft };
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang lưu..."; }
+  const r = await submitAction(payload);
+  if (!r.ok) { toast(r.message, "error", 4500); if (btn) { btn.disabled = false; btn.textContent = "Lưu tiến độ"; } return; }
+  applyLocal(payload, r.queued);
+  closeModal();
+  renderCustomers();
+  renderHistory();
+  toast(r.queued ? "📴 Mất mạng – tiến độ sẽ tự đồng bộ" : `✅ Đã cập nhật tiến độ ${payload.progress}%`, r.queued ? "warn" : "success");
+  if (!r.queued) loadToday(true);
+}
+
+async function openPayHistory(id) {
+  const rec = findRecord(id);
+  if (!rec) return;
+  openModal(`<h3>🧾 Lịch sử thu tiền</h3><div class="pay-info"><div>Khách hàng: <b>${esc(rec.name)}</b> · ${esc(rec.id)}</div></div>${skeletonCards(1)}`);
+  let res;
+  try { res = await postAPI({ action: "record_payments", id }); }
+  catch (e) { res = { status: "error", message: e.message || "Không tải được lịch sử thu" }; }
+  if ($("#modal").classList.contains("hidden")) return;
+  if (res.status !== "success") {
+    $("#modalBody").innerHTML = `<h3>🧾 Lịch sử thu tiền</h3><p>${esc(res.message)}</p><button class="btn-ghost btn-lg btn-block" data-act="close-modal">Đóng</button>`;
+    return;
+  }
+  const list = res.payments || [];
+  $("#modalBody").innerHTML = `
+    <h3>🧾 Lịch sử thu tiền</h3>
+    <div class="pay-info"><div>Khách hàng: <b>${esc(rec.name)}</b> · ${esc(rec.id)}</div></div>
+    <div class="pay-sum">
+      <div><small>Tổng bill</small><b>${money(res.total)}</b></div>
+      <div><small>Đã thu</small><b>${money(res.collected)}</b></div>
+      <div class="due"><small>Còn lại</small><b>${money(Math.max(0, res.total - res.collected))}</b></div>
+    </div>
+    ${list.length ? `<ul class="pay-hist">${list.map(p => {
+      const left = p.amount - p.refunded;
+      return `<li><div><b class="${p.amount < 0 ? "neg" : ""}">${p.amount < 0 ? "− " + money(-p.amount) : money(p.amount)}</b>
+          <small>${esc(fmtDate(p.date))} ${esc(p.time)} · ${esc(p.method)}${p.cashier ? " · " + esc(p.cashier) : ""}</small>
+          <small>${esc(p.note)}${p.hasCommission ? " · có hoa hồng đối tác" : ""}${p.refunded ? " · đã hoàn " + money(p.refunded) : ""}</small></div>
+        ${p.amount > 0 && left > 0 ? `<button class="btn-outline" data-act="refund-open" data-pay="${esc(p.id)}" data-left="${left}">↩︎ Hoàn tiền</button>` : ""}</li>`;
+    }).join("")}</ul>` : `<p class="sec-empty">Hồ sơ này thanh toán trước khi có tính năng thu nhiều đợt – chưa có chi tiết từng đợt.</p>`}
+    <div id="refundBox"></div>
+    <button class="btn-ghost btn-lg btn-block" data-act="close-modal">Đóng</button>`;
+  refreshIcons();
+}
+
+function openRefundForm(payId, left) {
+  const lastCashier = lsGet(LS.cashier, "");
+  $("#refundBox").innerHTML = `
+    <div class="panel" style="margin:8px 0 12px">
+      <h3 style="font-size:15px">↩︎ Hoàn tiền đợt ${esc(payId)}</h3>
+      <label class="field" id="rfAmountField"><span>Số tiền hoàn (tối đa ${money(left)}) <em>*</em></span>
+        <input id="rfAmount" type="text" inputmode="numeric" value="${fmtNum(left)}" data-max="${left}" autocomplete="off"></label>
+      <label class="field" id="rfReasonField"><span>Lý do hoàn tiền <em>*</em></span>
+        <input id="rfReason" type="text" maxlength="200" placeholder="VD: khách dừng điều trị, hoàn phần chưa làm" autocomplete="off"></label>
+      <label class="field"><span>Người hoàn tiền</span><input id="rfCashier" type="text" value="${esc(lastCashier)}" autocomplete="off"></label>
+      <p class="sec-hint">Nếu khách do Đối tác giới thiệu, hoa hồng của phần hoàn sẽ tự bị trừ lại.</p>
+      <button class="btn-primary btn-lg btn-block" data-act="refund-confirm" data-pay="${esc(payId)}">Xác nhận hoàn tiền</button>
+    </div>`;
+  $("#rfReason").focus();
+}
+
+async function submitRefund(payId, btn) {
+  const max = Number($("#rfAmount").dataset.max) || 0;
+  const amount = parseMoney($("#rfAmount").value);
+  const reason = $("#rfReason").value.trim();
+  if (amount <= 0 || amount > max) { $("#rfAmountField").classList.add("invalid"); return toast(`Số tiền hoàn từ 1 đ đến ${money(max)}`, "error"); }
+  if (!reason) { $("#rfReasonField").classList.add("invalid"); return toast("Vui lòng nhập lý do hoàn tiền", "error"); }
+  if (!confirm(`Hoàn ${money(amount)} cho khách? Thao tác này được ghi vào tab ThanhToan.`)) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang xử lý...";
+  const p = vnParts();
+  let res;
+  try {
+    res = await postAPI({ action: "refund", payId, amount, reason, cashier: $("#rfCashier").value.trim(),
+      refundId: `TT-${p.day}${p.month}-${p.hour}${p.minute}${p.second}H${randTag()}` });
+  } catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { toast(res.message, "error", 5000); btn.disabled = false; btn.textContent = "Xác nhận hoàn tiền"; return; }
+  closeModal();
+  toast("✅ " + res.message, "success", 4500);
+  loadToday(true);
+  if (state.rangeKey) loadRange(true);
+}
+
+function bindInstallmentEvents() {
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "progress") openProgressModal(b.dataset.id);
+    else if (act === "prog-set") setProgDraft(b.dataset.v);
+    else if (act === "prog-save") saveProgress(b.dataset.id, b);
+    else if (act === "pay-history") openPayHistory(b.dataset.id);
+    else if (act === "refund-open") openRefundForm(b.dataset.pay, Number(b.dataset.left) || 0);
+    else if (act === "refund-confirm") submitRefund(b.dataset.pay, b);
+    else if (act === "pay-fill") {
+      const inp = $("#payAmount");
+      if (inp) { inp.value = fmtNum(b.dataset.v); $("#payAmountField")?.classList.remove("invalid"); }
+    }
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "progRange") setProgDraft(e.target.value);
+    else if (e.target.id === "payAmount" || e.target.id === "rfAmount") {
+      const n = parseMoney(e.target.value);
+      e.target.value = n ? fmtNum(n) : "";
+      e.target.closest(".field")?.classList.remove("invalid");
+    }
+  });
+}
+
 function bindEvents() {
+  bindInstallmentEvents();
   // Mở khoá âm thanh ở lần chạm đầu tiên
   ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
 
