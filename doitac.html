@@ -108,6 +108,11 @@
   .ref-entry .inline{display:flex;gap:8px}
   .ref-entry input{flex:1;min-width:0;height:50px;border-radius:14px;border:0;padding:0 14px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
   .perks{display:grid;gap:8px;margin:0 0 16px}
+  .policy-note{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#FFF8E8,#FDF0D2);border:1.5px solid var(--gold-l);border-radius:18px;padding:14px;margin-bottom:14px}
+  .policy-note>svg{color:#B8893F;flex:0 0 22px;width:22px;height:22px;margin-top:2px}
+  .policy-note b{display:block;color:#7A5520;font-size:14.5px} .policy-note small{display:block;color:#8A6A3A;font-size:12.5px;margin:2px 0 8px}
+  .policy-note button{color:#fff;background:linear-gradient(135deg,var(--gold),#B8893F);border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px}
+  .perks-card{display:grid;gap:10px}
   /* Ô đồng ý điều khoản */
   .agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--body);margin:4px 2px 14px;cursor:pointer}
   .agree input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:var(--primary)}
@@ -470,7 +475,7 @@
       </div>
       <div id="regForm" class="hidden">
         <div class="perks">
-          <div class="perk"><i data-lucide="badge-percent"></i><span>Nhận <b>10% hoa hồng</b> trên mỗi đợt thanh toán của khách bạn giới thiệu.</span></div>
+          <div class="perk"><i data-lucide="badge-percent"></i><span>Nhận <b>15% hoa hồng</b> trên doanh thu khách bạn giới thiệu – kể cả dịch vụ phát sinh trong quá trình điều trị.</span></div>
           <div class="perk"><i data-lucide="link"></i><span>Có ngay <b>link &amp; mã QR giới thiệu</b> riêng để gửi bạn bè.</span></div>
           <div class="perk"><i data-lucide="calendar-check"></i><span>Đặt lịch khám cho bản thân hoặc đặt hộ khách.</span></div>
         </div>
@@ -487,7 +492,7 @@
             <button type="button" data-eye="rPass" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
         <label class="field"><span>Nhập lại mật khẩu <em>*</em></span>
           <input id="rPass2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
-        <label class="agree" id="rAgreeF"><input type="checkbox" id="rAgree"><span>Tôi đã đọc và đồng ý <button type="button" data-act="terms">Điều khoản chương trình Đối tác</button> và <button type="button" data-act="privacy">Chính sách bảo mật</button> của Nha khoa Lovely.</span></label>
+        <label class="agree" id="rAgreeF"><input type="checkbox" id="rAgree"><span>Tôi đã đọc và đồng ý <button type="button" data-act="terms">Chính sách hợp tác Đối tác</button> và <button type="button" data-act="privacy">Chính sách bảo mật</button> của Nha khoa Lovely.</span></label>
         <div id="regMsg" class="auth-msg"></div>
         <button id="btnReg" class="btn btn-gold btn-block btn-lg"><i data-lucide="user-plus"></i> Đăng ký Đối tác</button>
       </div>
@@ -538,7 +543,7 @@
     <div id="refForm"></div>
     <div id="refTrust"></div>
     <div class="contacts" id="refContacts" style="justify-content:center;margin-top:16px"></div>
-    <div class="legal-links"><button type="button" data-act="privacy">Chính sách bảo mật</button> · <button type="button" data-act="terms">Điều khoản Đối tác</button></div>
+    <div class="legal-links"><button type="button" data-act="privacy">Chính sách bảo mật</button> · <button type="button" data-act="terms">Chính sách Đối tác</button></div>
     <div class="ref-foot"><button id="btnRefToAuth"><i data-lucide="user-round"></i> Bạn là Đối tác? Đăng nhập</button></div>
   </div>
 </section>
@@ -989,9 +994,14 @@ const TRUST_ICONS = [[/địa chỉ|đ\/c|cơ sở/i, "map-pin"], [/giờ/i, "cl
 function trustHTML(list) {
   const info = (list || []).filter(x => x.type === "Phòng khám");
   const ex = (list || []).filter(x => x.type === "Chuyên gia");
-  if (!info.length && !ex.length) return "";
   const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
   return `<div class="trust">
+    <div class="trust-h">${ic("heart-handshake")} Vì sao chọn Nha khoa Lovely</div>
+    <div class="card">
+      <div class="trust-row"><span class="ti">${ic("award")}</span><div><b>Hơn 15 năm phát triển</b><small>Đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề</small></div></div>
+      <div class="trust-row"><span class="ti">${ic("star")}</span><div><b>Được nghệ sĩ & doanh nhân tin chọn</b><small>Chú trọng chất lượng điều trị, sự an toàn và trải nghiệm chăm sóc</small></div></div>
+      <div class="trust-row"><span class="ti">${ic("heart-pulse")}</span><div><b>Điều trị toàn diện, chi phí rõ ràng</b><small>Thăm khám, lên kế hoạch phù hợp và đồng hành đến khi hoàn thành</small></div></div>
+    </div>
     ${info.length ? `<div class="trust-h">${ic("shield-check")} Về Nha khoa Lovely</div>
       <div class="card">${info.map(x => `<div class="trust-row"><span class="ti">${ic(icon(x.title))}</span><div><small>${esc(x.title)}</small><b>${esc(x.desc)}</b>
         ${x.link ? `<br><a href="${esc(x.link)}" target="_blank" rel="noopener">${ic(/map/i.test(x.link) ? "navigation" : "external-link")} ${/map/i.test(x.link) ? "Chỉ đường" : "Xem"}</a>` : ""}</div></div>`).join("")}</div>` : ""}
@@ -1093,6 +1103,9 @@ function homeHTML() {
   const refCount = state.me ? (state.me.clients || []).length : "–";
   return `<div>
     ${bannersHTML()}
+    ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
+      <div><b>Chính sách hợp tác mới – hoa hồng ${esc(p.rate || POLICY_RATE)}%</b><small>Áp dụng cho cả các khoản hoa hồng chưa chi. Tính thêm dịch vụ phát sinh trong quá trình điều trị.</small>
+      <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     <div class="ref-card">
       <small>Mã giới thiệu của bạn</small>
       <div class="ref-code">${esc(p.ref)}</div>
@@ -1116,12 +1129,21 @@ function homeHTML() {
     <div class="sec-title">Quy tắc hoa hồng</div>
     <div class="card">
       <ul class="rules">
-        <li>Nhận <b>${esc(p.rate || 10)}%</b> trên <b>mỗi đợt tiền</b> khách được giới thiệu đã thanh toán (kể cả trả góp).</li>
+        <li>Nhận <b>${esc(p.rate || POLICY_RATE)}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
         <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
         <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
         <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
         <li>Link giới thiệu được nhớ <b>30 ngày</b> trên máy của người được giới thiệu.</li>
+        <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
       </ul>
+      <button class="btn btn-outline btn-block" style="margin-top:10px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
+    </div>
+    <div class="sec-title">Đồng hành cùng Đối tác</div>
+    <div class="card perks-card">
+      <div class="perk"><i data-lucide="video"></i><span><b>Buổi Zoom chia sẻ & hỏi đáp</b> kiến thức nha khoa để tư vấn khách tự tin hơn.</span></div>
+      <div class="perk"><i data-lucide="images"></i><span><b>Thư viện Marketing:</b> ảnh, video, bài viết, tài liệu giới thiệu dịch vụ.</span></div>
+      <div class="perk"><i data-lucide="package"></i><span><b>Tài liệu & vật phẩm trưng bày</b> hỗ trợ giới thiệu.</span></div>
+      <div class="perk"><i data-lucide="gift"></i><span><b>Quà tặng chăm sóc răng miệng</b> cho khách của bạn (theo chương trình).</span></div>
     </div>
     ${libraryHTML()}
   </div>`;
@@ -1608,7 +1630,7 @@ function accountHTML() {
       <button class="btn btn-outline btn-block" data-act="change-pass">${ic("lock")} Đổi mật khẩu</button></div>
     <div class="card"><h3>${ic("phone")} Liên hệ Nha khoa Lovely</h3><div class="contacts" id="accContacts">${contactsHTML()}</div></div>
     <div class="card"><h3>${ic("scale")} Điều khoản & bảo mật</h3>
-      <div class="contacts"><button class="btn btn-outline" data-act="terms">${ic("file-text")} Điều khoản Đối tác</button>
+      <div class="contacts"><button class="btn btn-outline" data-act="terms">${ic("file-text")} Chính sách hợp tác</button>
         <button class="btn btn-outline" data-act="privacy">${ic("lock")} Chính sách bảo mật</button></div></div>
     <button class="btn btn-ghost btn-block btn-lg" data-act="logout">${ic("log-out")} Đăng xuất</button>
   </div>`;
@@ -1740,31 +1762,71 @@ async function shareCard() {
 }
 
 /* ---------- Điều khoản chương trình Đối tác & Chính sách bảo mật ---------- */
-const LEGAL_VERSION = "1.0 – 12/2026";
+const LEGAL_VERSION = "2.0 – 12/2026";
+const POLICY_RATE = 15;
 function openTerms() {
-  openModal(`<h3>${ic("file-text")} Điều khoản chương trình Đối tác</h3><div class="legal">
-    <p><small>Phiên bản ${LEGAL_VERSION} · Áp dụng cho Đối tác đăng ký trên app Lovely Đối tác.</small></p>
-    <h4>1. Đối tác là ai</h4>
-    <p>Người đăng ký tài khoản Đối tác, được Nha khoa Lovely duyệt, giới thiệu người thân / bạn bè đến khám qua <b>link, mã QR hoặc mã giới thiệu</b> riêng.</p>
-    <h4>2. Hoa hồng</h4>
-    <ul><li>Đối tác nhận <b>10%</b> trên <b>mỗi đợt tiền</b> khách được giới thiệu thực trả cho dịch vụ (kể cả trả góp), trừ khi có thỏa thuận riêng bằng văn bản.</li>
-      <li>Chỉ tính khi khách đặt qua link / QR của Đối tác, hoặc báo mã giới thiệu với Lễ tân khi đến khám, và khách <b>sử dụng dịch vụ</b>.</li>
-      <li><b>Không tính</b> hoa hồng khi: Đối tác tự đi khám; khách đã có hồ sơ tại Nha khoa Lovely trước đó; khách đã được Đối tác khác giới thiệu trước (người giới thiệu đầu tiên được tính).</li>
-      <li>Link giới thiệu được ghi nhớ <b>30 ngày</b> trên thiết bị của người được giới thiệu.</li></ul>
-    <h4>3. Rút hoa hồng</h4>
-    <ul><li>Mỗi đợt hoa hồng được <b>giữ 7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
-      <li>Khách được hoàn tiền thì hoa hồng của khoản đó bị trừ tương ứng.</li>
-      <li>Hoa hồng được chuyển khoản vào tài khoản ngân hàng <b>đúng tên Đối tác</b> đã khai báo, sau khi Kế toán duyệt chi.</li>
-      <li>Hoa hồng là thu nhập của Đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
-    <h4>4. Trách nhiệm của Đối tác</h4>
-    <ul><li>Giới thiệu trung thực; <b>không hứa hẹn kết quả điều trị</b>, không tự đưa ra giá / khuyến mãi khác với thông tin của phòng khám.</li>
-      <li>Chỉ gửi thông tin (họ tên, SĐT) của khách <b>khi khách đồng ý</b>; không spam, không mạo danh Nha khoa Lovely.</li>
-      <li>Giữ bí mật mật khẩu; không chia sẻ tài khoản cho người khác.</li></ul>
-    <h4>5. Quyền của Nha khoa Lovely</h4>
-    <ul><li>Tạm khóa / chấm dứt tài khoản và không chi hoa hồng phát sinh từ gian lận (tự tạo khách ảo, mạo danh, khách không có thật…).</li>
-      <li>Điều chỉnh điều khoản và thông báo trên app trước khi áp dụng; hoa hồng đã phát sinh trước đó giữ nguyên theo điều khoản cũ.</li></ul>
-    <h4>6. Liên hệ</h4>
-    <p>Mọi thắc mắc về hoa hồng: gọi / Zalo <b>${esc(CONTACT.phone)}</b>.</p>
+  const rate = (state.session && state.session.profile && state.session.profile.rate) || POLICY_RATE;
+  openModal(`<h3>${ic("file-text")} Chính sách hợp tác giới thiệu khách hàng</h3><div class="legal">
+    <p><small>Nha khoa Lovely · Hoa hồng – Quyền lợi đối tác – Chương trình hỗ trợ · Phiên bản ${LEGAL_VERSION}, áp dụng kể từ ngày ban hành.</small></p>
+    <h4>I. Mục đích</h4>
+    <p>Xây dựng mối quan hệ hợp tác lâu dài, minh bạch và cùng phát triển giữa Nha khoa Lovely và đối tác: rõ ràng về quyền lợi, hoa hồng, quy trình ghi nhận khách hàng và đối soát doanh thu. Khách được giới thiệu được tiếp nhận, tư vấn và chăm sóc theo quy trình chuyên môn của Nha khoa Lovely.</p>
+    <h4>II. Đối tượng và phạm vi áp dụng</h4>
+    <ul><li>Cá nhân, tổ chức có nhu cầu hợp tác giới thiệu khách hàng đến sử dụng dịch vụ tại Nha khoa Lovely.</li>
+      <li>Khách hàng <b>mới</b> được đối tác giới thiệu và được Nha khoa Lovely xác nhận nguồn giới thiệu.</li>
+      <li>Các dịch vụ nha khoa do Nha khoa Lovely cung cấp theo quy định tại từng thời điểm.</li></ul>
+    <h4>III. Khách hàng mới và hình thức giới thiệu</h4>
+    <ul><li><b>Khách hàng mới</b> là khách chưa từng có hồ sơ hoặc chưa từng sử dụng dịch vụ tại Nha khoa Lovely trước thời điểm được giới thiệu.</li>
+      <li>Đối tác giới thiệu qua <b>link / mã QR</b> riêng trong app, <b>đặt lịch hộ khách</b> trong app (họ tên, số điện thoại, nhu cầu, lịch hẹn nếu có), hoặc khách báo <b>mã giới thiệu</b> với Lễ tân khi đến.</li>
+      <li>Thông tin giới thiệu cần được ghi nhận <b>trước khi</b> khách phát sinh giao dịch hoặc sử dụng dịch vụ. Hệ thống lưu nguồn giới thiệu làm căn cứ theo dõi hành trình khách hàng và đối soát hoa hồng.</li></ul>
+    <h4>IV. Mức hoa hồng</h4>
+    <p>Hoa hồng cố định <b>${esc(rate)}% trên doanh thu dịch vụ hợp lệ</b> của khách được đối tác giới thiệu, áp dụng thống nhất cho mọi dịch vụ thuộc phạm vi chính sách, không phân chia theo nhóm dịch vụ hay mức doanh thu.</p>
+    <p><small>Ví dụ: khách niềng răng 40.000.000 đ → hoa hồng 40.000.000 × ${esc(rate)}% = <b>${money(40000000 * rate / 100)}</b>.</small></p>
+    <h4>V. Tính hoa hồng trong quá trình điều trị</h4>
+    <ul><li>Hoa hồng tính trên <b>tổng doanh thu các dịch vụ liên quan</b> phát sinh trong hành trình thực hiện dịch vụ chính được giới thiệu (VD: niềng răng 40 triệu + nhổ răng 2 triệu + dịch vụ B 3 triệu + dịch vụ C 5 triệu = 50 triệu → hoa hồng ${money(50000000 * rate / 100)}).</li>
+      <li>Dịch vụ phát sinh phải được ghi nhận rõ ràng trên hồ sơ và hệ thống đối soát.</li>
+      <li>Hoa hồng xác định trên doanh thu thực tế hợp lệ, <b>sau khi trừ giảm giá, hoàn tiền hoặc điều chỉnh</b> (nếu có).</li>
+      <li>Không tính hoa hồng với dịch vụ độc lập, không liên quan đến hành trình điều trị được giới thiệu, trừ khi có thỏa thuận khác bằng văn bản.</li>
+      <li>Dịch vụ bổ sung chỉ thực hiện dựa trên nhu cầu thực tế, chỉ định chuyên môn và sự đồng ý của khách hàng.</li></ul>
+    <h4>VI. Ứng dụng đối soát & theo dõi hành trình khách hàng</h4>
+    <p>Trên app Lovely Đối tác, đối tác theo dõi được (cập nhật sau mỗi lần khách đến và sử dụng dịch vụ):</p>
+    <ul><li>Khách mình giới thiệu đã đến Nha khoa Lovely hay chưa, nguồn giới thiệu đã được xác nhận.</li>
+      <li>Dịch vụ khách đã thực hiện, tình trạng và tiến độ điều trị.</li>
+      <li>Doanh thu phát sinh, số tiền được ghi nhận để tính hoa hồng, tình trạng đối soát và thanh toán hoa hồng.</li></ul>
+    <p><small>Thông tin khách hàng hiển thị theo quy định bảo mật và sự đồng ý của khách hàng (tên được che một phần, không hiển thị số điện thoại, chẩn đoán).</small></p>
+    <h4>VII. Thanh toán hoa hồng</h4>
+    <ul><li>Mỗi lần khách được giới thiệu thanh toán (kể cả trả góp nhiều đợt), hoa hồng của đợt đó được ghi nhận ngay trên app.</li>
+      <li>Sau <b>7 ngày</b> (để đối soát trường hợp khách hủy / hoàn tiền), hoa hồng chuyển sang <b>“Có thể rút”</b>. Khoản hoàn tiền được trừ vào hoa hồng tương ứng.</li>
+      <li>Đối tác gửi yêu cầu rút trong app; Nha khoa Lovely kiểm tra, xác nhận và <b>chuyển khoản trong vòng 07 ngày làm việc</b> vào tài khoản đúng tên đối tác đã khai báo (hoặc phương thức khác theo thỏa thuận).</li>
+      <li>Hoa hồng là thu nhập của đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
+    <h4>VIII. Chương trình hỗ trợ & đồng hành cùng đối tác</h4>
+    <ul><li><b>Chia sẻ & hỏi đáp chuyên môn:</b> tham gia các buổi Zoom về ngành nha khoa, kiến thức chăm sóc răng miệng, giải đáp thắc mắc thường gặp khi tư vấn khách.</li>
+      <li><b>Thư viện tài nguyên Marketing:</b> hình ảnh dịch vụ & cơ sở vật chất, video giới thiệu, bài viết truyền thông, tài liệu giới thiệu nha khoa (mục “Kho tư liệu gửi khách” trong app).</li>
+      <li><b>Tài liệu & vật phẩm trưng bày</b> giúp đối tác giới thiệu dịch vụ thuận tiện hơn.</li>
+      <li><b>Quà tặng chăm sóc răng miệng</b> cho khách của đối tác, tùy chương trình từng thời điểm.</li>
+      <li>Các quyền lợi, chương trình ưu tiên khác tùy mức độ hợp tác.</li></ul>
+    <h4>IX. Nguyên tắc hợp tác và đối soát</h4>
+    <ol style="padding-left:20px;margin:4px 0">
+      <li><b>Ghi nhận nguồn giới thiệu</b> trước khi khách phát sinh giao dịch hoặc sử dụng dịch vụ.</li>
+      <li><b>Không ghi nhận trùng lặp:</b> mỗi khách chỉ thuộc một nguồn giới thiệu hợp lệ, căn cứ thời điểm và thông tin xác nhận trên hệ thống (link giới thiệu được ghi nhớ 30 ngày trên máy người được giới thiệu). Đối tác tự đi khám không tính hoa hồng.</li>
+      <li><b>Doanh thu thực tế:</b> tính trên doanh thu dịch vụ hợp lệ khách đã thanh toán.</li>
+      <li><b>Điều chỉnh doanh thu:</b> giảm giá, hoàn tiền, điều chỉnh hóa đơn được khấu trừ trước khi tính hoa hồng.</li>
+      <li><b>Minh bạch thông tin:</b> dịch vụ phát sinh, doanh thu và hoa hồng được cập nhật trên app để đối tác theo dõi, đối soát.</li>
+      <li><b>Chống gian lận:</b> Nha khoa Lovely có quyền từ chối ghi nhận hoa hồng, tạm khóa / chấm dứt tài khoản khi thông tin không chính xác, giả mạo hoặc có hành vi gian lận.</li>
+      <li><b>Tôn trọng khách hàng:</b> mọi hoạt động tư vấn, giới thiệu, điều trị đặt quyền lợi, nhu cầu và sự đồng ý của khách lên hàng đầu; đối tác không hứa hẹn kết quả điều trị, không đưa giá / khuyến mãi khác thông tin của phòng khám, chỉ gửi thông tin khách khi khách đồng ý.</li></ol>
+    <h4>X. Các trường hợp phát sinh</h4>
+    <ul><li><b>Khách quay lại</b> tiếp tục dịch vụ thuộc hành trình điều trị được giới thiệu: doanh thu liên quan vẫn được tính hoa hồng.</li>
+      <li><b>Khách phát sinh thêm dịch vụ</b> trong quá trình thực hiện dịch vụ chính: được ghi nhận và tính hoa hồng theo Mục V.</li>
+      <li><b>Điều trị dài</b> (niềng răng, Implant, dịch vụ chuyên sâu): hành trình và doanh thu được theo dõi trên hệ thống; hoa hồng thanh toán theo Mục VII.</li></ul>
+    <h4>XI. Vì sao đối tác và khách hàng tin tưởng Nha khoa Lovely</h4>
+    <ul><li>Được nhiều nghệ sĩ, doanh nhân và khách hàng quan tâm đến chất lượng tin tưởng lựa chọn.</li>
+      <li>Hơn 15 năm phát triển, đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề.</li>
+      <li>Điều trị toàn diện, chi phí trao đổi rõ ràng, theo dõi và đồng hành cùng khách đến khi hoàn thành.</li></ul>
+    <h4>XII. Điều khoản thực hiện</h4>
+    <ul><li>Chính sách có hiệu lực kể từ ngày ban hành, áp dụng thống nhất tại Nha khoa Lovely.</li>
+      <li>Nha khoa Lovely có quyền điều chỉnh, bổ sung chính sách; thay đổi được thông báo trên app trước khi áp dụng.</li>
+      <li>Trường hợp chưa quy định sẽ được hai bên trao đổi, thống nhất trên tinh thần hợp tác, minh bạch, tôn trọng quyền lợi của nhau.</li>
+      <li>Khi tham gia chương trình, đối tác được xem là đã tìm hiểu và đồng ý với các nguyên tắc trên.</li></ul>
+    <p style="margin-top:12px"><b>Nha khoa Lovely – Trao niềm tin, gửi trọn nụ cười.</b><br><small>Mọi thắc mắc: gọi / Zalo ${esc(CONTACT.phone)}.</small></p>
   </div><button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" data-act="close-modal">Đã đọc</button>`);
 }
 function openPrivacy() {
@@ -2203,6 +2265,7 @@ function bindEvents() {
       case "share-link": return shareLink();
       case "qr": return openQR();
       case "terms": e.preventDefault(); return openTerms();
+      case "policy-seen": lsSet("lovely_dt_policy_seen", LEGAL_VERSION); openTerms(); return render(false);
       case "privacy": e.preventDefault(); return openPrivacy();
       case "card-save": return saveCard();
       case "card-share": return shareCard();
