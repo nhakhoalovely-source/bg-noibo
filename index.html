@@ -553,6 +553,35 @@
   .share{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:110px;margin-left:auto}
   .share span{min-width:44px;text-align:right;font-weight:600}
   .share i{display:block;height:8px;border-radius:999px;max-width:60px;flex:none}
+  .rpt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rpt-head h3{margin:0}
+  .rpt-filter{margin:0}
+  .rpt-filter button{font-size:13px;padding:7px 12px}
+  .rep-table.rpt th:not(:first-child),.rep-table.rpt td:not(:first-child){width:15%}
+  .rep-table.rpt td.num b{font-variant-numeric:tabular-nums}
+  .rep-table.rpt td.num small{margin-top:2px}
+  .rep-table.rpt .rpt-dt b{color:#15803d}
+  .rep-table.rpt .rpt-wait{color:#b45309;font-weight:700;font-variant-numeric:tabular-nums}
+  .rpt-caret{display:inline-block;width:16px;color:var(--muted)}
+  .rep-table.rpt tr.rpt-row.open td{background:var(--bg)}
+  .rep-table.rpt tr.rpt-child td{background:var(--bg);font-size:13px;padding-top:8px;padding-bottom:8px}
+  .rep-table.rpt tr.rpt-child td:first-child{padding-left:36px;color:var(--body)}
+  .rep-table.rpt tr.rpt-child td b{font-weight:700;font-size:13px}
+  .rep-table.rpt tr.rpt-child td small{font-size:11px}
+  @media (max-width:640px){
+    /* Điện thoại: mỗi dòng báo cáo thành 1 thẻ, 4 số xếp 2×2 – không phải kéo ngang */
+    .rep-table.rpt{min-width:0}
+    .rep-table.rpt thead{display:none}
+    .rep-table.rpt tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+    .rep-table.rpt td{border:0;padding:4px 8px;width:auto !important}
+    .rep-table.rpt td:first-child{grid-column:1/-1;padding-top:12px}
+    .rep-table.rpt td.num{text-align:left;padding-bottom:10px}
+    .rep-table.rpt td.num::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+    .rep-table.rpt tr.sub{display:block} .rep-table.rpt tr.sub td{display:block;padding:4px 0 10px}
+    .rep-table.rpt tr.rpt-child td:first-child{padding-left:28px}
+    .rpt-filter{width:100%;display:flex} .rpt-filter button{flex:1;padding:7px 6px;font-size:12.5px}
+    .gd{position:static;width:auto}
+  }
   .share-mini{height:5px;border-radius:999px;background:var(--line);margin:5px 0 3px auto;width:90px;overflow:hidden}
   .share-mini i{display:block;height:100%;border-radius:999px}
   .ds-cell b{color:var(--ink-2)} .dt-cell b{color:#15803d}
@@ -4850,62 +4879,6 @@ function addAmounts(c, id, paidAmt, pendingAmt) {
   c.pending += pendingAmt;
 }
 
-/** Ô hiển thị: doanh thu đậm ở trên, số người / ca + doanh số nhỏ ở dưới */
-function statCell(c, unit) {
-  if (!c.ids.size) return `<td class="num muted">—</td>`;
-  return `<td class="num"><b>${money(c.paid)}</b><small>${c.ids.size} ${unit} · DS ${money(c.paid + c.pending)}</small></td>`;
-}
-/** Doanh số (giá trị bill đã chốt) & Doanh thu (tiền đã thu) – % so với tổng nằm ngay dưới */
-function dsCell(c, total, color) {
-  const v = c.paid + c.pending, p = pct(v, total);
-  return `<td class="num ds-cell"><b>${money(v)}</b><div class="share-mini"><i style="width:${Math.min(100, p)}%;background:${color}"></i></div><small>${p}% DS</small></td>`;
-}
-function dtCell(c, total, color) {
-  const p = pct(c.paid, total);
-  return `<td class="num dt-cell"><b>${money(c.paid)}</b><div class="share-mini"><i style="width:${Math.min(100, p)}%;background:${color}"></i></div><small>${p}% DT</small></td>`;
-}
-const RPT_HEAD = `<th class="num">🔵 Khách mới</th><th class="num">🟣 Khách cũ</th><th class="num">Doanh số<small>giá trị đã chốt</small></th><th class="num">Doanh thu<small>tiền đã thu</small></th>`;
-
-/** Trạng thái tiền của 1 khách trong danh sách chi tiết */
-function moneyPill(r) {
-  if (r.status === STATUS.PAID) return `<span class="mp ok">Đã thu đủ</span>`;
-  if (r.status === STATUS.INSTALLMENT) return `<span class="mp inst">Trả góp ${pct(collectedAmt(r), r.totalPaid)}%</span>`;
-  if (isUnpaidBill(r)) return `<span class="mp wait">Chờ thanh toán</span>`;
-  return `<span class="mp none">Chưa chốt</span>`;
-}
-const GD_LIMIT = 8;
-/** Khung danh sách khách khi bấm 1 dòng: tóm tắt + bảng gọn, nhiều khách thì hiện 8 người đầu và nút "Xem thêm" */
-function groupDetail(kind, key, records) {
-  const list = [...records].sort((a, b) => (hasBill(b) ? b.totalPaid : 0) - (hasBill(a) ? a.totalPaid : 0) || (b.date + b.time).localeCompare(a.date + a.time));
-  const ds = list.reduce((a, r) => a + (hasBill(r) ? Number(r.totalPaid) || 0 : 0), 0);
-  const dt = list.reduce((a, r) => a + collectedAmt(r), 0);
-  const all = openSources.has(key + ":all");
-  const shown = all ? list : list.slice(0, GD_LIMIT);
-  const meta = r => [fmtShortDate(r.date), kind !== "doc" && r.doctor ? r.doctor : "", kind !== "src" && r.source ? r.source : ""].filter(Boolean).map(esc).join(" · ");
-  return `<div class="gd">
-    <div class="gd-sum"><span><b>${list.length}</b> khách</span><span>DS <b>${money(ds)}</b></span><span>DT <b>${money(dt)}</b></span>${ds - dt > 0 ? `<span class="gd-wait">Chờ thu <b>${money(ds - dt)}</b></span>` : ""}</div>
-    <div class="gd-list ${all ? "scroll" : ""}">
-      <div class="gd-row gd-th"><span>Khách hàng</span><span>Tình trạng</span><span class="num">Doanh số</span><span class="num">Doanh thu</span></div>
-      ${shown.map(r => `<div class="gd-row">
-        <span class="gd-name">${typeTag(r)} <b>${esc(r.name)}</b><small>${meta(r)}</small></span>
-        <span>${moneyPill(r)}</span>
-        <span class="num" data-l="Doanh số">${hasBill(r) ? money(r.totalPaid) : "—"}</span>
-        <span class="num gd-dt" data-l="Doanh thu">${collectedAmt(r) ? money(collectedAmt(r)) : "—"}</span></div>`).join("")}
-    </div>
-    ${list.length > GD_LIMIT ? `<button class="gd-more" data-src="${esc(key + ":all")}">${all ? "Thu gọn ▴" : `Xem thêm ${list.length - GD_LIMIT} khách ▾`}</button>` : ""}
-  </div>`;
-}
-/** Chi tiết 1 ngày ở tab Dòng tiền */
-function cashDayDetail(d) {
-  return `<div class="gd"><div class="gd-list ${d.list.length > GD_LIMIT ? "scroll" : ""}">
-      <div class="gd-row gd-th"><span>Khách hàng</span><span>Hình thức</span><span class="num">Giờ</span><span class="num">Số tiền</span></div>
-      ${d.list.map(p => `<div class="gd-row">
-        <span class="gd-name"><b>${esc(p.name)}</b><small>${esc(p.service || "")}${p.cashier ? " · thu: " + esc(p.cashier) : ""}${p.legacy ? " · bill cũ" : ""}</small></span>
-        <span>${p.amount < 0 ? `<span class="mp wait" style="background:#FEE2E2;color:#B91C1C">Hoàn tiền</span>` : `<span class="mp ok">${esc(p.method || "Khác")}</span>`}</span>
-        <span class="num" data-l="Giờ">${esc(p.time || "")}</span>
-        <span class="num gd-dt" data-l="Số tiền" ${p.amount < 0 ? 'style="color:#B91C1C"' : ""}>${p.amount < 0 ? "− " + money(-p.amount) : money(p.amount)}</span></div>`).join("")}
-    </div></div>`;
-}
 function shareCell(value, total, color) {
   const p = pct(value, total);
   return `<td class="num"><div class="share"><span>${p}%</span><i style="width:${Math.min(100, p)}%;background:${color}"></i></div></td>`;
@@ -4992,49 +4965,43 @@ function reportSummary(recs) {
     }).join("")}</div>`;
 }
 
-/* ---------- Bảng theo nhóm hồ sơ (Bác sĩ / Nguồn khách), bấm dòng để xem khách ---------- */
-function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, recs) {
-  const map = new Map();
-  recs.forEach(r => {
-    const key = keyFn(r);
-    if (!map.has(key)) map.set(key, { key, newC: newCell(), oldC: newCell(), all: newCell(), closed: 0, records: [] });
-    const g = map.get(key);
-    g.records.push(r);
-    if (hasBill(r)) g.closed++;
-    const paidAmt = collectedAmt(r), pendingAmt = remainingAmt(r);
-    [isOldCustomer(r) ? g.oldC : g.newC, g.all].forEach(c => addAmounts(c, r.id, paidAmt, pendingAmt));
-  });
-  const groups = [...map.values()].sort((a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending || b.records.length - a.records.length);
-  const totalPaid = groups.reduce((a, g) => a + g.all.paid, 0);
-  const totalDS = groups.reduce((a, g) => a + g.all.paid + g.all.pending, 0);
-  const sum = f => groups.reduce((a, g) => a + f(g), 0);
-
-  const detailRow = g => `<tr class="sub"><td colspan="5">${groupDetail(kind, `${kind}:${g.key}`, g.records)}</td></tr>`;
-
-  return `
-    <div class="panel rep-section">
-      <h3>${title} <small>· bấm từng dòng để xem khách</small></h3>
-      <div class="table-wrap">
-        <table class="rep-table">
-          <thead><tr><th>${colLabel}</th>${RPT_HEAD}</tr></thead>
-          <tbody>${groups.map(g => {
-            const k = `${kind}:${g.key}`;
-            return `
-            <tr class="clickable" data-src="${esc(k)}">
-              <td>${openSources.has(k) ? "▾" : "▸"} <span class="dot-inline" style="background:${colorFn(g.key)}"></span>${esc(g.key)}
-                <small>chốt ${g.closed}/${g.records.length} (${pct(g.closed, g.records.length)}%)</small></td>
-              ${statCell(g.newC, unit)}${statCell(g.oldC, unit)}
-              ${dsCell(g.all, totalDS, colorFn(g.key))}${dtCell(g.all, totalPaid, colorFn(g.key))}
-            </tr>${openSources.has(k) ? detailRow(g) : ""}`;
-          }).join("")}
-          </tbody>
-          <tfoot><tr><td>Tổng</td>
-            <td class="num">${money(sum(g => g.newC.paid))}<small>${sum(g => g.newC.ids.size)} ${unit}</small></td>
-            <td class="num">${money(sum(g => g.oldC.paid))}<small>${sum(g => g.oldC.ids.size)} ${unit}</small></td>
-            <td class="num">${money(totalDS)}<small>100% DS</small></td><td class="num">${money(totalPaid)}<small>100% DT</small></td></tr></tfoot>
-        </table>
-      </div>
-    </div>`;
+/** Trạng thái tiền của 1 khách trong danh sách chi tiết */
+function moneyPill(r) {
+  if (r.status === STATUS.PAID) return `<span class="mp ok">Đã thu đủ</span>`;
+  if (r.status === STATUS.INSTALLMENT) return `<span class="mp inst">Trả góp ${pct(collectedAmt(r), r.totalPaid)}%</span>`;
+  if (isUnpaidBill(r)) return `<span class="mp wait">Chờ thanh toán</span>`;
+  return `<span class="mp none">Chưa chốt</span>`;
+}
+const GD_LIMIT = 8;
+/** Danh sách khách khi bấm 1 dòng (dùng chung 3 tab): Khách · Tình trạng · Doanh số · Doanh thu.
+ *  rows = [{ r: hồ sơ, ds, dt }] – nhiều khách thì hiện 8 người đầu + nút "Xem thêm" */
+function groupDetail(kind, key, rows) {
+  const list = [...rows].sort((a, b) => b.ds - a.ds || (b.r.date + b.r.time).localeCompare(a.r.date + a.r.time));
+  const all = openSources.has(key + ":all");
+  const shown = all ? list : list.slice(0, GD_LIMIT);
+  const meta = r => [fmtShortDate(r.date), kind !== "doc" && r.doctor ? r.doctor : "", kind !== "src" && r.source ? r.source : ""].filter(Boolean).map(esc).join(" · ");
+  return `<div class="gd">
+    <div class="gd-list ${all ? "scroll" : ""}">
+      <div class="gd-row gd-th"><span>Khách hàng</span><span>Tình trạng</span><span class="num">Doanh số</span><span class="num">Doanh thu</span></div>
+      ${shown.map(({ r, ds, dt }) => `<div class="gd-row">
+        <span class="gd-name">${typeTag(r)} <b>${esc(r.name)}</b><small>${meta(r)}</small></span>
+        <span>${moneyPill(r)}</span>
+        <span class="num" data-l="DS">${ds ? money(ds) : "—"}</span>
+        <span class="num gd-dt" data-l="DT">${dt ? money(dt) : "—"}</span></div>`).join("")}
+    </div>
+    ${list.length > GD_LIMIT ? `<button class="gd-more" data-src="${esc(key + ":all")}">${all ? "Thu gọn ▴" : `Xem thêm ${list.length - GD_LIMIT} khách ▾`}</button>` : ""}
+  </div>`;
+}
+/** Chi tiết 1 ngày ở tab Dòng tiền */
+function cashDayDetail(d) {
+  return `<div class="gd"><div class="gd-list ${d.list.length > GD_LIMIT ? "scroll" : ""}">
+      <div class="gd-row gd-th"><span>Khách hàng</span><span>Hình thức</span><span class="num">Giờ</span><span class="num">Số tiền</span></div>
+      ${d.list.map(p => `<div class="gd-row">
+        <span class="gd-name"><b>${esc(p.name)}</b><small>${esc(p.service || "")}${p.cashier ? " · thu: " + esc(p.cashier) : ""}${p.legacy ? " · bill cũ" : ""}</small></span>
+        <span>${p.amount < 0 ? `<span class="mp wait" style="background:#FEE2E2;color:#B91C1C">Hoàn tiền</span>` : `<span class="mp ok">${esc(p.method || "Khác")}</span>`}</span>
+        <span class="num" data-l="Giờ">${esc(p.time || "")}</span>
+        <span class="num gd-dt" data-l="Số tiền" ${p.amount < 0 ? 'style="color:#B91C1C"' : ""}>${p.amount < 0 ? "− " + money(-p.amount) : money(p.amount)}</span></div>`).join("")}
+    </div></div>`;
 }
 
 /* ---------- Dòng tiền: tiền thực vào / hoàn ra theo NGÀY THU (tab ThanhToan) ---------- */
@@ -5068,52 +5035,94 @@ function reportCashTable() {
     </div>`;
 }
 
-/* ---------- Bảng theo NHÓM dịch vụ, bấm nhóm để xem từng dịch vụ ---------- */
-function reportServiceTable(recs) {
-  const groups = new Map();
+/* ---------- Báo cáo "Doanh thu theo …": 1 mẫu bảng chung cho Bác sĩ / Nhóm dịch vụ / Nguồn khách ----------
+ *  Cột: Tên | Khách (mới · cũ) | Doanh số (% DS) | Doanh thu (% DT) | Chờ thu
+ *  Doanh số = giá trị bill đã chốt · Doanh thu = tiền đã thu · Chờ thu = Doanh số − Doanh thu */
+const REPORT_CUST_FILTERS = [["all", "Tất cả khách"], ["new", "🔵 Khách mới"], ["old", "🟣 Khách cũ"]];
+function reportCustFilter(recs) {
+  const f = state.reportCust || "all";
+  return f === "new" ? recs.filter(r => !isOldCustomer(r)) : f === "old" ? recs.filter(isOldCustomer) : recs;
+}
+function newBucket(extra) { return Object.assign({ ds: 0, dt: 0, ids: new Set(), newIds: new Set(), oldIds: new Set(), rows: new Map() }, extra || {}); }
+function addToBucket(b, r, ds, dt) {
+  b.ds += ds; b.dt += dt;
+  b.ids.add(r.id); (isOldCustomer(r) ? b.oldIds : b.newIds).add(r.id);
+  const row = b.rows.get(r.id) || { r, ds: 0, dt: 0 };
+  row.ds += ds; row.dt += dt;
+  b.rows.set(r.id, row);
+}
+function rptCells(b, totDS, totDT) {
+  const wait = Math.max(0, b.ds - b.dt);
+  return `<td class="num" data-l="Khách"><b>${b.ids.size}</b><small>${b.newIds.size} mới · ${b.oldIds.size} cũ</small></td>
+    <td class="num" data-l="Doanh số"><b>${money(b.ds)}</b><small>${pct(b.ds, totDS)}% DS</small></td>
+    <td class="num rpt-dt" data-l="Doanh thu"><b>${money(b.dt)}</b><small>${pct(b.dt, totDT)}% DT</small></td>
+    <td class="num rpt-wait" data-l="Chờ thu">${wait ? money(wait) : "—"}</td>`;
+}
+function reportTableShell(title, hint, colLabel, body, tot, emptyText) {
+  const f = state.reportCust || "all";
+  return `<div class="panel rep-section">
+      <div class="rpt-head"><h3>${title} <small>· ${hint}</small></h3>
+        <div class="seg rpt-filter">${REPORT_CUST_FILTERS.map(([k, l]) => `<button data-rcust="${k}" class="${k === f ? "active" : ""}">${l}</button>`).join("")}</div></div>
+      ${body ? `<div class="table-wrap"><table class="rep-table rpt">
+        <thead><tr><th>${colLabel}</th><th class="num">Khách</th><th class="num">Doanh số<small>đã chốt</small></th><th class="num">Doanh thu<small>đã thu</small></th><th class="num">Chờ thu</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><td>Tổng</td>${rptCells(tot, tot.ds, tot.dt)}</tr></tfoot>
+      </table></div>` : `<p class="hint-center">${emptyText}</p>`}
+    </div>`;
+}
+
+/** Bác sĩ / Nguồn khách: bấm dòng -> danh sách khách */
+function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, allRecs) {
+  const recs = reportCustFilter(allRecs);
+  const map = new Map(), tot = newBucket();
+  recs.forEach(r => {
+    const key = keyFn(r);
+    if (!map.has(key)) map.set(key, newBucket({ key, closed: 0, n: 0 }));
+    const g = map.get(key);
+    g.n++; if (hasBill(r)) g.closed++;
+    const ds = hasBill(r) ? Number(r.totalPaid) || 0 : 0, dt = collectedAmt(r);
+    addToBucket(g, r, ds, dt); addToBucket(tot, r, ds, dt);
+  });
+  const groups = [...map.values()].sort((a, b) => b.ds - a.ds || b.dt - a.dt || b.ids.size - a.ids.size);
+  const body = groups.map(g => {
+    const k = `${kind}:${g.key}`, open = openSources.has(k);
+    return `<tr class="clickable rpt-row ${open ? "open" : ""}" data-src="${esc(k)}">
+        <td><span class="rpt-caret">${open ? "▾" : "▸"}</span><span class="dot-inline" style="background:${colorFn(g.key)}"></span><b>${esc(g.key)}</b>
+          <small>chốt ${g.closed}/${g.n} (${pct(g.closed, g.n)}%)</small></td>
+        ${rptCells(g, tot.ds, tot.dt)}</tr>
+      ${open ? `<tr class="sub"><td colspan="5">${groupDetail(kind, k, [...g.rows.values()])}</td></tr>` : ""}`;
+  }).join("");
+  return reportTableShell(title, "bấm từng dòng để xem khách", colLabel, body, tot, "Không có khách nào phù hợp bộ lọc.");
+}
+
+/** Nhóm dịch vụ: bấm nhóm -> các dịch vụ (thụt vào, chữ nhỏ) -> bấm dịch vụ -> danh sách khách */
+function reportServiceTable(allRecs) {
+  const recs = reportCustFilter(allRecs);
+  const groups = new Map(), tot = newBucket();
   serviceLines(recs).forEach(l => {
     const gName = groupOf(findService(l.service) || { name: l.service });
-    if (!groups.has(gName)) groups.set(gName, { name: gName, newC: newCell(), oldC: newCell(), all: newCell(), services: new Map() });
+    if (!groups.has(gName)) groups.set(gName, newBucket({ name: gName, services: new Map() }));
     const g = groups.get(gName);
-    if (!g.services.has(l.service)) g.services.set(l.service, { service: l.service, newC: newCell(), oldC: newCell(), all: newCell() });
-    const sv = g.services.get(l.service);
-    const old = isOldCustomer(l.record);
-    [old ? g.oldC : g.newC, g.all, old ? sv.oldC : sv.newC, sv.all].forEach(c => addAmounts(c, l.record.id, l.paidNet, l.pendingNet));
+    if (!g.services.has(l.service)) g.services.set(l.service, newBucket({ name: l.service }));
+    [g, g.services.get(l.service)].forEach(b => addToBucket(b, l.record, l.net, l.paidNet));
   });
-  const byPaid = (a, b) => b.all.paid - a.all.paid || b.all.pending - a.all.pending;
-  const rows = [...groups.values()].sort(byPaid);
-  const total = rows.reduce((a, g) => a + g.all.paid, 0);
-  const totalDS = rows.reduce((a, g) => a + g.all.paid + g.all.pending, 0);
-  return `
-    <div class="panel rep-section">
-      <h3>🦷 Doanh thu theo Nhóm dịch vụ <small>· bấm từng nhóm để xem dịch vụ</small></h3>
-      ${rows.length ? `
-      <div class="table-wrap">
-        <table class="rep-table">
-          <thead><tr><th>Nhóm dịch vụ</th>${RPT_HEAD}</tr></thead>
-          <tbody>${rows.map(g => {
-            const st = groupStyle(g.name);
-            const k = `svc:${g.name}`;
-            const open = openSources.has(k);
-            return `
-            <tr class="clickable grp-row" data-src="${esc(k)}">
-              <td class="wrap">${open ? "▾" : "▸"} <span class="dot-inline" style="background:${st.color}"></span>${ic(st.icon)} <b>${esc(g.name)}</b>
-                <small>${g.services.size} dịch vụ</small></td>
-              ${statCell(g.newC, "ca")}${statCell(g.oldC, "ca")}${dsCell(g.all, totalDS, st.color)}${dtCell(g.all, total, st.color)}
-            </tr>${open ? [...g.services.values()].sort(byPaid).map(sv => `
-            <tr class="svc-row">
-              <td class="wrap">${esc(sv.service)}</td>
-              ${statCell(sv.newC, "ca")}${statCell(sv.oldC, "ca")}${dsCell(sv.all, totalDS, st.color)}${dtCell(sv.all, total, st.color)}
-            </tr>`).join("") : ""}`;
-          }).join("")}
-          </tbody>
-          <tfoot><tr><td>Tổng</td>
-            <td class="num">${money(rows.reduce((a, g) => a + g.newC.paid, 0))}</td>
-            <td class="num">${money(rows.reduce((a, g) => a + g.oldC.paid, 0))}</td>
-            <td class="num">${money(totalDS)}<small>100% DS</small></td><td class="num">${money(total)}<small>100% DT</small></td></tr></tfoot>
-        </table>
-      </div>` : `<p class="hint-center">Chưa có bill nào được chốt trong kỳ.</p>`}
-    </div>`;
+  // Dòng Tổng tính theo bill (không cộng từng dòng dịch vụ đã chia tỉ lệ -> không lệch 1đ do làm tròn)
+  recs.filter(hasBill).forEach(r => addToBucket(tot, r, Number(r.totalPaid) || 0, collectedAmt(r)));
+  const byDS = (a, b) => b.ds - a.ds || b.dt - a.dt;
+  const body = [...groups.values()].sort(byDS).map(g => {
+    const st = groupStyle(g.name), k = `svc:${g.name}`, open = openSources.has(k);
+    return `<tr class="clickable rpt-row ${open ? "open" : ""}" data-src="${esc(k)}">
+        <td class="wrap"><span class="rpt-caret">${open ? "▾" : "▸"}</span><span class="dot-inline" style="background:${st.color}"></span><b>${esc(g.name)}</b>
+          <small>${g.services.size} dịch vụ</small></td>
+        ${rptCells(g, tot.ds, tot.dt)}</tr>
+      ${open ? [...g.services.values()].sort(byDS).map(sv => {
+        const sk = `svc:${g.name}::${sv.name}`, sopen = openSources.has(sk);
+        return `<tr class="clickable rpt-child ${sopen ? "open" : ""}" data-src="${esc(sk)}">
+            <td class="wrap"><span class="rpt-caret">${sopen ? "▾" : "▸"}</span>${esc(sv.name)}</td>${rptCells(sv, tot.ds, tot.dt)}</tr>
+          ${sopen ? `<tr class="sub"><td colspan="5">${groupDetail("svc", sk, [...sv.rows.values()])}</td></tr>` : ""}`;
+      }).join("") : ""}`;
+  }).join("");
+  return reportTableShell("🦷 Doanh thu theo Nhóm dịch vụ", "bấm nhóm để xem dịch vụ, bấm dịch vụ để xem khách", "Nhóm dịch vụ", body, tot, "Chưa có bill nào được chốt phù hợp bộ lọc.");
 }
 
 /* =====================================================================
@@ -6228,6 +6237,8 @@ function bindEvents() {
   $("#reportBody").addEventListener("click", e => {
     const rt = e.target.closest("[data-rtab]");
     if (rt) { state.reportTab = rt.dataset.rtab; renderReport(); return; }
+    const rc = e.target.closest("[data-rcust]");
+    if (rc) { state.reportCust = rc.dataset.rcust; renderReport(); return; }
     const src = e.target.closest("[data-src]");
     if (src) toggleSource(src.dataset.src);
   });
