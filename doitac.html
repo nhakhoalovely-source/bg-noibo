@@ -133,6 +133,39 @@
   .rules li{margin-bottom:8px}
   .rules{margin:0;padding-left:20px;font-size:14px}
   .soon{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+  /* Trang chủ nội dung (giai đoạn D) */
+  .banners{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 14px;padding:0 16px 4px;scrollbar-width:none}
+  .banner{position:relative;flex:0 0 88%;scroll-snap-align:center;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--mint);aspect-ratio:16/9;display:block;color:#fff;text-decoration:none}
+  .banners .banner:only-child{flex-basis:100%}
+  .banner img{width:100%;height:100%;object-fit:cover;display:block}
+  .bn-cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;background:linear-gradient(transparent,rgba(15,41,41,.78))}
+  .bn-cap b{display:block;font-size:15px} .bn-cap span{font-size:12.5px;opacity:.9}
+  .video-card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+  .video-box{position:relative;aspect-ratio:16/9;background:#0F2929;cursor:pointer}
+  .video-box img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+  .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video-box .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--primary);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .video-box .play svg{width:30px;height:30px;margin-left:4px}
+  .video-text{padding:12px 16px}.video-text b{display:block;color:var(--ink-2)}.video-text span{font-size:13px;color:var(--muted)}
+  .experts{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+  .expert{flex:0 0 150px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:8px 8px 12px;text-align:left}
+  .expert img,.expert .ex-ph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--mint);color:var(--primary)}
+  .expert b{display:block;font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.3}
+  .expert small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .lib-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .lib-row:first-child{border-top:0;padding-top:0}
+  .lib-row img,.lib-ic{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none;background:var(--mint);color:var(--primary);display:flex;align-items:center;justify-content:center}
+  .lib-main{flex:1;min-width:0}.lib-main b{display:block;color:var(--ink-2);font-size:14.5px}.lib-main small{color:var(--muted);font-size:12.5px}
+  .lib-act{display:flex;gap:6px}.lib-act .btn{min-height:42px;padding:0 12px;font-size:13px}
+  .events .ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .events .ev:first-child{border-top:0;padding-top:0}
+  .ev-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ev-text{font-size:14px;color:var(--ink-2);font-weight:600}
+  .ev small{color:var(--muted);font-size:12px}
+  .ev.is-new .ev-text{color:var(--ink)} .ev b.new{color:var(--red)}
+  .nav button{position:relative}
+  .nav-dot{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+  .st-row{display:flex;gap:8px}.st-row select{flex:1;min-width:0;min-height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 12px;background:#fff}
   .soon svg{color:var(--gold);width:28px;height:28px}
 
   /* Bảng giá */
@@ -704,6 +737,7 @@ async function doRegister() {
 }
 
 function logout() {
+  clearInterval(state.meTimer);
   lsRemove(LS.session);
   state.session = null; state.me = null; state.cart = []; state.free = false;
   closeSheet(true); closeModal();
@@ -767,12 +801,14 @@ function startApp(justLoggedIn) {
   switchTab("home");
   loadPrices();
   loadMe(true);
+  startMePolling();
   // Vừa đăng nhập -> mở ngay Phiếu đặt lịch
   if (justLoggedIn) setTimeout(() => openSheet(), 380);
 }
 
 function switchTab(tab) {
   state.tab = tab;
+  if (tab === "clients" && state.me) markSeen();
   $$(".nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   render();
   window.scrollTo({ top: 0 });
@@ -809,10 +845,16 @@ async function loadMe(silent = false) {
   const r = await api({ action: "partner_me" });
   if (!state.session || state.session.token !== tok) return;   // đã đăng xuất / đổi phiên trong lúc chờ
   if (r.status !== "success") { if (!silent && r.code !== "UNAUTHORIZED") toast(r.message, "error"); return; }
+  const before = state.me ? JSON.stringify([state.me.events, state.me.wallet, state.me.content, state.me.requests]) : "";
   state.me = r;
   state.session.profile = r.profile;
   saveSession(state.session);
-  if (state.tab !== "prices") render();
+  if (state.tab === "clients" && document.visibilityState === "visible") markSeen();
+  renderBadge();
+  // Tự làm mới nền: chỉ vẽ lại khi có thay đổi (không làm giật trang đang xem)
+  const busy = silent && (state.tab === "account" || document.querySelector(".video-box.playing") ||
+    (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)));
+  if (state.tab !== "prices" && !busy && (!silent || before !== JSON.stringify([r.events, r.wallet, r.content, r.requests]))) render(!silent);
 }
 
 /* ---------- Trang chủ ---------- */
@@ -821,6 +863,7 @@ function homeHTML() {
   const w = state.me ? state.me.wallet || {} : null;
   const refCount = state.me ? (state.me.clients || []).length : "–";
   return `<div>
+    ${bannersHTML()}
     <div class="ref-card">
       <small>Mã giới thiệu của bạn</small>
       <div class="ref-code">${esc(p.ref)}</div>
@@ -832,6 +875,9 @@ function homeHTML() {
       </div>
     </div>
     <button class="btn btn-gold btn-block btn-lg cta-book" data-act="open-sheet">${ic("calendar-plus")} Đặt lịch khám</button>
+    ${eventsHTML()}
+    ${videoHTML()}
+    ${expertsHTML()}
     <div class="sec-title">Tổng quan</div>
     <div class="stats">
       <div class="stat"><b>${refCount}</b><span>Khách giới thiệu</span></div>
@@ -848,7 +894,7 @@ function homeHTML() {
         <li>Link giới thiệu được nhớ <b>30 ngày</b> trên máy của người được giới thiệu.</li>
       </ul>
     </div>
-    <div class="card soon">${ic("sparkles")}<div><b>Sắp ra mắt:</b> sao kê tháng, thông báo khi khách đến khám và kho tư liệu gửi khách.</div></div>
+    ${libraryHTML()}
   </div>`;
 }
 
@@ -1123,6 +1169,166 @@ async function doWithdraw(key, btn) {
   loadMe(true);
 }
 
+/* ---------- Giai đoạn D: nội dung trang chủ · báo tin (dấu đỏ) · sao kê tháng ---------- */
+function seenKey() { return "lovely_dt_seen_" + (state.session ? state.session.profile.id : ""); }
+function lastSeen() {
+  const v = lsGet(seenKey(), null);
+  if (v) return v;
+  // Lần đầu dùng: coi các tin trong 7 ngày gần nhất là tin mới
+  const d = new Date(Date.now() - 7 * 86400000);
+  const p = vnParts(d);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+}
+function newEvents() {
+  const seen = lastSeen();
+  return ((state.me && state.me.events) || []).filter(e => e.t > seen);
+}
+function markSeen() {
+  const ev = (state.me && state.me.events) || [];
+  if (ev.length) lsSet(seenKey(), ev[0].t > lastSeen() ? ev[0].t : lastSeen());
+  renderBadge();
+}
+function renderBadge() {
+  const n = state.mode === "app" ? newEvents().length : 0;
+  const btn = document.querySelector('.nav [data-tab="clients"]');
+  if (!btn) return;
+  let dot = btn.querySelector(".nav-dot");
+  if (!dot) { dot = document.createElement("span"); dot.className = "nav-dot"; btn.appendChild(dot); }
+  dot.textContent = n > 9 ? "9+" : String(n);
+  dot.classList.toggle("hidden", !n);
+}
+
+const EVENT_ICON = { arrive: ["door-open", "#0369A1"], pay: ["badge-dollar-sign", "#B8893F"], refund: ["undo-2", "#DC2626"],
+                     payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"] };
+function eventsHTML() {
+  const ev = ((state.me && state.me.events) || []).slice(0, 6);
+  if (!ev.length) return "";
+  const seen = lastSeen();
+  return `<div class="sec-title">Hoạt động gần đây</div>
+    <div class="card events">${ev.map(e => {
+      const icn = EVENT_ICON[e.kind] || ["bell", "#206A6A"];
+      const [d, t] = e.t.split(" ");
+      return `<div class="ev ${e.t > seen ? "is-new" : ""}"><span class="ev-ic" style="color:${icn[1]};background:${icn[1]}1a">${ic(icn[0])}</span>
+        <div><div class="ev-text">${esc(e.text)}</div><small>${esc(fmtDate(d))}${t && t !== "00:00" ? " · " + esc(t) : ""}${e.t > seen ? ' · <b class="new">Mới</b>' : ""}</small></div></div>`;
+    }).join("")}
+    <button class="btn btn-ghost btn-block" data-act="see-clients" style="margin-top:8px">${ic("users-round")} Xem khách của tôi</button></div>`;
+}
+
+function contentOf(type) { return ((state.me && state.me.content) || []).filter(x => x.type === type); }
+
+function bannersHTML() {
+  const list = contentOf("Banner").filter(x => x.image);
+  if (!list.length) return "";
+  return `<div class="banners">${list.map(b => {
+    const inner = `<img src="${esc(b.image)}" alt="${esc(b.title)}" loading="lazy" referrerpolicy="no-referrer">
+      ${b.title || b.desc ? `<div class="bn-cap"><b>${esc(b.title)}</b>${b.desc ? `<span>${esc(b.desc)}</span>` : ""}</div>` : ""}`;
+    return b.link ? `<a class="banner" href="${esc(b.link)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="banner">${inner}</div>`;
+  }).join("")}</div>`;
+}
+
+function videoHTML() {
+  const v = contentOf("Video")[0];
+  if (!v) return "";
+  return `<div class="sec-title">Ưu đãi nổi bật</div>
+    <div class="video-card"><div class="video-box" data-video="${esc(v.embed)}">
+      ${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+      <span class="play">${ic("play")}</span></div>
+      <div class="video-text"><b>${esc(v.title)}</b>${v.desc ? `<span>${esc(v.desc)}</span>` : ""}</div></div>`;
+}
+
+function expertsHTML() {
+  const list = contentOf("Chuyên gia");
+  if (!list.length) return "";
+  return `<div class="sec-title">Góc uy tín & chuyên gia</div>
+    <div class="experts">${list.map((x, i) => `<button class="expert" data-expert="${i}">
+      ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ex-ph">${ic("award")}</span>`}
+      <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</button>`).join("")}</div>`;
+}
+
+function libraryHTML() {
+  const list = contentOf("Tư liệu");
+  if (!list.length) return "";
+  return `<div class="sec-title">Kho tư liệu gửi khách</div>
+    <div class="card lib">${list.map(x => `<div class="lib-row">
+      ${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lib-ic">${ic(/folders/.test(x.link) ? "folder-open" : "file-image")}</span>`}
+      <div class="lib-main"><b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</div>
+      <div class="lib-act"><a class="btn btn-outline" href="${esc(x.link)}" target="_blank" rel="noopener">${ic("external-link")} Mở</a>
+        <button class="btn btn-ghost" data-copy="${esc(x.link)}" aria-label="Sao chép link">${ic("copy")}</button></div></div>`).join("")}
+      <p class="note" style="margin-bottom:0">Bấm <b>Mở</b> để xem / tải về, hoặc sao chép link gửi thẳng cho khách qua Zalo.</p></div>`;
+}
+
+function openExpert(i) {
+  const x = contentOf("Chuyên gia")[i];
+  if (!x) return;
+  openModal(`<h3>${ic("award")} ${esc(x.title)}</h3>
+    ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" style="width:100%;border-radius:18px" referrerpolicy="no-referrer">` : ""}
+    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    ${x.link ? `<a class="btn btn-outline btn-block" href="${esc(x.link)}" target="_blank" rel="noopener">${ic("external-link")} Xem thêm</a>` : ""}
+    <button class="btn btn-primary btn-block btn-lg" style="margin-top:8px" data-act="close-modal">Đóng</button>`);
+}
+
+function playVideo(box) {
+  const src = box.dataset.video;
+  if (!/^https:\/\/(www\.youtube-nocookie\.com|drive\.google\.com)\//.test(src)) return;
+  box.innerHTML = `<iframe src="${esc(src + (src.includes("youtube") ? "&autoplay=1" : ""))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  box.classList.add("playing");
+}
+
+/* Sao kê tháng (PDF) */
+function monthOptions() {
+  const out = [];
+  const p = vnParts();
+  let y = Number(p.year), m = Number(p.month);
+  for (let i = 0; i < 12; i++) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m--; if (!m) { m = 12; y--; }
+  }
+  return out;
+}
+
+async function downloadStatement(btn) {
+  const month = $("#stMonth").value;
+  btn.disabled = true; btn.textContent = "Đang tạo sao kê...";
+  const r = await api({ action: "partner_statement", month });
+  btn.disabled = false; btn.innerHTML = `${ic("file-down")} Tải sao kê PDF`; refreshIcons();
+  if (r.status !== "success") return toast(r.message || "Không tạo được sao kê", "error", 4000);
+  const bin = atob(r.base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], { type: "application/pdf" });
+  const file = new File([blob], r.filename, { type: "application/pdf" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+      await navigator.share({ files: [file], title: "Sao kê hoa hồng" });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = r.filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`✓ Đã tải sao kê tháng ${month.split("-").reverse().join("/")} (hoa hồng ${money(r.summary.commission)})`, "success", 3500);
+}
+
+async function saveEmail() {
+  const email = $("#aEmail").value.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return toast("Email không hợp lệ", "error");
+  const r = await api({ action: "partner_update", email });
+  if (r.status !== "success") return toast(r.message, "error", 4000);
+  state.session.profile = r.profile; saveSession(state.session);
+  toast(email ? "✓ Đã bật báo tin qua email" : "Đã tắt báo tin qua email", "success");
+  render();
+}
+
+/* Tự làm mới mỗi 60 giây khi app đang mở (để có dấu đỏ khi khách đến / thanh toán) */
+function startMePolling() {
+  clearInterval(state.meTimer);
+  state.meTimer = setInterval(() => {
+    if (state.mode === "app" && state.session && document.visibilityState === "visible" && !state.sheetOpen && !state.sending) loadMe(true);
+  }, 60000);
+}
+
 /* ---------- Tài khoản ---------- */
 function accountHTML() {
   const p = state.session.profile;
@@ -1137,6 +1343,13 @@ function accountHTML() {
       <label class="field"><span>Chủ tài khoản</span><input id="aAccName" type="text" placeholder="VD: NGUYEN THI LAN" value="${esc(p.accName || "")}" style="text-transform:uppercase"></label>
       <button class="btn btn-primary btn-block" data-act="save-bank">${ic("save")} Lưu thông tin nhận tiền</button>
       <p class="note">Số tài khoản chỉ hiện 4 số cuối để bảo mật.</p></div>
+    <div class="card"><h3>${ic("mail")} Báo tin qua email</h3>
+      <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
+      <p class="note" style="margin-top:-6px">Nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng). Để trống = không nhận.</p>
+      <button class="btn btn-outline btn-block" data-act="save-email">${ic("bell-ring")} Lưu email</button></div>
+    <div class="card"><h3>${ic("file-text")} Sao kê hoa hồng theo tháng</h3>
+      <div class="st-row"><select id="stMonth">${monthOptions().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+        <button class="btn btn-primary" data-act="statement">${ic("file-down")} Tải sao kê PDF</button></div></div>
     <div class="card"><h3>${ic("key-round")} Đổi mật khẩu</h3>
       <label class="field"><span>Mật khẩu hiện tại</span><input id="aOld" type="password" autocomplete="current-password"></label>
       <label class="field"><span>Mật khẩu mới</span><input id="aNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
@@ -1531,6 +1744,12 @@ function bindEvents() {
     if (ci && ci.tagName === "BUTTON") return handleCartCtl(ci);
     const who = t.closest("[data-who]");
     if (who) return setWho(who.dataset.who);
+    const vb = t.closest("[data-video]");
+    if (vb && !vb.classList.contains("playing")) return playVideo(vb);
+    const ex = t.closest("[data-expert]");
+    if (ex) return openExpert(Number(ex.dataset.expert));
+    const cp = t.closest("[data-copy]");
+    if (cp) return copyText(cp.dataset.copy).then(ok => toast(ok ? "✓ Đã sao chép link tư liệu" : "Không sao chép được", ok ? "success" : "error"));
     const wd = t.closest("[data-withdraw]");
     if (wd) return confirmWithdraw(wd.dataset.withdraw);
     const cl = t.closest("[data-client]");
@@ -1558,6 +1777,9 @@ function bindEvents() {
       case "logout": return logout();
       case "retry-ref": return enterRef(state.ref.code);
       case "withdraw-go": return doWithdraw(act.dataset.key, act);
+      case "see-clients": return switchTab("clients");
+      case "save-email": return saveEmail();
+      case "statement": return downloadStatement(act);
       case "go-account": closeModal(); return switchTab("account");
     }
   });
