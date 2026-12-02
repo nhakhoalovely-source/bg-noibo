@@ -185,6 +185,25 @@
   .chip.edited{background:var(--edited-bg);color:var(--edited)}
   .chip.paid{background:var(--paid-bg);color:var(--paid)}
   .chip.installment{background:#E0E7FF;color:#3730A3}
+  /* Duyệt chi hoa hồng Đối tác */
+  #partnerAdmin .panel h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .wd-badge{font-size:12px;font-weight:800;background:#FEF3C7;color:#B45309;padding:3px 10px;border-radius:999px}
+  .wd{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+  .wd.is-pending{border-color:#EAD49E;background:#FFFBEF}
+  .wd-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .wd-top small{display:block;color:var(--muted);font-size:12px}
+  .wd-top .call-btn{margin-left:6px}
+  .wd-amt{font-size:20px;font-weight:800;color:#B8893F;white-space:nowrap}
+  .wd-bank{margin-top:8px;font-size:14px}
+  .wd-note{margin-top:6px;font-size:13px;color:var(--muted)}
+  .wd-detail{margin-top:8px;font-size:13px}
+  .wd-detail summary,.wd-done summary{cursor:pointer;font-weight:700;color:var(--primary)}
+  .wd-detail ul{margin:6px 0 0;padding-left:18px}
+  .wd-done{margin-top:14px}
+  .wd-reset{display:flex;gap:8px}
+  .wd-reset input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px}
+  .wd-temp{margin-top:12px;background:var(--mint);border-radius:14px;padding:12px 14px;font-size:14px}
+  .wd-pass{font-size:22px;letter-spacing:.08em;color:var(--primary)}
   /* Thu nhiều đợt & tiến độ điều trị */
   .prog{margin-top:10px;background:var(--mint);border-radius:14px;padding:10px 12px}
   .prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2)}
@@ -1244,6 +1263,7 @@
 
     <!-- ========== TAB: BÁO CÁO DOANH THU ========== -->
     <section id="tab-report" class="tab-panel hidden">
+      <div id="partnerAdmin"></div>
       <div id="reportBody"></div>
     </section>
   </main>
@@ -2735,6 +2755,7 @@ function switchTab(tab) {
   $("#rangeBar").classList.toggle("hidden", tab !== "history" && tab !== "report");
   if (tab === "customers" || tab === "timeline") { renderCustomers(); }
   if (tab === "history" || tab === "report") ensureRangeLoaded();
+  if (tab === "report") loadPartnerAdmin();
   if (tab === "consult") { renderConsultBanner(); renderServices(); }
   if (tab === "vip") renderVip();
   renderCartBar();
@@ -5472,8 +5493,103 @@ function bindInstallmentEvents() {
   });
 }
 
+/* =====================================================================
+   GIAI ĐOẠN C: DUYỆT CHI HOA HỒNG ĐỐI TÁC · ĐẶT LẠI MẬT KHẨU ĐỐI TÁC (Lễ tân)
+   ===================================================================== */
+async function loadPartnerAdmin() {
+  const box = $("#partnerAdmin");
+  if (!box || !canCashier()) { if (box) box.innerHTML = ""; return; }
+  if (!state.wdList) box.innerHTML = `<div class="panel rep-section"><h3>💸 Yêu cầu rút hoa hồng Đối tác</h3>${skeletonCards(1)}</div>`;
+  let res;
+  try { res = await postAPI({ action: "withdraw_list" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không tải được yêu cầu rút" }; }
+  if (res.status === "success") state.wdList = res.requests || [];
+  renderPartnerAdmin(res.status === "success" ? "" : res.message);
+}
+
+function renderPartnerAdmin(err = "") {
+  const box = $("#partnerAdmin");
+  if (!box) return;
+  const list = state.wdList || [];
+  const pending = list.filter(w => w.status === "Chờ duyệt chi");
+  const done = list.filter(w => w.status !== "Chờ duyệt chi").slice(0, 8);
+  const reqCard = w => `
+    <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}">
+      <div class="wd-top"><div><b>${esc(w.name)}</b> · ${esc(w.phone)}${callBtnHTML(w.phone)}<small>${esc(w.id)} · gửi ${esc(w.created)}</small></div>
+        <div class="wd-amt">${money(w.amount)}</div></div>
+      <div class="wd-bank">🏦 ${esc(w.bank)} · <b>${esc(w.accNo)}</b> · ${esc(w.accName)}</div>
+      <details class="wd-detail"><summary>Chi tiết ${String(w.detail || "").split("\n").filter(Boolean).length} đợt hoa hồng</summary>
+        <ul>${String(w.detail || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
+      ${w.note ? `<div class="wd-note">📝 ${esc(w.note)}</div>` : ""}
+      ${w.status === "Chờ duyệt chi" ? `<div class="card-actions">
+          <button class="btn-ghost" data-act="wd-reject" data-id="${esc(w.id)}">✕ Từ chối</button>
+          <button class="btn-success" data-act="wd-paid" data-id="${esc(w.id)}">✓ Đã chuyển khoản</button></div>`
+        : `<div class="locked">${w.status === "Đã chi" ? "✓ Đã chi" : "✕ Đã từ chối"} · ${esc(w.doneAt)}${w.doneBy ? " · " + esc(w.doneBy) : ""}</div>`}
+    </div>`;
+  box.innerHTML = `
+    <div class="panel rep-section">
+      <h3>💸 Yêu cầu rút hoa hồng Đối tác ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}
+        <button class="prog-btn" style="margin-left:auto" data-act="wd-reload">⟳ Tải lại</button></h3>
+      ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
+      ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
+      ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
+    </div>
+    <div class="panel rep-section">
+      <h3>🔑 Đặt lại mật khẩu Đối tác</h3>
+      <p class="sec-hint">Đối tác quên mật khẩu: nhập SĐT đối tác → hệ thống tạo mật khẩu tạm để Lễ tân báo lại. Các máy đang đăng nhập của đối tác sẽ bị đăng xuất.</p>
+      <div class="wd-reset"><input id="rpPhone" type="tel" inputmode="tel" placeholder="SĐT đối tác" autocomplete="off">
+        <button class="btn-primary" data-act="pw-reset">Đặt lại</button></div>
+      <div id="rpResult"></div>
+    </div>`;
+}
+
+async function decideWithdraw(id, decision, btn) {
+  const w = (state.wdList || []).find(x => x.id === id);
+  if (!w) return;
+  let note = "";
+  if (decision === "reject") {
+    note = (prompt(`Lý do từ chối yêu cầu ${money(w.amount)} của ${w.name}?`) || "").trim();
+    if (!note) return toast("Cần nhập lý do từ chối", "warn");
+  } else if (!confirm(`Xác nhận ĐÃ CHUYỂN KHOẢN ${money(w.amount)} cho ${w.name}\n${w.bank} · ${w.accNo} · ${w.accName}?`)) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  let res;
+  try { res = await postAPI({ action: "withdraw_decide", id, decision, note, by: lsGet(LS.cashier, "") || "Lễ tân" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { toast(res.message, "error", 5000); btn.disabled = false; return renderPartnerAdmin(); }
+  toast("✅ " + res.message, "success", 4000);
+  loadPartnerAdmin();
+}
+
+async function resetPartnerPassword(btn) {
+  const phone = $("#rpPhone").value.trim();
+  if (phone.replace(/\D/g, "").length < 9) return toast("Nhập số điện thoại đối tác", "warn");
+  if (!confirm(`Đặt lại mật khẩu cho đối tác có SĐT ${phone}?`)) return;
+  btn.disabled = true;
+  let res;
+  try { res = await postAPI({ action: "partner_reset_password", phone }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  btn.disabled = false;
+  if (res.status !== "success") return toast(res.message, "error", 4500);
+  $("#rpPhone").value = "";
+  $("#rpResult").innerHTML = `<div class="wd-temp">Đối tác <b>${esc(res.name)}</b> (${esc(res.phone)})${res.partnerStatus !== "Hoạt động" ? ` · <span class="due">trạng thái: ${esc(res.partnerStatus)}</span>` : ""}<br>
+    Mật khẩu tạm: <b class="wd-pass">${esc(res.tempPassword)}</b><br><small>Báo mật khẩu này cho đối tác (gọi điện / Zalo). Đối tác đăng nhập rồi tự đổi ở mục Tài khoản.</small></div>`;
+}
+
+function bindPartnerAdminEvents() {
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "wd-paid") decideWithdraw(b.dataset.id, "paid", b);
+    else if (act === "wd-reject") decideWithdraw(b.dataset.id, "reject", b);
+    else if (act === "wd-reload") loadPartnerAdmin();
+    else if (act === "pw-reset") resetPartnerPassword(b);
+  });
+}
+
 function bindEvents() {
   bindInstallmentEvents();
+  bindPartnerAdminEvents();
   // Mở khoá âm thanh ở lần chạm đầu tiên
   ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
 
