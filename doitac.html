@@ -428,6 +428,30 @@
   </div>
 </section>
 
+<!-- ===================== BẮT BUỘC ĐỔI MẬT KHẨU (sau khi Lễ tân đặt lại) ===================== -->
+<section id="pwView" class="auth hidden">
+  <div class="auth-inner">
+    <div class="brand">
+      <div class="logo-ring"><img class="logo" alt="Nha khoa Lovely"></div>
+      <h1>Đặt mật khẩu mới</h1>
+      <p>Bạn vừa đăng nhập bằng mật khẩu tạm do phòng khám cấp</p>
+    </div>
+    <div class="auth-card">
+      <div class="ref-lock" style="margin-bottom:16px"><i data-lucide="shield-alert"></i><div>Vì an toàn tài khoản, bạn cần <b>đặt mật khẩu riêng</b> trước khi tiếp tục sử dụng app.</div></div>
+      <label class="field" id="fOldF"><span>Mật khẩu tạm <em>*</em></span>
+        <input id="fOld" type="password" autocomplete="current-password" placeholder="Mật khẩu tạm phòng khám đã báo"></label>
+      <label class="field"><span>Mật khẩu mới <em>*</em></span>
+        <div class="pw-wrap"><input id="fNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
+          <button type="button" data-eye="fNew" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
+      <label class="field"><span>Nhập lại mật khẩu mới <em>*</em></span>
+        <input id="fNew2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"></label>
+      <div id="fMsg" class="auth-msg"></div>
+      <button id="btnForcePw" class="btn btn-primary btn-block btn-lg"><i data-lucide="key-round"></i> Lưu mật khẩu mới</button>
+      <div class="auth-foot"><button class="btn btn-ghost" data-act="logout">Đăng xuất</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== KHÁCH ĐƯỢC GIỚI THIỆU (link ?ref=) ===================== -->
 <section id="refView" class="hidden">
   <div class="ref-hero">
@@ -605,6 +629,9 @@ async function api(payload, withToken = true) {
   const data = await fetchJSON(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
   // Chỉ đăng xuất khi chính phiên đang dùng bị từ chối (bỏ qua phản hồi muộn của phiên cũ)
   if (data && data.code === "UNAUTHORIZED" && tok && state.session && state.session.token === tok) { sessionExpired(); }
+  if (data && data.code === "MUST_CHANGE" && tok && state.session && state.session.token === tok) {
+    state.session.mustChange = true; saveSession(state.session); showForceChange();
+  }
   return data || { status: "error", message: "Có lỗi xảy ra." };
 }
 
@@ -654,8 +681,8 @@ function rememberRef(code, force = false) {
    KHỞI ĐỘNG & ĐIỀU HƯỚNG
    ===================================================================== */
 function show(view) {
-  ["authView", "refView", "appView"].forEach(id => $("#" + id).classList.toggle("hidden", id !== view));
-  state.mode = view === "authView" ? "auth" : view === "refView" ? "ref" : "app";
+  ["authView", "pwView", "refView", "appView"].forEach(id => $("#" + id).classList.toggle("hidden", id !== view));
+  state.mode = view === "refView" ? "ref" : view === "appView" ? "app" : "auth";
   window.scrollTo(0, 0);
 }
 
@@ -666,6 +693,7 @@ function init() {
   const urlRef = cleanRef(new URLSearchParams(location.search).get("ref"));
   state.session = getSession();
   if (urlRef) return enterRef(rememberRef(urlRef));
+  if (state.session && state.session.mustChange) return showForceChange();
   if (state.session) return startApp(false);
   const saved = storedRef();
   if (saved) return enterRef(saved);
@@ -700,7 +728,48 @@ async function doLogin() {
   btn.disabled = false; btn.innerHTML = `${ic("log-in")} Đăng nhập`; refreshIcons();
   if (r.status !== "success") { msg.textContent = r.message || "Đăng nhập không thành công."; return; }
   $("#lPass").value = "";
+  if (r.mustChange) {
+    // Mật khẩu tạm: bắt đổi mật khẩu ngay, chưa vào app
+    state.tempPass = password;
+    saveSession({ token: r.token, exp: r.exp, profile: r.profile, mustChange: true });
+    return showForceChange();
+  }
   saveSession({ token: r.token, exp: r.exp, profile: r.profile });
+  startApp(true);
+}
+
+function showForceChange() {
+  clearInterval(state.meTimer);
+  closeSheet(true); closeModal();
+  show("pwView");
+  // Vừa đăng nhập bằng mật khẩu tạm thì không cần nhập lại; mở lại app sau đó thì hỏi mật khẩu tạm
+  $("#fOldF").classList.toggle("hidden", !!state.tempPass);
+  ["#fOld", "#fNew", "#fNew2"].forEach(sel => { $(sel).value = ""; });
+  $("#fMsg").textContent = "";
+  refreshIcons();
+  setTimeout(() => (state.tempPass ? $("#fNew") : $("#fOld")).focus(), 200);
+}
+
+async function submitForceChange() {
+  const oldPassword = state.tempPass || $("#fOld").value;
+  const newPassword = $("#fNew").value, again = $("#fNew2").value;
+  const msg = $("#fMsg");
+  if (!oldPassword) { msg.textContent = "Vui lòng nhập mật khẩu tạm."; return; }
+  if (newPassword.length < 6) { msg.textContent = "Mật khẩu mới cần từ 6 ký tự trở lên."; return; }
+  if (newPassword !== again) { msg.textContent = "Hai lần nhập mật khẩu mới chưa khớp."; return; }
+  if (newPassword === oldPassword) { msg.textContent = "Mật khẩu mới phải khác mật khẩu tạm."; return; }
+  const btn = $("#btnForcePw");
+  btn.disabled = true; btn.textContent = "Đang lưu...";
+  const r = await api({ action: "partner_update", oldPassword, newPassword });
+  btn.disabled = false; btn.innerHTML = `${ic("key-round")} Lưu mật khẩu mới`; refreshIcons();
+  if (r.status !== "success") {
+    msg.textContent = r.message || "Không đổi được mật khẩu.";
+    if (/hiện tại không đúng/.test(r.message || "")) { state.tempPass = ""; $("#fOldF").classList.remove("hidden"); }
+    return;
+  }
+  state.tempPass = "";
+  saveSession({ token: r.token, exp: r.exp, profile: r.profile });
+  toast("✓ Đã đặt mật khẩu mới. Lần sau đăng nhập bằng mật khẩu này nhé!", "success", 3500);
   startApp(true);
 }
 
@@ -738,6 +807,7 @@ async function doRegister() {
 
 function logout() {
   clearInterval(state.meTimer);
+  state.tempPass = "";
   lsRemove(LS.session);
   state.session = null; state.me = null; state.cart = []; state.free = false;
   closeSheet(true); closeModal();
@@ -831,6 +901,7 @@ async function loadPrices() {
   const tok = state.session.token;
   const r = await apiGet({ mode: "prices", token: tok });
   if (r.code === "UNAUTHORIZED") return state.session && state.session.token === tok ? sessionExpired() : undefined;
+  if (r.code === "MUST_CHANGE") { state.session.mustChange = true; saveSession(state.session); return showForceChange(); }
   if (r.status === "success" && Array.isArray(r.services)) {
     state.services = r.services;
     lsSet(LS.services, r.services);
@@ -1801,6 +1872,8 @@ function bindEvents() {
   });
   $("#btnLogin").addEventListener("click", doLogin);
   $("#btnReg").addEventListener("click", doRegister);
+  $("#btnForcePw").addEventListener("click", submitForceChange);
+  $("#fNew2").addEventListener("keydown", e => { if (e.key === "Enter") submitForceChange(); });
   $("#lPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
   $("#rPass2").addEventListener("keydown", e => { if (e.key === "Enter") doRegister(); });
   $("#btnRefGo").addEventListener("click", () => {

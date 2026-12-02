@@ -5536,7 +5536,7 @@ function renderPartnerAdmin(err = "") {
     </div>
     <div class="panel rep-section">
       <h3>🔑 Đặt lại mật khẩu Đối tác</h3>
-      <p class="sec-hint">Đối tác quên mật khẩu: nhập SĐT đối tác → hệ thống tạo mật khẩu tạm để Lễ tân báo lại. Các máy đang đăng nhập của đối tác sẽ bị đăng xuất.</p>
+      <p class="sec-hint">Đối tác quên mật khẩu: nhập SĐT đối tác → hệ thống tạo mật khẩu tạm để Lễ tân báo lại. Các máy đang đăng nhập của đối tác sẽ bị đăng xuất; lần đăng nhập tới đối tác <b>bắt buộc đặt mật khẩu mới</b>.</p>
       <div class="wd-reset"><input id="rpPhone" type="tel" inputmode="tel" placeholder="SĐT đối tác" autocomplete="off">
         <button class="btn-primary" data-act="pw-reset">Đặt lại</button></div>
       <div id="rpResult"></div>
@@ -5572,7 +5572,7 @@ async function resetPartnerPassword(btn) {
   if (res.status !== "success") return toast(res.message, "error", 4500);
   $("#rpPhone").value = "";
   $("#rpResult").innerHTML = `<div class="wd-temp">Đối tác <b>${esc(res.name)}</b> (${esc(res.phone)})${res.partnerStatus !== "Hoạt động" ? ` · <span class="due">trạng thái: ${esc(res.partnerStatus)}</span>` : ""}<br>
-    Mật khẩu tạm: <b class="wd-pass">${esc(res.tempPassword)}</b><br><small>Báo mật khẩu này cho đối tác (gọi điện / Zalo). Đối tác đăng nhập rồi tự đổi ở mục Tài khoản.</small></div>`;
+    Mật khẩu tạm: <b class="wd-pass">${esc(res.tempPassword)}</b><br><small>Báo mật khẩu này cho đối tác (gọi điện / Zalo). Khi đăng nhập bằng mật khẩu tạm, app sẽ bắt đối tác đặt mật khẩu mới ngay – mật khẩu tạm không dùng được cho việc gì khác.</small></div>`;
 }
 
 function bindPartnerAdminEvents() {
