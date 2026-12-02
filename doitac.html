@@ -396,7 +396,27 @@
             <button type="button" data-eye="lPass" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
         <div id="loginMsg" class="auth-msg"></div>
         <button id="btnLogin" class="btn btn-primary btn-block btn-lg"><i data-lucide="log-in"></i> Đăng nhập</button>
-        <p class="note" style="text-align:center">Quên mật khẩu? Liên hệ Nha khoa Lovely để được đặt lại.</p>
+        <div class="auth-foot" style="margin-top:8px"><button class="btn btn-ghost" data-auth="forgot">Quên mật khẩu?</button></div>
+      </div>
+      <div id="forgotForm" class="hidden">
+        <h3 style="font-size:18px;margin:0 0 6px">Lấy lại mật khẩu</h3>
+        <div id="fgStep1">
+          <p class="note" style="margin:0 0 12px">Nhập số điện thoại đã đăng ký – Nha khoa Lovely gửi <b>mã 6 số</b> về email bạn đã khai báo.</p>
+          <label class="field"><span>Số điện thoại</span><input id="fgPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="username"></label>
+          <button id="btnFgSend" class="btn btn-primary btn-block btn-lg"><i data-lucide="mail"></i> Gửi mã qua email</button>
+        </div>
+        <div id="fgStep2" class="hidden">
+          <div class="ref-lock" style="margin-bottom:14px"><i data-lucide="mail-check"></i><div id="fgSent">Đã gửi mã tới email của bạn.</div></div>
+          <label class="field"><span>Mã 6 số trong email</span><input id="fgCode" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" style="letter-spacing:.3em;font-weight:800;text-align:center"></label>
+          <label class="field"><span>Mật khẩu mới</span>
+            <div class="pw-wrap"><input id="fgNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
+              <button type="button" data-eye="fgNew" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
+          <label class="field"><span>Nhập lại mật khẩu mới</span><input id="fgNew2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"></label>
+          <button id="btnFgConfirm" class="btn btn-primary btn-block btn-lg"><i data-lucide="key-round"></i> Đặt mật khẩu mới</button>
+          <div class="auth-foot" style="margin-top:6px"><button class="btn btn-ghost" id="btnFgResend">Gửi lại mã</button></div>
+        </div>
+        <div id="fgMsg" class="auth-msg" style="margin-top:10px"></div>
+        <div class="auth-foot"><button class="btn btn-ghost" data-auth="login">← Quay lại đăng nhập</button></div>
       </div>
       <div id="regForm" class="hidden">
         <div class="perks">
@@ -409,6 +429,9 @@
         <label class="field"><span>Số điện thoại <em>*</em></span>
           <input id="rPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
           <small>Dùng để đăng nhập. Mã giới thiệu được tạo ngẫu nhiên, không chứa số điện thoại của bạn.</small></label>
+        <label class="field"><span>Email <small style="display:inline;margin:0">(nên có)</small></span>
+          <input id="rEmail" type="email" inputmode="email" autocomplete="email" placeholder="VD: lan@gmail.com">
+          <small>Dùng để <b>tự lấy lại mật khẩu khi quên</b> và nhận thông báo hoa hồng.</small></label>
         <label class="field"><span>Mật khẩu <em>*</em></span>
           <div class="pw-wrap"><input id="rPass" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
             <button type="button" data-eye="rPass" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
@@ -712,7 +735,57 @@ function setAuthTab(which) {
   $("#segReg").classList.toggle("on", which === "register");
   $("#loginForm").classList.toggle("hidden", which !== "login");
   $("#regForm").classList.toggle("hidden", which !== "register");
-  $("#loginMsg").textContent = ""; $("#regMsg").textContent = "";
+  $("#forgotForm").classList.toggle("hidden", which !== "forgot");
+  $("#loginMsg").textContent = ""; $("#regMsg").textContent = ""; $("#fgMsg").textContent = "";
+  if (which === "forgot") {
+    $("#fgStep1").classList.remove("hidden"); $("#fgStep2").classList.add("hidden");
+    ["#fgCode", "#fgNew", "#fgNew2"].forEach(sel => { $(sel).value = ""; });
+    if (!$("#fgPhone").value) $("#fgPhone").value = $("#lPhone").value;
+    setTimeout(() => $("#fgPhone").focus(), 100);
+  }
+}
+
+/* ---------- Quên mật khẩu: mã 6 số gửi về email ---------- */
+async function forgotSend() {
+  const phone = $("#fgPhone").value.trim();
+  const msg = $("#fgMsg");
+  msg.className = "auth-msg";
+  if (!isVnMobile(phone)) { msg.textContent = "Vui lòng nhập số điện thoại hợp lệ."; return; }
+  const btn = $("#btnFgSend");
+  btn.disabled = true; $("#btnFgResend").disabled = true;
+  msg.className = "auth-msg ok"; msg.textContent = "Đang gửi mã...";
+  const r = await api({ action: "partner_forgot", phone }, false);
+  btn.disabled = false; $("#btnFgResend").disabled = false;
+  if (r.status !== "success") {
+    msg.className = "auth-msg";
+    msg.innerHTML = esc(r.message || "Không gửi được mã.") + (r.code === "NO_EMAIL"
+      ? `<br><a class="btn btn-outline" style="margin-top:10px" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")} Nhắn Zalo phòng khám</a>` : "");
+    refreshIcons();
+    return;
+  }
+  state.fgPhone = phoneDigits(phone);
+  $("#fgSent").innerHTML = `Đã gửi mã tới email <b>${esc(r.email)}</b>. Mã có hiệu lực ${esc(r.minutes || 10)} phút – xem cả mục Spam / Quảng cáo nếu chưa thấy.`;
+  $("#fgStep1").classList.add("hidden"); $("#fgStep2").classList.remove("hidden");
+  msg.textContent = "";
+  setTimeout(() => $("#fgCode").focus(), 100);
+}
+
+async function forgotConfirm() {
+  const code = $("#fgCode").value.replace(/\D/g, ""), newPassword = $("#fgNew").value, again = $("#fgNew2").value;
+  const msg = $("#fgMsg");
+  msg.className = "auth-msg";
+  if (code.length !== 6) { msg.textContent = "Vui lòng nhập đủ mã 6 số trong email."; return; }
+  if (newPassword.length < 6) { msg.textContent = "Mật khẩu mới cần từ 6 ký tự trở lên."; return; }
+  if (newPassword !== again) { msg.textContent = "Hai lần nhập mật khẩu mới chưa khớp."; return; }
+  const btn = $("#btnFgConfirm");
+  btn.disabled = true; btn.textContent = "Đang lưu...";
+  const r = await api({ action: "partner_reset_confirm", phone: state.fgPhone, code, newPassword }, false);
+  btn.disabled = false; btn.innerHTML = `${ic("key-round")} Đặt mật khẩu mới`; refreshIcons();
+  if (r.status !== "success") { msg.textContent = r.message || "Không đặt lại được mật khẩu."; return; }
+  ["#fgCode", "#fgNew", "#fgNew2", "#fgPhone"].forEach(sel => { $(sel).value = ""; });
+  saveSession({ token: r.token, exp: r.exp, profile: r.profile });
+  toast("✓ Đã đặt mật khẩu mới – chào mừng bạn quay lại!", "success", 3500);
+  startApp(false);
 }
 
 /* ---------- Đăng nhập ---------- */
@@ -778,18 +851,20 @@ async function doRegister() {
   const name = $("#rName").value.trim().replace(/\s+/g, " ");
   const phone = $("#rPhone").value.trim();
   const password = $("#rPass").value, password2 = $("#rPass2").value;
+  const email = $("#rEmail").value.trim();
   const msg = $("#regMsg");
   msg.className = "auth-msg";
   if (name.split(" ").length < 2) { msg.textContent = "Vui lòng nhập đầy đủ họ và tên."; return; }
   if (!isVnMobile(phone)) { msg.textContent = "Số điện thoại cần 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09."; return; }
   if (password.length < 6) { msg.textContent = "Mật khẩu cần từ 6 ký tự trở lên."; return; }
   if (password !== password2) { msg.textContent = "Hai lần nhập mật khẩu chưa khớp."; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Email chưa đúng định dạng (VD: lan@gmail.com)."; return; }
   const btn = $("#btnReg");
   btn.disabled = true; btn.textContent = "Đang đăng ký...";
-  const r = await api({ action: "partner_register", name, phone, password }, false);
+  const r = await api({ action: "partner_register", name, phone, password, email }, false);
   btn.disabled = false; btn.innerHTML = `${ic("user-plus")} Đăng ký Đối tác`; refreshIcons();
   if (r.status !== "success") { msg.textContent = r.message || "Đăng ký không thành công."; return; }
-  ["#rName", "#rPhone", "#rPass", "#rPass2"].forEach(s => { $(s).value = ""; });
+  ["#rName", "#rPhone", "#rPass", "#rPass2", "#rEmail"].forEach(s => { $(s).value = ""; });
   if (r.pending) {
     setAuthTab("login");
     $("#lPhone").value = phoneDigits(phone);
@@ -1388,7 +1463,7 @@ async function saveEmail() {
   const r = await api({ action: "partner_update", email });
   if (r.status !== "success") return toast(r.message, "error", 4000);
   state.session.profile = r.profile; saveSession(state.session);
-  toast(email ? "✓ Đã bật báo tin qua email" : "Đã tắt báo tin qua email", "success");
+  toast(email ? "✓ Đã lưu email – dùng để lấy lại mật khẩu & nhận báo tin" : "Đã xóa email (không tự lấy lại mật khẩu được nữa)", "success", 3500);
   render();
 }
 
@@ -1414,9 +1489,9 @@ function accountHTML() {
       <label class="field"><span>Chủ tài khoản</span><input id="aAccName" type="text" placeholder="VD: NGUYEN THI LAN" value="${esc(p.accName || "")}" style="text-transform:uppercase"></label>
       <button class="btn btn-primary btn-block" data-act="save-bank">${ic("save")} Lưu thông tin nhận tiền</button>
       <p class="note">Số tài khoản chỉ hiện 4 số cuối để bảo mật.</p></div>
-    <div class="card"><h3>${ic("mail")} Báo tin qua email</h3>
+    <div class="card"><h3>${ic("mail")} Email khôi phục & báo tin</h3>
       <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
-      <p class="note" style="margin-top:-6px">Nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng). Để trống = không nhận.</p>
+      <p class="note" style="margin-top:-6px">Dùng để <b>tự lấy lại mật khẩu khi quên</b>, và nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng).</p>
       <button class="btn btn-outline btn-block" data-act="save-email">${ic("bell-ring")} Lưu email</button></div>
     <div class="card"><h3>${ic("file-text")} Sao kê hoa hồng theo tháng</h3>
       <div class="st-row"><select id="stMonth">${monthOptions().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
@@ -1873,6 +1948,11 @@ function bindEvents() {
   $("#btnLogin").addEventListener("click", doLogin);
   $("#btnReg").addEventListener("click", doRegister);
   $("#btnForcePw").addEventListener("click", submitForceChange);
+  $("#btnFgSend").addEventListener("click", forgotSend);
+  $("#btnFgResend").addEventListener("click", () => { $("#fgStep2").classList.add("hidden"); $("#fgStep1").classList.remove("hidden"); forgotSend(); });
+  $("#btnFgConfirm").addEventListener("click", forgotConfirm);
+  $("#fgPhone").addEventListener("keydown", e => { if (e.key === "Enter") forgotSend(); });
+  $("#fgNew2").addEventListener("keydown", e => { if (e.key === "Enter") forgotConfirm(); });
   $("#fNew2").addEventListener("keydown", e => { if (e.key === "Enter") submitForceChange(); });
   $("#lPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
   $("#rPass2").addEventListener("keydown", e => { if (e.key === "Enter") doRegister(); });

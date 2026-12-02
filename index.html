@@ -90,7 +90,7 @@
   .login-title{color:#fff;font-size:24px;font-weight:800;letter-spacing:-.02em}
   .login-sub{margin:4px 0 0;color:rgba(255,255,255,.85);font-size:14px;font-weight:500}
   .login-hint{margin:22px 0 10px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.06em}
-  .role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .role-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:20px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .role-btn:hover{background:rgba(255,255,255,.26)}
   .role-btn .role-ic{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center}
@@ -186,7 +186,7 @@
   .chip.paid{background:var(--paid-bg);color:var(--paid)}
   .chip.installment{background:#E0E7FF;color:#3730A3}
   /* Duyệt chi hoa hồng Đối tác */
-  #partnerAdmin .panel h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #acctBody .panel h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .wd-badge{font-size:12px;font-weight:800;background:#FEF3C7;color:#B45309;padding:3px 10px;border-radius:999px}
   .wd{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
   .wd.is-pending{border-color:#EAD49E;background:#FFFBEF}
@@ -204,6 +204,12 @@
   .wd-reset input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px}
   .wd-temp{margin-top:12px;background:var(--mint);border-radius:14px;padding:12px 14px;font-size:14px}
   .wd-pass{font-size:22px;letter-spacing:.08em;color:var(--primary)}
+  .pt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .pt-stats div{background:var(--mint);border-radius:12px;padding:8px 10px}
+  .pt-stats small{display:block;color:var(--muted);font-size:11.5px}
+  .pt-stats b{font-size:14px;color:var(--ink-2)} .pt-stats b.gold{color:#B8893F}
+  .acct-seg{margin-bottom:6px;flex-wrap:wrap}
+  @media (max-width:560px){.pt-stats{grid-template-columns:1fr 1fr}}
   /* Thu nhiều đợt & tiến độ điều trị */
   .prog{margin-top:10px;background:var(--mint);border-radius:14px;padding:10px 12px}
   .prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2)}
@@ -1010,7 +1016,8 @@
       <p class="login-hint">Chọn vai trò để đăng nhập</p>
       <div class="role-grid">
         <button class="role-btn" data-role="doctor"><span class="role-ic"><i data-lucide="stethoscope"></i></span><b>Bác sĩ</b><small>Khám &amp; tư vấn</small></button>
-        <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Toàn quyền</small></button>
+        <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Tiếp đón · thu ngân</small></button>
+        <button class="role-btn" data-role="accountant"><span class="role-ic"><i data-lucide="calculator"></i></span><b>Kế toán</b><small>Đối tác · chi hoa hồng</small></button>
         <a class="role-btn" href="doitac.html" style="text-decoration:none;color:#fff"><span class="role-ic"><i data-lucide="heart-handshake"></i></span><b>Đối tác</b><small>Đặt lịch &amp; giới thiệu</small></a>
       </div>
     </div>
@@ -1263,8 +1270,12 @@
 
     <!-- ========== TAB: BÁO CÁO DOANH THU ========== -->
     <section id="tab-report" class="tab-panel hidden">
-      <div id="partnerAdmin"></div>
       <div id="reportBody"></div>
+    </section>
+
+    <!-- ========== TAB: KẾ TOÁN – ĐỐI TÁC & HOA HỒNG ========== -->
+    <section id="tab-partners" class="tab-panel hidden">
+      <div id="acctBody"></div>
     </section>
   </main>
 
@@ -1390,7 +1401,8 @@ const LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAGWCAY
 const ROLES = {
   doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pinLen: 6, tabs: ["customers", "timeline", "consult"] },
   reception: { label: "Lễ tân",         icon: "concierge-bell", pinLen: 6, tabs: ["customers", "timeline", "consult", "report"] },
-  vip:       { label: "Khách hàng VIP", icon: "gem",            pinLen: 4, tabs: ["vip"] }
+  vip:       { label: "Khách hàng VIP", icon: "gem",            pinLen: 4, tabs: ["vip"] },
+  accountant:{ label: "Kế toán",        icon: "calculator",     pinLen: 6, tabs: ["partners"] }
 };
 
 /** Liên hệ nhanh hiển thị cho Khách hàng VIP (để trống / "DAN_..." thì nút sẽ ẩn) */
@@ -1404,7 +1416,8 @@ const TAB_META = {
   consult:   { label: "Tư vấn & Báo giá",     short: "Tư vấn",     icon: "stethoscope" },
   history:   { label: "Lịch sử Bill",         short: "Lịch sử",    icon: "receipt" },
   report:    { label: "Báo cáo doanh thu",    short: "Báo cáo",    icon: "bar-chart-3" },
-  vip:       { label: "Bảng giá & Đặt lịch",  short: "VIP",        icon: "gem" }
+  vip:       { label: "Bảng giá & Đặt lịch",  short: "VIP",        icon: "gem" },
+  partners:  { label: "Đối tác & hoa hồng",   short: "Đối tác",    icon: "handshake" }
 };
 
 const SESSION_DAYS = 30;
@@ -2716,7 +2729,7 @@ function startApp(session) {
 
   renderTabs();
   renderSoundBtn();
-  if (!isVipRole() && soundOn() && !audioReady()) setTimeout(() => {
+  if (!isVipRole() && !isAccountantRole() && soundOn() && !audioReady()) setTimeout(() => {
     if (!audioReady()) toast("🔔 Chạm vào màn hình 1 lần để bật chuông báo khách mới / bill mới", "warn", 6000);
   }, 1500);
   loadCache();
@@ -2751,11 +2764,10 @@ function switchTab(tab) {
   if (!canTab(tab)) tab = role().tabs[0];
   state.activeTab = tab;
   $$("#tabsNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["customers", "timeline", "consult", "history", "report", "vip"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
+  ["customers", "timeline", "consult", "history", "report", "vip", "partners"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
   $("#rangeBar").classList.toggle("hidden", tab !== "history" && tab !== "report");
   if (tab === "customers" || tab === "timeline") { renderCustomers(); }
   if (tab === "history" || tab === "report") ensureRangeLoaded();
-  if (tab === "report") loadPartnerAdmin();
   if (tab === "consult") { renderConsultBanner(); renderServices(); }
   if (tab === "vip") renderVip();
   renderCartBar();
@@ -2923,6 +2935,7 @@ async function loadToday(silent = false) {
   state.loadingToday = true;
   setRefreshing();
   try {
+    if (isAccountantRole()) { await loadPartnerAdmin(silent); return; }   // Kế toán: không tải dữ liệu khám / doanh thu
     if (isVipRole()) {
       const url = `${API_URL}?mode=prices&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
       const data = await parseJsonResponse(await fetchWithTimeout(url));
@@ -3277,7 +3290,7 @@ function makeTicker(ms, onTick) {
 
 function startAutoRefresh() {
   stopAutoRefresh();
-  state.timer = makeTicker(isVipRole() ? 300000 : AUTO_REFRESH_MS, async () => {
+  state.timer = makeTicker(isVipRole() ? 300000 : isAccountantRole() ? 60000 : AUTO_REFRESH_MS, async () => {
     if (!state.session || !navigator.onLine) return;
     if (getQueue().length) await flushQueue();
     if (state.activeTab === "history" || state.activeTab === "report") {
@@ -5494,25 +5507,42 @@ function bindInstallmentEvents() {
 }
 
 /* =====================================================================
-   GIAI ĐOẠN C: DUYỆT CHI HOA HỒNG ĐỐI TÁC · ĐẶT LẠI MẬT KHẨU ĐỐI TÁC (Lễ tân)
+   VAI TRÒ KẾ TOÁN: KIỂM SOÁT ĐỐI TÁC · DUYỆT CHI HOA HỒNG
    ===================================================================== */
-async function loadPartnerAdmin() {
-  const box = $("#partnerAdmin");
-  if (!box || !canCashier()) { if (box) box.innerHTML = ""; return; }
-  if (!state.wdList) box.innerHTML = `<div class="panel rep-section"><h3>💸 Yêu cầu rút hoa hồng Đối tác</h3>${skeletonCards(1)}</div>`;
-  let res;
-  try { res = await postAPI({ action: "withdraw_list" }); }
-  catch (e) { res = { status: "error", message: e.message || "Không tải được yêu cầu rút" }; }
-  if (res.status === "success") state.wdList = res.requests || [];
-  renderPartnerAdmin(res.status === "success" ? "" : res.message);
+function isAccountantRole() { return !!state.session && state.session.roleKey === "accountant"; }
+
+/** Tải dữ liệu trang Kế toán (yêu cầu rút + danh sách đối tác) */
+async function loadPartnerAdmin(silent = false) {
+  const box = $("#acctBody");
+  if (!box || !isAccountantRole()) return;
+  if (!state.wdList && !silent) box.innerHTML = skeletonCards(3);
+  let wd, pl;
+  try {
+    [wd, pl] = await Promise.all([postAPI({ action: "withdraw_list" }), postAPI({ action: "partner_list" })]);
+  } catch (e) {
+    wd = pl = { status: "error", message: e.message || "Không kết nối được máy chủ" };
+  }
+  if (wd.status === "success") state.wdList = wd.requests || [];
+  if (pl.status === "success") state.partnerList = pl.partners || [];
+  state.lastSync = new Date();
+  renderSyncInfo();
+  const err = wd.status !== "success" ? wd.message : pl.status !== "success" ? pl.message : "";
+  // Tự làm mới: chỉ vẽ lại khi không đang gõ tìm kiếm
+  if (silent && document.activeElement && document.activeElement.id === "acctSearch") return;
+  renderPartnerAdmin(err);
 }
 
+const PARTNER_STATUS_CLS = { "Hoạt động": "paid", "Chờ duyệt": "pending", "Khóa": "canceled", "Từ chối": "canceled" };
+
 function renderPartnerAdmin(err = "") {
-  const box = $("#partnerAdmin");
+  const box = $("#acctBody");
   if (!box) return;
   const list = state.wdList || [];
+  const partners = state.partnerList || [];
   const pending = list.filter(w => w.status === "Chờ duyệt chi");
-  const done = list.filter(w => w.status !== "Chờ duyệt chi").slice(0, 8);
+  const done = list.filter(w => w.status !== "Chờ duyệt chi").slice(0, 10);
+  const sum = f => partners.reduce((a, p) => a + (Number(f(p)) || 0), 0);
+  const count = st => partners.filter(p => p.status === st).length;
   const reqCard = w => `
     <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}">
       <div class="wd-top"><div><b>${esc(w.name)}</b> · ${esc(w.phone)}${callBtnHTML(w.phone)}<small>${esc(w.id)} · gửi ${esc(w.created)}</small></div>
@@ -5526,20 +5556,53 @@ function renderPartnerAdmin(err = "") {
           <button class="btn-success" data-act="wd-paid" data-id="${esc(w.id)}">✓ Đã chuyển khoản</button></div>`
         : `<div class="locked">${w.status === "Đã chi" ? "✓ Đã chi" : "✕ Đã từ chối"} · ${esc(w.doneAt)}${w.doneBy ? " · " + esc(w.doneBy) : ""}</div>`}
     </div>`;
+  const q = norm($("#acctSearch")?.value || state.acctQuery || "");
+  const flt = state.acctFilter || "all";
+  const shown = partners.filter(p => (flt === "all" || p.status === flt) &&
+    (!q || norm(p.name).includes(q) || String(p.phone).includes(q.replace(/\D/g, "") || "@@") || norm(p.ref).includes(q) || norm(p.id).includes(q)));
+  const pCard = p => `
+    <div class="wd pt">
+      <div class="wd-top"><div><b>${esc(p.name)}</b> · ${esc(p.phone)}${callBtnHTML(p.phone)}
+        <small>${esc(p.id)} · mã ${esc(p.ref)} · đăng ký ${esc(p.created)}${p.email ? " · ✉️ có email" : " · chưa có email"}</small></div>
+        <span class="chip ${PARTNER_STATUS_CLS[p.status] || "pending"}">${esc(p.status)}</span></div>
+      <div class="pt-stats">
+        <div><small>Khách giới thiệu</small><b>${p.clients}</b></div>
+        <div><small>Doanh thu mang về</small><b>${money(p.sums.sales)}</b></div>
+        <div><small>Tổng hoa hồng</small><b class="gold">${money(p.sums.total)}</b></div>
+        <div><small>Đã chi</small><b>${money(p.sums.received)}</b></div>
+      </div>
+      <div class="wd-note">Đang chờ 7 ngày ${money(p.sums.pending)} · Có thể rút ${money(p.sums.available)} · Chờ duyệt chi ${money(p.sums.requested)}
+        ${p.hasBank ? ` · 🏦 ${esc(p.bank)} ${esc(p.accNo)}` : " · chưa có tài khoản ngân hàng"}</div>
+      <div class="card-actions">
+        ${p.status === "Chờ duyệt" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">✕ Từ chối</button>
+          <button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">✓ Duyệt</button>` : ""}
+        ${p.status === "Hoạt động" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Khóa">🔒 Khóa</button>` : ""}
+        ${p.status === "Khóa" || p.status === "Từ chối" ? `<button class="btn-outline" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">🔓 Mở khóa</button>` : ""}
+        ${p.status === "Hoạt động" && !p.email ? `<button class="btn-outline" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">🔑 Cấp mật khẩu tạm</button>` : ""}
+      </div>
+      <div class="pw-out" data-pw-for="${esc(p.phone)}"></div>
+    </div>`;
+  const fbtn = (k, label) => `<button data-acct-filter="${k}" class="${flt === k ? "active" : ""}">${label}</button>`;
   box.innerHTML = `
+    ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
+    <div class="kpi-grid">
+      <div class="kpi k-visit"><small>Đối tác hoạt động</small><b>${count("Hoạt động")}</b><span>${count("Chờ duyệt")} chờ duyệt · ${count("Khóa")} đã khóa</span></div>
+      <div class="kpi k-pending"><small>Chờ duyệt chi</small><b>${money(pending.reduce((a, w) => a + w.amount, 0))}</b><span>${pending.length} yêu cầu</span></div>
+      <div class="kpi k-paid"><small>Tổng hoa hồng phát sinh</small><b>${money(sum(p => p.sums.total))}</b><span>doanh thu mang về ${money(sum(p => p.sums.sales))}</span></div>
+      <div class="kpi k-rate"><small>Đã chi hoa hồng</small><b>${money(sum(p => p.sums.received))}</b><span>còn nợ đối tác ${money(sum(p => p.sums.pending + p.sums.available + p.sums.requested))}</span></div>
+    </div>
     <div class="panel rep-section">
-      <h3>💸 Yêu cầu rút hoa hồng Đối tác ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}
+      <h3>💸 Yêu cầu rút hoa hồng ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}
         <button class="prog-btn" style="margin-left:auto" data-act="wd-reload">⟳ Tải lại</button></h3>
-      ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
       ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
       ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
     </div>
     <div class="panel rep-section">
-      <h3>🔑 Đặt lại mật khẩu Đối tác</h3>
-      <p class="sec-hint">Đối tác quên mật khẩu: nhập SĐT đối tác → hệ thống tạo mật khẩu tạm để Lễ tân báo lại. Các máy đang đăng nhập của đối tác sẽ bị đăng xuất; lần đăng nhập tới đối tác <b>bắt buộc đặt mật khẩu mới</b>.</p>
-      <div class="wd-reset"><input id="rpPhone" type="tel" inputmode="tel" placeholder="SĐT đối tác" autocomplete="off">
-        <button class="btn-primary" data-act="pw-reset">Đặt lại</button></div>
-      <div id="rpResult"></div>
+      <h3>🤝 Danh sách Đối tác <small>· ${partners.length} tài khoản</small></h3>
+      <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
+      <div class="seg acct-seg">${fbtn("all", "Tất cả")}${fbtn("Chờ duyệt", `Chờ duyệt (${count("Chờ duyệt")})`)}${fbtn("Hoạt động", "Hoạt động")}${fbtn("Khóa", "Đã khóa")}</div>
+      ${shown.length ? shown.map(pCard).join("") : `<p class="sec-empty">Không có đối tác phù hợp.</p>`}
+      <p class="sec-hint" style="margin-top:12px">Đối tác quên mật khẩu tự lấy lại ở màn hình đăng nhập (mã gửi về email). “Cấp mật khẩu tạm” chỉ dành cho đối tác chưa đăng ký email – lần đăng nhập tới họ bắt buộc đặt mật khẩu mới.</p>
     </div>`;
 }
 
@@ -5553,30 +5616,48 @@ async function decideWithdraw(id, decision, btn) {
   } else if (!confirm(`Xác nhận ĐÃ CHUYỂN KHOẢN ${money(w.amount)} cho ${w.name}\n${w.bank} · ${w.accNo} · ${w.accName}?`)) return;
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   let res;
-  try { res = await postAPI({ action: "withdraw_decide", id, decision, note, by: lsGet(LS.cashier, "") || "Lễ tân" }); }
+  try { res = await postAPI({ action: "withdraw_decide", id, decision, note, by: "Kế toán" }); }
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   if (res.status !== "success") { toast(res.message, "error", 5000); btn.disabled = false; return renderPartnerAdmin(); }
   toast("✅ " + res.message, "success", 4000);
   loadPartnerAdmin();
 }
 
+async function setPartnerStatus(id, st, btn) {
+  const p = (state.partnerList || []).find(x => x.id === id);
+  if (!p) return;
+  let note = "";
+  if (st === "Khóa" || st === "Từ chối") {
+    note = (prompt(`Lý do ${st === "Khóa" ? "khóa" : "từ chối"} tài khoản ${p.name}?`) || "").trim();
+    if (!note) return toast("Cần nhập lý do", "warn");
+  } else if (!confirm(`${p.status === "Chờ duyệt" ? "Duyệt" : "Mở khóa"} tài khoản đối tác ${p.name} (${p.phone})?`)) return;
+  btn.disabled = true;
+  let res;
+  try { res = await postAPI({ action: "partner_set_status", id, status: st, note, by: "Kế toán" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { btn.disabled = false; return toast(res.message, "error", 4500); }
+  toast("✅ " + res.message, "success", 3500);
+  loadPartnerAdmin();
+}
+
 async function resetPartnerPassword(btn) {
-  const phone = $("#rpPhone").value.trim();
-  if (phone.replace(/\D/g, "").length < 9) return toast("Nhập số điện thoại đối tác", "warn");
-  if (!confirm(`Đặt lại mật khẩu cho đối tác có SĐT ${phone}?`)) return;
+  const phone = btn.dataset.phone, name = btn.dataset.name;
+  if (!confirm(`Cấp mật khẩu tạm cho ${name} (${phone})? Mật khẩu cũ hết hiệu lực ngay.`)) return;
   btn.disabled = true;
   let res;
   try { res = await postAPI({ action: "partner_reset_password", phone }); }
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   btn.disabled = false;
   if (res.status !== "success") return toast(res.message, "error", 4500);
-  $("#rpPhone").value = "";
-  $("#rpResult").innerHTML = `<div class="wd-temp">Đối tác <b>${esc(res.name)}</b> (${esc(res.phone)})${res.partnerStatus !== "Hoạt động" ? ` · <span class="due">trạng thái: ${esc(res.partnerStatus)}</span>` : ""}<br>
-    Mật khẩu tạm: <b class="wd-pass">${esc(res.tempPassword)}</b><br><small>Báo mật khẩu này cho đối tác (gọi điện / Zalo). Khi đăng nhập bằng mật khẩu tạm, app sẽ bắt đối tác đặt mật khẩu mới ngay – mật khẩu tạm không dùng được cho việc gì khác.</small></div>`;
+  const out = document.querySelector(`[data-pw-for="${CSS.escape(phone)}"]`);
+  if (out) out.innerHTML = `<div class="wd-temp">Mật khẩu tạm: <b class="wd-pass">${esc(res.tempPassword)}</b><br>
+    <small>Báo cho đối tác qua điện thoại / Zalo. Khi đăng nhập bằng mã này, app bắt đối tác đặt mật khẩu mới ngay.</small></div>`;
 }
 
 function bindPartnerAdminEvents() {
   document.addEventListener("click", e => {
+    const f = e.target.closest("[data-acct-filter]");
+    if (f) { state.acctFilter = f.dataset.acctFilter; return renderPartnerAdmin(); }
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const act = b.dataset.act;
@@ -5584,6 +5665,15 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-reject") decideWithdraw(b.dataset.id, "reject", b);
     else if (act === "wd-reload") loadPartnerAdmin();
     else if (act === "pw-reset") resetPartnerPassword(b);
+    else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id !== "acctSearch") return;
+    state.acctQuery = e.target.value;
+    const pos = e.target.selectionStart;
+    renderPartnerAdmin();
+    const inp = $("#acctSearch");
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (er) {} }
   });
 }
 
