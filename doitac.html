@@ -12,6 +12,17 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="Đặt lịch khám và chương trình Đối tác của Nha khoa Lovely">
 <title>Lovely Đối tác</title>
+<!-- Thẻ xem trước khi gửi link qua Zalo / Facebook / Messenger -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nha khoa Lovely">
+<meta property="og:title" content="Đặt lịch khám – Nha khoa Lovely">
+<meta property="og:description" content="Bác sĩ khám & tư vấn tận tâm, bảng giá minh bạch. Đặt lịch trong 1 phút – Lễ tân gọi lại xác nhận. ☎ 0901 414 559">
+<meta property="og:image" content="https://nhakhoalovely-source.github.io/bg-noibo/og-lovely.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://nhakhoalovely-source.github.io/bg-noibo/doitac.html">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" id="manifestLink">
 <link rel="apple-touch-icon" id="appleIcon">
 <link rel="icon" id="favIcon">
@@ -97,6 +108,45 @@
   .ref-entry .inline{display:flex;gap:8px}
   .ref-entry input{flex:1;min-width:0;height:50px;border-radius:14px;border:0;padding:0 14px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
   .perks{display:grid;gap:8px;margin:0 0 16px}
+  /* Ô đồng ý điều khoản */
+  .agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--body);margin:4px 2px 14px;cursor:pointer}
+  .agree input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:var(--primary)}
+  .agree button,.legal-links button{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:0;font-size:inherit}
+  .agree.invalid{color:var(--red)} .agree.invalid input{outline:2px solid var(--red);outline-offset:1px}
+  .legal{font-size:14px;line-height:1.6;color:var(--body)}
+  .legal h4{font-size:14.5px;margin:14px 0 4px;color:var(--ink-2)} .legal ul{padding-left:20px;margin:4px 0} .legal li{margin:3px 0}
+  .legal small{color:var(--muted)}
+  .legal-links{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+  /* Khối tạo niềm tin trên trang đặt lịch */
+  .trust{margin-top:18px}
+  .trust-h{font-size:15px;font-weight:800;color:var(--ink-2);margin:0 4px 10px;display:flex;align-items:center;gap:8px}
+  .trust-h svg{color:var(--gold);width:20px;height:20px}
+  .trust-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .trust-row:last-child{border-bottom:0}
+  .trust-row .ti{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--mint);color:var(--primary);display:grid;place-items:center}
+  .trust-row .ti svg{width:19px;height:19px}
+  .trust-row small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+  .trust-row b{font-size:14.5px;color:var(--ink-2);font-weight:700}
+  .trust-row a{color:var(--primary);font-size:13px;font-weight:700;display:inline-flex;gap:4px;align-items:center;margin-top:2px}
+  .trust-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .trust-ex figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .trust-ex img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--mint)}
+  .trust-ex figcaption{padding:8px 10px;font-size:12.5px;color:var(--muted)} .trust-ex figcaption b{display:block;color:var(--ink-2);font-size:13.5px}
+  /* Thẻ Đối tác điện tử */
+  .pcard{position:relative;border-radius:22px;padding:20px 20px 18px;color:#fff;overflow:hidden;margin-bottom:10px;
+    background:radial-gradient(120% 140% at 100% 0%,#2F7D7B 0%,#174F4F 55%,#0E3434 100%);box-shadow:0 18px 36px -18px rgba(14,52,52,.9)}
+  .pcard::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 50%,transparent 65%);pointer-events:none}
+  .pcard::after{content:"";position:absolute;width:220px;height:220px;right:-70px;bottom:-90px;border-radius:50%;border:2px solid rgba(234,212,158,.25)}
+  .pc-top{display:flex;align-items:center;gap:10px}
+  .pc-top .lg{background:#fff;border-radius:10px;padding:4px 6px;line-height:0} .pc-top .lg img{height:28px;width:auto}
+  .pc-top span{font-size:12px;letter-spacing:.18em;font-weight:800;color:var(--gold-l)}
+  .pc-name{font-size:21px;font-weight:800;margin:18px 0 2px;letter-spacing:.01em;position:relative;z-index:1}
+  .pc-sub{font-size:12.5px;color:rgba(255,255,255,.75)}
+  .pc-bot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:16px;position:relative;z-index:1}
+  .pc-bot small{display:block;font-size:10.5px;letter-spacing:.12em;color:rgba(255,255,255,.7);font-weight:700}
+  .pc-bot b{font-size:22px;letter-spacing:.14em;color:var(--gold-l)}
+  .pc-qr{background:#fff;border-radius:10px;padding:5px;line-height:0} .pc-qr canvas,.pc-qr img{width:64px;height:64px;display:block}
+  .pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .perk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--body)}
   .perk svg{color:var(--primary);margin-top:2px}
 
@@ -437,6 +487,7 @@
             <button type="button" data-eye="rPass" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
         <label class="field"><span>Nhập lại mật khẩu <em>*</em></span>
           <input id="rPass2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+        <label class="agree" id="rAgreeF"><input type="checkbox" id="rAgree"><span>Tôi đã đọc và đồng ý <button type="button" data-act="terms">Điều khoản chương trình Đối tác</button> và <button type="button" data-act="privacy">Chính sách bảo mật</button> của Nha khoa Lovely.</span></label>
         <div id="regMsg" class="auth-msg"></div>
         <button id="btnReg" class="btn btn-gold btn-block btn-lg"><i data-lucide="user-plus"></i> Đăng ký Đối tác</button>
       </div>
@@ -485,7 +536,9 @@
   </div>
   <div class="ref-main">
     <div id="refForm"></div>
-    <div class="contacts" id="refContacts" style="justify-content:center"></div>
+    <div id="refTrust"></div>
+    <div class="contacts" id="refContacts" style="justify-content:center;margin-top:16px"></div>
+    <div class="legal-links"><button type="button" data-act="privacy">Chính sách bảo mật</button> · <button type="button" data-act="terms">Điều khoản Đối tác</button></div>
     <div class="ref-foot"><button id="btnRefToAuth"><i data-lucide="user-round"></i> Bạn là Đối tác? Đăng nhập</button></div>
   </div>
 </section>
@@ -859,12 +912,15 @@ async function doRegister() {
   if (password.length < 6) { msg.textContent = "Mật khẩu cần từ 6 ký tự trở lên."; return; }
   if (password !== password2) { msg.textContent = "Hai lần nhập mật khẩu chưa khớp."; return; }
   if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Email chưa đúng định dạng (VD: lan@gmail.com)."; return; }
+  $("#rAgreeF").classList.remove("invalid");
+  if (!$("#rAgree").checked) { $("#rAgreeF").classList.add("invalid"); msg.textContent = "Vui lòng đọc và tick đồng ý Điều khoản & Chính sách bảo mật."; return; }
   const btn = $("#btnReg");
   btn.disabled = true; btn.textContent = "Đang đăng ký...";
-  const r = await api({ action: "partner_register", name, phone, password, email }, false);
+  const r = await api({ action: "partner_register", name, phone, password, email, agree: true }, false);
   btn.disabled = false; btn.innerHTML = `${ic("user-plus")} Đăng ký Đối tác`; refreshIcons();
   if (r.status !== "success") { msg.textContent = r.message || "Đăng ký không thành công."; return; }
   ["#rName", "#rPhone", "#rPass", "#rPass2", "#rEmail"].forEach(s => { $(s).value = ""; });
+  $("#rAgree").checked = false;
   if (r.pending) {
     setAuthTab("login");
     $("#lPhone").value = phoneDigits(phone);
@@ -922,12 +978,31 @@ async function enterRef(code, fromInput = false) {
   }
   if (Array.isArray(r.services)) { state.services = r.services; lsSet(LS.services, r.services); }
   state.ref.name = r.partnerName || "";
+  state.ref.trust = Array.isArray(r.trust) ? r.trust : [];
   $("#refBadge").textContent = state.ref.name ? `Được giới thiệu bởi ${state.ref.name}` : `Mã giới thiệu ${code}`;
   renderRefForm();
   if (fromInput) toast("✓ Mã giới thiệu hợp lệ", "success");
 }
 
+/** Thông tin phòng khám (tab NoiDung, Loại "Phòng khám") + ảnh chuyên gia: giúp khách mới yên tâm đặt lịch */
+const TRUST_ICONS = [[/địa chỉ|đ\/c|cơ sở/i, "map-pin"], [/giờ/i, "clock"], [/giấy phép|chứng/i, "shield-check"], [/đánh giá|review|sao/i, "star"], [/bác sĩ/i, "stethoscope"]];
+function trustHTML(list) {
+  const info = (list || []).filter(x => x.type === "Phòng khám");
+  const ex = (list || []).filter(x => x.type === "Chuyên gia");
+  if (!info.length && !ex.length) return "";
+  const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
+  return `<div class="trust">
+    ${info.length ? `<div class="trust-h">${ic("shield-check")} Về Nha khoa Lovely</div>
+      <div class="card">${info.map(x => `<div class="trust-row"><span class="ti">${ic(icon(x.title))}</span><div><small>${esc(x.title)}</small><b>${esc(x.desc)}</b>
+        ${x.link ? `<br><a href="${esc(x.link)}" target="_blank" rel="noopener">${ic(/map/i.test(x.link) ? "navigation" : "external-link")} ${/map/i.test(x.link) ? "Chỉ đường" : "Xem"}</a>` : ""}</div></div>`).join("")}</div>` : ""}
+    ${ex.length ? `<div class="trust-h">${ic("award")} Bác sĩ & chuyên môn</div>
+      <div class="trust-ex">${ex.map(x => `<figure>${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">` : ""}
+        <figcaption><b>${esc(x.title)}</b>${x.desc ? esc(x.desc) : ""}</figcaption></figure>`).join("")}</div>` : ""}
+  </div>`;
+}
+
 function renderRefForm() {
+  $("#refTrust").innerHTML = trustHTML(state.ref && state.ref.trust);
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
@@ -1507,6 +1582,9 @@ function renderLiveStamp() {
 function accountHTML() {
   const p = state.session.profile;
   return `<div>
+    ${partnerCardHTML(p)}
+    <div class="pc-actions"><button class="btn btn-primary" data-act="card-save">${ic("download")} Lưu ảnh thẻ</button>
+      <button class="btn btn-outline" data-act="card-share">${ic("share-2")} Chia sẻ thẻ</button></div>
     <div class="card"><h3>${ic("id-card")} Thông tin đối tác</h3>
       <div class="kv"><span>Họ tên</span><b>${esc(p.name)}</b><span>Số điện thoại</span><b>${esc(p.phone)}</b>
         <span>Mã đối tác</span><b>${esc(p.id)}</b><span>Mã giới thiệu</span><b>${esc(p.ref)}</b>
@@ -1529,8 +1607,145 @@ function accountHTML() {
       <label class="field"><span>Mật khẩu mới</span><input id="aNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
       <button class="btn btn-outline btn-block" data-act="change-pass">${ic("lock")} Đổi mật khẩu</button></div>
     <div class="card"><h3>${ic("phone")} Liên hệ Nha khoa Lovely</h3><div class="contacts" id="accContacts">${contactsHTML()}</div></div>
+    <div class="card"><h3>${ic("scale")} Điều khoản & bảo mật</h3>
+      <div class="contacts"><button class="btn btn-outline" data-act="terms">${ic("file-text")} Điều khoản Đối tác</button>
+        <button class="btn btn-outline" data-act="privacy">${ic("lock")} Chính sách bảo mật</button></div></div>
     <button class="btn btn-ghost btn-block btn-lg" data-act="logout">${ic("log-out")} Đăng xuất</button>
   </div>`;
+}
+
+/* ---------- Thẻ Đối tác điện tử ---------- */
+function memberSince(p) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(p.created || ""));
+  return m ? `${m[2]}/${m[1]}` : "";
+}
+function partnerCardHTML(p) {
+  const since = memberSince(p);
+  return `<div class="pcard" aria-label="Thẻ Đối tác Nha khoa Lovely">
+    <div class="pc-top"><span class="lg"><img src="${LOGO_DATA_URI}" alt=""></span><span>ĐỐI TÁC LOVELY</span></div>
+    <div class="pc-name">${esc(p.name)}</div>
+    <div class="pc-sub">Mã đối tác ${esc(p.id)}${since ? ` · Thành viên từ ${since}` : ""}</div>
+    <div class="pc-bot"><div><small>MÃ GIỚI THIỆU</small><b>${esc(p.ref)}</b></div>
+      <div class="pc-qr"><img src="${qrDataUrl(p.link, 4)}" alt="QR giới thiệu"></div></div>
+  </div>`;
+}
+function qrDataUrl(text, cell) {
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createDataURL(cell, 0); } catch (e) { return ""; }
+}
+/** Vẽ thẻ Đối tác ra ảnh PNG (1012×638 – tỉ lệ thẻ ngân hàng) để lưu / gửi */
+async function drawPartnerCard() {
+  const p = state.session.profile;
+  try { await document.fonts.load("800 40px 'Plus Jakarta Sans'"); } catch (e) {}
+  const W = 1012, H = 638, F = "'Plus Jakarta Sans', Arial, sans-serif";
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.save(); roundRect(x, 0, 0, W, H, 44); x.clip();
+  const g = x.createRadialGradient(W, 0, 40, W * .6, H * .5, W);
+  g.addColorStop(0, "#2F7D7B"); g.addColorStop(.55, "#174F4F"); g.addColorStop(1, "#0E3434");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(234,212,158,.28)"; x.lineWidth = 4; x.beginPath(); x.arc(W - 40, H + 60, 300, 0, 7); x.stroke();
+  x.beginPath(); x.arc(W - 40, H + 60, 380, 0, 7); x.stroke();
+  const sh = x.createLinearGradient(0, 0, W, H); sh.addColorStop(.35, "rgba(255,255,255,0)"); sh.addColorStop(.5, "rgba(255,255,255,.09)"); sh.addColorStop(.65, "rgba(255,255,255,0)");
+  x.fillStyle = sh; x.fillRect(0, 0, W, H);
+  try {
+    const logo = await loadImage(LOGO_DATA_URI);
+    x.fillStyle = "#fff"; roundRect(x, 56, 52, 120, 100, 20); x.fill();
+    const s = Math.min(100 / logo.width, 84 / logo.height);
+    x.drawImage(logo, 116 - logo.width * s / 2, 102 - logo.height * s / 2, logo.width * s, logo.height * s);
+  } catch (e) {}
+  x.fillStyle = "#EAD49E"; x.font = `800 30px ${F}`; x.fillText("ĐỐI TÁC LOVELY", 200, 98);
+  x.fillStyle = "rgba(255,255,255,.75)"; x.font = `600 24px ${F}`; x.fillText("Nha khoa Lovely · Partner Card", 200, 134);
+  x.fillStyle = "#fff"; x.font = `800 52px ${F}`;
+  let name = p.name; while (x.measureText(name).width > W - 120 && name.length > 4) name = name.slice(0, -2) + "…";
+  x.fillText(name, 56, 300);
+  const since = memberSince(p);
+  x.fillStyle = "rgba(255,255,255,.78)"; x.font = `600 26px ${F}`;
+  x.fillText(`Mã đối tác ${p.id}${since ? "  ·  Thành viên từ " + since : ""}`, 56, 346);
+  x.fillStyle = "rgba(255,255,255,.7)"; x.font = `700 22px ${F}`; x.fillText("MÃ GIỚI THIỆU", 56, 500);
+  x.fillStyle = "#EAD49E"; x.font = `800 64px ${F}`; x.fillText(String(p.ref).split("").join(" "), 56, 574);
+  // QR
+  const q = qrcode(0, "M"); q.addData(p.link); q.make();
+  const n = q.getModuleCount(), box = 190, qx = W - 56 - box, qy = H - 56 - box;
+  x.fillStyle = "#fff"; roundRect(x, qx - 14, qy - 14, box + 28, box + 28, 20); x.fill();
+  x.fillStyle = "#0E3434"; const cell = box / n;
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) x.fillRect(Math.floor(qx + col * cell), Math.floor(qy + r * cell), Math.ceil(cell), Math.ceil(cell));
+  x.restore();
+  return c;
+}
+async function cardBlob() {
+  const c = await drawPartnerCard();
+  return new Promise(res => c.toBlob(res, "image/png"));
+}
+async function saveCard() {
+  try {
+    const blob = await cardBlob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `The-Doi-tac-Lovely-${state.session.profile.ref}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("✓ Đã lưu ảnh thẻ Đối tác", "success");
+  } catch (e) { toast("Không tạo được ảnh thẻ – vui lòng thử lại", "error"); }
+}
+async function shareCard() {
+  try {
+    const blob = await cardBlob();
+    const file = new File([blob], `The-Doi-tac-Lovely-${state.session.profile.ref}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Thẻ Đối tác Nha khoa Lovely", text: `Đặt lịch Nha khoa Lovely với mã giới thiệu ${state.session.profile.ref}: ${state.session.profile.link}` });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  saveCard();
+}
+
+/* ---------- Điều khoản chương trình Đối tác & Chính sách bảo mật ---------- */
+const LEGAL_VERSION = "1.0 – 12/2026";
+function openTerms() {
+  openModal(`<h3>${ic("file-text")} Điều khoản chương trình Đối tác</h3><div class="legal">
+    <p><small>Phiên bản ${LEGAL_VERSION} · Áp dụng cho Đối tác đăng ký trên app Lovely Đối tác.</small></p>
+    <h4>1. Đối tác là ai</h4>
+    <p>Người đăng ký tài khoản Đối tác, được Nha khoa Lovely duyệt, giới thiệu người thân / bạn bè đến khám qua <b>link, mã QR hoặc mã giới thiệu</b> riêng.</p>
+    <h4>2. Hoa hồng</h4>
+    <ul><li>Đối tác nhận <b>10%</b> trên <b>mỗi đợt tiền</b> khách được giới thiệu thực trả cho dịch vụ (kể cả trả góp), trừ khi có thỏa thuận riêng bằng văn bản.</li>
+      <li>Chỉ tính khi khách đặt qua link / QR của Đối tác, hoặc báo mã giới thiệu với Lễ tân khi đến khám, và khách <b>sử dụng dịch vụ</b>.</li>
+      <li><b>Không tính</b> hoa hồng khi: Đối tác tự đi khám; khách đã có hồ sơ tại Nha khoa Lovely trước đó; khách đã được Đối tác khác giới thiệu trước (người giới thiệu đầu tiên được tính).</li>
+      <li>Link giới thiệu được ghi nhớ <b>30 ngày</b> trên thiết bị của người được giới thiệu.</li></ul>
+    <h4>3. Rút hoa hồng</h4>
+    <ul><li>Mỗi đợt hoa hồng được <b>giữ 7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
+      <li>Khách được hoàn tiền thì hoa hồng của khoản đó bị trừ tương ứng.</li>
+      <li>Hoa hồng được chuyển khoản vào tài khoản ngân hàng <b>đúng tên Đối tác</b> đã khai báo, sau khi Kế toán duyệt chi.</li>
+      <li>Hoa hồng là thu nhập của Đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
+    <h4>4. Trách nhiệm của Đối tác</h4>
+    <ul><li>Giới thiệu trung thực; <b>không hứa hẹn kết quả điều trị</b>, không tự đưa ra giá / khuyến mãi khác với thông tin của phòng khám.</li>
+      <li>Chỉ gửi thông tin (họ tên, SĐT) của khách <b>khi khách đồng ý</b>; không spam, không mạo danh Nha khoa Lovely.</li>
+      <li>Giữ bí mật mật khẩu; không chia sẻ tài khoản cho người khác.</li></ul>
+    <h4>5. Quyền của Nha khoa Lovely</h4>
+    <ul><li>Tạm khóa / chấm dứt tài khoản và không chi hoa hồng phát sinh từ gian lận (tự tạo khách ảo, mạo danh, khách không có thật…).</li>
+      <li>Điều chỉnh điều khoản và thông báo trên app trước khi áp dụng; hoa hồng đã phát sinh trước đó giữ nguyên theo điều khoản cũ.</li></ul>
+    <h4>6. Liên hệ</h4>
+    <p>Mọi thắc mắc về hoa hồng: gọi / Zalo <b>${esc(CONTACT.phone)}</b>.</p>
+  </div><button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" data-act="close-modal">Đã đọc</button>`);
+}
+function openPrivacy() {
+  openModal(`<h3>${ic("lock")} Chính sách bảo mật</h3><div class="legal">
+    <p><small>Phiên bản ${LEGAL_VERSION} · Theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</small></p>
+    <h4>1. Thông tin chúng tôi thu thập</h4>
+    <ul><li><b>Khách đặt lịch:</b> họ tên, số điện thoại, dịch vụ quan tâm, thời gian mong muốn, ghi chú.</li>
+      <li><b>Đối tác:</b> họ tên, số điện thoại, email (nếu có), thông tin tài khoản ngân hàng nhận hoa hồng.</li></ul>
+    <h4>2. Mục đích sử dụng</h4>
+    <ul><li>Liên hệ xác nhận lịch hẹn, tư vấn và chăm sóc khách hàng.</li>
+      <li>Tính và chi trả hoa hồng, gửi thông báo / sao kê cho Đối tác.</li>
+      <li>Không bán, không cho thuê, không dùng thông tin để quảng cáo cho bên thứ ba.</li></ul>
+    <h4>3. Ai được xem thông tin</h4>
+    <ul><li>Chỉ nhân viên Nha khoa Lovely có phân quyền (Lễ tân, Bác sĩ, Kế toán) trên hệ thống có mã đăng nhập.</li>
+      <li>Đối tác <b>chỉ thấy tên đã che</b> (VD: Nguyễn T** L**) và trạng thái của khách mình giới thiệu – không thấy số điện thoại, chẩn đoán hay ghi chú khám.</li></ul>
+    <h4>4. Lưu trữ & bảo vệ</h4>
+    <ul><li>Dữ liệu lưu trên hệ thống Google của Nha khoa Lovely, có sao lưu tự động hằng ngày.</li>
+      <li>Mật khẩu Đối tác được mã hóa một chiều; số tài khoản chỉ hiện 4 số cuối trong app.</li>
+      <li>Thông tin được lưu trong thời gian cần thiết cho việc khám, chăm sóc khách hàng và nghĩa vụ kế toán theo quy định.</li></ul>
+    <h4>5. Quyền của bạn</h4>
+    <p>Bạn có quyền yêu cầu xem, sửa, xóa thông tin, hoặc rút lại sự đồng ý bất cứ lúc nào bằng cách gọi / Zalo <b>${esc(CONTACT.phone)}</b>. Nha khoa Lovely phản hồi trong vòng 72 giờ làm việc.</p>
+  </div><button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" data-act="close-modal">Đã đọc</button>`);
 }
 
 function contactsHTML() {
@@ -1596,6 +1811,8 @@ function bookingFormHTML(kind) {
       </div>
       <label class="field" style="margin-bottom:0"><span>Ghi chú</span><textarea id="bNote" maxlength="300" placeholder="VD: răng hàm dưới hay ê buốt, muốn khám buổi tối..."></textarea></label>
     </div>
+    ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
+      : !self ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi xác nhận <b>khách đã đồng ý</b> cung cấp họ tên & số điện thoại cho Nha khoa Lovely để liên hệ đặt lịch (<button type="button" data-act="privacy">Chính sách bảo mật</button>).</span></label>` : ""}
     <button id="bSubmit" class="btn btn-primary btn-block btn-lg" data-act="submit-booking" data-kind="${kind}">${ic("calendar-check")} Gửi phiếu đặt lịch</button>
     <p class="note" style="text-align:center">Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.</p>`;
 }
@@ -1750,6 +1967,11 @@ async function submitBooking(kind) {
   if (!isVnMobile(phone)) return bad("#bPhoneF", "#bPhone", "Số điện thoại cần 10 số, bắt đầu bằng 03/05/07/08/09");
   if (date && date < todayVN()) return bad("#bDateF", "#bDate", "Ngày hẹn không được ở quá khứ");
   if (!state.cart.length && !state.free) return toast(`Vui lòng chọn ít nhất 1 dịch vụ hoặc “${FREE_CONSULT_LABEL}”`, "error", 3500);
+  const agreeBox = $("#bAgree");
+  if (agreeBox) {
+    $("#bAgreeF").classList.toggle("invalid", !agreeBox.checked);
+    if (!agreeBox.checked) { $("#bAgreeF").scrollIntoView({ behavior: "smooth", block: "center" }); return toast(kind === "ref" ? "Vui lòng tick đồng ý để Lễ tân liên hệ xác nhận lịch hẹn" : "Vui lòng tick xác nhận khách đã đồng ý cung cấp thông tin", "error", 3500); }
+  }
   if (kind === "partner" && state.bookFor === "client" && phoneDigits(phone) === phoneDigits(state.session.profile.phone)) {
     return toast("Đây là số điện thoại của bạn – hãy chọn “Đặt cho tôi”.", "error", 3500);
   }
@@ -1767,6 +1989,7 @@ async function submitBooking(kind) {
     note: [userNote, !date ? (time ? `Khách chưa chọn ngày (muốn giờ ${time})` : "Khách chưa chọn ngày/giờ") : ""].filter(Boolean).join(" · ")
   };
   if (kind === "ref") payload.ref = state.ref.code;
+  if (agreeBox) payload.agree = true;
   const btn = $("#bSubmit");
   state.sending = true;
   btn.disabled = true; btn.textContent = "Đang gửi lịch hẹn...";
@@ -1938,6 +2161,10 @@ function bindEvents() {
       case "copy-link": return copyLink();
       case "share-link": return shareLink();
       case "qr": return openQR();
+      case "terms": e.preventDefault(); return openTerms();
+      case "privacy": e.preventDefault(); return openPrivacy();
+      case "card-save": return saveCard();
+      case "card-share": return shareCard();
       case "qr-download": return downloadQR();
       case "qr-share": return shareQR();
       case "pick": return openPicker();
