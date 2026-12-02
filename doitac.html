@@ -219,6 +219,13 @@
   .ev small{color:var(--muted);font-size:12px}
   .ev.is-new .ev-text{color:var(--ink)} .ev b.new{color:var(--red)}
   .nav button{position:relative}
+  .icon-btn.bell{position:relative}
+  .top-dot{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--primary-dk)}
+  .top-dot.hidden{display:none}
+  .noti-list{max-height:62vh;overflow:auto;margin:0 -4px;padding:0 4px}
+  .support-opt{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;border:1.5px solid var(--line);margin-bottom:10px;color:var(--ink-2)}
+  .support-opt .so-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .support-opt b{display:block;font-size:15.5px} .support-opt small{color:var(--muted);font-size:12.5px}
   .nav-dot{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
   .st-row{display:flex;gap:8px}.st-row select{flex:1;min-width:0;min-height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 12px;background:#fff}
   .soon svg{color:var(--gold);width:28px;height:28px}
@@ -296,6 +303,7 @@
   .cl-svc{font-size:13.5px;color:var(--body);margin-top:6px}
   .cl-prog{display:flex;justify-content:space-between;font-size:13px;margin-top:10px;color:var(--muted);font-weight:600}
   .cl-prog b{color:var(--primary)}
+  .cl-paysub{font-size:12.5px;color:var(--muted);margin-top:6px} .cl-paysub b{color:var(--ink-2)}
   .prog-bar{height:8px;border-radius:999px;background:var(--mint);margin-top:6px;overflow:hidden}
   .prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary-2),var(--primary))}
   .cl-money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -554,7 +562,8 @@
     <div class="topbar-in">
       <div class="mini-logo"><img class="logo" alt=""></div>
       <div class="t-text"><small id="hello">Xin chào</small><b id="helloName">Đối tác</b></div>
-      <button class="icon-btn" id="btnTopBook" aria-label="Đặt lịch"><i data-lucide="calendar-plus"></i></button>
+      <button class="icon-btn" id="btnSupport" aria-label="Hỗ trợ qua Zalo / điện thoại"><i data-lucide="headset"></i></button>
+      <button class="icon-btn bell" id="btnBell" aria-label="Thông báo"><i data-lucide="bell"></i><span class="top-dot hidden" id="bellDot"></span></button>
     </div>
   </header>
   <main id="main"></main>
@@ -668,7 +677,7 @@ function openModal(html, center = false) {
   $("#modal").className = "modal" + (center ? " center" : "");
   refreshIcons();
 }
-function closeModal() { $("#modal").className = "modal hidden"; $("#modalCard").innerHTML = ""; }
+function closeModal() { state.notiOpen = false; $("#modal").className = "modal hidden"; $("#modalCard").innerHTML = ""; }
 
 function confettiBurst() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -738,12 +747,19 @@ const state = {
   sending: false
 };
 
+/** App đã cài ra màn hình chính -> nhớ đăng nhập. Mở link (Zalo, trình duyệt) -> chỉ nhớ trong tab đang mở */
+function isInstalledApp() {
+  try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
+}
+function sessStore() { try { return isInstalledApp() ? localStorage : sessionStorage; } catch (e) { return null; } }
 function getSession() {
-  const s = lsGet(LS.session, null);
+  let s = null;
+  try { const st = sessStore(); const v = st && st.getItem(LS.session); s = v ? JSON.parse(v) : null; } catch (e) { s = null; }
   if (!s || !s.token || !s.profile || !(Number(s.exp) > Date.now())) return null;
   return s;
 }
-function saveSession(s) { state.session = s; lsSet(LS.session, s); }
+function saveSession(s) { state.session = s; try { const st = sessStore(); if (st) st.setItem(LS.session, JSON.stringify(s)); } catch (e) {} }
+function clearSession() { lsRemove(LS.session); try { sessionStorage.removeItem(LS.session); } catch (e) {} }
 
 /** Mã giới thiệu được nhớ 30 ngày; ai giới thiệu trước thì giữ (không bị link sau ghi đè) */
 function storedRef() {
@@ -772,12 +788,13 @@ function init() {
   setupPWA();
   bindEvents();
   const urlRef = cleanRef(new URLSearchParams(location.search).get("ref"));
+  // Mở link trong trình duyệt: không dùng lại phiên đăng nhập cũ lưu lâu dài trên máy (của người khác / lần trước)
+  if (!isInstalledApp()) lsRemove(LS.session);
   state.session = getSession();
   if (urlRef) return enterRef(rememberRef(urlRef));
   if (state.session && state.session.mustChange) return showForceChange();
   if (state.session) return startApp(false);
-  const saved = storedRef();
-  if (saved) return enterRef(saved);
+  // Link trơn (không có mã giới thiệu): luôn hiện màn hình Đăng nhập / Đăng ký
   showAuth("login");
 }
 
@@ -944,14 +961,14 @@ async function doRegister() {
 function logout() {
   clearInterval(state.meTimer);
   state.tempPass = "";
-  lsRemove(LS.session);
+  clearSession();
   state.session = null; state.me = null; state.cart = []; state.free = false;
   closeSheet(true); closeModal();
   showAuth("login");
 }
 
 function sessionExpired() {
-  lsRemove(LS.session);
+  clearSession();
   state.session = null; state.me = null;
   closeSheet(true); closeModal();
   showAuth("login", "Phiên đăng nhập đã hết hạn hoặc tài khoản đã đổi mật khẩu. Vui lòng đăng nhập lại.");
@@ -1038,7 +1055,7 @@ function startApp(justLoggedIn) {
 
 function switchTab(tab) {
   state.tab = tab;
-  if (tab === "clients" && state.me) markSeen();
+
   $$(".nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   render();
   window.scrollTo({ top: 0 });
@@ -1088,7 +1105,7 @@ async function loadMe(silent = false) {
   state.me = r;
   state.session.profile = r.profile;
   saveSession(state.session);
-  if (state.tab === "clients" && document.visibilityState === "visible") markSeen();
+
   renderBadge();
   // Tự làm mới nền: chỉ vẽ lại khi có thay đổi (không làm giật trang đang xem)
   const busy = silent && (state.tab === "account" || document.querySelector(".video-box.playing") ||
@@ -1117,7 +1134,6 @@ function homeHTML() {
       </div>
     </div>
     <button class="btn btn-gold btn-block btn-lg cta-book" data-act="open-sheet">${ic("calendar-plus")} Đặt lịch khám</button>
-    ${eventsHTML()}
     ${videoHTML()}
     ${expertsHTML()}
     <div class="sec-title">Tổng quan</div>
@@ -1294,7 +1310,7 @@ function clientsHTML() {
         <div><small>${ic("badge-check")} Đã nhận</small><b>${money(w.received)}</b></div>
       </div>
       <button class="w-btn" data-withdraw="" ${w.available > 0 ? "" : "disabled"}>${ic("banknote")} ${w.available > 0 ? `Gửi yêu cầu nhận ${money(w.available)}` : "Chưa có hoa hồng đủ điều kiện rút"}</button>
-      <p>Mỗi đợt thanh toán của khách cần qua 7 ngày mới rút được. Phòng khám chuyển khoản sau khi duyệt.</p>
+      <p>Mỗi đợt thanh toán của khách cần qua 7 ngày mới rút được. Gửi yêu cầu xong, Kế toán sẽ liên hệ bạn để chuyển tiền.</p>
     </div>
     ${(state.me.requests || []).length ? `<div class="sec-title" style="margin-top:4px">Lịch sử rút tiền</div><div class="req-list">${state.me.requests.map(reqRowHTML).join("")}</div>` : ""}
     <div class="filter">
@@ -1309,8 +1325,14 @@ function clientsHTML() {
   </div>`;
 }
 
+/** Tiến độ thanh toán của khách: đã trả / tổng chi phí đã chốt */
+function payProgress(c) {
+  const bill = Number(c.bill) || 0, paid = Math.max(0, Number(c.paid) || 0);
+  if (!bill) return { pct: null, bill, paid, left: 0 };
+  return { pct: Math.min(100, Math.round(paid / bill * 100)), bill, paid, left: Math.max(0, bill - paid) };
+}
 function clientCardHTML(c, i) {
-  const p = c.progress === null || c.progress === undefined ? null : c.progress;
+  const pp = payProgress(c), p = pp.pct;
   const hasMoney = c.installments && c.installments.length;
   const sm = c.sums || {};
   const status = sm.available > 0
@@ -1320,10 +1342,11 @@ function clientCardHTML(c, i) {
   return `<div class="client" role="button" tabindex="0" data-client="${i}">
     <div class="cl-top"><div class="cl-name">${esc(c.name)}</div><span class="cl-state">${esc(c.state)}</span></div>
     <div class="cl-svc">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</div>
-    <div class="cl-prog"><span>Tiến độ điều trị</span><b>${p === null ? "—" : p + "%"}</b></div>
+    <div class="cl-prog"><span>Tiến độ thanh toán</span><b>${p === null ? "Chưa chốt chi phí" : p + "%"}</b></div>
     <div class="prog-bar"><i style="width:${p || 0}%"></i></div>
+    ${p !== null ? `<div class="cl-paysub">Đã trả <b>${money(pp.paid)}</b> / ${money(pp.bill)}${pp.left ? ` · còn ${money(pp.left)}` : " · đã trả đủ ✓"}</div>` : ""}
     <div class="cl-money">
-      <div><small>Tổng thanh toán</small><b>${money(c.paid)}</b></div>
+      <div><small>Đã thanh toán</small><b>${money(c.paid)}</b></div>
       <div><small>Hoa hồng</small><b class="gold">${money(c.commission)}</b></div>
     </div>
     <div class="cl-foot">${hasMoney ? `${ic("list")} Xem ${c.installments.length} đợt` : `${ic("info")} Chưa thanh toán`}${status || ic("chevron-right")}</div>
@@ -1345,28 +1368,31 @@ function otherRowHTML(x) {
 function openClient(i) {
   const c = (state.me && state.me.clients || [])[i];
   if (!c) return;
+  const pp = payProgress(c);
   const rows = (c.installments || []).map(x => {
     const st = COM_STATE[x.state] || ["wait", "circle", x.state];
     return `<tr class="${x.refund ? "neg" : ""}">
       <td>${esc(x.time)}<br><small>${esc(fmtDate(x.date))}</small></td>
       <td>${x.refund ? "<b>Hoàn tiền</b><br>" : ""}${esc(x.service)}</td>
-      <td class="num">${x.refund ? "− " + money(-x.amount) : money(x.amount)}</td>
+      <td class="num">${x.refund ? "− " + money(-x.amount) : money(x.amount)}${x.method ? `<br><small>${esc(x.method)}</small>` : ""}</td>
       <td class="num"><b>${x.commission < 0 ? "− " + money(-x.commission) : money(x.commission)}</b><br><span class="cs ${st[0]}">${esc(st[2])}</span></td>
     </tr>`;
   }).join("");
   openModal(`<h3>${ic("user-round")} ${esc(c.name)}</h3>
     <div class="cl-detail-head">
       <div><small>Tình trạng</small><b>${esc(c.state)}</b></div>
-      <div><small>Tiến độ</small><b>${c.progress === null || c.progress === undefined ? "—" : c.progress + "%"}</b></div>
-      <div><small>Đã thanh toán</small><b>${money(c.paid)}</b></div>
+      <div><small>Tiến độ thanh toán</small><b>${pp.pct === null ? "—" : pp.pct + "%"}</b></div>
+      <div><small>Đã thanh toán</small><b>${money(pp.paid)}${pp.bill ? ` <small style="display:inline;font-weight:600">/ ${money(pp.bill)}</small>` : ""}</b></div>
+      <div><small>Còn phải trả</small><b>${pp.bill ? money(pp.left) : "—"}</b></div>
       <div><small>Hoa hồng</small><b class="gold">${money(c.commission)}</b></div>
     </div>
+    ${pp.pct !== null ? `<div class="prog-bar" style="margin:-4px 0 12px"><i style="width:${pp.pct}%"></i></div>` : ""}
     <p class="note" style="margin-top:0">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</p>
     ${rows ? `<div class="tbl-wrap"><table class="inst">
-      <thead><tr><th>Giờ – Ngày</th><th>Dịch vụ</th><th class="num">Số tiền</th><th class="num">Hoa hồng</th></tr></thead>
+      <thead><tr><th>Giờ – Ngày</th><th>Dịch vụ</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`
       : `<div class="empty" style="box-shadow:none">${ic("receipt")}Khách chưa thanh toán đợt nào.<br>Hoa hồng sẽ hiện ngay khi khách đóng tiền.</div>`}
-    <p class="note">Hoa hồng ${esc((state.session.profile.rate) || 10)}% tính trên từng đợt khách đã thanh toán. Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
+    <p class="note">Lịch sử thanh toán của khách được cập nhật sau mỗi lần khách đóng tiền. Hoa hồng ${esc((state.session.profile.rate) || POLICY_RATE)}% tính trên từng đợt khách đã thanh toán. Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
     <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đóng</button>`);
 }
 
@@ -1381,12 +1407,6 @@ function reqRowHTML(r) {
 function confirmWithdraw(key) {
   if (!state.me) return;
   const p = state.session.profile;
-  if (!state.me.hasBank) {
-    return openModal(`<div class="success"><div class="big" style="background:#FEF3C7;color:#B45309">${ic("landmark")}</div>
-      <h3>Cần thông tin nhận tiền</h3><p>Vui lòng điền <b>Ngân hàng, Số tài khoản và Chủ tài khoản</b> trước khi gửi yêu cầu nhận hoa hồng.</p>
-      <button class="btn btn-primary btn-block btn-lg" data-act="go-account">Điền thông tin ngay</button>
-      <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="close-modal">Để sau</button></div>`, true);
-  }
   const c = key ? (state.me.clients || []).find(x => x.key === key) : null;
   const amount = c ? (c.sums || {}).available : (state.me.wallet || {}).available;
   openModal(`<h3>${ic("banknote")} Gửi yêu cầu nhận hoa hồng</h3>
@@ -1394,8 +1414,7 @@ function confirmWithdraw(key) {
       <div><small>Số tiền yêu cầu</small><b class="gold">${money(amount)}</b></div>
       <div><small>${c ? "Khách" : "Phạm vi"}</small><b>${c ? esc(c.name) : "Tất cả khách"}</b></div>
     </div>
-    <div class="card" style="box-shadow:none;background:var(--bg)"><div class="kv">
-      <span>Ngân hàng</span><b>${esc(p.bank)}</b><span>Số tài khoản</span><b>${esc(p.accNo)}</b><span>Chủ tài khoản</span><b>${esc(p.accName)}</b></div></div>
+    <div class="ref-lock" style="margin-bottom:14px">${ic("phone-call")}<div>Kế toán Nha khoa Lovely sẽ <b>liên hệ bạn qua số ${esc(p.phone)}</b> (gọi / Zalo) để chuyển hoa hồng, rồi cập nhật “Đã nhận” trên app.</div></div>
     <label class="field"><span>Lời nhắn cho phòng khám (không bắt buộc)</span><input id="wNote" type="text" maxlength="200" placeholder="VD: chuyển giúp trong tuần này"></label>
     <p class="note">Nếu có khách được hoàn tiền sau khi bạn đã nhận hoa hồng, phần đó sẽ được trừ vào lần rút này – số tiền chính xác hiện trong email xác nhận của phòng khám.</p>
     <button class="btn btn-gold btn-block btn-lg" data-act="withdraw-go" data-key="${esc(key || "")}">${ic("send")} Gửi yêu cầu</button>
@@ -1410,7 +1429,6 @@ async function doWithdraw(key, btn) {
   state.sending = false;
   if (r.status !== "success") {
     btn.disabled = false; btn.innerHTML = `${ic("send")} Gửi yêu cầu`; refreshIcons();
-    if (r.code === "NO_BANK") { closeModal(); state.me.hasBank = false; return confirmWithdraw(key); }
     return toast(r.message || "Gửi yêu cầu không thành công", "error", 4500);
   }
   openModal(`<div class="success"><div class="big">${ic("send")}</div><h3>Đã gửi yêu cầu!</h3>
@@ -1441,28 +1459,51 @@ function markSeen() {
 }
 function renderBadge() {
   const n = state.mode === "app" ? newEvents().length : 0;
-  const btn = document.querySelector('.nav [data-tab="clients"]');
-  if (!btn) return;
-  let dot = btn.querySelector(".nav-dot");
-  if (!dot) { dot = document.createElement("span"); dot.className = "nav-dot"; btn.appendChild(dot); }
+  const dot = $("#bellDot");
+  if (!dot) return;
   dot.textContent = n > 9 ? "9+" : String(n);
   dot.classList.toggle("hidden", !n);
+  $("#btnBell").setAttribute("aria-label", n ? `Thông báo – ${n} tin mới` : "Thông báo");
+  if (state.notiOpen) renderNotifications();
 }
 
 const EVENT_ICON = { arrive: ["door-open", "#0369A1"], pay: ["badge-dollar-sign", "#B8893F"], refund: ["undo-2", "#DC2626"],
                      payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"] };
-function eventsHTML() {
-  const ev = ((state.me && state.me.events) || []).slice(0, 6);
-  if (!ev.length) return "";
-  const seen = lastSeen();
-  return `<div class="sec-title">Hoạt động gần đây</div>
-    <div class="card events">${ev.map(e => {
+/** Chuông thông báo: khách đến khám, thanh toán, hoàn tiền, hoa hồng đã chuyển… */
+function openNotifications() {
+  state.notiOpen = true;
+  state.notiSeenBefore = lastSeen();      // giữ chữ "Mới" trong lúc đang xem
+  renderNotifications();
+  markSeen();
+  if (!state.me) loadMe(true);
+}
+function renderNotifications() {
+  const ev = ((state.me && state.me.events) || []).slice(0, 40);
+  openModal(`<h3>${ic("bell")} Thông báo</h3>
+    ${!state.me ? `<div class="spinner"></div>` : ev.length ? `<div class="noti-list">${eventsHTML(ev, state.notiSeenBefore)}</div>`
+      : `<div class="empty" style="box-shadow:none">${ic("bell-off")}Chưa có thông báo nào.<br>Khi khách bạn giới thiệu đến khám hoặc thanh toán, tin sẽ hiện ở đây.</div>`}
+    <button class="btn btn-ghost btn-block" data-act="see-clients" style="margin-top:8px">${ic("users-round")} Xem khách của tôi</button>
+    <button class="btn btn-primary btn-block btn-lg" style="margin-top:8px" data-act="close-modal">Đóng</button>`);
+}
+function eventsHTML(ev, seen) {
+  return `<div class="events">${ev.map(e => {
       const icn = EVENT_ICON[e.kind] || ["bell", "#206A6A"];
       const [d, t] = e.t.split(" ");
       return `<div class="ev ${e.t > seen ? "is-new" : ""}"><span class="ev-ic" style="color:${icn[1]};background:${icn[1]}1a">${ic(icn[0])}</span>
         <div><div class="ev-text">${esc(e.text)}</div><small>${esc(fmtDate(d))}${t && t !== "00:00" ? " · " + esc(t) : ""}${e.t > seen ? ' · <b class="new">Mới</b>' : ""}</small></div></div>`;
-    }).join("")}
-    <button class="btn btn-ghost btn-block" data-act="see-clients" style="margin-top:8px">${ic("users-round")} Xem khách của tôi</button></div>`;
+    }).join("")}</div>`;
+}
+
+/** Nút hỗ trợ: gọi điện / nhắn Zalo phòng khám */
+function openSupport() {
+  const tel = CONTACT.phone.replace(/\s/g, "");
+  openModal(`<h3>${ic("headset")} Hỗ trợ Đối tác</h3>
+    <p class="note" style="margin-top:0">Cần hỏi về khách, hoa hồng hay nhận tiền? Nha khoa Lovely luôn sẵn sàng hỗ trợ bạn.</p>
+    <a class="support-opt" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener"><span class="so-ic" style="background:#E0F2FE;color:#0369A1">${ic("message-circle")}</span>
+      <span><b>Nhắn Zalo</b><small>Trả lời nhanh trong giờ làm việc</small></span></a>
+    <a class="support-opt" href="tel:${esc(tel)}"><span class="so-ic" style="background:var(--mint);color:var(--primary)">${ic("phone")}</span>
+      <span><b>Gọi ${esc(CONTACT.phone)}</b><small>Gọi trực tiếp phòng khám</small></span></a>
+    <button class="btn btn-ghost btn-block" data-act="close-modal">Đóng</button>`);
 }
 
 function contentOf(type) { return ((state.me && state.me.content) || []).filter(x => x.type === type); }
@@ -1611,12 +1652,6 @@ function accountHTML() {
       <div class="kv"><span>Họ tên</span><b>${esc(p.name)}</b><span>Số điện thoại</span><b>${esc(p.phone)}</b>
         <span>Mã đối tác</span><b>${esc(p.id)}</b><span>Mã giới thiệu</span><b>${esc(p.ref)}</b>
         <span>Hoa hồng</span><b>${esc(p.rate || 10)}%</b></div></div>
-    <div class="card"><h3>${ic("landmark")} Tài khoản nhận hoa hồng</h3>
-      <label class="field"><span>Ngân hàng</span>${bankSelectHTML(p.bank)}</label>
-      <label class="field"><span>Số tài khoản</span><input id="aAccNo" type="text" inputmode="numeric" placeholder="${p.accNo ? esc(p.accNo) + " (nhập để đổi)" : "Số tài khoản"}"></label>
-      <label class="field"><span>Chủ tài khoản</span><input id="aAccName" type="text" placeholder="VD: NGUYEN THI LAN" value="${esc(p.accName || "")}" style="text-transform:uppercase"></label>
-      <button class="btn btn-primary btn-block" data-act="save-bank">${ic("save")} Lưu thông tin nhận tiền</button>
-      <p class="note">Số tài khoản chỉ hiện 4 số cuối để bảo mật.</p></div>
     <div class="card"><h3>${ic("mail")} Email khôi phục & báo tin</h3>
       <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
       <p class="note" style="margin-top:-6px">Dùng để <b>tự lấy lại mật khẩu khi quên</b>, và nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng).</p>
@@ -1634,47 +1669,6 @@ function accountHTML() {
         <button class="btn btn-outline" data-act="privacy">${ic("lock")} Chính sách bảo mật</button></div></div>
     <button class="btn btn-ghost btn-block btn-lg" data-act="logout">${ic("log-out")} Đăng xuất</button>
   </div>`;
-}
-
-/* ---------- Ngân hàng Việt Nam (mã BIN theo chuẩn VietQR / NAPAS) ---------- */
-const VN_BANKS = [
-  ["Vietcombank", "970436", "vcb|ngoaithuong"], ["VietinBank", "970415", "ctg|congthuong|viettin"], ["BIDV", "970418", "dautuvaphattrien|dautuphattrien"],
-  ["Agribank", "970405", "agri|nongnghiep"], ["Techcombank", "970407", "tcb|kythuong"], ["MB Bank", "970422", "mbbank|quandoi"],
-  ["ACB", "970416", "achau"], ["VPBank", "970432", "vpb|thinhvuong"], ["TPBank", "970423", "tpb|tienphong"],
-  ["Sacombank", "970403", "stb|saigonthuongtin"], ["HDBank", "970437", "hdb|phattrienthanhpho"], ["VIB", "970441", "quocte"],
-  ["SHB", "970443", "saigonhanoi"], ["Eximbank", "970431", "eib|xuatnhapkhau"], ["MSB", "970426", "maritime|hanghai"],
-  ["OCB", "970448", "phuongdong"], ["SeABank", "970440", "seab|dongnama"], ["LPBank", "970449", "lpb|lienviet|buudien"],
-  ["Nam A Bank", "970428", "nama"], ["Bac A Bank", "970409", "baca"], ["ABBANK", "970425", "abb|anbinh"],
-  ["VietBank", "970433", "vietnamthuongtin"], ["KienlongBank", "970452", "kienlong|klb"], ["PVcomBank", "970412", "pvcom|daichung"],
-  ["SCB", "970429", "saigonscb"], ["BaoViet Bank", "970438", "baoviet"], ["VietABank", "970427", "vieta"],
-  ["NCB", "970419", "quocdan"], ["Saigonbank", "970400", "saigoncongthuong"], ["BVBank", "970454", "banviet|vietcapital"],
-  ["PGBank", "970430", "xangdau|thinhvuongcongdong"], ["GPBank", "970408", "daukhitoancau"], ["Dong A Bank", "970406", "donga"],
-  ["Cake by VPBank", "546034", "cake"], ["Ubank by VPBank", "546035", "ubank"], ["Timo", "963388", "timo"],
-  ["Shinhan Bank", "970424", "shinhan"], ["Woori Bank", "970457", "woori"], ["UOB", "970458", "unitedoverseas"],
-  ["Public Bank", "970439", "publicbank"], ["HSBC", "458761", "hsbc"], ["Standard Chartered", "970410", "standardchartered"],
-  ["CIMB", "422589", "cimb"], ["Viettel Money", "971005", "viettelmoney|viettelpay"], ["VNPT Money", "971011", "vnptmoney|vnptpay"]
-];
-function bankKey(s) {
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
-    .replace(/\(.*?\)/g, " ").replace(/ngan hang|nh |tmcp|thuong mai co phan|bank/g, " ").replace(/[^a-z0-9]+/g, "");
-}
-/** Tìm ngân hàng từ chữ đã nhập (VD "Vietcombank", "NH Quân đội") -> [tên, BIN, ...] hoặc null */
-function findBank(text) {
-  const k = bankKey(text);
-  if (!k) return null;
-  return VN_BANKS.find(b => bankKey(b[0]) === k)
-    || VN_BANKS.find(b => b[2].split("|").some(a => k === a || (a.length >= 4 && k.includes(a))))
-    || VN_BANKS.find(b => bankKey(b[0]).length >= 3 && k.includes(bankKey(b[0]))) || null;
-}
-
-/** Danh sách chọn ngân hàng (chuẩn hoá tên để phòng khám tạo mã VietQR chuyển hoa hồng không nhầm) */
-function bankSelectHTML(cur) {
-  const hit = findBank(cur);
-  const val = hit ? hit[0] : "";
-  const keepOld = cur && !hit;
-  return `<select id="aBank"><option value="">— Chọn ngân hàng —</option>
-    ${keepOld ? `<option value="${esc(cur)}" selected>${esc(cur)} (đang dùng)</option>` : ""}
-    ${VN_BANKS.map(b => `<option value="${esc(b[0])}" ${b[0] === val ? "selected" : ""}>${esc(b[0])}</option>`).join("")}</select>`;
 }
 
 /* ---------- Thẻ Đối tác điện tử ---------- */
@@ -1857,17 +1851,6 @@ function contactsHTML() {
 }
 function renderContacts(el) { if (el) el.innerHTML = contactsHTML(); }
 
-async function saveBank() {
-  const payload = { action: "partner_update", bank: $("#aBank").value.trim(), accName: $("#aAccName").value.trim() };
-  const acc = $("#aAccNo").value.replace(/\D/g, "");
-  if (acc) payload.accNo = acc;
-  const r = await api(payload);
-  if (r.status !== "success") return toast(r.message, "error", 4000);
-  state.session.profile = r.profile; saveSession(state.session);
-  toast("✓ " + r.message, "success");
-  render();
-  loadMe(true);
-}
 
 async function changePass() {
   const oldPassword = $("#aOld").value, newPassword = $("#aNew").value;
@@ -2277,12 +2260,11 @@ function bindEvents() {
       case "groups": state.group = null; state.search = ""; return render();
       case "back-list": state.service = null; return render();
       case "reload-me": state.me = null; render(); return loadMe();
-      case "save-bank": return saveBank();
       case "change-pass": return changePass();
       case "logout": return logout();
       case "retry-ref": return enterRef(state.ref.code);
       case "withdraw-go": return doWithdraw(act.dataset.key, act);
-      case "see-clients": return switchTab("clients");
+      case "see-clients": closeModal(); return switchTab("clients");
       case "save-email": return saveEmail();
       case "statement": return downloadStatement(act);
       case "go-account": closeModal(); return switchTab("account");
@@ -2325,7 +2307,8 @@ function bindEvents() {
     showAuth("login");
   });
   $("#fab").addEventListener("click", openSheet);
-  $("#btnTopBook").addEventListener("click", openSheet);
+  $("#btnBell").addEventListener("click", openNotifications);
+  $("#btnSupport").addEventListener("click", openSupport);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") { closeModal(); closeSheet(); }
     if (e.key === "Enter" && e.target.matches && e.target.matches(".client[data-client]")) openClient(Number(e.target.dataset.client));

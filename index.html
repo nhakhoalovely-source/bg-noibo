@@ -536,6 +536,18 @@
   .bar-row .val{text-align:right;font-weight:800}
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
   .rep-table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+  .rev-detail{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .rev-col{background:var(--card,#fff);border-radius:18px;padding:14px 16px;border:1.5px solid var(--line);box-shadow:0 6px 18px -14px rgba(15,41,41,.35)}
+  .rev-col.paid{border-top:4px solid #16a34a} .rev-col.pend{border-top:4px solid #d97706}
+  .rev-col summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:800;font-size:15px}
+  .rev-col summary::-webkit-details-marker{display:none}
+  .rev-col summary small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+  .rev-col.paid summary b{color:#15803d;font-size:19px} .rev-col.pend summary b{color:#b45309;font-size:19px}
+  .rev-list{list-style:none;margin:6px 0 0;padding:0;max-height:320px;overflow:auto}
+  .rev-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .rev-list li small{display:block;color:var(--muted);font-size:12px}
+  .rev-list .amt-paid{color:#15803d;font-weight:800;white-space:nowrap} .rev-list .amt-pend{color:#b45309;font-weight:800;white-space:nowrap}
+  @media (max-width:720px){.rev-detail{grid-template-columns:1fr}}
   .rep-table th,.rep-table td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;color:var(--body)}
   .rep-table th{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .rep-table td b{color:var(--ink-2);font-weight:800}
@@ -4905,6 +4917,7 @@ function reportSummary(recs) {
       <div class="kpi k-visit"><small>Lượt khách</small><b>${visits}</b><span>🔵 ${visits - oldCount} mới · 🟣 ${oldCount} cũ</span></div>
       <div class="kpi k-rate"><small>Tỉ lệ chốt</small><b>${pct(closed, visits)}%</b><span>${closed}/${visits} khách</span></div>
     </div>
+    ${revenueDetailHTML(paid, pending, totalPaid, totalPending)}
     <div class="pay-split rep-section">${methods.map(m => {
       const list = paid.filter(r => r.paymentMethod === m);
       const amount = list.reduce((a, r) => a + collectedAmt(r), 0);
@@ -4912,6 +4925,25 @@ function reportSummary(recs) {
       return `<div class="ps" style="--c:${METHOD_COLORS[m] || "#64748b"}">
         <small>${ic(icon)} ${esc(m)} · ${list.length} đơn</small><b>${money(amount)}</b><span>${pct(amount, totalPaid)}%</span></div>`;
     }).join("")}</div>`;
+}
+
+/** Thực thu & Chờ thu: từng khách, đã thu bao nhiêu, còn bao nhiêu */
+function revenueDetailHTML(paid, pending, totalPaid, totalPending) {
+  const row = (r, amount, sub, cls) => `<li><div><b>${esc(r.name)}</b><small>${esc(fmtShortDate(r.date))}${r.doctor ? " · " + esc(r.doctor) : ""}${sub ? " · " + sub : ""}</small></div><span class="${cls}">${money(amount)}</span></li>`;
+  const paidRows = [...paid].sort((a, b) => collectedAmt(b) - collectedAmt(a)).map(r => row(r, collectedAmt(r),
+    r.status === STATUS.INSTALLMENT ? `trả góp ${money(r.collected)}/${money(r.totalPaid)}` : esc(r.paymentMethod || "Đã thanh toán"), "amt-paid"));
+  const pendRows = [...pending].sort((a, b) => remainingAmt(b) - remainingAmt(a)).map(r => row(r, remainingAmt(r),
+    r.status === STATUS.INSTALLMENT ? `còn nợ trả góp · đã thu ${money(r.collected)}` : `chờ thanh toán bill ${money(r.totalPaid)}`, "amt-pend"));
+  const unpaidCount = pending.filter(r => r.status !== STATUS.INSTALLMENT).length;
+  const instCount = pending.length - unpaidCount;
+  return `<div class="rev-detail rep-section">
+    <details class="rev-col paid" open><summary><span>💰 Thực thu <small>tiền đã vào quầy</small></span><b>${money(totalPaid)}</b></summary>
+      <p class="sec-hint">Tiền đã thu của các bill lập trong kỳ (bill trả góp tính phần đã thu). ${paid.length} khách.</p>
+      ${paidRows.length ? `<ul class="rev-list">${paidRows.join("")}</ul>` : `<p class="sec-empty">Chưa thu khoản nào.</p>`}</details>
+    <details class="rev-col pend" open><summary><span>⏳ Chờ thu <small>tiền còn phải thu</small></span><b>${money(totalPending)}</b></summary>
+      <p class="sec-hint">${unpaidCount} bill đã chốt chưa thanh toán · ${instCount} khách trả góp còn nợ.</p>
+      ${pendRows.length ? `<ul class="rev-list">${pendRows.join("")}</ul>` : `<p class="sec-empty">Không còn khoản nào phải thu. 👍</p>`}</details>
+  </div>`;
 }
 
 /* ---------- Bảng theo nhóm hồ sơ (Bác sĩ / Nguồn khách), bấm dòng để xem khách ---------- */
@@ -5771,8 +5803,10 @@ function renderPartnerAdmin(err = "") {
     <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}">
       <div class="wd-top"><div><b>${esc(w.name)}</b> · ${esc(w.phone)}${callBtnHTML(w.phone)}<small>${esc(w.id)} · gửi ${esc(w.created)}</small></div>
         <div class="wd-amt">${money(w.amount)}</div></div>
-      <div class="wd-bank">🏦 ${esc(w.bank)} · <b>${esc(w.accNo)}</b> · ${esc(w.accName)}</div>
-      ${w.status === "Chờ duyệt chi" ? `<button class="btn-outline" style="margin-top:8px" data-act="wd-qr" data-id="${esc(w.id)}">📱 Mã VietQR chuyển khoản</button>` : ""}
+      ${w.bank && w.accNo
+        ? `<div class="wd-bank">🏦 ${esc(w.bank)} · <b>${esc(w.accNo)}</b> · ${esc(w.accName)}</div>
+           ${w.status === "Chờ duyệt chi" ? `<button class="btn-outline" style="margin-top:8px" data-act="wd-qr" data-id="${esc(w.id)}">📱 Mã VietQR chuyển khoản</button>` : ""}`
+        : `<div class="wd-bank">📞 ${w.status === "Chờ duyệt chi" ? "Gọi / Zalo đối tác để lấy thông tin nhận tiền, chuyển xong bấm <b>✓ Đã chuyển khoản</b>" : "Đã liên hệ đối tác trực tiếp"}</div>`}
       <details class="wd-detail"><summary>Chi tiết ${String(w.detail || "").split("\n").filter(Boolean).length} đợt hoa hồng</summary>
         <ul>${String(w.detail || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
       ${w.note ? `<div class="wd-note">📝 ${esc(w.note)}</div>` : ""}
@@ -5797,7 +5831,7 @@ function renderPartnerAdmin(err = "") {
         <div><small>Đã chi</small><b>${money(p.sums.received)}</b></div>
       </div>
       <div class="wd-note">Đang chờ 7 ngày ${money(p.sums.pending)} · Có thể rút ${money(p.sums.available)} · Chờ duyệt chi ${money(p.sums.requested)}
-        ${p.hasBank ? ` · 🏦 ${esc(p.bank)} ${esc(p.accNo)}` : " · chưa có tài khoản ngân hàng"}</div>
+        ${p.hasBank ? ` · 🏦 ${esc(p.bank)} ${esc(p.accNo)}` : ""}</div>
       <div class="card-actions">
         ${p.status === "Chờ duyệt" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">✕ Từ chối</button>
           <button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">✓ Duyệt</button>` : ""}
@@ -5845,7 +5879,7 @@ async function decideWithdraw(id, decision, btn) {
   if (decision === "reject") {
     note = (prompt(`Lý do từ chối yêu cầu ${money(w.amount)} của ${w.name}?`) || "").trim();
     if (!note) return toast("Cần nhập lý do từ chối", "warn");
-  } else if (!confirm(`Xác nhận ĐÃ CHUYỂN KHOẢN ${money(w.amount)} cho ${w.name}\n${w.bank} · ${w.accNo} · ${w.accName}?`)) return;
+  } else if (!confirm(`Xác nhận ĐÃ CHUYỂN ${money(w.amount)} hoa hồng cho ${w.name} (${w.phone})${w.bank && w.accNo ? `\n${w.bank} · ${w.accNo} · ${w.accName}` : ""}?`)) return;
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   let res;
   try { res = await postAPI({ action: "withdraw_decide", id, decision, note, by: "Kế toán" }); }
