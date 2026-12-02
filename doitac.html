@@ -201,6 +201,9 @@
   .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .video-box .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--primary);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .video-box .play svg{width:30px;height:30px;margin-left:4px}
+  .intro-video{margin-bottom:14px;background:#0F2929}
+  .vid-shield{position:absolute;left:0;right:0;top:0;height:64px;z-index:2;background:transparent}
+  .vid-shield.drive::after{content:"";position:absolute;top:0;right:0;width:64px;height:64px;background:#000}   /* che nút "mở cửa sổ mới" của trình phát Drive */
   .video-text{padding:12px 16px}.video-text b{display:block;color:var(--ink-2)}.video-text span{font-size:13px;color:var(--muted)}
   .experts{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
   .expert{flex:0 0 150px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:8px 8px 12px;text-align:left}
@@ -1120,6 +1123,7 @@ function homeHTML() {
   const refCount = state.me ? (state.me.clients || []).length : "–";
   return `<div>
     ${bannersHTML()}
+    ${videoHTML()}
     ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác mới – hoa hồng ${esc(p.rate || POLICY_RATE)}%</b><small>Áp dụng cho cả các khoản hoa hồng chưa chi. Tính thêm dịch vụ phát sinh trong quá trình điều trị.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
@@ -1134,7 +1138,6 @@ function homeHTML() {
       </div>
     </div>
     <button class="btn btn-gold btn-block btn-lg cta-book" data-act="open-sheet">${ic("calendar-plus")} Đặt lịch khám</button>
-    ${videoHTML()}
     ${expertsHTML()}
     <div class="sec-title">Tổng quan</div>
     <div class="stats">
@@ -1521,11 +1524,10 @@ function bannersHTML() {
 function videoHTML() {
   const v = contentOf("Video")[0];
   if (!v) return "";
-  return `<div class="sec-title">Ưu đãi nổi bật</div>
-    <div class="video-card"><div class="video-box" data-video="${esc(v.embed)}">
+  // Chỉ trình chiếu: không tiêu đề, không link, không nút chia sẻ
+  return `<div class="video-card intro-video"><div class="video-box" data-video="${esc(v.embed)}" aria-label="Video giới thiệu Nha khoa Lovely">
       ${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-      <span class="play">${ic("play")}</span></div>
-      <div class="video-text"><b>${esc(v.title)}</b>${v.desc ? `<span>${esc(v.desc)}</span>` : ""}</div></div>`;
+      <span class="play">${ic("play")}</span></div></div>`;
 }
 
 function expertsHTML() {
@@ -1562,7 +1564,10 @@ function openExpert(i) {
 function playVideo(box) {
   const src = box.dataset.video;
   if (!/^https:\/\/(www\.youtube-nocookie\.com|drive\.google\.com)\//.test(src)) return;
-  box.innerHTML = `<iframe src="${esc(src + (src.includes("youtube") ? "&autoplay=1" : ""))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const yt = src.includes("youtube") ? "&autoplay=1&modestbranding=1&iv_load_policy=3&disablekb=1" : "";
+  // Lớp chắn trong suốt phía trên: che tiêu đề, nút chia sẻ / mở cửa sổ mới / đường link của trình phát
+  box.innerHTML = `<iframe src="${esc(src + yt)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="vid-shield ${src.includes("drive.google") ? "drive" : ""}" aria-hidden="true"></div>`;
   box.classList.add("playing");
 }
 
