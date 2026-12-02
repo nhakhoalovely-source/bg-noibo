@@ -579,6 +579,13 @@
     .rep-table.rpt td.num::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
     .rep-table.rpt tr.sub{display:block} .rep-table.rpt tr.sub td{display:block;padding:4px 0 10px}
     .rep-table.rpt tr.rpt-child td:first-child{padding-left:28px}
+    .rep-table.rpt tr.cust-row{grid-template-columns:1fr 1fr 1fr;background:#FBFDFC}
+    .rep-table.rpt tr.cust-row td{border-bottom:0 !important;padding-left:14px !important}
+    .rep-table.rpt tr.cust-row{border-bottom:1px dashed var(--line);border-left:3px solid var(--mint-2,#D8E8E6)}
+    .rep-table.rpt tr.cust-row td:first-child{border-left:0 !important}
+    .rep-table.rpt tr.cust-row td.cr-st{grid-column:1/-1;padding-top:0}
+    .rep-table.rpt tr.cust-row td.cr-st::before{display:none}
+    .rep-table.rpt tr.cust-more{display:block} .rep-table.rpt tr.cust-more td{display:block;padding:6px 10px 10px}
     .rpt-filter{width:100%;display:flex} .rpt-filter button{flex:1;padding:7px 6px;font-size:12.5px}
     .gd{position:static;width:auto}
   }
@@ -597,6 +604,14 @@
   .gd-name .tag{font-size:10px;padding:1px 6px;vertical-align:1px}
   .gd-dt{color:#15803d;font-weight:800}
   .gd-wait{color:#b45309;font-weight:700}
+  .rep-table.rpt tr.cust-row td{background:#FBFDFC;font-size:13.5px;padding-top:9px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
+  .rep-table.rpt tr.cust-row td:first-child{padding-left:34px;border-left:3px solid var(--mint-2,#D8E8E6)}
+  .rep-table.rpt tr.cust-row.d2 td:first-child{padding-left:54px}
+  .rep-table.rpt tr.cust-row .cr-name b{font-weight:700;color:var(--ink-2)}
+  .rep-table.rpt tr.cust-row .tag{font-size:10px;padding:1px 6px;vertical-align:1px}
+  .rep-table.rpt tr.cust-row td.num{font-variant-numeric:tabular-nums}
+  .rep-table.rpt tr.cust-row .rpt-dt{color:#15803d;font-weight:800}
+  .rep-table.rpt tr.cust-more td{background:#FBFDFC;padding:6px 10px 10px 34px}
   .gd-row.gd5{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
   .mp{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
   .mp.ok{background:#DCFCE7;color:#15803d} .mp.inst{background:#E0E7FF;color:#4338CA} .mp.wait{background:#FEF3C7;color:#B45309} .mp.none{background:var(--bg);color:var(--muted)}
@@ -4979,23 +4994,19 @@ function moneyPill(r) {
 const GD_LIMIT = 8;
 /** Danh sách khách khi bấm 1 dòng (dùng chung 3 tab): Khách · Tình trạng · Doanh số · Doanh thu.
  *  rows = [{ r: hồ sơ, ds, dt }] – nhiều khách thì hiện 8 người đầu + nút "Xem thêm" */
-function groupDetail(kind, key, rows) {
+function groupDetail(kind, key, rows, depth = 1) {
+  // Khách hiện thành các dòng ngay trong bảng, thẳng hàng với cột chung phía trên (không có tiêu đề cột riêng)
   const list = [...rows].sort((a, b) => b.ds - a.ds || (b.r.date + b.r.time).localeCompare(a.r.date + a.r.time));
   const all = openSources.has(key + ":all");
   const shown = all ? list : list.slice(0, GD_LIMIT);
   const meta = r => [fmtShortDate(r.date), kind !== "doc" && r.doctor ? r.doctor : "", kind !== "src" && r.source ? r.source : ""].filter(Boolean).map(esc).join(" · ");
-  return `<div class="gd">
-    <div class="gd-list ${all ? "scroll" : ""}">
-      <div class="gd-row gd5 gd-th"><span>Khách hàng</span><span>Tình trạng</span><span class="num">Doanh số</span><span class="num">Doanh thu</span><span class="num">Chờ thu</span></div>
-      ${shown.map(({ r, ds, dt }) => `<div class="gd-row gd5">
-        <span class="gd-name">${typeTag(r)} <b>${esc(r.name)}</b><small>${meta(r)}</small></span>
-        <span>${moneyPill(r)}</span>
-        <span class="num" data-l="DS">${ds ? money(ds) : "—"}</span>
-        <span class="num gd-dt" data-l="DT">${dt ? money(dt) : "—"}</span>
-        <span class="num gd-wait" data-l="Chờ thu">${ds - dt > 0 ? money(ds - dt) : "—"}</span></div>`).join("")}
-    </div>
-    ${list.length > GD_LIMIT ? `<button class="gd-more" data-src="${esc(key + ":all")}">${all ? "Thu gọn ▴" : `Xem thêm ${list.length - GD_LIMIT} khách ▾`}</button>` : ""}
-  </div>`;
+  return shown.map(({ r, ds, dt }) => `<tr class="cust-row d${depth}">
+      <td class="wrap"><span class="cr-name">${typeTag(r)} <b>${esc(r.name)}</b></span><small>${meta(r)}</small></td>
+      <td class="num cr-st" data-l="Tình trạng">${moneyPill(r)}</td>
+      <td class="num" data-l="Doanh số">${ds ? money(ds) : "—"}</td>
+      <td class="num rpt-dt" data-l="Doanh thu">${dt ? money(dt) : "—"}</td>
+      <td class="num rpt-wait" data-l="Chờ thu">${ds - dt > 0 ? money(ds - dt) : "—"}</td></tr>`).join("")
+    + (list.length > GD_LIMIT ? `<tr class="cust-more d${depth}"><td colspan="5"><button class="gd-more" data-src="${esc(key + ":all")}">${all ? "Thu gọn ▴" : `Xem thêm ${list.length - GD_LIMIT} khách ▾`}</button></td></tr>` : "");
 }
 /** Chi tiết 1 ngày ở tab Dòng tiền */
 function cashDayDetail(d) {
@@ -5095,7 +5106,7 @@ function recordGroupTable(kind, title, colLabel, keyFn, colorFn, unit, allRecs) 
         <td><span class="rpt-caret">${open ? "▾" : "▸"}</span><span class="dot-inline" style="background:${colorFn(g.key)}"></span><b>${esc(g.key)}</b>
           <small>chốt ${g.closed}/${g.n} (${pct(g.closed, g.n)}%)</small></td>
         ${rptCells(g, tot.ds, tot.dt)}</tr>
-      ${open ? `<tr class="sub"><td colspan="5">${groupDetail(kind, k, [...g.rows.values()])}</td></tr>` : ""}`;
+      ${open ? groupDetail(kind, k, [...g.rows.values()]) : ""}`;
   }).join("");
   return reportTableShell(title, "bấm từng dòng để xem khách", colLabel, body, tot, "Không có khách nào phù hợp bộ lọc.");
 }
@@ -5124,7 +5135,7 @@ function reportServiceTable(allRecs) {
         const sk = `svc:${g.name}::${sv.name}`, sopen = openSources.has(sk);
         return `<tr class="clickable rpt-child ${sopen ? "open" : ""}" data-src="${esc(sk)}">
             <td class="wrap"><span class="rpt-caret">${sopen ? "▾" : "▸"}</span>${esc(sv.name)}</td>${rptCells(sv, tot.ds, tot.dt)}</tr>
-          ${sopen ? `<tr class="sub"><td colspan="5">${groupDetail("svc", sk, [...sv.rows.values()])}</td></tr>` : ""}`;
+          ${sopen ? groupDetail("svc", sk, [...sv.rows.values()], 2) : ""}`;
       }).join("") : ""}`;
   }).join("");
   return reportTableShell("🦷 Doanh thu theo Nhóm dịch vụ", "bấm nhóm để xem dịch vụ, bấm dịch vụ để xem khách", "Nhóm dịch vụ", body, tot, "Chưa có bill nào được chốt phù hợp bộ lọc.");
