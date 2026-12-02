@@ -1111,7 +1111,7 @@
         <input id="custSearch" type="search" placeholder="Tìm khách theo số điện thoại hoặc tên..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <button id="custSearchClear" class="clear-btn hidden" aria-label="Xóa tìm kiếm"><i data-lucide="x"></i></button>
       </div>
-      <!-- Nút chuyển phần: Chờ hẹn lịch | Chờ tại sảnh | Chờ thanh toán | Đã thanh toán -->
+      <!-- Nút chuyển phần: Chờ hẹn lịch | Tại sảnh (chờ + đang khám) | Chờ thanh toán | Đã thanh toán -->
       <div id="custStats" class="cust-stats"></div>
       <div id="docFilter" class="doc-filter"></div>
       <div id="bookingSection" class="cust-sec"></div>
@@ -1779,8 +1779,8 @@ function bookingCardHTML(r) {
         <span class="chip booking">Chờ duyệt lịch</span>
       </div>
       <div class="cust-tags">
-        <span class="tag src">${ic("gem")} Khách VIP</span>
-        ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
+        <span class="tag src">${ic(r.partnerId ? "handshake" : "calendar-plus")} ${esc(r.bookType || r.source || "Đặt lịch hẹn")}</span>
+        ${r.partner ? `<span class="tag src">${ic("user")} ${esc(r.partner)}</span>` : ""}
       </div>
       ${Array.isArray(r.details) && r.details.length ? bookingSvcsHTML(r) : r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line call-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a> ${callBtnHTML(r.phone)}</div>` : ""}
@@ -2482,7 +2482,7 @@ function dismissAlert(id) {
 function customerSections() {
   const all = [
     { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: canCheckin() },
-    { key: "lobby", label: "Chờ tại sảnh", icon: "armchair", show: true },
+    { key: "lobby", label: "Tại sảnh", icon: "armchair", show: true },
     { key: "unpaid", label: "Chờ thanh toán", icon: "wallet", show: true },
     { key: "treating", label: "Đang điều trị", icon: "activity", show: true },
     { key: "paid", label: "Đã thanh toán", icon: "badge-check", show: !isDoctorRole() }
@@ -3069,7 +3069,7 @@ function detectChanges(upcoming) {
       if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" });
       if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline" });
     } else if (canCashier()) {
-      if (bookings.length) notifyChange("booking", `${bookings.length} khách VIP đặt lịch hẹn: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
+      if (bookings.length) notifyChange("booking", `${bookings.length} lịch hẹn mới chờ xác nhận: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
       // Lễ tân: khách mới vào sảnh chỉ kêu 1 tiếng "tít" (chuông to dành cho lịch hẹn VIP và bill)
       if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" }, "beep");
       if (bills.length) notifyChange("bill", `${bills.length} khách đang chờ thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "unpaid" });
@@ -3483,8 +3483,11 @@ function docFilterHTML(base) {
   return html;
 }
 
+/** Khách đang ở phòng khám: chờ Bác sĩ hoặc đang khám */
+function isInLobby(r) { return r.status === STATUS.WAITING || r.status === STATUS.CONSULTING || !r.status; }
+
 /** Trang Danh sách khách hàng: nút chuyển giữa từng phần
- *  Chờ hẹn lịch (Khách VIP – chỉ Lễ tân) | Chờ tại sảnh | Chờ thanh toán | Đã thanh toán (Lễ tân).
+ *  Chờ hẹn lịch (Đối tác / link giới thiệu – chỉ Lễ tân) | Tại sảnh (chờ + đang khám) | Chờ thanh toán | Đã thanh toán (Lễ tân).
  *  Lịch khám theo giờ nằm ở trang riêng "Lịch khám" (renderTimeline). */
 function renderCustomers() {
   if (!state.session || !canTab("customers")) return;
@@ -3496,7 +3499,8 @@ function renderCustomers() {
     booking: canCheckin()
       ? (state.upcoming || []).filter(r => r.status === STATUS.BOOKING).sort((a, b) => (a.date + timeOf(a)).localeCompare(b.date + timeOf(b)))
       : [],
-    lobby: shown.filter(r => r.status === STATUS.WAITING || !r.status).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
+    // Tại sảnh = khách đã đến: đang khám (lên đầu) + đang chờ Bác sĩ
+    lobby: shown.filter(isInLobby).sort((a, b) => (a.status === STATUS.CONSULTING ? 0 : 1) - (b.status === STATUS.CONSULTING ? 0 : 1) || timeOf(a).localeCompare(timeOf(b))),
     unpaid: shown.filter(isUnpaidBill).sort((a, b) => timeOf(a).localeCompare(timeOf(b))),
     paid: shown.filter(r => r.status === STATUS.PAID).sort((a, b) => timeOf(b).localeCompare(timeOf(a))),
     treating: (() => {
@@ -3516,7 +3520,7 @@ function renderCustomers() {
   const sec = state.custSection;
   // Số trên các ô Bác sĩ = khách của MỤC ĐANG CHỌN (chưa lọc bác sĩ), để khớp với danh sách bên dưới
   const secBase = {
-    lobby: base.filter(r => r.status === STATUS.WAITING || !r.status),
+    lobby: base.filter(isInLobby),
     unpaid: base.filter(isUnpaidBill),
     paid: base.filter(r => r.status === STATUS.PAID),
     treating: (() => {
@@ -3542,7 +3546,7 @@ function renderCustomers() {
   const list = lists[sec];
   const empty = {
     booking: "Chưa có lịch hẹn nào chờ duyệt.",
-    lobby: isDoctorRole() ? "Chưa có khách nào chờ tại sảnh." : "Chưa có khách chờ. Bấm <b>Tiếp nhận khách mới</b> khi khách đến.",
+    lobby: isDoctorRole() ? "Chưa có khách nào tại sảnh." : "Chưa có khách tại sảnh. Bấm <b>Tiếp nhận khách mới</b> khi khách đến.",
     unpaid: "Không có khách nào đang chờ thanh toán.",
     paid: "Chưa có khách nào thanh toán trong ngày.",
     treating: "Chưa có khách nào đang trả góp hoặc đang điều trị dở."
@@ -3550,8 +3554,8 @@ function renderCustomers() {
   empty.board = "";
   const emptyText = empty[sec];
   const hint = {
-    booking: "Khách VIP tự đặt · gọi xác nhận, chọn Bác sĩ và giờ rồi bấm Xếp lịch. Không hẹn được thì Lưu ghi chú hoặc Hủy lịch.",
-    lobby: "Khách đã đến phòng khám, đang chờ Bác sĩ.",
+    booking: "Lịch hẹn từ Đối tác / link giới thiệu · gọi xác nhận, chọn Bác sĩ và giờ rồi bấm Xếp lịch. Không hẹn được thì Lưu ghi chú hoặc Hủy lịch.",
+    lobby: "Khách đã đến phòng khám: đang được khám (lên đầu) hoặc đang chờ Bác sĩ.",
     unpaid: "Bác sĩ đã chốt dịch vụ, chờ Lễ tân thu tiền.",
     paid: `Khách đã thanh toán ngày ${fmtDate(state.custDate)}.`,
     treating: "Khách đang trả góp hoặc điều trị nhiều buổi (mọi ngày) · thu đợt tiếp & cập nhật tiến độ tại đây.",
@@ -3570,7 +3574,7 @@ function renderCustomers() {
     found.filter(r => r.status === STATUS.BOOKING).forEach(r => updateBookingHint(r.id));
   } else if (sec === "board") {
     // Bảng điều phối 3 cột cho Lễ tân trên iPad ngang / máy tính
-    const cols = [["booking", "Chờ hẹn lịch", "calendar-clock", bookingCardHTML], ["lobby", "Chờ tại sảnh", "armchair", customerCardHTML], ["unpaid", "Chờ thanh toán", "wallet", customerCardHTML]];
+    const cols = [["booking", "Chờ hẹn lịch", "calendar-clock", bookingCardHTML], ["lobby", "Tại sảnh", "armchair", customerCardHTML], ["unpaid", "Chờ thanh toán", "wallet", customerCardHTML]];
     $("#bookingSection").innerHTML = `<p class="sec-hint">Nhìn một lần thấy hết: lịch hẹn cần gọi · khách đang chờ Bác sĩ · khách chờ thu tiền.</p>
       <div class="board">${cols.map(([k, label, icon, fn]) => `
         <div class="board-col k-${k}">
