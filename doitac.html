@@ -123,7 +123,47 @@
   .legal small{color:var(--muted)}
   .legal-links{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px}
   /* Khối tạo niềm tin trên trang đặt lịch */
-  .trust{margin-top:18px}
+  .trust{margin-top:22px}
+  .why{position:relative;border-radius:26px;padding:22px 18px 18px;color:#fff;overflow:hidden;
+    background:radial-gradient(130% 120% at 100% 0%,#2F7D7B 0%,#195252 55%,#0E3434 100%);box-shadow:0 22px 40px -24px rgba(14,52,52,.9)}
+  .why::after{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;border:2px solid rgba(234,212,158,.22)}
+  .why-head{position:relative;z-index:1;text-align:center;margin-bottom:16px}
+  .why-head .eyebrow{font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--gold-l)}
+  .why-head h3{font-size:21px;margin:6px 0 4px;color:#fff}
+  .why-head p{margin:0;font-size:13px;color:rgba(255,255,255,.72);font-style:italic}
+  .why-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .why-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px 12px;text-align:center;backdrop-filter:blur(4px)}
+  .why-ic{width:44px;height:44px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;color:#3B2A0A;background:linear-gradient(135deg,var(--gold-l),var(--gold));box-shadow:0 8px 18px -8px rgba(201,163,90,.9)}
+  .why-ic svg{width:22px;height:22px}
+  .why-stat{font-size:24px;font-weight:800;color:var(--gold-l);line-height:1.1}
+  .why-stat small{font-size:13px;font-weight:700;margin-left:3px;color:rgba(234,212,158,.85)}
+  .why-card b{display:block;font-size:13.5px;margin:4px 0 4px;color:#fff;line-height:1.35}
+  .why-card p{margin:0;font-size:12px;line-height:1.45;color:rgba(255,255,255,.72)}
+  @media (max-width:560px){
+    .why-grid{grid-template-columns:1fr}
+    .why-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;text-align:left;padding:12px 14px}
+    .why-ic{grid-row:1/4;margin:0;align-self:center}
+    .why-stat{font-size:19px} .why-card b{margin:2px 0}
+  }
+  .about{margin-top:18px}
+  .about-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--ink-2);margin:0 4px 10px}
+  .about-h svg{color:var(--gold);width:20px;height:20px}
+  .rating{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF9EC,#FDF0D2);border:1.5px solid var(--gold-l);border-radius:20px;padding:16px 18px;margin-bottom:10px}
+  .r-score{font-size:34px;font-weight:800;color:#7A5520;line-height:1;text-align:center;min-width:86px}
+  .r-stars{font-size:15px;letter-spacing:1px;margin-top:6px} .r-stars i{font-style:normal;color:#E5D3AE} .r-stars i.on{color:#E0A526}
+  .r-text b{display:block;color:#7A5520;font-size:14.5px} .r-text span{display:block;color:#8A6A3A;font-size:13px;margin-top:2px}
+  .r-text a{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--gold),#B8893F);padding:7px 14px;border-radius:999px}
+  .r-text a svg{width:14px;height:14px}
+  .about-list{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:4px 16px}
+  .about-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .about-row:last-child{border-bottom:0}
+  .ab-ic{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--primary-2),var(--primary-dk))}
+  .ab-ic svg{width:20px;height:20px}
+  .ab-main{flex:1;min-width:0} .ab-main small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .ab-main b{display:block;font-size:14.5px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .ab-act{flex:none;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;background:var(--mint);color:var(--primary);font-weight:800;font-size:12.5px}
+  .ab-act svg{width:15px;height:15px}
+  .r-text a,.ab-act{text-decoration:none}
   .trust-h{font-size:15px;font-weight:800;color:var(--ink-2);margin:0 4px 10px;display:flex;align-items:center;gap:8px}
   .trust-h svg{color:var(--gold);width:20px;height:20px}
   .trust-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -554,8 +594,6 @@
     <div id="refForm"></div>
     <div id="refTrust"></div>
     <div class="contacts" id="refContacts" style="justify-content:center;margin-top:16px"></div>
-    <div class="legal-links"><button type="button" data-act="privacy">Chính sách bảo mật</button> · <button type="button" data-act="terms">Chính sách Đối tác</button></div>
-    <div class="ref-foot"><button id="btnRefToAuth"><i data-lucide="user-round"></i> Bạn là Đối tác? Đăng nhập</button></div>
   </div>
 </section>
 
@@ -1011,21 +1049,45 @@ async function enterRef(code, fromInput = false) {
 
 /** Thông tin phòng khám (tab NoiDung, Loại "Phòng khám") + ảnh chuyên gia: giúp khách mới yên tâm đặt lịch */
 const TRUST_ICONS = [[/địa chỉ|đ\/c|cơ sở/i, "map-pin"], [/giờ/i, "clock"], [/giấy phép|chứng/i, "shield-check"], [/đánh giá|review|sao/i, "star"], [/bác sĩ/i, "stethoscope"]];
+/** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
+function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
+const WHY_LOVELY = [
+  { icon: "award", stat: "15+", unit: "năm", title: "Phát triển & uy tín", desc: "Đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề." },
+  { icon: "sparkles", stat: "", unit: "", title: "Nghệ sĩ & doanh nhân tin chọn", desc: "Chú trọng chất lượng điều trị, sự an toàn và trải nghiệm chăm sóc." },
+  { icon: "heart-pulse", stat: "", unit: "", title: "Điều trị toàn diện", desc: "Chi phí rõ ràng trước khi làm, đồng hành đến khi hoàn thành." }
+];
 function trustHTML(list) {
-  const info = (list || []).filter(x => x.type === "Phòng khám");
+  const info = (list || []).filter(x => x.type === "Phòng khám" && !isPlaceholder(x));
   const ex = (list || []).filter(x => x.type === "Chuyên gia");
   const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
+  const rating = info.find(x => /đánh giá|review/i.test(x.title));
+  const rest = info.filter(x => x !== rating);
+  const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
+  const score = rm ? rm[1].replace(".", ",") : "";
+  const ratingText = rating ? rating.desc.replace(/\d+[.,]\d\s*★?/, "").replace(/^[\s·:–-]+/, "").trim() : "";
+  const stars = n => { const v = parseFloat(String(n).replace(",", ".")) || 5; return Array.from({ length: 5 }, (_, k) => `<i class="${k < Math.round(v) ? "on" : ""}">★</i>`).join(""); };
+  const actLabel = x => /map/i.test(x.link) ? ["navigation", "Chỉ đường"] : ["external-link", "Xem"];
   return `<div class="trust">
-    <div class="trust-h">${ic("heart-handshake")} Vì sao chọn Nha khoa Lovely</div>
-    <div class="card">
-      <div class="trust-row"><span class="ti">${ic("award")}</span><div><b>Hơn 15 năm phát triển</b><small>Đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề</small></div></div>
-      <div class="trust-row"><span class="ti">${ic("star")}</span><div><b>Được nghệ sĩ & doanh nhân tin chọn</b><small>Chú trọng chất lượng điều trị, sự an toàn và trải nghiệm chăm sóc</small></div></div>
-      <div class="trust-row"><span class="ti">${ic("heart-pulse")}</span><div><b>Điều trị toàn diện, chi phí rõ ràng</b><small>Thăm khám, lên kế hoạch phù hợp và đồng hành đến khi hoàn thành</small></div></div>
+    <div class="why">
+      <div class="why-head"><span class="eyebrow">NHA KHOA LOVELY</span><h3>Vì sao khách hàng tin chọn</h3><p>Trao niềm tin – gửi trọn nụ cười</p></div>
+      <div class="why-grid">${WHY_LOVELY.map(w => `<div class="why-card">
+        <span class="why-ic">${ic(w.icon)}</span>
+        ${w.stat ? `<div class="why-stat">${esc(w.stat)}${w.unit ? `<small>${esc(w.unit)}</small>` : ""}</div>` : ""}
+        <b>${esc(w.title)}</b><p>${esc(w.desc)}</p></div>`).join("")}</div>
     </div>
-    ${info.length ? `<div class="trust-h">${ic("shield-check")} Về Nha khoa Lovely</div>
-      <div class="card">${info.map(x => `<div class="trust-row"><span class="ti">${ic(icon(x.title))}</span><div><small>${esc(x.title)}</small><b>${esc(x.desc)}</b>
-        ${x.link ? `<br><a href="${esc(x.link)}" target="_blank" rel="noopener">${ic(/map/i.test(x.link) ? "navigation" : "external-link")} ${/map/i.test(x.link) ? "Chỉ đường" : "Xem"}</a>` : ""}</div></div>`).join("")}</div>` : ""}
-    ${ex.length ? `<div class="trust-h">${ic("award")} Bác sĩ & chuyên môn</div>
+    ${rating || rest.length ? `<div class="about">
+      <div class="about-h">${ic("building-2")} Về Nha khoa Lovely</div>
+      ${rating ? `<div class="rating">
+        <div class="r-score">${esc(score || "5,0")}<div class="r-stars">${stars(score)}</div></div>
+        <div class="r-text"><b>Đánh giá trên Google</b><span>${esc(ratingText || rating.desc)}</span>
+          ${rating.link ? `<a href="${esc(rating.link)}" target="_blank" rel="noopener">${ic("external-link")} Xem đánh giá</a>` : ""}</div></div>` : ""}
+      ${rest.length ? `<div class="about-list">${rest.map(x => `<div class="about-row">
+        <span class="ab-ic">${ic(icon(x.title))}</span>
+        <div class="ab-main"><small>${esc(x.title)}</small><b>${esc(x.desc)}</b></div>
+        ${x.link ? `<a class="ab-act" href="${esc(x.link)}" target="_blank" rel="noopener">${ic(actLabel(x)[0])}<span>${actLabel(x)[1]}</span></a>` : ""}
+      </div>`).join("")}</div>` : ""}
+    </div>` : ""}
+    ${ex.length ? `<div class="about-h" style="margin-top:18px">${ic("stethoscope")} Bác sĩ & chuyên môn</div>
       <div class="trust-ex">${ex.map(x => `<figure>${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">` : ""}
         <figcaption><b>${esc(x.title)}</b>${x.desc ? esc(x.desc) : ""}</figcaption></figure>`).join("")}</div>` : ""}
   </div>`;
@@ -2307,10 +2369,7 @@ function bindEvents() {
     if (!code) return toast("Vui lòng nhập mã giới thiệu (VD: LV7K3Q)", "error");
     enterRef(rememberRef(code, true), true);
   });
-  $("#btnRefToAuth").addEventListener("click", () => {
-    if (state.session) { history.replaceState(null, "", location.pathname); return startApp(false); }
-    showAuth("login");
-  });
+
   $("#fab").addEventListener("click", openSheet);
   $("#btnBell").addEventListener("click", openNotifications);
   $("#btnSupport").addEventListener("click", openSupport);
