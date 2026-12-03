@@ -405,6 +405,12 @@
   .req{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px}
   .req b{color:var(--ink-2)} .req small{display:block;color:var(--muted);font-size:12px}
   .cl-req{margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#3B2A0A;font-weight:800;font-size:12.5px}
+  .cl-exp{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:var(--mint);color:var(--primary);font-size:12.5px;font-weight:600;line-height:1.35}
+  .cl-exp svg{width:16px;height:16px;flex:none}
+  .cl-exp.soon{background:#FEF3C7;color:#92400E}
+  .cl-exp.out{background:#FEE2E2;color:#991B1B}
+  .cl-rebook{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 12px;background:#B91C1C;color:#fff;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+  .cl-rebook svg{width:14px;height:14px}
   .cl-pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
   .cl-pill.req{background:#E0E7FF;color:#3730A3} .cl-pill.done{background:#D1FAE5;color:#065F46}
   .client{cursor:pointer}
@@ -765,6 +771,16 @@ function vnParts(date = new Date()) {
   return p;
 }
 function todayVN() { const p = vnParts(); return `${p.year}-${p.month}-${p.day}`; }
+/** Chính sách Mục IV: khách cần đến khám trong 30 ngày kể từ ngày đăng ký hẹn */
+const BOOKING_VALID_DAYS = 30;
+/** Mốc 30 ngày của khách đặt qua link / QR = lúc khách bắt đầu mở link (máy khách nhớ) */
+function refStartYMD() {
+  const r = lsGet(LS.ref, null), t = r && Number(r.t);
+  if (!t || !state.ref || cleanRef(r.code) !== state.ref.code || Date.now() - t >= BOOKING_VALID_DAYS * 86400000) return todayVN();
+  return new Date(t + 7 * 3600000).toISOString().slice(0, 10);
+}
+function bookingStartYMD(kind) { return kind === "ref" ? refStartYMD() : todayVN(); }
+function addDaysYMD(ymd, n) { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
 function fmtDate(ymd) { const [y, m, d] = String(ymd).split("-"); return d ? `${d}/${m}/${y}` : ymd; }
 function randTag() { return Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, "0"); }
 function genBookingId() { const p = vnParts(); return `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}${randTag()}`; }
@@ -1348,7 +1364,9 @@ function homeHTML() {
         <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
         <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
         <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
-        <li>Link giới thiệu được nhớ <b>30 ngày</b> trên máy của người được giới thiệu.</li>
+        <li>Mỗi lượt đặt hẹn có hiệu lực <b>30 ngày</b>: tính từ lúc bạn bấm đặt hộ, hoặc từ lúc khách mở link / quét QR. Khách cần đến khám trong thời hạn này.</li>
+        <li>Ngày hẹn Lễ tân xếp <b>không gia hạn</b> thời hạn. Quá hạn mà khách chưa đến: bấm <b>“Đặt lại”</b> trên thẻ khách <b>trước khi khách đến</b>.</li>
+        <li>Khách làm thêm <b>dịch vụ khác</b>: tạo một lượt đặt hẹn mới cho dịch vụ đó.</li>
         <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
       </ul>
       <button class="btn btn-outline btn-block" style="margin-top:10px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
@@ -1541,6 +1559,7 @@ function clientCardHTML(c, i) {
   return `<div class="client" role="button" tabindex="0" data-client="${i}">
     <div class="cl-top"><div class="cl-name">${esc(c.name)}</div><span class="cl-state">${esc(c.state)}</span></div>
     <div class="cl-svc">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</div>
+    ${bookingBadgeHTML(c, i)}
     <div class="cl-prog"><span>Tiến độ thanh toán</span><b>${p === null ? "Chưa chốt chi phí" : p + "%"}</b></div>
     <div class="prog-bar"><i data-w="${p || 0}"></i></div>
     ${p !== null ? `<div class="cl-paysub">Đã trả <b>${money(pp.paid)}</b> / ${money(pp.bill)}${pp.left ? ` · còn ${money(pp.left)}` : " · đã trả đủ ✓"}</div>` : ""}
@@ -1550,6 +1569,16 @@ function clientCardHTML(c, i) {
     </div>
     <div class="cl-foot">${hasMoney ? `${ic("list")} Xem ${c.installments.length} đợt` : `${ic("info")} Chưa thanh toán`}${status || ic("chevron-right")}</div>
   </div>`;
+}
+
+/** Hạn 30 ngày của lượt đặt hẹn gần nhất: còn bao nhiêu ngày / đã hết hiệu lực -> nút Đặt lại */
+function bookingBadgeHTML(c, i) {
+  const b = c.booking;
+  if (!b) return "";
+  if (b.state === "expired") return `<div class="cl-exp out">${ic("calendar-x")}<span>Lượt đặt hẹn <b>hết hiệu lực</b> (quá ${BOOKING_VALID_DAYS} ngày từ ${esc(fmtDate(b.reg))}). Đặt lại <b>trước khi khách đến</b> để được ghi nhận.</span>
+    <button class="cl-rebook" data-rebook="${i}">${ic("rotate-ccw")} Đặt lại</button></div>`;
+  const due = addDaysYMD(b.reg, BOOKING_VALID_DAYS);
+  return `<div class="cl-exp ${b.daysLeft <= 7 ? "soon" : ""}">${ic("hourglass")}<span>Còn <b>${b.daysLeft} ngày</b> để khách đến khám · hạn cuối ${esc(fmtDate(due))}</span></div>`;
 }
 
 function otherRowHTML(x) {
@@ -1591,6 +1620,8 @@ function openClient(i) {
       <thead><tr><th>Giờ – Ngày</th><th>Dịch vụ</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`
       : `<div class="empty" style="box-shadow:none">${ic("receipt")}Khách chưa thanh toán đợt nào.<br>Hoa hồng sẽ hiện ngay khi khách đóng tiền.</div>`}
+    ${c.booking && c.booking.state === "open" ? "" : `<button class="btn btn-outline btn-block" style="margin-top:10px" data-rebook="${i}">${ic("calendar-plus")} ${c.booking && c.booking.state === "expired" ? "Đặt lại lịch hẹn cho khách" : "Đặt hẹn dịch vụ mới cho khách"}</button>`}
+    <p class="note">Mỗi lượt đặt hẹn có hạn ${BOOKING_VALID_DAYS} ngày để khách đến khám. Khách làm thêm dịch vụ khác cần đặt một lượt hẹn mới.</p>
     <p class="note">Lịch sử thanh toán của khách được cập nhật sau mỗi lần khách đóng tiền. Hoa hồng ${esc((state.session.profile.rate) || POLICY_RATE)}% tính trên từng đợt khách đã thanh toán. Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
     <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đóng</button>`);
 }
@@ -1667,7 +1698,8 @@ function renderBadge() {
 }
 
 const EVENT_ICON = { arrive: ["door-open", "#0369A1"], pay: ["badge-dollar-sign", "#A87F3D"], refund: ["undo-2", "#DC2626"],
-                     payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"] };
+                     payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"],
+                     expired: ["calendar-x", "#B91C1C"] };
 /** Chuông thông báo: khách đến khám, thanh toán, hoàn tiền, hoa hồng đã chuyển… */
 function openNotifications() {
   state.notiOpen = true;
@@ -1957,7 +1989,7 @@ async function shareCard() {
 }
 
 /* ---------- Điều khoản chương trình Đối tác & Chính sách bảo mật ---------- */
-const LEGAL_VERSION = "2.0 – 12/2026";
+const LEGAL_VERSION = "2.1 – 12/2026";
 const POLICY_RATE = 15;
 function openTerms() {
   const rate = (state.session && state.session.profile && state.session.profile.rate) || POLICY_RATE;
@@ -1973,33 +2005,52 @@ function openTerms() {
     <ul><li><b>Khách hàng mới</b> là khách chưa từng có hồ sơ hoặc chưa từng sử dụng dịch vụ tại Nha khoa Lovely trước thời điểm được giới thiệu.</li>
       <li>Đối tác giới thiệu qua <b>link / mã QR</b> riêng trong app, <b>đặt lịch hộ khách</b> trong app (họ tên, số điện thoại, nhu cầu, lịch hẹn nếu có), hoặc khách báo <b>mã giới thiệu</b> với Lễ tân khi đến.</li>
       <li>Thông tin giới thiệu cần được ghi nhận <b>trước khi</b> khách phát sinh giao dịch hoặc sử dụng dịch vụ. Hệ thống lưu nguồn giới thiệu làm căn cứ theo dõi hành trình khách hàng và đối soát hoa hồng.</li></ul>
-    <h4>IV. Mức hoa hồng</h4>
+    <h4>IV. Quy định đặt hẹn và thời hạn ghi nhận khách hàng</h4>
+    <p><b>1. Các hình thức đặt hẹn.</b> Đối tác đăng ký lịch hẹn cho khách qua một trong ba hình thức:</p>
+    <ul><li><b>Đặt hẹn hộ:</b> đối tác trực tiếp thao tác đặt lịch cho khách trên ứng dụng Lovely Đối tác.</li>
+      <li><b>Gửi đường link đặt hẹn:</b> khách chủ động điền thông tin và đăng ký lịch.</li>
+      <li><b>Gửi mã QR đặt hẹn:</b> khách quét mã và chủ động đăng ký lịch.</li></ul>
+    <p><b>2. Thời hạn hiệu lực của lượt đặt hẹn.</b></p>
+    <ul><li>Mọi hình thức đặt hẹn có thời hạn hiệu lực <b>30 ngày</b>, tính từ lúc đối tác thao tác đặt lịch trên ứng dụng, hoặc từ lúc khách bắt đầu truy cập link / quét mã QR để đăng ký.</li>
+      <li>Với đặt hẹn hộ, 30 ngày tính ngay từ lúc đối tác <b>bấm xác nhận đặt lịch</b>, không phụ thuộc ngày cụ thể khách thống nhất với Lễ tân.</li>
+      <li>Khách cần đến Nha khoa Lovely và sử dụng dịch vụ trong 30 ngày này để lượt giới thiệu được ghi nhận hoa hồng.</li></ul>
+    <p><b>3. Khách không đến đúng lịch hẹn.</b> Nếu khách không đến theo ngày đã thống nhất với Lễ tân và thời điểm đến thực tế đã quá 30 ngày kể từ lúc đối tác đặt hẹn, lượt đặt hẹn cũ không còn hiệu lực ghi nhận hoa hồng:</p>
+    <ul><li><b>Trường hợp 1 – CSKH liên hệ đối tác:</b> CSKH thông báo khách chưa đến và đề nghị đối tác đặt lại. Đối tác đặt hẹn lại qua một trong ba hình thức (trong app: nút <b>“Đặt lại”</b> trên thẻ khách). Lượt mới có hiệu lực 30 ngày kể từ lúc đăng ký lại.</li>
+      <li><b>Trường hợp 2 – Đối tác không đăng ký lại:</b> nếu đối tác không đặt lại trước khi khách đến sử dụng dịch vụ trong khi lượt cũ đã hết hạn, lượt sử dụng dịch vụ đó <b>không được ghi nhận hoa hồng</b>.</li></ul>
+    <p><small><b>Ví dụ:</b> ngày 01/01/2025 chị Linh đặt hẹn hộ cho khách A, chưa chọn ngày. Lễ tân hẹn khách đến ngày 28/01/2025 nhưng khách không đến; ngày 02/02/2025 khách mới đến. Thời hạn tính từ 01/01/2025 (không tính từ 28/01/2025), ngày cuối cùng là <b>31/01/2025</b> – đến ngày 02/02/2025 lượt cũ đã hết hiệu lực. Để được ghi nhận hoa hồng, chị Linh cần đặt hẹn mới <b>trước khi</b> khách đến. Nếu CSKH đã liên hệ mà chị Linh không đặt lại, doanh thu lần khách đến ngày 02/02/2025 không được tính hoa hồng.</small></p>
+    <p><b>4. Khách tiếp tục sử dụng dịch vụ khác.</b> Khi khách đã hoàn thành dịch vụ đầu tiên và đối tác tiếp tục giới thiệu khách làm thêm một dịch vụ khác, đối tác tạo <b>lượt đặt hẹn mới</b> cho dịch vụ tiếp theo trên ứng dụng hoặc qua link / mã QR. Mỗi lượt mới có thời hạn 30 ngày kể từ lúc đăng ký.</p>
+    <p><b>5. Nguyên tắc ghi nhận và đối soát.</b></p>
+    <ul><li>Thời điểm đối tác bấm xác nhận đặt hẹn trên ứng dụng, hoặc thời điểm khách truy cập link / quét mã QR, là căn cứ xác định thời hạn 30 ngày.</li>
+      <li>Ngày hẹn do Lễ tân ghi nhận chỉ là thông tin lịch hẹn, <b>không thay đổi hoặc gia hạn</b> thời hạn hiệu lực của lượt đặt hẹn.</li>
+      <li>Lượt đặt hẹn hết hạn phải được đăng ký lại <b>trước khi</b> khách đến sử dụng dịch vụ.</li>
+      <li>Hệ thống ứng dụng là căn cứ kiểm tra thời điểm đặt hẹn, lịch sử khách hàng và đối soát quyền lợi hoa hồng. Việc đặt hẹn lại không thay đổi mức hoa hồng ${esc(rate)}%.</li></ul>
+    <h4>V. Mức hoa hồng</h4>
     <p>Hoa hồng cố định <b>${esc(rate)}% trên doanh thu dịch vụ hợp lệ</b> của khách được đối tác giới thiệu, áp dụng thống nhất cho mọi dịch vụ thuộc phạm vi chính sách, không phân chia theo nhóm dịch vụ hay mức doanh thu.</p>
     <p><small>Ví dụ: khách niềng răng 40.000.000 đ → hoa hồng 40.000.000 × ${esc(rate)}% = <b>${money(40000000 * rate / 100)}</b>.</small></p>
-    <h4>V. Tính hoa hồng trong quá trình điều trị</h4>
+    <h4>VI. Tính hoa hồng trong quá trình điều trị</h4>
     <ul><li>Hoa hồng tính trên <b>tổng doanh thu các dịch vụ liên quan</b> phát sinh trong hành trình thực hiện dịch vụ chính được giới thiệu (VD: niềng răng 40 triệu + nhổ răng 2 triệu + dịch vụ B 3 triệu + dịch vụ C 5 triệu = 50 triệu → hoa hồng ${money(50000000 * rate / 100)}).</li>
       <li>Dịch vụ phát sinh phải được ghi nhận rõ ràng trên hồ sơ và hệ thống đối soát.</li>
       <li>Hoa hồng xác định trên doanh thu thực tế hợp lệ, <b>sau khi trừ giảm giá, hoàn tiền hoặc điều chỉnh</b> (nếu có).</li>
-      <li>Không tính hoa hồng với dịch vụ độc lập, không liên quan đến hành trình điều trị được giới thiệu, trừ khi có thỏa thuận khác bằng văn bản.</li>
+      <li>Không tính hoa hồng với dịch vụ độc lập, không liên quan đến hành trình điều trị được giới thiệu – trừ khi đối tác tạo <b>lượt đặt hẹn mới</b> cho dịch vụ đó (Mục IV.4) hoặc có thỏa thuận khác bằng văn bản.</li>
       <li>Dịch vụ bổ sung chỉ thực hiện dựa trên nhu cầu thực tế, chỉ định chuyên môn và sự đồng ý của khách hàng.</li></ul>
-    <h4>VI. Ứng dụng đối soát & theo dõi hành trình khách hàng</h4>
+    <h4>VII. Ứng dụng đối soát & theo dõi hành trình khách hàng</h4>
     <p>Trên app Lovely Đối tác, đối tác theo dõi được (cập nhật sau mỗi lần khách đến và sử dụng dịch vụ):</p>
     <ul><li>Khách mình giới thiệu đã đến Nha khoa Lovely hay chưa, nguồn giới thiệu đã được xác nhận.</li>
       <li>Dịch vụ khách đã thực hiện, tình trạng và tiến độ điều trị.</li>
       <li>Doanh thu phát sinh, số tiền được ghi nhận để tính hoa hồng, tình trạng đối soát và thanh toán hoa hồng.</li></ul>
     <p><small>Thông tin khách hàng hiển thị theo quy định bảo mật và sự đồng ý của khách hàng (tên được che một phần, không hiển thị số điện thoại, chẩn đoán).</small></p>
-    <h4>VII. Thanh toán hoa hồng</h4>
+    <h4>VIII. Thanh toán hoa hồng</h4>
     <ul><li>Mỗi lần khách được giới thiệu thanh toán (kể cả trả góp nhiều đợt), hoa hồng của đợt đó được ghi nhận ngay trên app.</li>
       <li>Sau <b>7 ngày</b> (để đối soát trường hợp khách hủy / hoàn tiền), hoa hồng chuyển sang <b>“Có thể rút”</b>. Khoản hoàn tiền được trừ vào hoa hồng tương ứng.</li>
       <li>Đối tác gửi yêu cầu rút trong app; Nha khoa Lovely kiểm tra, xác nhận và <b>chuyển khoản trong vòng 07 ngày làm việc</b> vào tài khoản đúng tên đối tác đã khai báo (hoặc phương thức khác theo thỏa thuận).</li>
       <li>Hoa hồng là thu nhập của đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
-    <h4>VIII. Chương trình hỗ trợ & đồng hành cùng đối tác</h4>
+    <h4>IX. Chương trình hỗ trợ & đồng hành cùng đối tác</h4>
     <ul><li><b>Chia sẻ & hỏi đáp chuyên môn:</b> tham gia các buổi Zoom về ngành nha khoa, kiến thức chăm sóc răng miệng, giải đáp thắc mắc thường gặp khi tư vấn khách.</li>
       <li><b>Thư viện tài nguyên Marketing:</b> hình ảnh dịch vụ & cơ sở vật chất, video giới thiệu, bài viết truyền thông, tài liệu giới thiệu nha khoa (mục “Kho tư liệu gửi khách” trong app).</li>
       <li><b>Tài liệu & vật phẩm trưng bày</b> giúp đối tác giới thiệu dịch vụ thuận tiện hơn.</li>
       <li><b>Quà tặng chăm sóc răng miệng</b> cho khách của đối tác, tùy chương trình từng thời điểm.</li>
       <li>Các quyền lợi, chương trình ưu tiên khác tùy mức độ hợp tác.</li></ul>
-    <h4>IX. Nguyên tắc hợp tác và đối soát</h4>
+    <h4>X. Nguyên tắc hợp tác và đối soát</h4>
     <ol style="padding-left:20px;margin:4px 0">
       <li><b>Ghi nhận nguồn giới thiệu</b> trước khi khách phát sinh giao dịch hoặc sử dụng dịch vụ.</li>
       <li><b>Không ghi nhận trùng lặp:</b> mỗi khách chỉ thuộc một nguồn giới thiệu hợp lệ, căn cứ thời điểm và thông tin xác nhận trên hệ thống (link giới thiệu được ghi nhớ 30 ngày trên máy người được giới thiệu). Đối tác tự đi khám không tính hoa hồng.</li>
@@ -2008,15 +2059,16 @@ function openTerms() {
       <li><b>Minh bạch thông tin:</b> dịch vụ phát sinh, doanh thu và hoa hồng được cập nhật trên app để đối tác theo dõi, đối soát.</li>
       <li><b>Chống gian lận:</b> Nha khoa Lovely có quyền từ chối ghi nhận hoa hồng, tạm khóa / chấm dứt tài khoản khi thông tin không chính xác, giả mạo hoặc có hành vi gian lận.</li>
       <li><b>Tôn trọng khách hàng:</b> mọi hoạt động tư vấn, giới thiệu, điều trị đặt quyền lợi, nhu cầu và sự đồng ý của khách lên hàng đầu; đối tác không hứa hẹn kết quả điều trị, không đưa giá / khuyến mãi khác thông tin của phòng khám, chỉ gửi thông tin khách khi khách đồng ý.</li></ol>
-    <h4>X. Các trường hợp phát sinh</h4>
-    <ul><li><b>Khách quay lại</b> tiếp tục dịch vụ thuộc hành trình điều trị được giới thiệu: doanh thu liên quan vẫn được tính hoa hồng.</li>
-      <li><b>Khách phát sinh thêm dịch vụ</b> trong quá trình thực hiện dịch vụ chính: được ghi nhận và tính hoa hồng theo Mục V.</li>
-      <li><b>Điều trị dài</b> (niềng răng, Implant, dịch vụ chuyên sâu): hành trình và doanh thu được theo dõi trên hệ thống; hoa hồng thanh toán theo Mục VII.</li></ul>
-    <h4>XI. Vì sao đối tác và khách hàng tin tưởng Nha khoa Lovely</h4>
+    <h4>XI. Các trường hợp phát sinh</h4>
+    <ul><li><b>Khách quay lại</b> tiếp tục đúng dịch vụ đã đặt hẹn (tái khám, các bước điều trị, trả góp các đợt): doanh thu liên quan vẫn được tính hoa hồng, không cần đặt lại.</li>
+      <li><b>Khách làm thêm một dịch vụ khác</b> ngoài dịch vụ đã đặt hẹn: đối tác tạo lượt đặt hẹn mới theo Mục IV.4.</li>
+      <li><b>Khách phát sinh thêm dịch vụ</b> trong quá trình thực hiện dịch vụ chính: được ghi nhận và tính hoa hồng theo Mục VI.</li>
+      <li><b>Điều trị dài</b> (niềng răng, Implant, dịch vụ chuyên sâu): hành trình và doanh thu được theo dõi trên hệ thống; hoa hồng thanh toán theo Mục VIII.</li></ul>
+    <h4>XII. Vì sao đối tác và khách hàng tin tưởng Nha khoa Lovely</h4>
     <ul><li>Được nhiều nghệ sĩ, doanh nhân và khách hàng quan tâm đến chất lượng tin tưởng lựa chọn.</li>
       <li>Hơn 15 năm phát triển, đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề.</li>
       <li>Điều trị toàn diện, chi phí trao đổi rõ ràng, theo dõi và đồng hành cùng khách đến khi hoàn thành.</li></ul>
-    <h4>XII. Điều khoản thực hiện</h4>
+    <h4>XIII. Điều khoản thực hiện</h4>
     <ul><li>Chính sách có hiệu lực kể từ ngày ban hành, áp dụng thống nhất tại Nha khoa Lovely.</li>
       <li>Nha khoa Lovely có quyền điều chỉnh, bổ sung chính sách; thay đổi được thông báo trên app trước khi áp dụng.</li>
       <li>Trường hợp chưa quy định sẽ được hai bên trao đổi, thống nhất trên tinh thần hợp tác, minh bạch, tôn trọng quyền lợi của nhau.</li>
@@ -2069,21 +2121,23 @@ async function changePass() {
 function bookingFormHTML(kind) {
   const p = state.session ? state.session.profile : null;
   const self = kind === "partner" && state.bookFor === "self";
+  const rebook = kind === "partner" && state.bookFor === "rebook" && state.rebook;
   const refCode = kind === "ref" ? state.ref.code : p ? p.ref : "";
-  const who = kind === "partner" ? `<div class="who">
+  const who = rebook ? "" : kind === "partner" ? `<div class="who">
       <button data-who="self" class="${self ? "on" : ""}">${ic("user-round")}Đặt cho tôi<small>Tự đi khám</small></button>
       <button data-who="client" class="${!self ? "on" : ""}">${ic("users-round")}Đặt hộ khách<small>Khách tôi giới thiệu</small></button>
     </div>` : "";
   const lock = kind === "ref"
     ? `<div class="ref-lock">${ic("lock")}<div>Mã giới thiệu <b>${esc(refCode)}</b>${state.ref.name ? ` · ${esc(state.ref.name)}` : ""}<br><small>Mã được gắn tự động theo link, không thay đổi được.</small></div></div>`
+    : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Lượt mới có hạn ${BOOKING_VALID_DAYS} ngày để khách đến khám.</small></div></div>`
     : !self ? `<div class="ref-lock">${ic("heart-handshake")}<div>Lịch hẹn sẽ được gắn mã giới thiệu <b>${esc(refCode)}</b> của bạn.</div></div>` : "";
   return `${who}${lock}
-    <div class="form-card"><h4>${ic("user-round")} ${self ? "Thông tin của bạn" : kind === "ref" ? "Thông tin của bạn" : "Thông tin khách hàng"}</h4>
+    ${rebook ? "" : `<div class="form-card"><h4>${ic("user-round")} ${self ? "Thông tin của bạn" : kind === "ref" ? "Thông tin của bạn" : "Thông tin khách hàng"}</h4>
       <label class="field" id="bNameF"><span>Họ và tên <em>*</em></span>
         <input id="bName" type="text" autocomplete="off" placeholder="VD: Nguyễn Văn An" value="${self ? esc(p.name) : ""}" ${self ? "readonly" : ""}></label>
       <label class="field" id="bPhoneF" style="margin-bottom:0"><span>Số điện thoại <em>*</em></span>
         <input id="bPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="09xx xxx xxx" value="${self ? esc(p.phone) : ""}" ${self ? "readonly" : ""}></label>
-    </div>
+    </div>`}
     <div class="form-card"><h4>${ic("stethoscope")} Dịch vụ quan tâm <span class="count" id="bCount"></span></h4>
       <div id="bCart"></div>
       <button class="add-svc" data-act="pick">${ic("plus")} Thêm dịch vụ</button>
@@ -2093,9 +2147,11 @@ function bookingFormHTML(kind) {
     </div>
     <div class="form-card"><h4>${ic("calendar-clock")} Thời gian mong muốn <small class="muted" style="font-weight:600">(không bắt buộc)</small></h4>
       <div class="row2">
-        <label class="field" id="bDateF"><span>Ngày</span><input id="bDate" type="date" min="${todayVN()}"></label>
+        <label class="field" id="bDateF"><span>Ngày</span><input id="bDate" type="date" min="${todayVN()}" max="${addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS)}"></label>
         <label class="field"><span>Giờ</span><input id="bTime" type="time" min="08:00" max="20:00" step="900"></label>
       </div>
+      ${self ? "" : kind === "ref" ? `<p class="note" style="margin:-4px 0 10px">${ic("info")} Vui lòng chọn ngày đến hết <b>${esc(fmtDate(addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS)))}</b>.</p>`
+        : `<p class="note" style="margin:-4px 0 10px">${ic("info")} Lượt đặt hẹn có hiệu lực <b>${BOOKING_VALID_DAYS} ngày từ lúc bạn bấm gửi</b> – khách cần đến khám đến hết ngày <b>${esc(fmtDate(addDaysYMD(todayVN(), BOOKING_VALID_DAYS)))}</b>. Ngày hẹn Lễ tân xếp sau đó không gia hạn thời hạn này.</p>`}
       <label class="field" style="margin-bottom:0"><span>Ghi chú</span><textarea id="bNote" maxlength="300" placeholder="VD: răng hàm dưới hay ê buốt, muốn khám buổi tối..."></textarea></label>
     </div>
     ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
@@ -2213,8 +2269,17 @@ function pickService(name) {
 }
 
 /* Mở / đóng phiếu (Đối tác) */
-function openSheet() {
+/** Đặt lại / đặt dịch vụ mới cho khách cũ của mình (app không có SĐT khách -> máy chủ tự lấy theo mã khách) */
+function openRebook(i) {
+  const c = (state.me && state.me.clients || [])[i];
+  if (!c) return;
+  state.cart = []; state.free = false;
+  openSheet({ key: c.key, name: c.name });
+}
+function openSheet(rebook = null) {
   if (state.mode !== "app") return;
+  if (rebook) { state.bookFor = "rebook"; state.rebook = rebook; }
+  else if (state.bookFor === "rebook") { state.bookFor = "self"; state.rebook = null; }
   const sh = $("#bookSheet");
   $("#sheetForm").innerHTML = bookingFormHTML("partner");
   state.sheetOpen = true;
@@ -2238,7 +2303,7 @@ function closeSheet(instant = false) {
 }
 
 function setWho(who) {
-  state.bookFor = who;
+  state.bookFor = who; state.rebook = null;
   $("#sheetForm").innerHTML = bookingFormHTML("partner");
   renderCart();
   if (who === "client") setTimeout(() => $("#bName") && $("#bName").focus({ preventScroll: true }), 50);
@@ -2246,13 +2311,16 @@ function setWho(who) {
 
 async function submitBooking(kind) {
   if (state.sending) return;
-  const name = $("#bName").value.trim(), phone = $("#bPhone").value.trim();
+  const rebook = kind === "partner" && state.bookFor === "rebook" && state.rebook;
+  const name = rebook ? rebook.name : $("#bName").value.trim(), phone = rebook ? "" : $("#bPhone").value.trim();
   const date = $("#bDate").value, time = $("#bTime").value, userNote = $("#bNote").value.trim();
   const bad = (fid, inp, msg) => { $(fid).classList.add("invalid"); $(inp).focus(); toast(msg, "error"); };
   ["#bNameF", "#bPhoneF", "#bDateF"].forEach(s => $(s) && $(s).classList.remove("invalid"));
-  if (name.split(/\s+/).length < 2) return bad("#bNameF", "#bName", "Vui lòng nhập đầy đủ họ và tên");
-  if (!isVnMobile(phone)) return bad("#bPhoneF", "#bPhone", "Số điện thoại cần 10 số, bắt đầu bằng 03/05/07/08/09");
+  if (!rebook && name.split(/\s+/).length < 2) return bad("#bNameF", "#bName", "Vui lòng nhập đầy đủ họ và tên");
+  if (!rebook && !isVnMobile(phone)) return bad("#bPhoneF", "#bPhone", "Số điện thoại cần 10 số, bắt đầu bằng 03/05/07/08/09");
   if (date && date < todayVN()) return bad("#bDateF", "#bDate", "Ngày hẹn không được ở quá khứ");
+  const lastDay = addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS);
+  if (date && date > lastDay) return bad("#bDateF", "#bDate", `Ngày hẹn cần đến hết ngày ${fmtDate(lastDay)} (lượt đặt hẹn có hiệu lực ${BOOKING_VALID_DAYS} ngày)`);
   if (!state.cart.length && !state.free) return toast(`Vui lòng chọn ít nhất 1 dịch vụ hoặc “${FREE_CONSULT_LABEL}”`, "error", 3500);
   const agreeBox = $("#bAgree");
   if (agreeBox) {
@@ -2275,7 +2343,8 @@ async function submitBooking(kind) {
     details,
     note: [userNote, !date ? (time ? `Khách chưa chọn ngày (muốn giờ ${time})` : "Khách chưa chọn ngày/giờ") : ""].filter(Boolean).join(" · ")
   };
-  if (kind === "ref") payload.ref = state.ref.code;
+  if (kind === "ref") { payload.ref = state.ref.code; payload.refAt = refStartYMD(); }
+  if (rebook) { payload.rebook = rebook.key; delete payload.phone; }
   if (agreeBox) payload.agree = true;
   const btn = $("#bSubmit");
   state.sending = true;
@@ -2293,7 +2362,7 @@ async function submitBooking(kind) {
     ? `<p class="muted" style="font-size:13.5px">Khách này đã có hồ sơ tại Nha khoa Lovely trước đó nên lượt này không tính hoa hồng.</p>` : "";
   // Gửi xong: xóa trắng phiếu để người sau không thấy thông tin người trước
   state.cart = []; state.free = false;
-  if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "self"; loadMe(true); render(); }
+  if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "self"; state.rebook = null; loadMe(true); render(); }
   openModal(`<div class="success"><div class="big">${ic("check")}</div>
     <h3>Đặt lịch hẹn thành công!</h3>
     <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b>${when}${payload.interest ? ` cho <b>${esc(payload.interest)}</b>` : ""}.</p>
@@ -2436,6 +2505,8 @@ function bindEvents() {
     if (cp) return copyText(cp.dataset.copy).then(ok => toast(ok ? "✓ Đã sao chép link tư liệu" : "Không sao chép được", ok ? "success" : "error"));
     const wd = t.closest("[data-withdraw]");
     if (wd) return confirmWithdraw(wd.dataset.withdraw);
+    const rb = t.closest("[data-rebook]");
+    if (rb) { closeModal(); return openRebook(Number(rb.dataset.rebook)); }
     const cl = t.closest("[data-client]");
     if (cl) return openClient(Number(cl.dataset.client));
     const flt = t.closest("[data-filter]");

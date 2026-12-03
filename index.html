@@ -248,6 +248,10 @@
   .tag.new{background:var(--new-bg);color:var(--new)}
   .tag.old{background:var(--old-bg);color:var(--old)}
   .tag.src{background:var(--mint);color:var(--ink-2);font-weight:600;letter-spacing:0}
+  .tag.ref-exp{background:#FEE2E2;color:#B91C1C;letter-spacing:0}
+  .tag.ref-soon{background:#FEF3C7;color:#92400E;letter-spacing:0}
+  .tag.ref-ok{background:#E5F4F4;color:#0B5E63;letter-spacing:0}
+  .bk-remind{grid-column:1/-1;color:#92400E!important;border-color:#F5D58A!important;background:#FFFBEB!important}
   .tag.doc{letter-spacing:0}
   .tag.doc .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
   .pending-sync{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
@@ -1941,6 +1945,7 @@ function bookingCardHTML(r) {
       <div class="cust-tags">
         <span class="tag src">${ic(r.partnerId ? "handshake" : "calendar-plus")} ${esc(r.bookType || r.source || "Đặt lịch hẹn")}</span>
         ${r.partner ? `<span class="tag src">${ic("user")} ${esc(r.partner)}</span>` : ""}
+        ${refExpiryTag(r)}
       </div>
       ${Array.isArray(r.details) && r.details.length ? bookingSvcsHTML(r) : r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line call-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a> ${callBtnHTML(r.phone)}</div>` : ""}
@@ -1956,6 +1961,7 @@ function bookingCardHTML(r) {
         <button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">${missed ? "↻ Hẹn lại" : "✓ Xếp lịch"}</button>
         <button class="btn-outline" data-act="bk-note" data-id="${esc(r.id)}">💾 Lưu ghi chú</button>
         <button class="btn-ghost bk-cancel" data-act="bk-cancel" data-id="${esc(r.id)}">✕ Hủy lịch</button>
+        ${remindBtnHTML(r)}
       </div>
     </article>`;
 }
@@ -2014,6 +2020,7 @@ async function scheduleBooking(id, btn) {
   if (wasMissed && !state.upcoming.some(x => x.id === id)) state.upcoming.push({ ...rec });
   delete state.bookDraft[id];
   toast(r.queued ? "📴 Mất mạng – đã lưu xếp lịch vào hàng đợi" : `✅ Đã xếp lịch ${rec ? rec.name : ""} · ${doctor} · ${fmtShortDate(date)} ${time}`, r.queued ? "warn" : "success", 4000);
+  if (r.res && r.res.warning) setTimeout(() => toast("⚠️ " + r.res.warning, "warn", 9000), 600);
   renderCustomers();
   renderTabBadges();
   if (!r.queued) loadToday(true);
@@ -3078,6 +3085,9 @@ function normRecord(r) {
     note: String(r.note || ""),
     partnerId: String(r.partnerId || ""),
     bookType: String(r.bookType || ""),
+    regDate: String(r.regDate || ""),
+    deadline: String(r.deadline || ""),
+    bookingExpired: !!r.bookingExpired,
     progress: r.progress === null || r.progress === undefined || r.progress === "" ? null : Number(r.progress) || 0,
     collected: Number(r.collected) || 0
   };
@@ -3783,6 +3793,46 @@ function billMiniHTML(r) {
 
 /** Bảng điều phối: thẻ gọn 3 dòng (giờ · tên · trạng thái) + 1 nút hành động ở mép phải.
  *  Bấm vào thẻ để mở đầy đủ (SĐT, ghi chú, bill…). */
+/** Chính sách Đối tác Mục IV: khách đặt qua Đối tác phải đến trong 30 ngày kể từ ngày đăng ký hẹn */
+const REF_VALID_DAYS = 30;
+function refDaysLeft(r) {
+  if (!r.partnerId || !r.regDate || !/^\d{4}-\d{2}-\d{2}/.test(r.regDate)) return null;
+  if (r.status !== STATUS.BOOKING && r.status !== STATUS.SCHEDULED) return null;
+  const d = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86400000);
+  return REF_VALID_DAYS - d(r.regDate, todayVN());
+}
+function refDeadline(r) {
+  if (r.deadline) return r.deadline;
+  if (!r.regDate) return "";
+  const [y, m, d] = r.regDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + REF_VALID_DAYS)).toISOString().slice(0, 10);
+}
+/** Nhãn hạn ghi nhận hoa hồng của lượt giới thiệu (ngày hẹn Lễ tân xếp KHÔNG gia hạn – Chính sách Mục IV.5) */
+function refExpiryTag(r) {
+  if (r.bookingExpired) return `<span class="tag ref-exp" title="Khách đến sau 30 ngày kể từ lúc đặt hẹn – khám bình thường, không tính hoa hồng cho đối tác">⛔ Quá hạn 30 ngày · không tính HH</span>`;
+  const left = refDaysLeft(r);
+  if (left === null) return "";
+  const dl = refDeadline(r);
+  return `<span class="tag ${left <= 7 ? "ref-soon" : "ref-ok"}" title="Lượt giới thiệu đặt ngày ${esc(fmtDate(r.regDate))}, có hiệu lực 30 ngày. Ngày hẹn xếp sau không gia hạn.">⏳ Hạn HH đối tác: hết ${esc(fmtDate(dl))}${left <= 7 ? ` (còn ${left} ngày)` : ""}</span>`;
+}
+/** Nút CSKH nhắc đối tác đặt lại (lượt hết hạn hoặc còn ≤ 7 ngày) */
+function remindBtnHTML(r) {
+  if (!r.partnerId || !canCashier()) return "";
+  const left = refDaysLeft(r);
+  if (!r.bookingExpired && (left === null || left > 7)) return "";
+  return `<button class="btn-outline bk-remind" data-act="remind-partner" data-id="${esc(r.id)}">📣 Nhắc đối tác đặt lại</button>`;
+}
+
+async function remindPartner(id, btn) {
+  if (!navigator.onLine) return toast("Cần có mạng để gửi nhắc đối tác.", "error");
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "⏳ Đang gửi...";
+  const r = await submitAction({ action: "remind_partner", id });
+  btn.disabled = false; btn.textContent = old;
+  if (!r.ok) return toast(r.message, "error", 4500);
+  toast("📣 " + ((r.res && r.res.message) || "Đã nhắc đối tác."), "success", 8000);
+  loadToday(true);
+}
+
 function boardCardHTML(r) {
   if (state.boardOpen.has(r.id)) return `<div class="bc-open">${customerCardHTML(r)}
     <button class="bc-less" data-bexp="${esc(r.id)}">Thu gọn ▴</button></div>`;
@@ -3798,6 +3848,7 @@ function boardCardHTML(r) {
     <div class="bc-name">${esc(r.name)}</div>
     <div class="bc-l3"><span class="chip ${statusClass(r.status)}">${esc(r.status || STATUS.WAITING)}</span>
       ${r.doctor ? `<span class="bc-doc"><i style="background:${doctorColor(r.doctor)}"></i>${esc(r.doctor)}</span>` : ""}
+      ${r.bookingExpired ? `<span class="tag ref-exp">⛔ Quá hạn HH</span>` : ""}
       ${hasBill(r) ? `<span class="bc-amt">${money(r.totalPaid)}</span>` : ""}</div>
     ${act}
   </article>`;
@@ -3834,6 +3885,7 @@ function customerCardHTML(r) {
         ${doctorTag(r.doctor)}
         ${r.source ? `<span class="tag src">📍 ${esc(r.source)}</span>` : ""}
         ${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}
+        ${refExpiryTag(r)}
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
@@ -4725,6 +4777,7 @@ async function startConsult(id, btn) {
     return;
   }
   applyLocal(payload, r.queued);
+  if (r.res && r.res.warning) { rec.bookingExpired = true; toast("⛔ " + r.res.warning, "error", 9000); }
   if (!loadRecordIntoConsult(rec) && btn) { btn.disabled = false; btn.textContent = "🩺 Khám & Tư vấn →"; }
   toast(`🩺 Bắt đầu tư vấn: ${rec.name}`, "info");
 }
@@ -6201,6 +6254,7 @@ function bindEvents() {
     if (b.dataset.act === "schedule") scheduleBooking(id, b);
     else if (b.dataset.act === "bk-note") saveBookingNote(id, b);
     else if (b.dataset.act === "bk-cancel") cancelBooking(id, b);
+    else if (b.dataset.act === "remind-partner") remindPartner(id, b);
     else if (b.dataset.act === "consult") startConsult(id, b);
     else if (b.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
     else if (b.dataset.act === "pay") openPayModal(id);
