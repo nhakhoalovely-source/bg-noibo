@@ -966,6 +966,15 @@
   .lx-news .ln-t b{color:var(--gold-l)}
   .lx-news .ln-go{display:flex;align-items:center;gap:2px;padding:5px 8px 5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-2);background:#fff}
   .lx-news .ln-go svg{width:15px;height:15px}
+  /* Bảng giá: xanh – vàng xen kẽ theo cả cột và hàng (bàn cờ) */
+  @media (max-width:639.98px){
+    .group-grid .group-card:nth-child(4n+1),.group-grid .group-card:nth-child(4n+4){--gc:#0B5E63!important}
+    .group-grid .group-card:nth-child(4n+2),.group-grid .group-card:nth-child(4n+3){--gc:#A87F3D!important}
+  }
+  @media (min-width:640px){
+    .group-grid .group-card:nth-child(odd){--gc:#0B5E63!important}
+    .group-grid .group-card:nth-child(even){--gc:#A87F3D!important}
+  }
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1919,7 +1928,7 @@ function groupStyle(name) {
   const i = Math.max(0, names.indexOf(name));
   return { name, icon, color: BRAND_TONES[i % BRAND_TONES.length] };
 }
-const BRAND_TONES = ["#0B5E63", "#A87F3D", "#0D959D"];   // xanh đậm · vàng đồng · xanh ngọc
+const BRAND_TONES = ["#0B5E63", "#A87F3D"];   // xanh đậm · vàng đồng – xen kẽ kiểu bàn cờ
 function groupedServices() {
   const map = new Map();
   state.services.forEach(s => { const g = groupOf(s); if (!map.has(g)) map.set(g, []); map.get(g).push(s); });
@@ -2472,7 +2481,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.5";
+const APP_VERSION = "2026-12-07.6";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
