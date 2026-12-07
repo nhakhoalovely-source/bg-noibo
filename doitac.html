@@ -912,6 +912,20 @@
   /* Xen màu cho dễ nhìn */
   .svc-list .svc:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
   .lx-clist .client:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
+  /* Trang Tài khoản – đồng bộ kiểu cao cấp */
+  .lx-tshare.two{grid-template-columns:1fr 1fr}
+  .lx-tshare.two button{flex-direction:row;justify-content:center;gap:8px;padding:11px 6px;font-size:13.5px}
+  .pcard .lx-tshare{margin-top:16px}
+  .lx-kv{padding:6px 16px}
+  .lx-kv>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #E6EEEE;font-size:14.5px}
+  .lx-kv>div:first-child{border-top:0}
+  .lx-kv span{color:var(--muted)} .lx-kv b{color:var(--ink-2);text-align:right;word-break:break-word}
+  .lx-kv b.g{color:var(--gold-d);font-size:16px}
+  .lx-alist{margin-bottom:14px}
+  .lx-arow{width:100%;text-align:left;font:inherit;cursor:pointer}
+  .lx-arow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lx-alist .lx-arow:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
+  .lx-logout{color:#B42318!important;border-color:rgba(180,35,24,.22)!important;margin-top:6px}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -2363,7 +2377,7 @@ async function saveEmail() {
   if (r.status !== "success") return toast(r.message, "error", 4000);
   state.session.profile = r.profile; saveSession(state.session);
   toast(email ? "✓ Đã lưu email – dùng để lấy lại mật khẩu & nhận báo tin" : "Đã xóa email (không tự lấy lại mật khẩu được nữa)", "success", 3500);
-  render();
+  closeModal(); render();
 }
 
 /* Tự làm mới mỗi 60 giây khi app đang mở (để có dấu đỏ khi khách đến / thanh toán) */
@@ -2395,33 +2409,59 @@ function renderLiveStamp() {
 }
 
 /* ---------- Tài khoản ---------- */
+function accRow(act, icon, title, sub, extra = "") {
+  return `<button class="support-opt lx-arow" data-act="${act}" ${extra}><span class="lx-ring">${ic(icon)}</span>
+    <span class="so-t"><b>${title}</b><small>${sub}</small></span>${ic("chevron-right")}</button>`;
+}
 function accountHTML() {
   const p = state.session.profile;
+  const tel = CONTACT.phone.replace(/\s/g, "");
   return `<div>
-    ${partnerCardHTML(p)}
-    <div class="pc-actions"><button class="btn btn-primary" data-act="card-save">${ic("download")} Lưu ảnh thẻ</button>
-      <button class="btn btn-outline" data-act="card-share">${ic("share-2")} Chia sẻ thẻ</button></div>
-    <div class="card"><h3>${ic("id-card")} Thông tin đối tác</h3>
-      <div class="kv"><span>Họ tên</span><b>${esc(p.name)}</b><span>Số điện thoại</span><b>${esc(p.phone)}</b>
-        <span>Mã đối tác</span><b>${esc(p.id)}</b><span>Mã giới thiệu</span><b>${esc(p.ref)}</b>
-        <span>Hoa hồng</span><b>${esc(p.rate || 10)}%</b></div></div>
-    <div class="card"><h3>${ic("mail")} Email khôi phục & báo tin</h3>
-      <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
-      <p class="note" style="margin-top:-6px">Dùng để <b>tự lấy lại mật khẩu khi quên</b>, và nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng).</p>
-      <button class="btn btn-outline btn-block" data-act="save-email">${ic("bell-ring")} Lưu email</button></div>
-    <div class="card"><h3>${ic("file-text")} Sao kê hoa hồng theo tháng</h3>
-      <div class="st-row"><select id="stMonth">${monthOptions().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
-        <button class="btn btn-primary" data-act="statement">${ic("file-down")} Tải sao kê PDF</button></div></div>
-    <div class="card"><h3>${ic("key-round")} Đổi mật khẩu</h3>
-      <label class="field"><span>Mật khẩu hiện tại</span><input id="aOld" type="password" autocomplete="current-password"></label>
-      <label class="field"><span>Mật khẩu mới</span><input id="aNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
-      <button class="btn btn-outline btn-block" data-act="change-pass">${ic("lock")} Đổi mật khẩu</button></div>
-    <div class="card"><h3>${ic("phone")} Liên hệ Nha khoa Lovely</h3><div class="contacts" id="accContacts">${contactsHTML()}</div></div>
-    <div class="card"><h3>${ic("scale")} Điều khoản & bảo mật</h3>
-      <div class="contacts"><button class="btn btn-outline" data-act="terms">${ic("file-text")} Chính sách hợp tác</button>
-        <button class="btn btn-outline" data-act="privacy">${ic("lock")} Chính sách bảo mật</button></div></div>
-    <button class="btn btn-ghost btn-block btn-lg" data-act="logout">${ic("log-out")} Đăng xuất</button>
+    ${partnerCardHTML(p, true)}
+    ${secHTML("01", "Thông tin Đối tác")}
+    <div class="lx-card lx-frame lx-kv">
+      <div><span>Họ tên</span><b>${esc(p.name)}</b></div>
+      <div><span>Số điện thoại</span><b>${esc(p.phone)}</b></div>
+      <div><span>Mã đối tác</span><b>${esc(p.id)}</b></div>
+      <div><span>Mã giới thiệu</span><b>${esc(p.ref)}</b></div>
+      <div><span>Hoa hồng</span><b class="g">${esc(p.rate || POLICY_RATE)}%</b></div>
+    </div>
+    ${secHTML("02", "Tiện ích")}
+    <div class="lx-alist">
+      ${accRow("acc-statement", "file-text", "Sao kê hoa hồng", "Tải file PDF theo từng tháng")}
+      ${accRow("acc-email", "mail", "Email báo tin", p.email ? esc(p.email) : "Chưa có – nên thêm để lấy lại mật khẩu")}
+      ${accRow("acc-pass", "key-round", "Đổi mật khẩu", "Bảo vệ tài khoản của bạn")}
+    </div>
+    ${secHTML("03", "Liên hệ & chính sách")}
+    <div class="lx-alist">
+      <a class="support-opt lx-arow" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener"><span class="lx-ring">${ic("message-circle")}</span>
+        <span class="so-t"><b>Nhắn Zalo</b><small>Trả lời nhanh trong giờ làm việc</small></span>${ic("chevron-right")}</a>
+      <a class="support-opt lx-arow" href="tel:${esc(tel)}"><span class="lx-ring">${ic("phone")}</span>
+        <span class="so-t"><b>Gọi ${esc(CONTACT.phone)}</b><small>Gọi trực tiếp phòng khám</small></span>${ic("chevron-right")}</a>
+      ${accRow("terms", "scroll-text", "Chính sách hợp tác", "Điều khoản chương trình Đối tác")}
+      ${accRow("privacy", "shield-check", "Chính sách bảo mật", "Bảo vệ thông tin của bạn")}
+    </div>
+    <button class="btn lx-btn-line btn-block btn-lg lx-logout" data-act="logout">${ic("log-out")} Đăng xuất</button>
   </div>`;
+}
+function openAccStatement() {
+  openModal(`<div class="lx-eyebrow">Tài khoản</div><h3>${ic("file-text")} Sao kê hoa hồng</h3>
+    <p class="note" style="margin:0 0 12px">Chọn tháng để tải sao kê PDF. Nếu có email, sao kê tháng cũng được gửi tự động ngày 1 hằng tháng.</p>
+    <label class="field"><span>Tháng</span><select id="stMonth">${monthOptions().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select></label>
+    <button class="btn btn-gold btn-block btn-lg" data-act="statement">${ic("file-down")} Tải sao kê PDF</button>`);
+}
+function openAccEmail() {
+  const p = state.session.profile;
+  openModal(`<div class="lx-eyebrow">Tài khoản</div><h3>${ic("mail")} Email báo tin</h3>
+    <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
+    <p class="note" style="margin-top:-6px">Dùng để <b>tự lấy lại mật khẩu khi quên</b>, và nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng).</p>
+    <button class="btn btn-gold btn-block btn-lg" data-act="save-email">${ic("bell-ring")} Lưu email</button>`);
+}
+function openAccPass() {
+  openModal(`<div class="lx-eyebrow">Tài khoản</div><h3>${ic("key-round")} Đổi mật khẩu</h3>
+    <label class="field"><span>Mật khẩu hiện tại</span><input id="aOld" type="password" autocomplete="current-password"></label>
+    <label class="field"><span>Mật khẩu mới</span><input id="aNew" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
+    <button class="btn btn-gold btn-block btn-lg" data-act="change-pass">${ic("lock")} Đổi mật khẩu</button>`);
 }
 
 /* ---------- Thẻ Đối tác điện tử ---------- */
@@ -2429,7 +2469,7 @@ function memberSince(p) {
   const m = /^(\d{4})-(\d{2})/.exec(String(p.created || ""));
   return m ? `${m[2]}/${m[1]}` : "";
 }
-function partnerCardHTML(p) {
+function partnerCardHTML(p, actions = false) {
   const since = memberSince(p);
   return `<div class="pcard" aria-label="Thẻ Đối tác Nha khoa Lovely">
     <div class="pc-top"><span class="lg"><img src="${LOGO_DATA_URI}" alt=""></span><span>ĐỐI TÁC LOVELY</span></div>
@@ -2437,6 +2477,10 @@ function partnerCardHTML(p) {
     <div class="pc-sub">Mã đối tác ${esc(p.id)}${since ? ` · Thành viên từ ${since}` : ""}</div>
     <div class="pc-bot"><div><small>MÃ GIỚI THIỆU</small><b>${esc(p.ref)}</b></div>
       <div class="pc-qr"><img src="${qrDataUrl(myLink(), 4)}" alt="QR giới thiệu"></div></div>
+    ${actions ? `<div class="lx-tshare two">
+      <button data-act="card-save">${ic("download")}<span>Lưu ảnh thẻ</span></button>
+      <button data-act="card-share">${ic("share-2")}<span>Chia sẻ thẻ</span></button>
+    </div>` : ""}
   </div>`;
 }
 function qrDataUrl(text, cell) {
@@ -2632,7 +2676,7 @@ async function changePass() {
   if (r.status !== "success") return toast(r.message, "error", 4000);
   saveSession({ token: r.token || state.session.token, exp: r.exp || state.session.exp, profile: r.profile });
   toast("✓ Đã đổi mật khẩu. Các máy khác cần đăng nhập lại.", "success", 3500);
-  render();
+  closeModal(); render();
 }
 
 /* =====================================================================
@@ -3194,6 +3238,9 @@ function bindEvents() {
       case "go-prices": return switchTab("prices");
       case "go-library": { const el = $("#libBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       case "save-email": return saveEmail();
+      case "acc-statement": return openAccStatement();
+      case "acc-email": return openAccEmail();
+      case "acc-pass": return openAccPass();
       case "statement": return downloadStatement(act);
       case "go-account": closeModal(); return switchTab("account");
     }
