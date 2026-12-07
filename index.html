@@ -213,6 +213,30 @@
   .xl-bar select{min-height:34px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);font-size:13px;background:#fff}
   .xl-bar button{min-height:34px;padding:0 14px;border-radius:999px;background:var(--mint);color:var(--primary);font-weight:800;font-size:13px}
   .pt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .rc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rc-head select{min-height:38px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font:inherit}
+  .rc-card{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+  .rc-card.is-flag{border-color:#F59E0B;background:#FFFBEB}
+  .rc-card.is-locked{border-color:#86EFAC}
+  .rc-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+  .rc-stats div{background:#F4F8F7;border-radius:12px;padding:8px 10px}
+  .rc-stats small{display:block;color:var(--muted);font-size:12px}
+  .rc-stats b{font-size:15px}
+  .rc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .rc-badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#E2E8F0;color:#334155}
+  .rc-badge.warn{background:#FEF3C7;color:#92400E}
+  .rc-badge.ok{background:#DCFCE7;color:#166534}
+  .rc-badge.bad{background:#FEE2E2;color:#991B1B}
+  .rc-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .rc-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
+  .rc-table td{padding:7px 6px;border-bottom:1px dashed #E2E8F0;vertical-align:top}
+  .rc-table td.num{text-align:right;white-space:nowrap}
+  .rc-table tr.flag td{background:#FEF3C7}
+  .rc-table tr.zero td{color:#64748B}
+  .rc-table .rc-why{display:block;font-size:12px;color:#475569;margin-top:2px}
+  .rc-table .rc-flag{display:block;font-size:12px;color:#B45309;font-weight:700;margin-top:2px}
+  .rc-scroll{overflow-x:auto}
+  @media (max-width:560px){.rc-stats{grid-template-columns:1fr 1fr}}
   .pt-stats div{background:var(--mint);border-radius:12px;padding:8px 10px}
   .pt-stats small{display:block;color:var(--muted);font-size:11.5px}
   .pt-stats b{font-size:14px;color:var(--ink-2)} .pt-stats b.gold{color:#A87F3D}
@@ -2986,6 +3010,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -3008,7 +3033,7 @@ function startApp(session) {
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
-  state.patients = null; state.patientsAt = 0;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.wdList = null; state.partnerList = null;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -3418,6 +3443,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -6497,6 +6523,7 @@ async function loadPartnerAdmin(silent = false) {
   // Tự làm mới: chỉ vẽ lại khi không đang gõ tìm kiếm
   if (silent && document.activeElement && document.activeElement.id === "acctSearch") return;
   renderPartnerAdmin(err);
+  if (!silent || !(state.recon || {})[reconMonthValue()]) loadRecon(reconMonthValue(), silent);
 }
 
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
@@ -6518,7 +6545,8 @@ async function exportCommission(btn) {
   const month = $("#xlMonth").value;
   btn.disabled = true; const old = btn.innerHTML; btn.textContent = "⏳ Đang tạo file...";
   try {
-    const [res] = await Promise.all([postAPI({ action: "commission_export", month }), loadXlsxLib()]);
+    const [res, rc] = await Promise.all([postAPI({ action: "commission_export", month }),
+      postAPI({ action: "commission_recon", month }).catch(() => null), loadXlsxLib()]);
     if (res.status !== "success") throw new Error(res.message || "Không lấy được dữ liệu");
     const mm = month.split("-").reverse().join("/");
     const wb = XLSX.utils.book_new();
@@ -6538,11 +6566,150 @@ async function exportCommission(btn) {
       ["Mã yêu cầu", "Ngày gửi", "Mã đối tác", "Đối tác", "SĐT", "Số tiền", "Trạng thái", "Ngày xử lý", "Người xử lý", "Ghi chú"],
       ...(res.withdrawals || []).map(w => [w.id, w.created, w.partnerId, w.name, w.phone, w.amount, w.status, w.doneAt, w.doneBy, w.note])
     ], [22, 16, 11, 22, 13, 13, 13, 16, 12, 30]), "Yêu cầu rút");
+    if (rc && rc.status === "success") {
+      const names = {};
+      (rc.summary || []).forEach(x => { names[x.partnerId] = x.name; });
+      XLSX.utils.book_append_sheet(wb, sheet([
+        ["Ngày thu", "Mã đối tác", "Đối tác", "Khách hàng", "Dịch vụ", "Khách thanh toán", "% gốc", "% tặng khách", "% thực nhận",
+         "Ưu đãi tặng khách", "Hoa hồng đã ghi", "Hoa hồng tính lại", "Lý do", "Cảnh báo lệch", "Trạng thái HH", "Mã thanh toán"],
+        ...(rc.lines || []).map(l => [l.date, l.partnerId, names[l.partnerId] || "", l.customer, l.service, l.amount, l.base, l.gift, l.net,
+          l.giftShare, l.commission, l.expected, l.reason, (l.flags || []).join("; "), l.state, l.payId])
+      ], [11, 11, 22, 22, 30, 15, 7, 9, 9, 13, 13, 13, 46, 34, 16, 22]), "Đối soát");
+    }
     XLSX.writeFile(wb, `Hoa-hong-Doi-tac-${month}.xlsx`);
     toast(`✅ Đã tải file Excel tháng ${mm} (${(res.commissions || []).length} đợt hoa hồng)`, "success", 4000);
   } catch (e) {
     toast(e.message || "Không tạo được file Excel", "error", 5000);
   } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+
+/* ----------------------------- Đối soát hoa hồng theo tháng -----------------------------
+ * Mỗi Đối tác: doanh số khách trả, ưu đãi đã tặng khách, hoa hồng, đã chi, còn nợ.
+ * Bấm vào thẻ: từng đợt thu với % gốc / % tặng / % thực nhận và LÝ DO; dòng lệch tô vàng.
+ * Chốt đối soát -> lưu tab DoiSoat; số liệu đổi sau khi chốt -> cảnh báo đỏ. */
+function reconMonthValue() { return state.reconMonth || monthChoices()[0]; }
+async function loadRecon(month, silent = false) {
+  month = month || reconMonthValue();
+  state.reconMonth = month;
+  state.recon = state.recon || {};
+  if (!silent) { state.reconLoading = true; renderPartnerAdmin(); }
+  let res;
+  try { res = await postAPI({ action: "commission_recon", month }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  state.reconLoading = false;
+  if (res.status === "success") state.recon[month] = res;
+  else state.reconError = res.message;
+  if (document.activeElement && document.activeElement.id === "acctSearch") return;
+  renderPartnerAdmin();
+}
+function pctText(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("vi-VN") + "%"; }
+function reconLineRowHTML(l) {
+  const cls = (l.flags || []).length ? "flag" : !l.commission && l.amount > 0 ? "zero" : "";
+  const rates = l.amount < 0 ? `${pctText(l.net)}` : l.base || l.net ? `${pctText(l.base)}${l.gift ? " − tặng " + pctText(l.gift) : ""} → <b>${pctText(l.net)}</b>` : "0%";
+  return `<tr class="${cls}">
+    <td>${esc(fmtShortDate(l.date))}</td>
+    <td>${esc(l.customer)}<span class="rc-why">${esc(l.service || "")}</span></td>
+    <td class="num">${money(l.amount)}${l.giftShare ? `<span class="rc-why">tặng ${money(l.giftShare)}</span>` : ""}</td>
+    <td class="num">${rates}</td>
+    <td class="num"><b>${money(l.commission)}</b>${l.state ? `<span class="rc-why">${esc(l.state)}</span>` : ""}</td>
+    <td>${esc(l.reason)}${(l.flags || []).map(f => `<span class="rc-flag">⚠ ${esc(f)}</span>`).join("")}</td>
+  </tr>`;
+}
+function reconCardHTML(s, lines, month) {
+  const open = state.reconOpen && state.reconOpen.has(s.partnerId);
+  const mine = lines.filter(l => l.partnerId === s.partnerId);
+  const lockTag = s.lock
+    ? s.changed ? `<span class="rc-badge bad">⚠ Số liệu đã đổi sau khi chốt (chốt HH ${money(s.lock.commission)} · ${esc(s.lock.at)})</span>`
+                : `<span class="rc-badge ok">✓ Đã chốt ${esc(s.lock.at)} · ${esc(s.lock.by)}</span>`
+    : `<span class="rc-badge">Chưa chốt</span>`;
+  return `<div class="rc-card ${s.flags ? "is-flag" : s.lock && !s.changed ? "is-locked" : ""}">
+    <div class="wd-top"><div><b>${esc(s.name || s.partnerId)}</b>${s.phone ? " · " + esc(s.phone) + callBtnHTML(s.phone) : ""}
+      <small>${esc(s.partnerId)}${s.ref ? " · mã " + esc(s.ref) : ""} · ${s.payments} đợt thu trong tháng</small></div></div>
+    <div class="rc-stats">
+      <div><small>Khách thanh toán</small><b>${money(s.sales)}</b></div>
+      <div><small>Ưu đãi tặng khách</small><b>${money(s.gift)}</b></div>
+      <div><small>Hoa hồng tháng</small><b class="gold">${money(s.commission)}</b></div>
+      <div><small>Đã chi trong tháng</small><b>${money(s.paidOut)}</b></div>
+      <div><small>Còn nợ (đến nay)</small><b>${money(s.owed)}</b></div>
+    </div>
+    <div class="rc-badges">${lockTag}
+      ${s.flags ? `<span class="rc-badge warn">⚠ ${s.flags} dòng lệch</span>` : `<span class="rc-badge ok">Khớp số liệu</span>`}
+      ${s.zeroLines ? `<span class="rc-badge">${s.zeroLines} đợt không tính hoa hồng</span>` : ""}</div>
+    ${open ? `<div class="rc-scroll"><table class="rc-table">
+        <thead><tr><th>Ngày</th><th>Khách · dịch vụ</th><th style="text-align:right">Khách trả</th><th style="text-align:right">% hoa hồng</th><th style="text-align:right">Hoa hồng</th><th>Lý do</th></tr></thead>
+        <tbody>${mine.length ? mine.map(reconLineRowHTML).join("") : `<tr><td colspan="6" class="muted">Không có đợt thu nào trong tháng (chỉ có khoản đã chi).</td></tr>`}</tbody></table></div>` : ""}
+    <div class="card-actions">
+      <button class="btn-outline" data-act="rc-open" data-id="${esc(s.partnerId)}">${open ? "Thu gọn ▴" : `Xem ${mine.length} đợt chi tiết ▾`}</button>
+      <button class="btn-outline" data-act="rc-copy" data-id="${esc(s.partnerId)}">📋 Chép tin gửi đối tác</button>
+      <button class="btn-success" data-act="rc-lock" data-id="${esc(s.partnerId)}">${s.lock ? "↻ Chốt lại" : "✓ Chốt đối soát"}</button>
+    </div>
+  </div>`;
+}
+function reconPanelHTML() {
+  const month = reconMonthValue();
+  const data = (state.recon || {})[month];
+  const sums = data ? data.summary : [];
+  const total = f => sums.reduce((a, x) => a + (Number(x[f]) || 0), 0);
+  const flagged = sums.filter(x => x.flags).length;
+  const locked = sums.filter(x => x.lock && !x.changed).length;
+  return `<div class="panel rep-section">
+    <div class="rc-head"><h3 style="margin:0">🧾 Đối soát hoa hồng</h3>
+      <select id="rcMonth" aria-label="Tháng đối soát">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+      <button class="prog-btn" style="margin-left:auto" data-act="rc-reload">⟳ Tải lại</button></div>
+    <p class="sec-hint">Từng đợt khách thanh toán kèm % gốc, % đối tác tặng khách, % thực nhận và lý do (luật 40/60 ngày, TMJ / Niềng răng, quá hạn, khách cũ…). Máy tự tính lại và tô vàng dòng lệch. Đối chiếu xong bấm <b>Chốt đối soát</b>.</p>
+    ${state.reconLoading && !data ? skeletonCards(2) : !data ? `<p class="sec-empty">${esc(state.reconError || "Chưa tải dữ liệu đối soát.")}</p>`
+      : !sums.length ? `<p class="sec-empty">Tháng ${esc(month.split("-").reverse().join("/"))} chưa có phát sinh hoa hồng nào.</p>`
+      : `<div class="kpi-grid" style="margin-top:6px">
+          <div class="kpi k-paid"><small>Hoa hồng tháng</small><b>${money(total("commission"))}</b><span>khách trả ${money(total("sales"))}</span></div>
+          <div class="kpi k-visit"><small>Ưu đãi tặng khách</small><b>${money(total("gift"))}</b><span>do đối tác chia từ % của mình</span></div>
+          <div class="kpi k-rate"><small>Đã chi trong tháng</small><b>${money(total("paidOut"))}</b><span>còn nợ đến nay ${money(total("owed"))}</span></div>
+          <div class="kpi ${flagged ? "k-pending" : "k-paid"}"><small>Tình trạng</small><b>${locked}/${sums.length} đã chốt</b><span>${flagged ? flagged + " đối tác có dòng lệch" : "không có dòng lệch"}</span></div>
+        </div>
+        ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}`}
+  </div>`;
+}
+function reconMessage(s, lines, month) {
+  const mm = month.split("-").reverse().join("/");
+  const mine = lines.filter(l => l.partnerId === s.partnerId);
+  // Cùng kiểu che tên với app Đối tác: "Nguyễn Văn An" -> "Nguyễn V. A."
+  const maskName = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean);
+    return w.length <= 1 ? (w[0] ? w[0].charAt(0) + "." : "") : w[0] + " " + w.slice(1).map(x => x.charAt(0).toUpperCase() + ".").join(" "); };
+  const rows = mine.map(l => `- ${fmtShortDate(l.date)} · ${maskName(l.customer)} · khách trả ${money(l.amount)} · ` +
+    (l.commission ? `hoa hồng ${money(l.commission)} (${pctText(l.net)})` : "không tính hoa hồng") + ` · ${l.reason}`);
+  return `Nha khoa Lovely gửi ${s.name || "anh/chị"} bảng đối soát hoa hồng tháng ${mm}:\n` +
+    `• Khách thanh toán: ${money(s.sales)}${s.gift ? ` (anh/chị đã tặng khách ${money(s.gift)})` : ""}\n` +
+    `• Hoa hồng tháng: ${money(s.commission)}\n• Đã chi trong tháng: ${money(s.paidOut)}\n• Còn lại chưa chi (đến hôm nay): ${money(s.owed)}\n` +
+    (rows.length ? `Chi tiết:\n${rows.join("\n")}\n` : "") + `Anh/chị cần giải thích thêm, vui lòng nhắn lại cho phòng khám. Cảm ơn anh/chị!`;
+}
+async function reconAction(act, pid, btn) {
+  const month = reconMonthValue();
+  const data = (state.recon || {})[month];
+  const s = data && data.summary.find(x => x.partnerId === pid);
+  if (!s) return;
+  if (act === "rc-open") {
+    state.reconOpen = state.reconOpen || new Set();
+    if (state.reconOpen.has(pid)) state.reconOpen.delete(pid); else state.reconOpen.add(pid);
+    return renderPartnerAdmin();
+  }
+  if (act === "rc-copy") {
+    const ok = await copyText(reconMessage(s, data.lines || [], month));
+    return toast(ok ? "📋 Đã chép bảng đối soát – dán vào Zalo gửi đối tác (tên khách đã được che)" : "Không chép được – thử lại", ok ? "success" : "error", 5000);
+  }
+  if (act === "rc-lock") {
+    let acceptFlags = false, note = "";
+    if (s.flags) {
+      note = (prompt(`${s.name} còn ${s.flags} dòng lệch. Nhập ghi chú cách đã xử lý để vẫn chốt (bỏ trống = hủy):`) || "").trim();
+      if (!note) return;
+      acceptFlags = true;
+    } else if (!confirm(`Chốt đối soát tháng ${month.split("-").reverse().join("/")} cho ${s.name}: hoa hồng ${money(s.commission)}, đã chi ${money(s.paidOut)}?`)) return;
+    btn.disabled = true; btn.textContent = "⏳ Đang chốt...";
+    let res;
+    try { res = await postAPI({ action: "commission_recon_lock", month, partnerId: pid, acceptFlags, note, by: "Kế toán" }); }
+    catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+    if (res.status !== "success") { btn.disabled = false; toast(res.message, "error", 5000); return renderPartnerAdmin(); }
+    toast("✅ " + res.message, "success", 4000);
+    loadRecon(month, true);
+  }
 }
 
 const PARTNER_STATUS_CLS = { "Hoạt động": "paid", "Chờ duyệt": "pending", "Khóa": "canceled", "Từ chối": "canceled" };
@@ -6610,7 +6777,8 @@ function renderPartnerAdmin(err = "") {
       ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
       ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
     </div>
-    <div class="xl-bar" title="File Excel gồm 3 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
+    ${reconPanelHTML()}
+    <div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
       <span>📊 Excel hoa hồng</span>
       <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
       <button data-act="xl-export">⬇ Tải</button>
@@ -6683,8 +6851,13 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-reject") decideWithdraw(b.dataset.id, "reject", b);
     else if (act === "wd-reload") loadPartnerAdmin();
     else if (act === "xl-export") exportCommission(b);
+    else if (act === "rc-reload") loadRecon(reconMonthValue());
+    else if (act === "rc-open" || act === "rc-copy" || act === "rc-lock") reconAction(act, b.dataset.id, b);
     else if (act === "pw-reset") resetPartnerPassword(b);
     else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id === "rcMonth") { state.reconMonth = e.target.value; if (!(state.recon || {})[e.target.value]) loadRecon(e.target.value); else renderPartnerAdmin(); }
   });
   document.addEventListener("input", e => {
     if (e.target.id !== "acctSearch") return;
