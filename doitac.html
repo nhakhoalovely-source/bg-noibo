@@ -1914,9 +1914,12 @@ const GROUP_ICON_GUESS = [[/khớp|tmj|thái dương/i, "scan-face"], [/niềng|
 function groupStyle(name) {
   const g = SERVICE_GROUPS.find(x => x.name === name);
   const icon = g ? g.icon : (GROUP_ICON_GUESS.find(([re]) => re.test(String(name))) || [0, "stethoscope"])[1];
-  let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return { name, icon, color: g ? g.color : EXTRA_COLORS[h % EXTRA_COLORS.length] };
+  // Chỉ dùng 3 màu thương hiệu, xoay vòng theo thứ tự nhóm -> 2 ô cạnh nhau luôn khác màu
+  const names = groupedServices().map(x => x[0]);
+  const i = Math.max(0, names.indexOf(name));
+  return { name, icon, color: BRAND_TONES[i % BRAND_TONES.length] };
 }
+const BRAND_TONES = ["#0B5E63", "#A87F3D", "#0D959D"];   // xanh đậm · vàng đồng · xanh ngọc
 function groupedServices() {
   const map = new Map();
   state.services.forEach(s => { const g = groupOf(s); if (!map.has(g)) map.set(g, []); map.get(g).push(s); });
@@ -2469,7 +2472,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.4";
+const APP_VERSION = "2026-12-07.5";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
