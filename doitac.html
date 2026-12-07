@@ -552,6 +552,18 @@
   @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
   @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   @media (min-width:640px){.group-grid{grid-template-columns:repeat(3,1fr)}}
+  /* Thanh ưu đãi đối tác tặng khách */
+  .gift-box{background:linear-gradient(135deg,#FFF8E7,#FFFDF6);border:1.5px solid #E7C27D;border-radius:18px;padding:12px 14px;margin:10px 0}
+  .gift-box .gb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#7A5310}
+  .gift-box .gb-top b{font-size:22px;color:#A87F3D}
+  .gift-box input[type=range]{width:100%;accent-color:#A87F3D;margin:8px 0 2px;height:28px}
+  .gift-box small{display:block;color:#7A5310;line-height:1.45}
+  .gift-offer{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#FFF3D6,#FFFBF0);border:1.5px solid #E7C27D;border-radius:16px;padding:10px 14px;margin:10px 0;color:#5B3D08}
+  .gift-offer .go-ico{font-size:26px}
+  .aff-badge{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:6px 0;padding:8px 10px;border-radius:12px;background:#F0FDFA;color:#0B5E63}
+  .aff-badge.wait{background:#FFFBEB;color:#92400E} .aff-badge.out{background:#FEF2F2;color:#991B1B} .aff-badge.off{background:#F1F5F9;color:#475569}
+  .aff-badge svg{width:16px;height:16px}
+  .next-flag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#6D28D9;background:#F5F3FF;border-radius:999px;padding:4px 10px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -771,8 +783,10 @@ function vnParts(date = new Date()) {
   return p;
 }
 function todayVN() { const p = vnParts(); return `${p.year}-${p.month}-${p.day}`; }
-/** Chính sách Mục IV: khách cần đến khám trong 30 ngày kể từ ngày đăng ký hẹn */
+/** Chính sách Mục IV (bản 3.0): khách cần THANH TOÁN LẦN ĐẦU trong 30 ngày kể từ lúc đặt hẹn / mở link (hạn kích hoạt) */
 const BOOKING_VALID_DAYS = 30;
+const GIFT_MAX = 15;                 // đối tác tặng khách tối đa 15% (và không quá % hoa hồng gốc)
+const AFF_STATUS = { PENDING: "Chờ kích hoạt", ACTIVE: "Đang hoạt động", ENDED: "Đã kết thúc" };
 /** Mốc 30 ngày của khách đặt qua link / QR = lúc khách bắt đầu mở link (máy khách nhớ) */
 function refStartYMD() {
   const r = lsGet(LS.ref, null), t = r && Number(r.t);
@@ -903,11 +917,16 @@ function storedRef() {
   if (!r || !r.code || !(Date.now() - Number(r.t) < REF_DAYS * 86400000)) return "";
   return cleanRef(r.code);
 }
-function rememberRef(code, force = false) {
+function rememberRef(code, force = false, gift = 0, gs = "") {
   const cur = storedRef();
   if (cur && !force) return cur;
-  lsSet(LS.ref, { code, t: Date.now() });
+  lsSet(LS.ref, { code, t: Date.now(), gift: Number(gift) || 0, gs: String(gs || "") });
   return code;
+}
+/** Ưu đãi (%) + chữ ký đi kèm link giới thiệu đã lưu trên máy khách */
+function storedGift() {
+  const r = lsGet(LS.ref, null);
+  return r && r.code && cleanRef(r.code) === storedRef() ? { gift: Number(r.gift) || 0, gs: String(r.gs || "") } : { gift: 0, gs: "" };
 }
 
 /* =====================================================================
@@ -921,13 +940,17 @@ function show(view) {
 
 function init() {
   $$("img.logo").forEach(img => { img.src = LOGO_DATA_URI; });
+  document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-gift-range]")) setGift(e.target.value); });
   setupPWA();
   bindEvents();
-  const urlRef = cleanRef(new URLSearchParams(location.search).get("ref"));
+  const qs = new URLSearchParams(location.search);
+  const urlRef = cleanRef(qs.get("ref"));
+  const urlGift = Math.max(0, Math.min(GIFT_MAX, Math.round(Number(qs.get("gift")) || 0)));
+  const urlGs = String(qs.get("gs") || "").replace(/[^\w-]/g, "").slice(0, 16);
   // Mở link trong trình duyệt: không dùng lại phiên đăng nhập cũ lưu lâu dài trên máy (của người khác / lần trước)
   if (!isInstalledApp()) lsRemove(LS.session);
   state.session = getSession();
-  if (urlRef) return enterRef(rememberRef(urlRef));
+  if (urlRef) return enterRef(rememberRef(urlRef, false, urlGift, urlGs));
   if (state.session && state.session.mustChange) return showForceChange();
   if (state.session) return startApp(false);
   // Link trơn (không có mã giới thiệu): luôn hiện màn hình Đăng nhập / Đăng ký
@@ -1121,7 +1144,8 @@ async function enterRef(code, fromInput = false) {
   $("#refForm").innerHTML = `<div class="card"><div class="spinner"></div></div>`;
   renderContacts($("#refContacts"));
   refreshIcons();
-  const r = await apiGet({ mode: "ref", ref: code, prices: 1 });
+  const sg = storedGift();
+  const r = await apiGet({ mode: "ref", ref: code, prices: 1, gift: sg.gift, gs: sg.gs });
   if (r.status !== "success") {
     if (r.code === "BAD_REF") {
       if (storedRef() === code) lsRemove(LS.ref);
@@ -1137,6 +1161,8 @@ async function enterRef(code, fromInput = false) {
   if (Array.isArray(r.services)) { state.services = r.services; lsSet(LS.services, r.services); }
   state.ref.name = r.partnerName || "";
   state.ref.trust = Array.isArray(r.trust) ? r.trust : [];
+  state.ref.gift = Number(r.gift) || 0;           // máy chủ đã kiểm tra chữ ký – sai thì 0%
+  state.ref.gs = sg.gs;
   $("#refBadge").textContent = state.ref.name ? `Được giới thiệu bởi ${state.ref.name}` : `Mã giới thiệu ${code}`;
   renderRefForm();
   if (fromInput) toast("✓ Mã giới thiệu hợp lệ", "success");
@@ -1209,6 +1235,7 @@ function renderRefForm() {
 function startApp(justLoggedIn) {
   show("appView");
   const p = state.session.profile;
+  state.gift = Number(lsGet("lovely_dt_gift", 0)) || 0;
   $("#helloName").textContent = p.name;
   $("#hello").textContent = `Xin chào · Mã ${p.ref}`;
   state.cart = []; state.free = false; state.bookFor = "self";
@@ -1340,9 +1367,10 @@ function homeHTML() {
     ${bannersHTML()}
     ${videoHTML()}
     ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
-      <div><b>Chính sách hợp tác mới – hoa hồng ${esc(p.rate || POLICY_RATE)}%</b><small>Áp dụng cho cả các khoản hoa hồng chưa chi. Tính thêm dịch vụ phát sinh trong quá trình điều trị.</small>
+      <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     ${tierCardHTML(p, refCount)}
+    ${giftSliderHTML("home")}
     <div class="tier-acts">
       <button class="tb" data-act="copy-link">${ic("copy")} Sao chép link</button>
       <button class="tb" data-act="share-link">${ic("send")} Gửi Zalo</button>
@@ -1364,9 +1392,10 @@ function homeHTML() {
         <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
         <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
         <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
-        <li>Mỗi lượt đặt hẹn có hiệu lực <b>30 ngày</b>: tính từ lúc bạn bấm đặt hộ, hoặc từ lúc khách mở link / quét QR. Khách cần đến khám trong thời hạn này.</li>
-        <li>Ngày hẹn Lễ tân xếp <b>không gia hạn</b> thời hạn. Quá hạn mà khách chưa đến: bấm <b>“Đặt lại”</b> trên thẻ khách <b>trước khi khách đến</b>.</li>
-        <li>Khách làm thêm <b>dịch vụ khác</b>: tạo một lượt đặt hẹn mới cho dịch vụ đó.</li>
+        <li><b>Kích hoạt:</b> khách cần <b>thanh toán lần đầu trong 30 ngày</b> kể từ lúc bạn đặt hộ / khách mở link, quét QR. Quá hạn: bấm <b>“Đặt lại”</b> hoặc gửi lại link để kích hoạt lại.</li>
+        <li><b>Dịch vụ thường:</b> khách quay lại thanh toán trong <b>40 ngày</b> kể từ lần trước → giữ ${esc(p.rate || POLICY_RATE)}%; 41–60 ngày → 5% rồi kết thúc; quá 60 ngày → kết thúc.</li>
+        <li><b>TMJ / Niềng răng:</b> ${esc(p.rate || POLICY_RATE)}% trên mọi đợt thanh toán của liệu trình, đến khi khách trả xong liệu trình đó.</li>
+        <li><b>Tặng khách:</b> bạn có thể tặng khách 0–15% (kéo thanh 🎁); khách được giảm phần đó, bạn nhận phần còn lại (không âm).</li>
         <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
       </ul>
       <button class="btn btn-outline btn-block" style="margin-top:10px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
@@ -1571,14 +1600,17 @@ function clientCardHTML(c, i) {
   </div>`;
 }
 
-/** Hạn 30 ngày của lượt đặt hẹn gần nhất: còn bao nhiêu ngày / đã hết hiệu lực -> nút Đặt lại */
+/** Trạng thái Affiliate của khách: Chờ kích hoạt (còn N ngày) / Đang hoạt động / Đã kết thúc -> nút Đặt lại để kích hoạt lại */
 function bookingBadgeHTML(c, i) {
-  const b = c.booking;
-  if (!b) return "";
-  if (b.state === "expired") return `<div class="cl-exp out">${ic("calendar-x")}<span>Lượt đặt hẹn <b>hết hiệu lực</b> (quá ${BOOKING_VALID_DAYS} ngày từ ${esc(fmtDate(b.reg))}). Đặt lại <b>trước khi khách đến</b> để được ghi nhận.</span>
-    <button class="cl-rebook" data-rebook="${i}">${ic("rotate-ccw")} Đặt lại</button></div>`;
-  const due = addDaysYMD(b.reg, BOOKING_VALID_DAYS);
-  return `<div class="cl-exp ${b.daysLeft <= 7 ? "soon" : ""}">${ic("hourglass")}<span>Còn <b>${b.daysLeft} ngày</b> để khách đến khám · hạn cuối ${esc(fmtDate(due))}</span></div>`;
+  const a = c.aff;
+  const next = c.hasNext ? `<div class="next-flag">${ic("calendar-heart")} Bác sĩ có chỉ định tiếp theo</div>` : "";
+  if (!a) return next;
+  const again = `<button class="cl-rebook" data-rebook="${i}">${ic("rotate-ccw")} Đặt lại</button>`;
+  if (a.status === AFF_STATUS.ACTIVE) return `<div class="aff-badge">${ic("badge-check")}<span>Đang hoạt động${a.gift ? ` · khách được tặng ${a.gift}%` : ""}</span></div>${next}`;
+  if (a.status === AFF_STATUS.ENDED) return `<div class="aff-badge off">${ic("circle-slash")}<span>Đã kết thúc – gửi lại link / mã hoặc đặt lại để kích hoạt lại</span>${again}</div>${next}`;
+  const left = a.daysLeft === null || a.daysLeft === undefined ? null : Number(a.daysLeft);
+  if (left !== null && left < 0) return `<div class="aff-badge out">${ic("calendar-x")}<span>Hết hạn kích hoạt (${esc(fmtDate(a.deadline))}) – đặt lại để kích hoạt lại</span>${again}</div>${next}`;
+  return `<div class="aff-badge wait">${ic("hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> để khách thanh toán lần đầu (hạn ${esc(fmtDate(a.deadline))})` : ""}</span></div>${next}`;
 }
 
 function otherRowHTML(x) {
@@ -1620,9 +1652,10 @@ function openClient(i) {
       <thead><tr><th>Giờ – Ngày</th><th>Dịch vụ</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`
       : `<div class="empty" style="box-shadow:none">${ic("receipt")}Khách chưa thanh toán đợt nào.<br>Hoa hồng sẽ hiện ngay khi khách đóng tiền.</div>`}
-    ${c.booking && c.booking.state === "open" ? "" : `<button class="btn btn-outline btn-block" style="margin-top:10px" data-rebook="${i}">${ic("calendar-plus")} ${c.booking && c.booking.state === "expired" ? "Đặt lại lịch hẹn cho khách" : "Đặt hẹn dịch vụ mới cho khách"}</button>`}
-    <p class="note">Mỗi lượt đặt hẹn có hạn ${BOOKING_VALID_DAYS} ngày để khách đến khám. Khách làm thêm dịch vụ khác cần đặt một lượt hẹn mới.</p>
-    <p class="note">Lịch sử thanh toán của khách được cập nhật sau mỗi lần khách đóng tiền. Hoa hồng ${esc((state.session.profile.rate) || POLICY_RATE)}% tính trên từng đợt khách đã thanh toán. Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
+    ${bookingBadgeHTML(c, i)}
+    <button class="btn btn-outline btn-block" style="margin-top:10px" data-rebook="${i}">${ic("calendar-plus")} ${c.aff && c.aff.status !== AFF_STATUS.ACTIVE ? "Đặt lại để kích hoạt lại" : "Đặt lịch hẹn cho khách"}</button>
+    <p class="note">Khách cần thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày để kích hoạt. Sau đó: dịch vụ thường giữ ${esc((state.session.profile.rate) || POLICY_RATE)}% khi khách quay lại thanh toán trong 40 ngày; TMJ / Niềng răng tính đến khi khách trả xong liệu trình.</p>
+    <p class="note">Lịch sử thanh toán của khách được cập nhật sau mỗi lần khách đóng tiền. Hoa hồng tính trên từng đợt khách đã thanh toán (đã trừ phần bạn tặng khách). Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
     <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đóng</button>`);
 }
 
@@ -1699,7 +1732,7 @@ function renderBadge() {
 
 const EVENT_ICON = { arrive: ["door-open", "#0369A1"], pay: ["badge-dollar-sign", "#A87F3D"], refund: ["undo-2", "#DC2626"],
                      payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"],
-                     expired: ["calendar-x", "#B91C1C"] };
+                     expired: ["calendar-x", "#B91C1C"], next: ["calendar-heart", "#7C3AED"] };
 /** Chuông thông báo: khách đến khám, thanh toán, hoàn tiền, hoa hồng đã chuyển… */
 function openNotifications() {
   state.notiOpen = true;
@@ -1916,7 +1949,7 @@ function partnerCardHTML(p) {
     <div class="pc-name">${esc(p.name)}</div>
     <div class="pc-sub">Mã đối tác ${esc(p.id)}${since ? ` · Thành viên từ ${since}` : ""}</div>
     <div class="pc-bot"><div><small>MÃ GIỚI THIỆU</small><b>${esc(p.ref)}</b></div>
-      <div class="pc-qr"><img src="${qrDataUrl(p.link, 4)}" alt="QR giới thiệu"></div></div>
+      <div class="pc-qr"><img src="${qrDataUrl(myLink(), 4)}" alt="QR giới thiệu"></div></div>
   </div>`;
 }
 function qrDataUrl(text, cell) {
@@ -1989,7 +2022,7 @@ async function shareCard() {
 }
 
 /* ---------- Điều khoản chương trình Đối tác & Chính sách bảo mật ---------- */
-const LEGAL_VERSION = "2.1 – 12/2026";
+const LEGAL_VERSION = "3.0 – 12/2026";
 const POLICY_RATE = 15;
 function openTerms() {
   const rate = (state.session && state.session.profile && state.session.profile.rate) || POLICY_RATE;
@@ -2005,38 +2038,34 @@ function openTerms() {
     <ul><li><b>Khách hàng mới</b> là khách chưa từng có hồ sơ hoặc chưa từng sử dụng dịch vụ tại Nha khoa Lovely trước thời điểm được giới thiệu.</li>
       <li>Đối tác giới thiệu qua <b>link / mã QR</b> riêng trong app, <b>đặt lịch hộ khách</b> trong app (họ tên, số điện thoại, nhu cầu, lịch hẹn nếu có), hoặc khách báo <b>mã giới thiệu</b> với Lễ tân khi đến.</li>
       <li>Thông tin giới thiệu cần được ghi nhận <b>trước khi</b> khách phát sinh giao dịch hoặc sử dụng dịch vụ. Hệ thống lưu nguồn giới thiệu làm căn cứ theo dõi hành trình khách hàng và đối soát hoa hồng.</li></ul>
-    <h4>IV. Quy định đặt hẹn và thời hạn ghi nhận khách hàng</h4>
-    <p><b>1. Các hình thức đặt hẹn.</b> Đối tác đăng ký lịch hẹn cho khách qua một trong ba hình thức:</p>
-    <ul><li><b>Đặt hẹn hộ:</b> đối tác trực tiếp thao tác đặt lịch cho khách trên ứng dụng Lovely Đối tác.</li>
-      <li><b>Gửi đường link đặt hẹn:</b> khách chủ động điền thông tin và đăng ký lịch.</li>
-      <li><b>Gửi mã QR đặt hẹn:</b> khách quét mã và chủ động đăng ký lịch.</li></ul>
-    <p><b>2. Thời hạn hiệu lực của lượt đặt hẹn.</b></p>
-    <ul><li>Mọi hình thức đặt hẹn có thời hạn hiệu lực <b>30 ngày</b>, tính từ lúc đối tác thao tác đặt lịch trên ứng dụng, hoặc từ lúc khách bắt đầu truy cập link / quét mã QR để đăng ký.</li>
-      <li>Với đặt hẹn hộ, 30 ngày tính ngay từ lúc đối tác <b>bấm xác nhận đặt lịch</b>, không phụ thuộc ngày cụ thể khách thống nhất với Lễ tân.</li>
-      <li>Khách cần đến Nha khoa Lovely và sử dụng dịch vụ trong 30 ngày này để lượt giới thiệu được ghi nhận hoa hồng.</li></ul>
-    <p><b>3. Khách không đến đúng lịch hẹn.</b> Nếu khách không đến theo ngày đã thống nhất với Lễ tân và thời điểm đến thực tế đã quá 30 ngày kể từ lúc đối tác đặt hẹn, lượt đặt hẹn cũ không còn hiệu lực ghi nhận hoa hồng:</p>
-    <ul><li><b>Trường hợp 1 – CSKH liên hệ đối tác:</b> CSKH thông báo khách chưa đến và đề nghị đối tác đặt lại. Đối tác đặt hẹn lại qua một trong ba hình thức (trong app: nút <b>“Đặt lại”</b> trên thẻ khách). Lượt mới có hiệu lực 30 ngày kể từ lúc đăng ký lại.</li>
-      <li><b>Trường hợp 2 – Đối tác không đăng ký lại:</b> nếu đối tác không đặt lại trước khi khách đến sử dụng dịch vụ trong khi lượt cũ đã hết hạn, lượt sử dụng dịch vụ đó <b>không được ghi nhận hoa hồng</b>.</li></ul>
-    <p><small><b>Ví dụ:</b> ngày 01/01/2025 chị Linh đặt hẹn hộ cho khách A, chưa chọn ngày. Lễ tân hẹn khách đến ngày 28/01/2025 nhưng khách không đến; ngày 02/02/2025 khách mới đến. Thời hạn tính từ 01/01/2025 (không tính từ 28/01/2025), ngày cuối cùng là <b>31/01/2025</b> – đến ngày 02/02/2025 lượt cũ đã hết hiệu lực. Để được ghi nhận hoa hồng, chị Linh cần đặt hẹn mới <b>trước khi</b> khách đến. Nếu CSKH đã liên hệ mà chị Linh không đặt lại, doanh thu lần khách đến ngày 02/02/2025 không được tính hoa hồng.</small></p>
-    <p><b>4. Khách tiếp tục sử dụng dịch vụ khác.</b> Khi khách đã hoàn thành dịch vụ đầu tiên và đối tác tiếp tục giới thiệu khách làm thêm một dịch vụ khác, đối tác tạo <b>lượt đặt hẹn mới</b> cho dịch vụ tiếp theo trên ứng dụng hoặc qua link / mã QR. Mỗi lượt mới có thời hạn 30 ngày kể từ lúc đăng ký.</p>
-    <p><b>5. Nguyên tắc ghi nhận và đối soát.</b></p>
-    <ul><li>Thời điểm đối tác bấm xác nhận đặt hẹn trên ứng dụng, hoặc thời điểm khách truy cập link / quét mã QR, là căn cứ xác định thời hạn 30 ngày.</li>
-      <li>Ngày hẹn do Lễ tân ghi nhận chỉ là thông tin lịch hẹn, <b>không thay đổi hoặc gia hạn</b> thời hạn hiệu lực của lượt đặt hẹn.</li>
-      <li>Lượt đặt hẹn hết hạn phải được đăng ký lại <b>trước khi</b> khách đến sử dụng dịch vụ.</li>
-      <li>Hệ thống ứng dụng là căn cứ kiểm tra thời điểm đặt hẹn, lịch sử khách hàng và đối soát quyền lợi hoa hồng. Việc đặt hẹn lại không thay đổi mức hoa hồng ${esc(rate)}%.</li></ul>
+    <h4>IV. Kích hoạt và thời hạn ghi nhận khách hàng</h4>
+    <p><b>1. Các hình thức giới thiệu.</b> Đối tác giới thiệu khách qua một trong ba hình thức: <b>đặt hẹn hộ</b> trên ứng dụng Lovely Đối tác; gửi <b>đường link</b> đặt hẹn; gửi <b>mã QR</b> đặt hẹn. Khách cũng có thể báo <b>mã giới thiệu</b> với Lễ tân khi đến.</p>
+    <p><b>2. Hạn kích hoạt 30 ngày.</b></p>
+    <ul><li>Tính từ lúc đối tác bấm xác nhận đặt hẹn hộ, hoặc từ lúc khách bắt đầu mở link / quét mã QR, hoặc lúc Lễ tân ghi nhận mã giới thiệu.</li>
+      <li>Khách cần <b>thanh toán lần đầu</b> trong 30 ngày này để lượt giới thiệu được <b>kích hoạt</b> (trạng thái “Đang hoạt động”). Ngày hẹn Lễ tân xếp không gia hạn thời hạn này.</li>
+      <li>Quá 30 ngày mà khách chưa thanh toán: lượt giới thiệu <b>kết thúc</b>, không tính hoa hồng.</li></ul>
+    <p><b>3. Sau khi kích hoạt – dịch vụ thường.</b> Mỗi lần khách quay lại thanh toán, hệ thống so với <b>ngày thanh toán gần nhất</b>:</p>
+    <ul><li>Trong <b>40 ngày</b>: hưởng đủ ${esc(rate)}% và cập nhật lại ngày thanh toán gần nhất.</li>
+      <li>Từ <b>41 đến 60 ngày</b>: hưởng <b>5%</b> cho lần thanh toán đó, sau đó lượt giới thiệu <b>kết thúc</b>.</li>
+      <li>Quá <b>60 ngày</b>: không tính hoa hồng, lượt giới thiệu <b>kết thúc</b>.</li></ul>
+    <p><b>4. Dịch vụ TMJ và Niềng răng.</b> Không áp dụng luật 40/60 ngày. Đối tác hưởng ${esc(rate)}% trên <b>mọi đợt thanh toán</b> của liệu trình TMJ / Niềng răng, cho đến khi khách <b>thanh toán xong</b> liệu trình đó; sau đó đối tác không nhận thêm hoa hồng cho nhóm dịch vụ này.</p>
+    <p><b>5. Kích hoạt lại.</b> Lượt giới thiệu đã kết thúc chỉ được kích hoạt lại khi khách <b>nhập lại link / mã giới thiệu của chính đối tác đó</b> (hoặc đối tác bấm “Đặt lại” trên ứng dụng). Hạn kích hoạt 30 ngày được tính lại từ thời điểm này.</p>
+    <p><b>6. Mức hoa hồng của một hóa đơn</b> được xác định khi Bác sĩ chốt dịch vụ và <b>giữ nguyên</b> cho mọi đợt trả góp của hóa đơn đó.</p>
+    <p><small><b>Ví dụ:</b> ngày 01/01 chị Linh đặt hẹn hộ cho khách A. Khách A đến và thanh toán lần đầu ngày 20/01 (trong 30 ngày) → kích hoạt, hưởng ${esc(rate)}%. Khách quay lại thanh toán ngày 25/02 (36 ngày) → vẫn ${esc(rate)}%. Lần sau ngày 20/04 (54 ngày) → 5% rồi kết thúc. Nếu khách A niềng răng trả góp 12 tháng, mọi đợt của liệu trình niềng đều được ${esc(rate)}% đến khi trả xong.</small></p>
     <h4>V. Mức hoa hồng</h4>
-    <p>Hoa hồng cố định <b>${esc(rate)}% trên doanh thu dịch vụ hợp lệ</b> của khách được đối tác giới thiệu, áp dụng thống nhất cho mọi dịch vụ thuộc phạm vi chính sách, không phân chia theo nhóm dịch vụ hay mức doanh thu.</p>
+    <p>Hoa hồng gốc <b>${esc(rate)}% trên doanh thu dịch vụ hợp lệ</b> của khách được đối tác giới thiệu, theo điều kiện kích hoạt và thời hạn tại Mục IV.</p>
+    <p><b>Chia sẻ ưu đãi cho khách:</b> đối tác có thể tặng khách từ 0% đến tối đa 15% (không vượt quá % hoa hồng gốc tại thời điểm thanh toán) bằng thanh 🎁 khi đặt hẹn hộ, sao chép link hoặc tạo mã QR. Khách được giảm trực tiếp trên hóa đơn; đối tác nhận phần còn lại: <b>Hoa hồng = max(0, % gốc − % tặng) × giá trị dịch vụ</b>. Link có ưu đãi được ký bảo mật – sửa tay % trong link sẽ mất ưu đãi.</p>
     <p><small>Ví dụ: khách niềng răng 40.000.000 đ → hoa hồng 40.000.000 × ${esc(rate)}% = <b>${money(40000000 * rate / 100)}</b>.</small></p>
     <h4>VI. Tính hoa hồng trong quá trình điều trị</h4>
     <ul><li>Hoa hồng tính trên <b>tổng doanh thu các dịch vụ liên quan</b> phát sinh trong hành trình thực hiện dịch vụ chính được giới thiệu (VD: niềng răng 40 triệu + nhổ răng 2 triệu + dịch vụ B 3 triệu + dịch vụ C 5 triệu = 50 triệu → hoa hồng ${money(50000000 * rate / 100)}).</li>
       <li>Dịch vụ phát sinh phải được ghi nhận rõ ràng trên hồ sơ và hệ thống đối soát.</li>
       <li>Hoa hồng xác định trên doanh thu thực tế hợp lệ, <b>sau khi trừ giảm giá, hoàn tiền hoặc điều chỉnh</b> (nếu có).</li>
-      <li>Không tính hoa hồng với dịch vụ độc lập, không liên quan đến hành trình điều trị được giới thiệu – trừ khi đối tác tạo <b>lượt đặt hẹn mới</b> cho dịch vụ đó (Mục IV.4) hoặc có thỏa thuận khác bằng văn bản.</li>
+      <li>Dịch vụ khách làm thêm sau đó được tính theo trạng thái kích hoạt và luật thời hạn tại Mục IV (không cần đặt lượt hẹn mới khi lượt giới thiệu còn “Đang hoạt động”).</li>
       <li>Dịch vụ bổ sung chỉ thực hiện dựa trên nhu cầu thực tế, chỉ định chuyên môn và sự đồng ý của khách hàng.</li></ul>
     <h4>VII. Ứng dụng đối soát & theo dõi hành trình khách hàng</h4>
     <p>Trên app Lovely Đối tác, đối tác theo dõi được (cập nhật sau mỗi lần khách đến và sử dụng dịch vụ):</p>
     <ul><li>Khách mình giới thiệu đã đến Nha khoa Lovely hay chưa, nguồn giới thiệu đã được xác nhận.</li>
-      <li>Dịch vụ khách đã thực hiện, tình trạng và tiến độ điều trị.</li>
+      <li>Trạng thái kích hoạt của từng khách (Chờ kích hoạt / Đang hoạt động / Đã kết thúc) và thông báo “Bác sĩ có chỉ định tiếp theo” (không hiển thị chi tiết dịch vụ, bệnh lý hay chi phí của chỉ định).</li>
       <li>Doanh thu phát sinh, số tiền được ghi nhận để tính hoa hồng, tình trạng đối soát và thanh toán hoa hồng.</li></ul>
     <p><small>Thông tin khách hàng hiển thị theo quy định bảo mật và sự đồng ý của khách hàng (tên được che một phần, không hiển thị số điện thoại, chẩn đoán).</small></p>
     <h4>VIII. Thanh toán hoa hồng</h4>
@@ -2060,8 +2089,8 @@ function openTerms() {
       <li><b>Chống gian lận:</b> Nha khoa Lovely có quyền từ chối ghi nhận hoa hồng, tạm khóa / chấm dứt tài khoản khi thông tin không chính xác, giả mạo hoặc có hành vi gian lận.</li>
       <li><b>Tôn trọng khách hàng:</b> mọi hoạt động tư vấn, giới thiệu, điều trị đặt quyền lợi, nhu cầu và sự đồng ý của khách lên hàng đầu; đối tác không hứa hẹn kết quả điều trị, không đưa giá / khuyến mãi khác thông tin của phòng khám, chỉ gửi thông tin khách khi khách đồng ý.</li></ol>
     <h4>XI. Các trường hợp phát sinh</h4>
-    <ul><li><b>Khách quay lại</b> tiếp tục đúng dịch vụ đã đặt hẹn (tái khám, các bước điều trị, trả góp các đợt): doanh thu liên quan vẫn được tính hoa hồng, không cần đặt lại.</li>
-      <li><b>Khách làm thêm một dịch vụ khác</b> ngoài dịch vụ đã đặt hẹn: đối tác tạo lượt đặt hẹn mới theo Mục IV.4.</li>
+    <ul><li><b>Khách quay lại</b> (tái khám, dịch vụ khác, trả góp các đợt): tính theo luật 40/60 ngày (dịch vụ thường) hoặc đến khi trả xong liệu trình (TMJ / Niềng răng) tại Mục IV.</li>
+      <li><b>Lượt giới thiệu đã kết thúc</b>: khách nhập lại link / mã của đối tác (hoặc đối tác bấm “Đặt lại”) để kích hoạt lại theo Mục IV.5.</li>
       <li><b>Khách phát sinh thêm dịch vụ</b> trong quá trình thực hiện dịch vụ chính: được ghi nhận và tính hoa hồng theo Mục VI.</li>
       <li><b>Điều trị dài</b> (niềng răng, Implant, dịch vụ chuyên sâu): hành trình và doanh thu được theo dõi trên hệ thống; hoa hồng thanh toán theo Mục VIII.</li></ul>
     <h4>XII. Vì sao đối tác và khách hàng tin tưởng Nha khoa Lovely</h4>
@@ -2129,9 +2158,11 @@ function bookingFormHTML(kind) {
     </div>` : "";
   const lock = kind === "ref"
     ? `<div class="ref-lock">${ic("lock")}<div>Mã giới thiệu <b>${esc(refCode)}</b>${state.ref.name ? ` · ${esc(state.ref.name)}` : ""}<br><small>Mã được gắn tự động theo link, không thay đổi được.</small></div></div>`
-    : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Lượt mới có hạn ${BOOKING_VALID_DAYS} ngày để khách đến khám.</small></div></div>`
+      + (state.ref.gift ? `<div class="gift-offer"><span class="go-ico">🎁</span><div><b>Ưu đãi ${state.ref.gift}%</b> từ người giới thiệu<br><small>Giảm trực tiếp trên hóa đơn khi bạn thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày.</small></div></div>` : "")
+    : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Đặt lại = kích hoạt lại: khách có ${BOOKING_VALID_DAYS} ngày để thanh toán lần đầu.</small></div></div>`
     : !self ? `<div class="ref-lock">${ic("heart-handshake")}<div>Lịch hẹn sẽ được gắn mã giới thiệu <b>${esc(refCode)}</b> của bạn.</div></div>` : "";
-  return `${who}${lock}
+  const giftPick = kind === "partner" && !self ? giftSliderHTML("form") : "";
+  return `${who}${lock}${giftPick}
     ${rebook ? "" : `<div class="form-card"><h4>${ic("user-round")} ${self ? "Thông tin của bạn" : kind === "ref" ? "Thông tin của bạn" : "Thông tin khách hàng"}</h4>
       <label class="field" id="bNameF"><span>Họ và tên <em>*</em></span>
         <input id="bName" type="text" autocomplete="off" placeholder="VD: Nguyễn Văn An" value="${self ? esc(p.name) : ""}" ${self ? "readonly" : ""}></label>
@@ -2151,7 +2182,7 @@ function bookingFormHTML(kind) {
         <label class="field"><span>Giờ</span><input id="bTime" type="time" min="08:00" max="20:00" step="900"></label>
       </div>
       ${self ? "" : kind === "ref" ? `<p class="note" style="margin:-4px 0 10px">${ic("info")} Vui lòng chọn ngày đến hết <b>${esc(fmtDate(addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS)))}</b>.</p>`
-        : `<p class="note" style="margin:-4px 0 10px">${ic("info")} Lượt đặt hẹn có hiệu lực <b>${BOOKING_VALID_DAYS} ngày từ lúc bạn bấm gửi</b> – khách cần đến khám đến hết ngày <b>${esc(fmtDate(addDaysYMD(todayVN(), BOOKING_VALID_DAYS)))}</b>. Ngày hẹn Lễ tân xếp sau đó không gia hạn thời hạn này.</p>`}
+        : `<p class="note" style="margin:-4px 0 10px">${ic("info")} Hạn kích hoạt <b>${BOOKING_VALID_DAYS} ngày từ lúc bạn bấm gửi</b>: khách cần <b>thanh toán lần đầu</b> đến hết ngày <b>${esc(fmtDate(addDaysYMD(todayVN(), BOOKING_VALID_DAYS)))}</b> để bạn được ghi nhận hoa hồng.</p>`}
       <label class="field" style="margin-bottom:0"><span>Ghi chú</span><textarea id="bNote" maxlength="300" placeholder="VD: răng hàm dưới hay ê buốt, muốn khám buổi tối..."></textarea></label>
     </div>
     ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
@@ -2320,7 +2351,7 @@ async function submitBooking(kind) {
   if (!rebook && !isVnMobile(phone)) return bad("#bPhoneF", "#bPhone", "Số điện thoại cần 10 số, bắt đầu bằng 03/05/07/08/09");
   if (date && date < todayVN()) return bad("#bDateF", "#bDate", "Ngày hẹn không được ở quá khứ");
   const lastDay = addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS);
-  if (date && date > lastDay) return bad("#bDateF", "#bDate", `Ngày hẹn cần đến hết ngày ${fmtDate(lastDay)} (lượt đặt hẹn có hiệu lực ${BOOKING_VALID_DAYS} ngày)`);
+  if (date && date > lastDay) return bad("#bDateF", "#bDate", `Ngày hẹn cần đến hết ngày ${fmtDate(lastDay)} (khách cần thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày)`);
   if (!state.cart.length && !state.free) return toast(`Vui lòng chọn ít nhất 1 dịch vụ hoặc “${FREE_CONSULT_LABEL}”`, "error", 3500);
   const agreeBox = $("#bAgree");
   if (agreeBox) {
@@ -2343,7 +2374,8 @@ async function submitBooking(kind) {
     details,
     note: [userNote, !date ? (time ? `Khách chưa chọn ngày (muốn giờ ${time})` : "Khách chưa chọn ngày/giờ") : ""].filter(Boolean).join(" · ")
   };
-  if (kind === "ref") { payload.ref = state.ref.code; payload.refAt = refStartYMD(); }
+  if (kind === "ref") { payload.ref = state.ref.code; payload.refAt = refStartYMD(); if (state.ref.gift) { payload.gift = state.ref.gift; payload.gs = state.ref.gs; } }
+  if (kind === "partner" && state.bookFor !== "self") payload.gift = currentGift();
   if (rebook) { payload.rebook = rebook.key; delete payload.phone; }
   if (agreeBox) payload.agree = true;
   const btn = $("#bSubmit");
@@ -2375,7 +2407,41 @@ async function submitBooking(kind) {
 /* =====================================================================
    LINK & MÃ QR GIỚI THIỆU
    ===================================================================== */
-function myLink() { return state.session ? state.session.profile.link : ""; }
+/** % đối tác đang chọn tặng khách (0 … tối đa), nhớ trên máy đối tác */
+function giftMaxOf() { const p = state.session && state.session.profile; return Math.max(0, Math.min(GIFT_MAX, Number(p && p.giftMax) || 0)); }
+function currentGift() { return Math.max(0, Math.min(giftMaxOf(), Math.round(Number(state.gift) || 0))); }
+/** Link giới thiệu kèm ưu đãi: ?ref=MÃ&gift=X&gs=chữ-ký (máy chủ cấp chữ ký – sửa tay % thì mất ưu đãi) */
+function myLink() {
+  if (!state.session) return "";
+  const p = state.session.profile, g = currentGift();
+  const sig = p.giftSigs && p.giftSigs[g];
+  return g > 0 && sig ? `${p.link}&gift=${g}&gs=${encodeURIComponent(sig)}` : p.link;
+}
+/** Thanh chọn % tặng khách (0–15%) – dùng chung cho Đặt lịch hộ, Sao chép link và Mã QR */
+function giftSliderHTML(where) {
+  const max = giftMaxOf();
+  if (!max) return "";
+  const g = currentGift(), base = Number(state.session.profile.rate) || POLICY_RATE;
+  return `<div class="gift-box" data-gift-box="${where}">
+    <div class="gb-top"><span>🎁 Ưu đãi bạn tặng khách</span><b data-gift-val>${g}%</b></div>
+    <input type="range" min="0" max="${max}" step="1" value="${g}" data-gift-range aria-label="Phần trăm ưu đãi tặng khách">
+    <small data-gift-note>${giftNote(g, base)}</small>
+  </div>`;
+}
+function giftNote(g, base) {
+  return g > 0
+    ? `Khách được giảm <b>${g}%</b> hóa đơn · bạn nhận <b>${Math.max(0, base - g)}%</b> (${base}% − ${g}%). Áp dụng cho link, mã QR và lịch đặt hộ.`
+    : `Kéo để tặng khách 1–${giftMaxOf()}% từ phần hoa hồng ${base}% của bạn (khách giảm trực tiếp trên hóa đơn).`;
+}
+function setGift(v) {
+  state.gift = Math.max(0, Math.min(giftMaxOf(), Math.round(Number(v) || 0)));
+  lsSet("lovely_dt_gift", state.gift);
+  const base = Number(state.session.profile.rate) || POLICY_RATE;
+  $$("[data-gift-val]").forEach(el => { el.textContent = state.gift + "%"; });
+  $$("[data-gift-range]").forEach(el => { if (Number(el.value) !== state.gift) el.value = state.gift; });
+  $$("[data-gift-note]").forEach(el => { el.innerHTML = giftNote(state.gift, base); });
+  state.qrUrl = "";
+}
 
 async function copyLink() {
   const ok = await copyText(myLink());
@@ -2384,8 +2450,9 @@ async function copyLink() {
 
 async function shareLink() {
   const p = state.session.profile;
-  const text = `Mình giới thiệu Nha khoa Lovely – bấm link để đặt lịch khám (mã giới thiệu ${p.ref}):`;
-  if (navigator.share) { try { await navigator.share({ title: "Nha khoa Lovely", text, url: p.link }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  const g = currentGift();
+  const text = `Mình giới thiệu Nha khoa Lovely – bấm link để đặt lịch khám (mã giới thiệu ${p.ref}${g ? `, ưu đãi ${g}%` : ""}):`;
+  if (navigator.share) { try { await navigator.share({ title: "Nha khoa Lovely", text, url: myLink() }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   copyLink();
 }
 
@@ -2400,7 +2467,7 @@ function roundRect(x, X, Y, w, h, r) {
 async function drawQrCard() {
   const p = state.session.profile;
   const qr = qrcode(0, "H");
-  qr.addData(p.link);
+  qr.addData(myLink());
   qr.make();
   const n = qr.getModuleCount();
   const W = 900, H = 1140, pad = 90, size = W - pad * 2, cell = size / n, top = 150;
@@ -2426,7 +2493,7 @@ async function drawQrCard() {
     x.drawImage(logo, cx - logo.width * s / 2, cy - logo.height * s / 2, logo.width * s, logo.height * s);
   } catch (e) {}
   x.fillStyle = "#64748B"; x.font = "600 30px 'Plus Jakarta Sans', Arial, sans-serif";
-  x.fillText("Quét mã để đặt lịch khám", W / 2, top + size + 62);
+  x.fillText(currentGift() ? `Quét mã để đặt lịch · Ưu đãi ${currentGift()}%` : "Quét mã để đặt lịch khám", W / 2, top + size + 62);
   x.fillStyle = "#A87F3D"; x.font = "800 52px 'Plus Jakarta Sans', Arial, sans-serif";
   x.fillText("Mã giới thiệu: " + p.ref, W / 2, top + size + 130);
   return c;
@@ -2440,7 +2507,7 @@ async function openQR() {
     state.qrUrl = url;
     $("#modalCard").innerHTML = `<div class="qr-box"><h3 style="justify-content:center">${ic("qr-code")} Mã QR giới thiệu</h3>
       <img src="${url}" alt="Mã QR giới thiệu ${esc(state.session.profile.ref)}">
-      <p class="note">Khách quét mã bằng camera điện thoại sẽ mở ngay phiếu đặt lịch có gắn mã của bạn.</p>
+      <p class="note">Khách quét mã bằng camera điện thoại sẽ mở ngay phiếu đặt lịch có gắn mã của bạn${currentGift() ? ` và ưu đãi <b>${currentGift()}%</b>` : ""}.</p>
       <div class="qr-actions"><button class="btn btn-primary" data-act="qr-download">${ic("download")} Tải ảnh</button>
         <button class="btn btn-outline" data-act="qr-share">${ic("share-2")} Chia sẻ</button></div>
       <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="close-modal">Đóng</button></div>`;

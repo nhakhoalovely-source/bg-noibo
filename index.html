@@ -767,6 +767,66 @@
   .bk-actions button{min-height:48px;padding:0 12px;font-size:14px}
   .bk-cancel{color:#B91C1C!important;background:#FEF2F2!important}
   .chip.canceled{background:#E5E7EB;color:#4B5563}
+  .chip.recall{background:#FCE7F3;color:#9D174D}
+  /* ---------- Ô tiếp nhận 1 chạm (Lễ tân) ---------- */
+  .omni{margin:4px 0 14px}
+  .omni-box{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #0D959D;border-radius:18px;padding:0 14px;min-height:58px;box-shadow:0 10px 26px -16px rgba(11,94,99,.6)}
+  .omni-box svg{width:22px;height:22px;color:#0B5E63;flex:none}
+  .omni-box input{flex:1;border:0;outline:0;font-size:17px;background:transparent;min-height:54px;color:#0F2A2A}
+  .omni-box button{border:0;background:#F1F5F9;border-radius:999px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer}
+  .omni-results{display:grid;gap:10px;margin-top:10px}
+  .omni-card{border-radius:18px;padding:14px 16px;border:1.5px solid;background:#fff}
+  .omni-card h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em}
+  .omni-card .oc-name{font-weight:800;font-size:17px}
+  .omni-card .oc-meta{color:#475569;font-size:13.5px;margin-top:2px}
+  .omni-card .oc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:flex-end}
+  .omni-card .oc-row label{display:grid;gap:4px;font-size:12px;color:#475569;flex:1;min-width:150px}
+  .omni-card .oc-row select,.omni-card .oc-row input{min-height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 10px;font-size:15px;background:#fff}
+  .omni-card .oc-hist{font-size:13px;color:#334155;margin-top:8px;white-space:pre-line;max-height:78px;overflow:auto;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px}
+  .omni-card .oc-kv{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-top:6px}
+  .omni-card .oc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .omni-card .oc-actions button{min-height:48px}
+  .omni-a{border-color:#2563EB;background:linear-gradient(180deg,#EFF6FF,#fff)} .omni-a h4{color:#1D4ED8}
+  .omni-b{border-color:#7C3AED;background:linear-gradient(180deg,#F5F3FF,#fff)} .omni-b h4{color:#6D28D9}
+  .omni-c{border-color:#0D959D;background:linear-gradient(180deg,#F0FDFA,#fff)} .omni-c h4{color:#0B5E63}
+  .omni-today{margin-top:12px;background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:10px 12px}
+  .omni-today h5{margin:2px 4px 8px;font-size:14px;display:flex;align-items:center;gap:6px;color:#0B5E63}
+  .ot-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px dashed #E2E8F0}
+  .ot-row:first-of-type{border-top:0}
+  .ot-time{font-weight:800;min-width:48px;color:#0B5E63}
+  .ot-name{flex:1;min-width:0}
+  .ot-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ot-name small{color:#64748B}
+  .ot-row button{min-height:40px;padding:0 12px;border-radius:999px;font-size:13.5px}
+  .aff-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .aff-pill.on{background:#DCFCE7;color:#166534} .aff-pill.wait{background:#FEF3C7;color:#92400E} .aff-pill.off{background:#E5E7EB;color:#4B5563}
+  /* ---------- Khu vực Lịch hẹn ---------- */
+  .appt-area{margin-top:22px}
+  .appt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .appt-head h3{margin:0;font-size:17px;display:flex;align-items:center;gap:6px}
+  .appt-head .seg button{min-height:38px}
+  .area-title{margin:6px 0 10px;font-size:16px;display:flex;align-items:center;gap:6px;color:#0B5E63}
+  .appt-card .card-actions button{flex:1}
+  /* ---------- Chỉ định điều trị tiếp theo (Bác sĩ) ---------- */
+  .next-ind{margin-top:16px;border:1.5px solid #7C3AED;border-radius:18px;padding:14px;background:linear-gradient(180deg,#F5F3FF,#fff)}
+  .next-ind h4{margin:0 0 10px;color:#6D28D9;display:flex;align-items:center;gap:6px}
+  .next-ind .np-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .next-ind .np-presets button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #C4B5FD;background:#fff;cursor:pointer;font-weight:600}
+  #nextIndBox .next-ind .np-presets button.active{background:#7C3AED;color:#fff;border-color:#7C3AED;box-shadow:0 6px 14px -8px rgba(124,58,237,.8)}
+  #nextIndBox textarea{width:100%;min-height:64px;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;resize:vertical}
+  .omni-box input::-webkit-search-cancel-button{display:none}
+  .next-ind .np-val{font-size:14px;margin-top:6px;color:#4C1D95}
+  /* ---------- Quà tặng Bác sĩ tặng bệnh nhân ---------- */
+  .gift-hl{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:14px;border:1.5px solid #E7C27D;background:linear-gradient(135deg,#FFF8E7,#FFFDF6);color:#7A5310;font-size:14px}
+  .gift-hl .gift-ico{font-size:22px;filter:drop-shadow(0 2px 4px rgba(184,137,63,.35))}
+  .gift-hl b{color:#5B3D08}
+  .pd-line{display:flex;justify-content:space-between;font-size:13.5px;color:#0B5E63;margin-top:4px}
+  /* ---------- Doanh số dự phóng ---------- */
+  .fc-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+  .fc-kpi{border-radius:16px;padding:12px 14px;background:linear-gradient(160deg,#0B5E63,#0D959D);color:#fff}
+  .fc-kpi small{opacity:.85;display:block}
+  .fc-kpi b{font-size:20px;display:block;margin-top:2px}
+  .fc-kpi span{font-size:12px;opacity:.85}
   /* ---------- Dải thông báo ---------- */
   .alert-bar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:70;width:min(720px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px}
   .alert-item{--ac:#EA580C;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;background:var(--ac);color:#fff;border-radius:18px;padding:10px 10px 10px 12px;box-shadow:0 18px 38px -12px rgba(8,47,50,.45),0 0 0 3px rgba(255,255,255,.9);cursor:pointer;animation:alertIn .3s cubic-bezier(.2,.8,.2,1),alertGlow 1.6s ease-in-out .3s 4}
@@ -1258,6 +1318,16 @@
         </div>
         <button id="btnCheckin" class="btn-primary btn-lg hidden" aria-label="Tiếp nhận khách mới"><i data-lucide="user-plus"></i> <span class="fab-lbl">Tiếp nhận khách mới</span></button>
       </div>
+      <!-- Ô tiếp nhận 1 chạm (Lễ tân): gõ SĐT / tên -> khách có lịch hẹn · khách cũ quay lại · khách mới -->
+      <div id="omniWrap" class="omni hidden">
+        <div class="omni-box">
+          <i data-lucide="scan-search"></i>
+          <input id="omniInput" type="search" placeholder="Nhập SĐT hoặc Tên khách để tiếp nhận / Check-in..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <button id="omniClear" class="hidden" aria-label="Xóa ô tiếp nhận"><i data-lucide="x"></i></button>
+        </div>
+        <div id="omniResults" class="omni-results"></div>
+        <div id="omniToday" class="omni-today hidden"></div>
+      </div>
       <div class="day-filter">
         <div class="seg cust-day-btns" id="custDayBtns">
           <button data-day="today">Hôm nay</button>
@@ -1391,6 +1461,8 @@
                   <div class="row discount"><span>Mã chiết khấu cả bill <small id="tDiscountName"></small></span><b id="tDiscount">0 đ</b></div>
                   <div class="row grand"><span>THỰC THU</span><b id="tPaid">0 đ</b></div>
                 </div>
+                <div class="pd-line hidden" id="tPartnerRow"><span>🎁 Ưu đãi Đối tác tặng khách <small id="tPartnerPct"></small></span><b id="tPartnerDisc"></b></div>
+                <div id="nextIndBox"></div>
                 <button id="btnSubmit" class="btn-primary btn-xl">GỬI BILL CHO LỄ TÂN</button>
                 <button id="btnCancelConsult" class="btn-ghost btn-block checkout-cancel">Hủy phiếu này</button>
               </div>
@@ -1599,8 +1671,11 @@ const STATUS = {
   PENDING: "Chờ thanh toán",
   EDITED: "Đã chỉnh sửa",
   PAID: "Đã thanh toán",
-  INSTALLMENT: "Đang trả góp"      // đã thu 1 phần, còn các đợt sau
+  INSTALLMENT: "Đang trả góp",     // đã thu 1 phần, còn các đợt sau
+  RECALL: "Hẹn tái khám"            // Bác sĩ chỉ định điều trị tiếp theo -> Lễ tân gọi hẹn
 };
+const AFF_STATUS = { PENDING: "Chờ kích hoạt", ACTIVE: "Đang hoạt động", ENDED: "Đã kết thúc" };
+const RECALL_PRESETS = [["7d", "Sau 7 ngày", 7], ["14d", "Sau 14 ngày", 14], ["1m", "Sau 1 tháng", 30], ["3m", "Sau 3 tháng", 90]];
 const NO_DOCTOR = "__none__";
 const DOCTOR_COLORS = ["#0d9488", "#2563eb", "#db2777", "#ea580c", "#7c3aed", "#16a34a", "#ca8a04", "#0891b2", "#dc2626", "#4f46e5"];
 const LS = {
@@ -1721,6 +1796,13 @@ const state = {
   vipCart: [],               // dịch vụ Khách VIP chọn trong Phiếu đặt lịch (có chiết khấu %)
   tlStatus: "all",           // bộ lọc trạng thái ở trang Lịch khám
   custSection: null,         // phần đang xem ở trang Danh sách khách hàng
+  apptDay: "today",          // Khu vực Lịch hẹn: Hôm nay | Ngày mai | Tùy chỉnh
+  apptDate: null,
+  apptEdit: new Set(),       // lịch hẹn đang mở để Xếp lịch / Đổi giờ
+  patients: null,            // hồ sơ bệnh nhân cho ô tiếp nhận (xóa khi thoát)
+  patientsAt: 0,
+  forecast: null,            // doanh số dự phóng
+  nextInd: null,             // chỉ định điều trị tiếp theo đang nhập
   reportTab: "doc",          // bảng chi tiết đang mở ở trang Báo cáo
   alerts: [],                // dải thông báo (bấm để chuyển trang)
   selected: { serviceName: null, levelIndex: -1, qty: 1, note: "", price: null },
@@ -1927,8 +2009,9 @@ function playBillBell() { playAlert("bill"); }
 /** Thẻ lịch hẹn chờ duyệt: Lễ tân gọi xác nhận, chọn Bác sĩ / ngày / giờ, ghi chú rồi Xếp lịch (hoặc Lưu ghi chú / Hủy lịch) */
 function bookingCardHTML(r) {
   const d = state.bookDraft[r.id] || {};
-  const missed = r.status === STATUS.SCHEDULED && r.date < todayVN();
-  const doctor = d.doctor ?? (missed ? r.doctor || "" : "");
+  const missed = (r.status === STATUS.SCHEDULED || r.status === STATUS.RECALL) && r.date < todayVN();
+  const resched = !missed && (r.status === STATUS.SCHEDULED || r.status === STATUS.RECALL);
+  const doctor = d.doctor ?? (missed || resched ? r.doctor || "" : "");
   const date = d.date ?? (missed ? todayVN() : r.date);
   const time = d.time ?? (r.apptTime || "");
   const note = d.note ?? (r.note || "");
@@ -1940,7 +2023,7 @@ function bookingCardHTML(r) {
           <div class="cust-name">${esc(r.name)}</div>
           <div class="cust-meta">${missed ? `<span class="bk-nodate">⏰ Đã hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""}${r.doctor ? " · " + esc(r.doctor) : ""} – khách chưa đến</span>` : /chưa chọn ngày/i.test(r.note || "") ? `<span class="bk-nodate">📅 Khách chưa chọn ngày${r.apptTime ? " (muốn " + esc(r.apptTime) + ")" : "/giờ"} – gọi hỏi lịch</span>` : `📅 Khách muốn hẹn ${esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : " (chưa chọn giờ)"}`} · ${esc(r.id)}</div>
         </div>
-        ${missed ? `<span class="chip canceled">Lỡ hẹn</span>` : `<span class="chip booking">Chờ duyệt lịch</span>`}
+        ${missed ? `<span class="chip canceled">Lỡ hẹn</span>` : `<span class="chip ${statusClass(r.status)}">${esc(r.status)}</span>`}
       </div>
       <div class="cust-tags">
         <span class="tag src">${ic(r.partnerId ? "handshake" : "calendar-plus")} ${esc(r.bookType || r.source || "Đặt lịch hẹn")}</span>
@@ -1958,7 +2041,9 @@ function bookingCardHTML(r) {
       <label class="bk-note"><span>Ghi chú (gọi chưa được, khách đổi giờ, lý do hủy...)</span>
         <textarea data-bk="note" rows="2" placeholder="VD: Gọi 2 lần chưa nghe, hẹn gọi lại 15h">${esc(note)}</textarea></label>
       <div class="bk-actions">
-        <button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">${missed ? "↻ Hẹn lại" : "✓ Xếp lịch"}</button>
+        <button class="btn-primary" data-act="schedule" data-id="${esc(r.id)}">${missed ? "↻ Hẹn lại" : resched ? "✓ Lưu giờ hẹn" : "✓ Xếp lịch"}</button>
+        ${r.date <= todayVN() || r.status !== STATUS.BOOKING ? `<button class="btn-success" data-act="checkin-booking" data-id="${esc(r.id)}">✓ Check-in vào sảnh</button>` : ""}
+        ${resched ? `<button class="btn-ghost" data-act="appt-edit" data-id="${esc(r.id)}">Thu gọn</button>` : ""}
         <button class="btn-outline" data-act="bk-note" data-id="${esc(r.id)}">💾 Lưu ghi chú</button>
         <button class="btn-ghost bk-cancel" data-act="bk-cancel" data-id="${esc(r.id)}">✕ Hủy lịch</button>
         ${remindBtnHTML(r)}
@@ -2655,7 +2740,7 @@ function customerSections() {
   const all = [
     { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: canCheckin() },
     { key: "missed", label: "Lỡ hẹn", icon: "calendar-x", show: canCheckin() },
-    { key: "lobby", label: "Tại sảnh", icon: "armchair", show: true },
+    { key: "lobby", label: canCheckin() ? "Sảnh & Lịch hẹn" : "Tại sảnh", icon: "armchair", show: true },
     { key: "unpaid", label: "Chờ thanh toán", icon: "wallet", show: true },
     { key: "treating", label: "Đang điều trị", icon: "activity", show: true },
     { key: "paid", label: "Đã thanh toán", icon: "badge-check", show: !isDoctorRole() }
@@ -2880,6 +2965,10 @@ function logout() {
   lsRemove(LS.session);
   if (wasVip) { closeVipSheet(); restoreVipContact(); $("#vipBar").classList.add("hidden"); }
   state.session = null;
+  // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
+  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  if ($("#omniInput")) $("#omniInput").value = "";
+  if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
   closeModal();
   closeCartDrawer();
@@ -2899,6 +2988,9 @@ function startApp(session) {
   renderGreeting();
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
+  $("#omniWrap").classList.toggle("hidden", !canCheckin());
+  state.patients = null; state.patientsAt = 0;
+  $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
   renderSoundBtn();
@@ -3089,7 +3181,16 @@ function normRecord(r) {
     deadline: String(r.deadline || ""),
     bookingExpired: !!r.bookingExpired,
     progress: r.progress === null || r.progress === undefined || r.progress === "" ? null : Number(r.progress) || 0,
-    collected: Number(r.collected) || 0
+    collected: Number(r.collected) || 0,
+    bnCode: String(r.bnCode || ""),
+    nextService: String(r.nextService || ""),
+    nextDate: String(r.nextDate || ""),
+    nextNote: String(r.nextNote || ""),
+    forecast: Number(r.forecast) || 0,
+    baseRate: Number(r.baseRate) || 0,
+    giftRate: Number(r.giftRate) || 0,
+    partnerDiscount: Number(r.partnerDiscount) || 0,
+    aff: r.aff && typeof r.aff === "object" ? r.aff : null
   };
 }
 
@@ -3134,6 +3235,7 @@ async function loadToday(silent = false) {
     state.today = recs;
     state.upcoming = upcoming;
     state.missed = (Array.isArray(data.missed) ? data.missed : []).map(normRecord);
+    if (data.forecast) state.forecast = data.forecast;
     mergeLocalPending();
     state.lastSync = new Date();
     saveCache();
@@ -3187,6 +3289,7 @@ async function loadRange(silent = false) {
     applyBase(data);
     state.range = (Array.isArray(data.records) ? data.records : []).map(normRecord);
     state.rangePayments = Array.isArray(data.payments) ? data.payments : [];
+    if (data.forecast) state.forecast = data.forecast;
     state.rangeKey = `${start}|${end}`;
     mergeLocalPending();
     state.lastSync = new Date();
@@ -3293,6 +3396,10 @@ function checkAuthError(data) {
   const role = state.session.roleKey;
   lsRemove(LS.session);
   state.session = null;
+  // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
+  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  if ($("#omniInput")) $("#omniInput").value = "";
+  if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
   closeModal();
   closeCartDrawer();
@@ -3394,11 +3501,23 @@ function applyLocalTo(list, p, pending, includesToday) {
   if (p.action === "checkin") {
     if (r || !includesToday) return;
     list.unshift({
-      id: p.id, date: todayVN(), time: nowHM(), name: p.name, phone: p.phone, source: p.source,
+      id: p.id, date: todayVN(), time: nowHM(), name: p.name, phone: p.phone, source: p.source, bnCode: p.bnCode || "",
       customerType: p.customerType, interest: p.interest, doctor: p.doctor, details: [],
       totalOriginal: 0, discount: "", gift: "", totalPaid: 0, status: STATUS.WAITING, paymentMethod: "",
       cashier: "", partner: "", apptTime: "", note: "", _pending: !!pending
     });
+    return;
+  }
+  if (p.action === "checkin_booking") {
+    if (!r && list === state.today && includesToday) {
+      const src = (state.upcoming || []).find(x => x.id === p.id) || (state.missed || []).find(x => x.id === p.id);
+      if (src) { r = { ...src }; list.unshift(r); }
+    }
+    if (!r) return;
+    if (r.date !== todayVN()) r.note = (r.note ? r.note + " · " : "") + `Hẹn ${fmtShortDate(r.date)}, đến ${fmtShortDate(todayVN())}`;
+    Object.assign(r, { status: STATUS.WAITING, date: todayVN(), time: nowHM() });
+    if (p.doctor) r.doctor = p.doctor;
+    if (pending) r._pending = true;
     return;
   }
   if (p.action === "confirm_schedule") {
@@ -3408,6 +3527,7 @@ function applyLocalTo(list, p, pending, includesToday) {
     }
     if (!r) return;
     Object.assign(r, { status: STATUS.SCHEDULED, doctor: p.doctor, apptTime: p.time, date: p.date || r.date });
+    if (state.apptEdit) state.apptEdit.delete(p.id);
     if (p.note !== undefined) r.note = p.note;
     if (list === state.today && r.date !== state.custDate) list.splice(list.indexOf(r), 1);
     if (pending) r._pending = true;
@@ -3590,6 +3710,7 @@ function statusClass(s) {
   if (s === STATUS.EDITED) return "edited";
   if (s === STATUS.PAID) return "paid";
   if (s === STATUS.INSTALLMENT) return "installment";
+  if (s === STATUS.RECALL) return "recall";
   return "pending";
 }
 
@@ -3665,7 +3786,7 @@ function docFilterHTML(base) {
 /** Khách lỡ hẹn: đã xếp lịch, ngày hẹn đã qua mà chưa đến (hẹn lại / hủy thì tự rời mục này) */
 function missedList() {
   const t = todayVN();
-  return (state.missed || []).filter(r => r.status === STATUS.SCHEDULED && r.date < t)
+  return (state.missed || []).filter(r => (r.status === STATUS.SCHEDULED || r.status === STATUS.RECALL) && r.date < t)
     .sort((a, b) => (b.date + (b.apptTime || "")).localeCompare(a.date + (a.apptTime || "")));
 }
 function findBookingRec(id) { return (state.upcoming || []).find(x => x.id === id) || (state.missed || []).find(x => x.id === id); }
@@ -3772,11 +3893,19 @@ function renderCustomers() {
           ${loading && k !== "booking" ? skeletonCards(1) : lists[k].length ? lists[k].map(fn).join("") : `<div class="sec-empty">${empty[k]}</div>`}
         </div>`).join("")}</div>`;
     lists.booking.forEach(r => updateBookingHint(r.id));
+  } else if (sec === "lobby" && canCheckin()) {
+    // Lễ tân: Khu vực 1 = sảnh chờ (Đang chờ / Đang khám / Chờ thanh toán, màu theo Bác sĩ) · Khu vực 2 = Lịch hẹn theo ngày
+    const area1 = [...lists.lobby, ...lists.unpaid];
+    $("#bookingSection").innerHTML = `<h3 class="area-title">${ic("armchair")} Khu vực sảnh chờ <small class="muted">· ${area1.length} khách</small></h3>
+      ${loading ? skeletonCards(2) : area1.length ? `<div class="cust-list">${area1.map(customerCardHTML).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}
+      ${appointmentAreaHTML()}`;
+    apptList().filter(r => state.apptEdit.has(r.id)).forEach(r => updateBookingHint(r.id));
   } else {
     $("#bookingSection").innerHTML = `<p class="sec-hint">${esc(hint)}</p>
       ${loading ? skeletonCards(2) : list.length ? `<div class="cust-list">${list.map(card).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}`;
     if (sec === "booking" || sec === "missed") list.forEach(r => updateBookingHint(r.id));
   }
+  renderOmniToday();
   $("#lobbySection").innerHTML = "";
   $("#paidSection").innerHTML = "";
 
@@ -3788,39 +3917,42 @@ function billMiniHTML(r) {
   if (!items.length) return "";
   return `<div class="bill-mini"><ul>${items.map(it =>
     `<li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}</span><span>${money(it.subtotal)}</span></li>`).join("")}
-    </ul><div class="tot"><span>Thực thu</span><span>${money(r.totalPaid)}</span></div></div>`;
+    </ul>${r.partnerDiscount ? `<div class="pd-line"><span>🎁 Ưu đãi Đối tác tặng khách (${r.giftRate}%)</span><span>− ${money(r.partnerDiscount)}</span></div>` : ""}
+    <div class="tot"><span>Thực thu</span><span>${money(r.totalPaid)}</span></div></div>${giftHighlightHTML(r)}`;
+}
+
+/** Quà tặng Bác sĩ tặng bệnh nhân – làm nổi bật để Lễ tân không quên trao quà */
+function giftHighlightHTML(r) {
+  if (!r || !r.gift) return "";
+  return `<div class="gift-hl"><span class="gift-ico">🎁</span><div>Quà tặng Bác sĩ tặng bệnh nhân<br><b>${esc(r.gift)}</b></div></div>`;
 }
 
 /** Bảng điều phối: thẻ gọn 3 dòng (giờ · tên · trạng thái) + 1 nút hành động ở mép phải.
  *  Bấm vào thẻ để mở đầy đủ (SĐT, ghi chú, bill…). */
 /** Chính sách Đối tác Mục IV: khách đặt qua Đối tác phải đến trong 30 ngày kể từ ngày đăng ký hẹn */
 const REF_VALID_DAYS = 30;
+/** Hoa hồng 3.0: số ngày còn lại để khách thanh toán lần đầu (hạn kích hoạt 30 ngày của hồ sơ) */
 function refDaysLeft(r) {
-  if (!r.partnerId || !r.regDate || !/^\d{4}-\d{2}-\d{2}/.test(r.regDate)) return null;
-  if (r.status !== STATUS.BOOKING && r.status !== STATUS.SCHEDULED) return null;
-  const d = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86400000);
-  return REF_VALID_DAYS - d(r.regDate, todayVN());
+  if (!r.partnerId || !r.aff || r.aff.status !== AFF_STATUS.PENDING) return null;
+  return r.aff.daysLeft === null || r.aff.daysLeft === undefined ? null : Number(r.aff.daysLeft);
 }
-function refDeadline(r) {
-  if (r.deadline) return r.deadline;
-  if (!r.regDate) return "";
-  const [y, m, d] = r.regDate.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + REF_VALID_DAYS)).toISOString().slice(0, 10);
-}
-/** Nhãn hạn ghi nhận hoa hồng của lượt giới thiệu (ngày hẹn Lễ tân xếp KHÔNG gia hạn – Chính sách Mục IV.5) */
+function refDeadline(r) { return (r.aff && r.aff.deadline) || r.deadline || ""; }
+/** Nhãn trạng thái Affiliate của khách giới thiệu */
 function refExpiryTag(r) {
-  if (r.bookingExpired) return `<span class="tag ref-exp" title="Khách đến sau 30 ngày kể từ lúc đặt hẹn – khám bình thường, không tính hoa hồng cho đối tác">⛔ Quá hạn 30 ngày · không tính HH</span>`;
+  if (!r.partnerId || !r.aff) return "";
+  if (r.aff.status === AFF_STATUS.ACTIVE) return `<span class="tag ref-ok" title="Khách đã kích hoạt ưu đãi Đối tác">✓ Affiliate đang hoạt động${r.aff.gift ? " · tặng khách " + r.aff.gift + "%" : ""}</span>`;
+  if (r.aff.status === AFF_STATUS.ENDED) return `<span class="tag ref-exp" title="Không còn tính hoa hồng cho đối tác">Affiliate đã kết thúc</span>`;
   const left = refDaysLeft(r);
   if (left === null) return "";
-  const dl = refDeadline(r);
-  return `<span class="tag ${left <= 7 ? "ref-soon" : "ref-ok"}" title="Lượt giới thiệu đặt ngày ${esc(fmtDate(r.regDate))}, có hiệu lực 30 ngày. Ngày hẹn xếp sau không gia hạn.">⏳ Hạn HH đối tác: hết ${esc(fmtDate(dl))}${left <= 7 ? ` (còn ${left} ngày)` : ""}</span>`;
+  if (left < 0) return `<span class="tag ref-exp" title="Quá 30 ngày chưa thanh toán lần đầu – không tính hoa hồng">⛔ Quá hạn kích hoạt ${esc(fmtDate(refDeadline(r)))}</span>`;
+  return `<span class="tag ${left <= 7 ? "ref-soon" : "ref-ok"}" title="Khách cần thanh toán lần đầu trước hạn này để kích hoạt ưu đãi Đối tác">⏳ Hạn kích hoạt: ${esc(fmtDate(refDeadline(r)))}${left <= 7 ? ` (còn ${left} ngày)` : ""}${r.aff.gift ? " · tặng " + r.aff.gift + "%" : ""}</span>`;
 }
-/** Nút CSKH nhắc đối tác đặt lại (lượt hết hạn hoặc còn ≤ 7 ngày) */
+/** Nút CSKH nhắc đối tác (hạn kích hoạt còn ≤ 7 ngày hoặc đã quá hạn) */
 function remindBtnHTML(r) {
   if (!r.partnerId || !canCashier()) return "";
   const left = refDaysLeft(r);
-  if (!r.bookingExpired && (left === null || left > 7)) return "";
-  return `<button class="btn-outline bk-remind" data-act="remind-partner" data-id="${esc(r.id)}">📣 Nhắc đối tác đặt lại</button>`;
+  if (left === null || left > 7) return "";
+  return `<button class="btn-outline bk-remind" data-act="remind-partner" data-id="${esc(r.id)}">📣 Nhắc đối tác</button>`;
 }
 
 async function remindPartner(id, btn) {
@@ -3925,21 +4057,279 @@ function renderTabBadges() {
   if (badge) { badge.textContent = n; badge.classList.toggle("hidden", !n); }
 }
 
+/* =====================================================================
+   Ô TIẾP NHẬN 1 CHẠM · KHU VỰC LỊCH HẸN · CHECK-IN TỪ LỊCH HẸN
+   ===================================================================== */
+function addDaysVN(ymd, n) {
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+function digitsOf(s) { return String(s || "").replace(/\D/g, ""); }
+
+/** Tải hồ sơ bệnh nhân cho ô tiếp nhận (chỉ khi Lễ tân bấm vào ô; giữ 60 giây; xóa khi thoát) */
+async function loadPatients(force) {
+  if (!canCheckin() || !isConfigured() || !navigator.onLine) return;
+  if (!force && state.patients && Date.now() - (state.patientsAt || 0) < 60000) return;
+  if (state.patientsLoading) return;
+  state.patientsLoading = true;
+  try {
+    const url = `${API_URL}?mode=patients&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
+    const data = await parseJsonResponse(await fetchWithTimeout(url));
+    checkAuthError(data);
+    if (data.status === "success" && state.session) {
+      state.patients = Array.isArray(data.patients) ? data.patients : [];
+      state.patientsAt = Date.now();
+      if (($("#omniInput").value || "").trim()) renderOmni();
+    }
+  } catch (e) { /* không có mạng: vẫn tìm được khách có lịch hẹn trong danh sách đã tải */ }
+  finally { state.patientsLoading = false; }
+}
+
+/** Lịch hẹn chưa đến (Chờ duyệt lịch / Đã xếp lịch / Hẹn tái khám) trong dữ liệu đã tải */
+function openAppointments() {
+  const seen = new Set();
+  return [...(state.upcoming || []), ...(state.missed || []), ...state.today].filter(r => {
+    if (seen.has(r.id)) return false;
+    seen.add(r.id);
+    return [STATUS.BOOKING, STATUS.SCHEDULED, STATUS.RECALL].includes(r.status);
+  });
+}
+
+function omniMatch(text, q) {
+  const qd = digitsOf(q);
+  if (qd.length >= 3 && /^[\d\s.+-]+$/.test(q)) return digitsOf(text.phone).includes(qd);
+  const nq = norm(q);
+  return nq.length >= 2 && (norm(text.name).includes(nq) || (qd.length >= 3 && digitsOf(text.phone).includes(qd)));
+}
+
+function affPillHTML(p) {
+  if (!p || !p.partnerId || !p.aff) return `<span class="aff-pill off">Không có Đối tác</span>`;
+  const cls = p.aff === AFF_STATUS.ACTIVE ? "on" : p.aff === AFF_STATUS.PENDING ? "wait" : "off";
+  return `<span class="aff-pill ${cls}">🤝 ${esc(p.partner || p.partnerId)} · ${esc(p.aff)}${p.aff === AFF_STATUS.PENDING && p.deadline ? " (hạn " + esc(fmtShortDate(p.deadline)) + ")" : ""}</span>`;
+}
+
+/** Vẽ kết quả ô tiếp nhận: A – có lịch hẹn · B – khách cũ quay lại · C – khách mới */
+function renderOmni() {
+  const q = ($("#omniInput").value || "").trim();
+  $("#omniClear").classList.toggle("hidden", !q);
+  const box = $("#omniResults");
+  if (!q) { box.innerHTML = ""; return; }
+  const appts = openAppointments().filter(r => omniMatch(r, q))
+    .sort((a, b) => (a.date + (a.apptTime || "")).localeCompare(b.date + (b.apptTime || ""))).slice(0, 4);
+  const apptCodes = new Set(appts.map(r => r.bnCode).filter(Boolean));
+  const inLobby = new Set(state.today.filter(r => isInLobby(r) || isUnpaidBill(r)).map(r => r.bnCode).filter(Boolean));
+  const pats = (state.patients || []).filter(p => omniMatch(p, q) && !apptCodes.has(p.code)).slice(0, 4);
+  const docOpts = sel => state.config.doctors.map(d => `<option value="${esc(d)}" ${d === sel ? "selected" : ""}>${esc(d)}</option>`).join("");
+  let html = appts.map(r => `
+    <div class="omni-card omni-a">
+      <h4>📅 KHÁCH CÓ LỊCH HẸN</h4>
+      <div class="oc-name">${esc(r.name)}</div>
+      <div class="oc-meta">📞 ${esc(r.phone || "—")} · ${esc(r.status)} · ${r.date === todayVN() ? "Hôm nay" : esc(fmtDate(r.date))}${r.apptTime ? " lúc " + esc(r.apptTime) : ""}${r.doctor ? " · " + esc(r.doctor) : ""}</div>
+      ${r.interest ? `<div class="oc-meta">💬 ${esc(r.interest)}</div>` : ""}
+      <div class="oc-kv">${r.partner ? `<span>🤝 ${esc(r.partner)}</span>` : ""}${refExpiryTag(r)}</div>
+      <div class="oc-actions"><button class="btn-primary btn-lg" data-oact="checkin-booking" data-id="${esc(r.id)}">✓ Check-in vào sảnh chờ</button></div>
+    </div>`).join("");
+  html += pats.map(p => {
+    const here = inLobby.has(p.code);
+    const hist = String(p.history || "").split("\n").filter(Boolean).slice(0, 4).join("\n");
+    return `
+    <div class="omni-card omni-b" data-code="${esc(p.code)}">
+      <h4>🔄 KHÁCH CŨ QUAY LẠI</h4>
+      <div class="oc-name">${esc(p.name)} <small class="muted">· ${esc(p.code)}</small></div>
+      <div class="oc-meta">📞 ${esc(p.phone)} · ${p.visits || 0} lượt khám · Tổng chi tiêu <b>${money(p.spent || 0)}</b>${p.source ? " · Nguồn: " + esc(p.source) : ""}</div>
+      ${hist ? `<div class="oc-hist">${esc(hist)}</div>` : ""}
+      <div class="oc-kv">
+        ${p.next ? `<span>🩺 Chỉ định lần trước: <b>${esc(p.next)}</b>${p.nextDate ? " (hẹn " + esc(fmtShortDate(p.nextDate)) + ")" : ""}</span>` : ""}
+        ${affPillHTML(p)}
+      </div>
+      ${here ? `<div class="oc-meta" style="margin-top:8px">✅ Khách đang ở sảnh hôm nay.</div>` : `
+      <div class="oc-row">
+        <label>Bác sĩ<select data-of="doctor"><option value="">— Chưa chọn —</option>${docOpts(p.lastDoctor)}</select></label>
+        <label>Dịch vụ hôm nay<input data-of="interest" list="svcNames" placeholder="VD: ${esc(p.next || "Khám tổng quát")}" value="${esc(p.next || "")}"></label>
+      </div>
+      <div class="oc-actions"><button class="btn-primary btn-lg" data-oact="returning" data-code="${esc(p.code)}">+ Đưa vào sảnh chờ</button></div>`}
+    </div>`;
+  }).join("");
+  const loadingNote = !state.patients && navigator.onLine ? `<div class="oc-meta">⏳ Đang tải hồ sơ bệnh nhân…</div>` : "";
+  html += `
+    <div class="omni-card omni-c">
+      <h4>➕ TIẾP NHẬN KHÁCH MỚI</h4>
+      <div class="oc-meta">${appts.length || pats.length ? "Không phải các khách trên?" : "Chưa có hồ sơ khớp với “" + esc(q) + "”."} Tạo hồ sơ mới với thông tin đã nhập.</div>
+      ${loadingNote}
+      <div class="oc-actions"><button class="btn-outline btn-lg" data-oact="new" data-prefill="${esc(q)}">➕ Tiếp nhận khách mới</button></div>
+    </div>`;
+  box.innerHTML = html;
+}
+
+/** Lịch hẹn dự kiến hôm nay – danh sách nhanh dưới ô tiếp nhận */
+function renderOmniToday() {
+  const el = $("#omniToday");
+  if (!el || !canCheckin()) return;
+  const t = todayVN();
+  const list = openAppointments().filter(r => r.date === t && r.status !== STATUS.BOOKING)
+    .sort((a, b) => (a.apptTime || "99").localeCompare(b.apptTime || "99"));
+  el.classList.toggle("hidden", !list.length);
+  el.innerHTML = `<h5>${ic("calendar-check")} Lịch hẹn dự kiến hôm nay · ${list.length}</h5>` + list.map(r => `
+    <div class="ot-row">
+      <span class="ot-time">${esc(r.apptTime || "--:--")}</span>
+      <span class="ot-name"><b>${esc(r.name)}</b><small>${esc(r.status === STATUS.RECALL ? "Hẹn tái khám" : r.doctor || "Chưa chọn Bác sĩ")}${r.interest ? " · " + esc(r.interest) : ""}</small></span>
+      <button class="btn-success" data-oact="checkin-booking" data-id="${esc(r.id)}">✓ Check-in</button>
+    </div>`).join("");
+}
+
+/** Khu vực 2: Lịch hẹn theo ngày (Hôm nay | Ngày mai | Tùy chỉnh) */
+function apptList() {
+  const day = state.apptDate || todayVN();
+  return openAppointments().filter(r => r.status !== STATUS.BOOKING ? r.date === day : r.date === day && !/chưa chọn ngày/i.test(r.note || ""))
+    .filter(matchesDocFilter)
+    .sort((a, b) => (a.apptTime || "99").localeCompare(b.apptTime || "99"));
+}
+function appointmentAreaHTML() {
+  const day = state.apptDate || todayVN();
+  const list = apptList();
+  const btn = (k, l) => `<button data-act="appt-day" data-day="${k}" class="${state.apptDay === k ? "active" : ""}">${l}</button>`;
+  return `<div class="appt-area">
+    <div class="appt-head">
+      <h3>${ic("calendar-days")} Lịch hẹn ${day === todayVN() ? "hôm nay" : esc(fmtDate(day))} <small class="muted">· ${list.length}</small></h3>
+      <div class="seg">${btn("today", "Hôm nay")}${btn("tomorrow", "Ngày mai")}${btn("custom", "Tùy chỉnh")}</div>
+      ${state.apptDay === "custom" ? `<input type="date" id="apptDateInput" class="day-input" value="${esc(day)}">` : ""}
+    </div>
+    ${list.length ? `<div class="cust-list">${list.map(r => state.apptEdit.has(r.id) || r.status === STATUS.BOOKING ? bookingCardHTML(r) : apptCardHTML(r)).join("")}</div>`
+      : `<div class="sec-empty">Không có lịch hẹn nào ngày ${esc(fmtDate(day))}.</div>`}
+  </div>`;
+}
+function apptCardHTML(r) {
+  return `
+    <article class="cust appt-card" style="--dc:${r.status === STATUS.RECALL ? "#9D174D" : doctorColor(r.doctor)}">
+      <div class="cust-head">
+        <div>
+          <div class="cust-name">${esc(r.name)}</div>
+          <div class="cust-meta">🕒 ${r.apptTime ? "Hẹn " + esc(r.apptTime) : "Chưa có giờ"} · ${esc(r.id)}</div>
+        </div>
+        <span class="chip ${statusClass(r.status)}">${esc(r.status)}</span>
+      </div>
+      <div class="cust-tags">${doctorTag(r.doctor)}${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}${refExpiryTag(r)}</div>
+      ${r.interest ? `<div class="cust-line">${r.status === STATUS.RECALL ? "🩺 Chỉ định" : "💬 Quan tâm"}: <b>${esc(r.interest)}</b>${r.forecast ? ` · dự kiến ${money(r.forecast)}` : ""}</div>` : ""}
+      ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
+      ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
+      <div class="card-actions">
+        <button class="btn-success" data-act="checkin-booking" data-id="${esc(r.id)}">✓ Check-in vào sảnh</button>
+        <button class="btn-outline" data-act="appt-edit" data-id="${esc(r.id)}">✏️ Xếp lịch / Đổi giờ</button>
+      </div>
+    </article>`;
+}
+
+/** Trường hợp A: khách có lịch hẹn -> cập nhật chính dòng lịch hẹn sang "Đang chờ" (không tạo dòng mới) */
+async function checkinBooking(id, btn) {
+  const rec = openAppointments().find(x => x.id === id);
+  if (!rec) { toast("Không tìm thấy lịch hẹn – bấm ⟳ Làm mới", "warn"); return; }
+  if (rec.date > todayVN() && !confirm(`${rec.name} hẹn ngày ${fmtDate(rec.date)}. Khách đến sớm – check-in hôm nay?`)) return;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang check-in..."; }
+  const payload = { action: "checkin_booking", id };
+  state.myActs[id] = Date.now();
+  const r = await submitAction(payload);
+  if (!r.ok) { toast(r.message, "error", 4500); if (btn) { btn.disabled = false; btn.textContent = "✓ Check-in vào sảnh"; } return; }
+  applyLocal(payload, r.queued);
+  if (state.apptEdit) state.apptEdit.delete(id);
+  $("#omniInput").value = ""; renderOmni();
+  playSingleBeep();
+  toast(r.queued ? `📴 Mất mạng – check-in ${rec.name} sẽ tự đồng bộ` : `✅ ${rec.name} đã vào sảnh chờ${rec.doctor ? " → " + rec.doctor : ""}`, r.queued ? "warn" : "success", 3500);
+  renderCustomers(); renderTabBadges();
+  if (!r.queued) loadToday(true);
+}
+
+/** Trường hợp B: khách cũ quay lại -> lượt khám mới kế thừa SĐT, tên, nguồn, Đối tác đang gắn */
+async function checkinReturning(code, btn) {
+  const p = (state.patients || []).find(x => x.code === code);
+  if (!p) return;
+  const card = btn.closest(".omni-card");
+  const doctor = card.querySelector('[data-of="doctor"]').value;
+  const interest = card.querySelector('[data-of="interest"]').value.trim();
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  const payload = { action: "checkin", id: genRecordId(), bnCode: p.code, name: p.name, phone: p.phone, source: p.source,
+                    customerType: CUSTOMER_TYPES[1], doctor, interest };
+  state.myCheckins.add(payload.id);
+  state.myActs[payload.id] = Date.now();
+  const r = await submitAction(payload);
+  if (!r.ok) { toast(r.message, "error", 4500); btn.disabled = false; btn.textContent = "+ Đưa vào sảnh chờ"; return; }
+  applyLocal(payload, r.queued);
+  $("#omniInput").value = ""; renderOmni();
+  playSingleBeep();
+  const res = r.res || {};
+  toast(r.queued ? `📴 Mất mạng – đã lưu ${p.name}, sẽ tự đồng bộ` : `✅ ${p.name} đã vào sảnh chờ${doctor ? " → " + doctor : ""}${res.partner ? " · Đối tác: " + res.partner : ""}`, r.queued ? "warn" : "success", 4000);
+  renderCustomers(); renderTabBadges();
+  if (!r.queued) loadToday(true);
+}
+
+/* ---------- Chỉ định điều trị tiếp theo (Bác sĩ, trong màn Xuất Bill) ---------- */
+function nextValueOf(name) {
+  const s = state.services.find(x => x.name === String(name || "").trim());
+  const lv = s && Array.isArray(s.levels) && s.levels.length ? s.levels[0] : null;
+  return lv ? Number(lv.price) || 0 : 0;
+}
+function renderNextIndication() {
+  const box = $("#nextIndBox");
+  if (!box) return;
+  if (!canConsult() || !state.cart.length) { box.innerHTML = ""; return; }
+  if (!state.nextInd) state.nextInd = { service: "", preset: "", date: "", note: "", had: false };
+  const ni = state.nextInd;
+  const ae = document.activeElement;
+  if (box.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) { updateNextValue(); return; }
+  box.innerHTML = `<div class="next-ind">
+    <h4>${ic("calendar-heart")} Chỉ định điều trị tiếp theo</h4>
+    <label class="field"><span>Dịch vụ tiếp theo (theo bảng giá)</span>
+      <input id="niService" list="svcNames" placeholder="Gõ để chọn dịch vụ…" value="${esc(ni.service)}" autocomplete="off"></label>
+    <div class="field"><span>Thời gian hẹn tái khám</span>
+      <div class="np-presets">${RECALL_PRESETS.map(([k, l]) => `<button type="button" data-np="${k}" class="${ni.preset === k ? "active" : ""}">${l}</button>`).join("")}</div>
+      <input id="niDate" type="date" value="${esc(ni.preset ? "" : ni.date)}" min="${todayVN()}"></div>
+    <label class="field"><span>Ghi chú chuyên môn</span>
+      <textarea id="niNote" rows="2" placeholder="VD: Theo dõi sau điều trị tủy, chụp phim lại">${esc(ni.note)}</textarea></label>
+    <div class="np-val" id="niValue"></div>
+  </div>`;
+  updateNextValue();
+}
+function updateNextValue() {
+  const ni = state.nextInd;
+  const el = $("#niValue");
+  if (!el || !ni) return;
+  const v = nextValueOf(ni.service);
+  const when = ni.preset ? (RECALL_PRESETS.find(x => x[0] === ni.preset) || [])[1] : ni.date ? fmtDate(ni.date) : "";
+  el.innerHTML = ni.service.trim()
+    ? `📈 Giá trị dự phóng: <b>${v ? money(v) : "chưa có giá"}</b>${when ? " · hẹn " + esc(when) : " · chưa chọn thời gian (mặc định sau 7 ngày)"}`
+    : ni.had ? "Đã xóa dịch vụ – lưu bill sẽ hủy chỉ định cũ." : "Để trống nếu không có chỉ định.";
+}
+
+/* ---------- Báo cáo: Doanh số dự phóng từ chỉ định của Bác sĩ ---------- */
+function forecastHTML() {
+  const f = state.forecast;
+  if (!f) return "";
+  const items = Array.isArray(f.items) ? f.items : [];
+  const k = (l, v, c) => `<div class="fc-kpi"><small>${l}</small><b>${money(v || 0)}</b><span>${c || 0} lượt hẹn tái khám</span></div>`;
+  return `<h3 class="area-title" style="margin-top:18px">${ic("trending-up")} Doanh số dự phóng</h3>
+    <div class="fc-kpis">${k("Tuần tới", f.week, f.weekCount)}${k("Tháng tới", f.month, f.monthCount)}${k("Quý tới", f.quarter, f.quarterCount)}</div>
+    ${items.length ? `<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Ngày hẹn</th><th>Khách</th><th>Bác sĩ</th><th>Dịch vụ chỉ định</th><th class="num">Dự phóng</th></tr></thead>
+      <tbody>${items.slice(0, 60).map(x => `<tr><td>${esc(fmtShortDate(x.date))}</td><td>${esc(x.name)}</td><td>${esc(x.doctor || "—")}</td><td>${esc(x.service)}</td><td class="num">${money(x.value)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sec-hint">Chưa có chỉ định điều trị tiếp theo nào trong 90 ngày tới.</p>`}`;
+}
+
 /* ---------- Tiếp nhận khách mới (Lễ tân / Quản lý) ---------- */
-function openCheckinModal() {
+function openCheckinModal(prefill) {
   if (!canCheckin()) return;
+  prefill = typeof prefill === "string" ? prefill.trim() : "";
+  const preDigits = prefill.replace(/\D/g, "");
+  const prePhone = preDigits.length >= 9 && preDigits.length >= prefill.replace(/\s/g, "").length - 1 ? prefill : "";
+  const preName = prePhone ? "" : prefill;
   state.ckType = CUSTOMER_TYPES[0];
   state.ckInterest = new Set();
   const docOpts = state.config.doctors.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   const srcOpts = state.config.sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   const groups = groupedServices().map(([g]) => g);
   openModal(`
-    <h3>+ Tiếp nhận khách mới</h3>
+    <h3>➕ TIẾP NHẬN KHÁCH MỚI</h3>
     <label class="field" id="ckNameField"><span>Tên khách hàng <em>*</em></span>
-      <input id="ckName" type="text" placeholder="VD: Nguyễn Văn A" autocomplete="off">
+      <input id="ckName" type="text" placeholder="VD: Nguyễn Văn A" autocomplete="off" value="${esc(preName)}">
     </label>
-    <label class="field"><span>Số điện thoại (tùy chọn)</span>
-      <input id="ckPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off">
+    <label class="field"><span>Số điện thoại <small>(tạo Mã bệnh nhân = SĐT)</small></span>
+      <input id="ckPhone" type="tel" inputmode="tel" placeholder="09xx xxx xxx" autocomplete="off" value="${esc(prePhone)}">
     </label>
     <div class="field"><span>Dịch vụ quan tâm <small>(chọn 1 hoặc nhiều nhóm)</small></span>
       <div class="interest-chips" id="ckInterest">
@@ -3969,7 +4359,7 @@ function openCheckinModal() {
       <button class="btn-ghost btn-lg" data-act="close-modal">Hủy</button>
       <button class="btn-primary btn-lg" data-act="save-checkin" id="btnSaveCheckin">Lưu &amp; đưa vào hàng chờ</button>
     </div>`);
-  setTimeout(() => $("#ckName")?.focus(), 50);
+  setTimeout(() => (prePhone ? $("#ckName") : preName ? $("#ckPhone") : $("#ckName"))?.focus(), 50);
 }
 
 function setCkType(t) {
@@ -4010,6 +4400,8 @@ async function submitCheckin() {
   }
   applyLocal(payload, r.queued);
   closeModal();
+  state.patientsAt = 0;                       // hồ sơ mới -> tải lại danh sách cho ô tiếp nhận
+  $("#omniInput").value = ""; renderOmni();
   renderCustomers();
   renderTabBadges();
   playSingleBeep();   // máy Lễ tân kêu 1 tiếng xác nhận
@@ -4698,6 +5090,14 @@ function renderTotals() {
   $("#tDiscount").textContent = t.amount ? "− " + money(t.amount) : "0 đ";
   $("#tDiscountName").textContent = t.code ? `(${t.code.name})` : "";
   animateMoney($("#tPaid"), t.paid);
+  // Ưu đãi Đối tác tặng khách (ước tính – máy chủ tính chính xác theo nhóm dịch vụ khi lưu bill)
+  const rec = state.activeRecordId ? findRecord(state.activeRecordId) : null;
+  const gr = rec && rec.partnerId && rec.aff && rec.aff.status !== AFF_STATUS.ENDED ? Number(rec.giftRate || rec.aff.gift) || 0 : 0;
+  $("#tPartnerRow").classList.toggle("hidden", !gr);
+  if (gr) {
+    $("#tPartnerPct").textContent = `(~${gr}%, trừ khi lưu bill)`;
+    $("#tPartnerDisc").textContent = "− " + money(Math.round(t.paid * gr / 100));
+  }
 }
 
 function renderCheckout() {
@@ -4711,6 +5111,7 @@ function renderCheckout() {
   const rec = state.activeRecordId ? findRecord(state.activeRecordId) : null;
   const editing = rec && hasBill(rec);
   $("#checkoutTitle").textContent = editing ? "Chỉnh sửa dịch vụ" : "Xuất Bill";
+  renderNextIndication();
   if (!state.sending) $("#btnSubmit").textContent = editing ? "💾 CẬP NHẬT DỊCH VỤ" : "GỬI BILL CHO LỄ TÂN";
   renderTotals();
 }
@@ -4752,6 +5153,8 @@ function loadRecordIntoConsult(rec) {
   setSelectValue($("#fDiscount"), hasBill(rec) ? rec.discount : "");
   setSelectValue($("#fGift"), hasBill(rec) ? rec.gift : "");
   setFType(rec.customerType || CUSTOMER_TYPES[0], false);
+  state.nextInd = rec.nextService ? { service: rec.nextService, preset: "", date: rec.nextDate, note: rec.nextNote, had: true }
+    : { service: "", preset: "", date: "", note: "", had: false };
   saveCart();
 
   switchTab("consult");
@@ -4786,6 +5189,7 @@ function clearConsult(ask = true) {
   if (ask && (state.cart.length || state.activeRecordId) && !confirm("Hủy phiếu tư vấn hiện tại (giỏ dịch vụ sẽ bị xóa)?")) return;
   state.cart = [];
   state.activeRecordId = null;
+  state.nextInd = null;
   $("#fName").value = "";
   $("#fPhone").value = "";
   $("#fDiscount").value = "";
@@ -4832,6 +5236,10 @@ async function submitBill() {
     gift: $("#fGift").value,
     totalPaid: t.paid
   };
+  const ni = state.nextInd;
+  if (ni && (ni.service.trim() || ni.had)) {
+    payload.next = { service: ni.service.trim(), date: ni.preset || ni.date, note: ni.note.trim(), value: nextValueOf(ni.service) };
+  }
   if (doctor) lsSet(LS.doctor, doctor);
   state.myActs[payload.id] = Date.now();
 
@@ -4844,6 +5252,15 @@ async function submitBill() {
     if (!r.ok) { toast(r.message, "error", 4500); loadToday(true); return; }
     playSingleBeep();   // máy gửi bill kêu 1 tiếng xác nhận
     applyLocal(payload, r.queued);
+    // Máy chủ đã trừ ưu đãi Đối tác tặng khách -> cập nhật Thực thu tại máy (tránh báo "bill vừa thay đổi" lúc thu tiền)
+    if (r.res && r.res.totalPaid !== undefined) {
+      [state.today, state.upcoming || [], state.range || []].forEach(list => {
+        const x = list.find(y => y.id === payload.id);
+        if (x) Object.assign(x, { totalPaid: Number(r.res.totalPaid) || 0, partnerDiscount: Number(r.res.partnerDiscount) || 0,
+          giftRate: Number(r.res.giftRate) || 0, nextService: payload.next ? payload.next.service : x.nextService });
+      });
+      if (r.res.partnerDiscount) toast(`🎁 Đã trừ ưu đãi Đối tác tặng khách ${money(r.res.partnerDiscount)} (${r.res.giftRate}%)`, "info", 5000);
+    }
     if (r.queued) toast(`📴 Mất mạng – đã lưu bill của ${name} vào hàng đợi, sẽ tự gửi khi có mạng`, "warn", 4500);
     else toast(isUpdate ? `💾 Đã cập nhật dịch vụ cho ${name}` : `✅ Đã gửi bill của ${name} cho Lễ tân`, "success", 3500);
     clearConsult(false);
@@ -5105,7 +5522,7 @@ function renderReport() {
     : state.reportTab === "src" ? recordGroupTable("src", "📍 Doanh thu theo Nguồn khách", "Nguồn khách", sourceOf, sourceColor, "người", recs)
     : recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
         k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs);
-  const html = reportSummary(recs)
+  const html = reportSummary(recs) + forecastHTML()
     + `<div class="seg rep-switch">${tabs.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`
     + detail;
   // Tự làm mới 5 giây/lần: số liệu không đổi thì giữ nguyên (biểu đồ không chạy lại hiệu ứng)
@@ -5405,7 +5822,9 @@ function openPayModal(id) {
       <div>Mã hồ sơ: <b>${esc(r.id)}</b></div>
       <div>Khách hàng: <b>${esc(r.name)}</b>${r.phone ? " · " + esc(r.phone) : ""}</div>
       ${r.doctor ? `<div>Bác sĩ: <b>${esc(r.doctor)}</b></div>` : ""}
+      ${r.partnerDiscount ? `<div>Đã trừ ưu đãi Đối tác tặng khách: <b>${money(r.partnerDiscount)}</b> (${r.giftRate}%)</div>` : ""}
     </div>
+    ${giftHighlightHTML(r)}
     <div class="pay-sum">
       <div><small>Tổng bill</small><b>${money(r.totalPaid)}</b></div>
       <div><small>Đã thu</small><b>${money(r.collected || 0)}</b></div>
@@ -6207,6 +6626,22 @@ function bindEvents() {
   $("#pinVipSel").addEventListener("change", () => { $("#pinVipBox").classList.remove("invalid"); $("#pinMsg").textContent = ""; $("#pinVipName").classList.toggle("hidden", $("#pinVipSel").value !== "__other"); if ($("#pinVipSel").value === "__other") $("#pinVipName").focus(); });
   $("#pinVipName").addEventListener("input", () => { $("#pinVipBox").classList.remove("invalid"); $("#pinMsg").textContent = ""; });
   $("#custSearch").addEventListener("input", () => renderCustomers());
+  // Chỉ định điều trị tiếp theo (màn Xuất Bill)
+  $("#nextIndBox").addEventListener("input", e => {
+    const ni = state.nextInd; if (!ni) return;
+    if (e.target.id === "niService") ni.service = e.target.value;
+    else if (e.target.id === "niNote") ni.note = e.target.value;
+    else if (e.target.id === "niDate") { ni.date = e.target.value; ni.preset = ""; $$("#nextIndBox [data-np]").forEach(b => b.classList.remove("active")); }
+    updateNextValue();
+  });
+  $("#nextIndBox").addEventListener("click", e => {
+    const b = e.target.closest("[data-np]"); const ni = state.nextInd;
+    if (!b || !ni) return;
+    ni.preset = ni.preset === b.dataset.np ? "" : b.dataset.np;
+    if (ni.preset) { ni.date = addDaysVN(todayVN(), (RECALL_PRESETS.find(x => x[0] === ni.preset) || [0, 0, 7])[2]); $("#niDate").value = ""; }
+    $$("#nextIndBox [data-np]").forEach(x => x.classList.toggle("active", x.dataset.np === ni.preset));
+    updateNextValue();
+  });
   $("#custSearchClear").addEventListener("click", () => { $("#custSearch").value = ""; renderCustomers(); $("#custSearch").focus(); });
   window.matchMedia("(min-width: 1100px)").addEventListener("change", () => { if (state.session) renderCustomers(); });
   setupVoiceSearch("#svcSearch", renderServices);
@@ -6255,10 +6690,28 @@ function bindEvents() {
     else if (b.dataset.act === "bk-note") saveBookingNote(id, b);
     else if (b.dataset.act === "bk-cancel") cancelBooking(id, b);
     else if (b.dataset.act === "remind-partner") remindPartner(id, b);
+    else if (b.dataset.act === "checkin-booking") checkinBooking(id, b);
+    else if (b.dataset.act === "appt-edit") { if (state.apptEdit.has(id)) state.apptEdit.delete(id); else state.apptEdit.add(id); renderCustomers(); }
+    else if (b.dataset.act === "appt-day") { state.apptDay = b.dataset.day; if (b.dataset.day !== "custom") state.apptDate = b.dataset.day === "tomorrow" ? addDaysVN(todayVN(), 1) : todayVN(); renderCustomers(); }
     else if (b.dataset.act === "consult") startConsult(id, b);
     else if (b.dataset.act === "edit-bill") loadRecordIntoConsult(findRecord(id));
     else if (b.dataset.act === "pay") openPayModal(id);
   });
+  $("#bookingSection").addEventListener("change", e => {
+    if (e.target.id === "apptDateInput" && e.target.value) { state.apptDay = "custom"; state.apptDate = e.target.value; renderCustomers(); }
+  });
+  // Ô tiếp nhận 1 chạm
+  $("#omniInput").addEventListener("focus", () => loadPatients(false));
+  $("#omniInput").addEventListener("input", () => { clearTimeout(state.omniTimer); state.omniTimer = setTimeout(renderOmni, 120); });
+  $("#omniClear").addEventListener("click", () => { $("#omniInput").value = ""; renderOmni(); $("#omniInput").focus(); });
+  ["#omniResults", "#omniToday"].forEach(sel => $(sel).addEventListener("click", e => {
+    const b = e.target.closest("[data-oact]");
+    if (!b) return;
+    const act = b.dataset.oact;
+    if (act === "checkin-booking") checkinBooking(b.dataset.id, b);
+    else if (act === "returning") checkinReturning(b.dataset.code, b);
+    else if (act === "new") openCheckinModal(b.dataset.prefill || "");
+  }));
   ["input", "change"].forEach(ev => $("#bookingSection").addEventListener(ev, e => {
     const f = e.target.closest("[data-bk]");
     if (!f) return;
