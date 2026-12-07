@@ -880,10 +880,13 @@
   .fab svg{width:21px;height:21px}
   @keyframes lxPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 4px rgba(201,163,90,.22),0 16px 30px -10px rgba(168,127,61,.95)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 9px rgba(201,163,90,.12),0 16px 30px -10px rgba(168,127,61,.95)}}
   .cart-bar .btn-gold{min-height:50px;padding:0 22px;font-size:15.5px}
+  main{padding-bottom:calc(var(--nav-h) + 110px + env(safe-area-inset-bottom))}
   @media (min-width:760px){
     .fab{right:calc(50% - 344px);min-height:62px;padding:0 32px;font-size:17.5px}
     .lx-cta{min-height:64px;font-size:18px}
   }
+  /* Máy tính: nút Đặt lịch nằm ở lề phải, ngoài khung nội dung -> không che chữ */
+  @media (min-width:1160px){ .fab{right:calc((100% - 720px) / 2 - 210px);bottom:calc(var(--nav-h) + 24px)} }
   /* Hạn chế rớt 1 chữ xuống dòng (máy tính, iPad, điện thoại) */
   h1,h2,h3,h4,b,strong,button,.btn,label>span,.lx-stp,.lx-cd .tx,.lx-tiles,.lx-tshare,.tier-name,.cl-name,.cl-svc,.ci-name{text-wrap:balance}
   p,small,li,.note,.lx-fine,.lx-shp,blockquote{text-wrap:pretty}
@@ -1241,7 +1244,7 @@ const state = {
   services: lsGet(LS.services, []),
   cart: [],
   free: false,
-  bookFor: "self",          // self | client (Đối tác đặt cho mình / đặt hộ khách)
+  bookFor: "client",        // self | client (Đối tác đặt cho mình / đặt hộ khách)
   tab: "home",
   group: null, service: null, search: "",
   me: null, clientFilter: "ref",
@@ -1554,7 +1557,7 @@ function startApp(justLoggedIn) {
   state.gift = Number(lsGet("lovely_dt_gift", 0)) || 0;
   $("#helloName").textContent = p.name;
   $("#hello").textContent = `Xin chào · Mã ${p.ref}`;
-  state.cart = []; state.free = false; state.bookFor = "self";
+  state.cart = []; state.free = false; state.bookFor = "client";
   state.tab = "home"; state.group = null; state.service = null; state.search = "";
   switchTab("home");
   loadPrices();
@@ -2828,7 +2831,7 @@ function openRebook(i) {
 function openSheet(rebook = null) {
   if (state.mode !== "app") return;
   if (rebook) { state.bookFor = "rebook"; state.rebook = rebook; }
-  else if (state.bookFor === "rebook") { state.bookFor = "self"; state.rebook = null; }
+  else { state.bookFor = "client"; state.rebook = null; }   // mở phiếu = mặc định "Đặt hộ khách"
   const sh = $("#bookSheet");
   $("#sheetForm").innerHTML = bookingFormHTML("partner");
   state.sheetOpen = true;
@@ -2914,7 +2917,7 @@ async function submitBooking(kind) {
     ? `<p class="muted" style="font-size:13.5px">Khách này đã có hồ sơ tại Nha khoa Lovely trước đó nên lượt này không tính hoa hồng.</p>` : "";
   // Gửi xong: xóa trắng phiếu để người sau không thấy thông tin người trước
   state.cart = []; state.free = false; state.groups = [];
-  if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "self"; state.rebook = null; loadMe(true); render(); }
+  if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "client"; state.rebook = null; loadMe(true); render(); }
   openModal(`<div class="success"><div class="big">${ic("check")}</div>
     <h3>Đặt lịch hẹn thành công!</h3>
     <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b>${when}${payload.interest ? ` cho <b>${esc(payload.interest)}</b>` : ""}.</p>
@@ -3228,7 +3231,7 @@ function bindEvents() {
     enterRef(rememberRef(code, true), true);
   });
 
-  $("#fab").addEventListener("click", openSheet);
+  $("#fab").addEventListener("click", () => openSheet());
   $("#btnBell").addEventListener("click", openNotifications);
   $("#btnSupport").addEventListener("click", openSupport);
   document.addEventListener("keydown", e => {
