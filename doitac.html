@@ -926,6 +926,17 @@
   .lx-arow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lx-alist .lx-arow:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
   .lx-logout{color:#B42318!important;border-color:rgba(180,35,24,.22)!important;margin-top:6px}
+  /* Phiếu đặt lịch: ưu đãi tặng khách thu gọn */
+  .lx-gmore>summary{border:1.5px solid var(--hair)!important;background:linear-gradient(180deg,#FFFDF7,#FFF7E6)!important;color:var(--ink-2)!important;padding:8px 14px!important;min-height:58px}
+  .lx-gmore .gm-ic{font-size:20px;line-height:1}
+  .lx-gmore .gm-t{flex:1;min-width:0;font-weight:800}
+  .lx-gmore .gm-t small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+  .lx-gmore>summary b{font-size:20px;color:var(--gold-d);font-weight:800}
+  .lx-gmore>summary svg{width:18px;height:18px;color:var(--gold-d);transition:transform .2s}
+  .lx-gmore[open]>summary svg{transform:rotate(180deg)}
+  .lx-gmore .gift-box{margin-bottom:0;padding-top:12px}
+  .lx-gmore .gift-box .gb-top{display:none}
+  .opt-more>summary{position:relative}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -2694,8 +2705,10 @@ function bookingFormHTML(kind) {
   const lock = kind === "ref" ? ""   /* mã + ưu đãi đã hiện ở đầu trang đích */
     : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Đặt lại = kích hoạt lại: khách có ${BOOKING_VALID_DAYS} ngày để thanh toán lần đầu.</small></div></div>`
     : !self ? `<div class="ref-lock">${ic("heart-handshake")}<div>Lịch hẹn sẽ được gắn mã giới thiệu <b>${esc(refCode)}</b> của bạn.</div></div>` : "";
-  const giftPick = kind === "partner" && !self ? giftSliderHTML("form") : "";
-  return `${who}${lock}${giftPick}
+  const gs = kind === "partner" && !self ? giftSliderHTML("form") : "";
+  const giftPick = gs ? `<details class="opt-more lx-gmore"><summary><span class="gm-ic">🎁</span><span class="gm-t">Ưu đãi tặng khách<small>Gắn mã giới thiệu ${esc(refCode)}</small></span>
+      <b data-gift-val>${currentGift()}%</b>${ic("chevron-down")}</summary>${gs}</details>` : "";
+  return `${who}${gs && !rebook ? "" : lock}${giftPick}
     ${rebook ? "" : `<div class="form-card"><h4>${ic("user-round")} ${self ? "Thông tin của bạn" : kind === "ref" ? "Thông tin của bạn" : "Thông tin khách hàng"}</h4>
       <label class="field" id="bNameF"><span>Họ và tên <em>*</em></span>
         <input id="bName" type="text" autocomplete="off" placeholder="VD: Nguyễn Văn An" value="${self ? esc(p.name) : ""}" ${self ? "readonly" : ""}></label>
@@ -2711,7 +2724,7 @@ function bookingFormHTML(kind) {
         <span class="box">${ic("check")}</span><span><b>${FREE_CONSULT_LABEL}</b><small>Chưa biết chọn dịch vụ gì? Bác sĩ khám và tư vấn miễn phí.</small></span></button>
       <div id="bTotals"></div>
     </div>
-    ${kind === "ref" ? `<details class="opt-more"><summary>${ic("calendar-clock")} Chọn ngày giờ & ghi chú <small>(không bắt buộc)</small></summary>` : ""}
+    <details class="opt-more"><summary>${ic("calendar-clock")} Chọn ngày giờ & ghi chú <small>(không bắt buộc)</small></summary>
     <div class="form-card"><h4>${ic("calendar-clock")} Thời gian mong muốn <small class="muted" style="font-weight:600">(không bắt buộc)</small></h4>
       <div class="row2">
         <label class="field" id="bDateF"><span>Ngày</span><input id="bDate" type="date" min="${todayVN()}" max="${addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS)}"></label>
@@ -2720,7 +2733,7 @@ function bookingFormHTML(kind) {
       ${self ? "" : kind === "ref" ? `<p class="note" style="margin:-4px 0 10px">${ic("info")} Vui lòng chọn ngày đến hết <b>${esc(fmtDate(addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS)))}</b>.</p>`
         : `<p class="note" style="margin:-4px 0 10px">${ic("info")} Hạn kích hoạt <b>${BOOKING_VALID_DAYS} ngày từ lúc bạn bấm gửi</b>: khách cần <b>thanh toán lần đầu</b> đến hết ngày <b>${esc(fmtDate(addDaysYMD(todayVN(), BOOKING_VALID_DAYS)))}</b> để bạn được ghi nhận hoa hồng.</p>`}
       <label class="field" style="margin-bottom:0"><span>Ghi chú</span><textarea id="bNote" maxlength="300" placeholder="VD: răng hàm dưới hay ê buốt, muốn khám buổi tối..."></textarea></label>
-    </div>${kind === "ref" ? "</details>" : ""}
+    </div></details>
     ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
       : !self ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi xác nhận <b>khách đã đồng ý</b> cung cấp họ tên & số điện thoại cho Nha khoa Lovely để liên hệ đặt lịch (<button type="button" data-act="privacy">Chính sách bảo mật</button>).</span></label>` : ""}
     <button id="bSubmit" class="btn btn-gold btn-block btn-lg lx-cta" data-act="submit-booking" data-kind="${kind}">${ic("calendar-check")} Gửi phiếu đặt lịch</button>
