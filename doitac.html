@@ -562,7 +562,12 @@
   .later-btn{margin-top:12px;border:1.5px solid var(--line)}
   .cl-remind{margin-left:auto;flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:#fff;border:1.5px solid currentColor;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:5px;color:inherit}
   .cl-remind svg{width:16px;height:16px}
-  .tier-acts .tb.invite{grid-column:1 / -1}
+  .cl-money.one{grid-template-columns:1fr}
+  .rules-more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:800;color:var(--primary);font-size:15px}
+  .rules-more > summary::-webkit-details-marker{display:none}
+  .rules-more > summary::after{content:"+";margin-left:auto;font-size:22px}
+  .rules-more[open] > summary::after{content:"−"}
+  .rules-more[open] > summary{margin-bottom:8px}
   .invite-seg{display:flex;gap:6px;margin-bottom:10px}
   .invite-seg button{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;color:var(--ink-2)}
   .invite-seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -793,10 +798,6 @@
       <button class="icon-btn solid-x" data-close-sheet aria-label="Đóng"><i data-lucide="x"></i></button>
     </div>
     <div class="sheet-body">
-      <div class="share-row">
-        <button data-act="copy-link"><i data-lucide="copy"></i> Sao chép link</button>
-        <button data-act="qr"><i data-lucide="qr-code"></i> Mã QR của tôi</button>
-      </div>
       <div id="sheetForm"></div>
       <button class="btn btn-ghost btn-block btn-lg later-btn" data-close-sheet>Để sau – đóng phiếu</button>
     </div>
@@ -1271,10 +1272,10 @@ const WHY_LOVELY = [
   { icon: "sparkles", stat: "", unit: "", title: "Nghệ sĩ & doanh nhân tin chọn", desc: "Chú trọng chất lượng điều trị, sự an toàn và trải nghiệm chăm sóc." },
   { icon: "heart-pulse", stat: "", unit: "", title: "Điều trị toàn diện", desc: "Chi phí rõ ràng trước khi làm, đồng hành đến khi hoàn thành." }
 ];
-function trustHTML(list) {
+function trustHTML(list, skipDocsWithPhoto = false) {
   // Ô đánh giá còn chữ mẫu nhưng đã có link -> vẫn hiện nút xem đánh giá (không hiện điểm)
   const info = (list || []).filter(x => x.type === "Phòng khám" && (!isPlaceholder(x) || (/đánh giá|review/i.test(x.title) && x.link)));
-  const ex = (list || []).filter(x => x.type === "Chuyên gia");
+  const ex = (list || []).filter(x => x.type === "Chuyên gia" && !(skipDocsWithPhoto && x.image));
   const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
   const rating = info.find(x => /đánh giá|review/i.test(x.title));
   const rest = info.filter(x => x !== rating);
@@ -1351,7 +1352,7 @@ function refFaqHTML() {
 function renderRefForm() {
   $("#refTop").innerHTML = refTopHTML(state.ref && state.ref.trust);
   $("#refFaq").innerHTML = refFaqHTML();
-  $("#refTrust").innerHTML = trustHTML(state.ref && state.ref.trust);
+  $("#refTrust").innerHTML = trustHTML(state.ref && state.ref.trust, true);   // ảnh Bác sĩ đã hiện ở đầu trang
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
@@ -1545,18 +1546,15 @@ function homeHTML() {
   const urg = state.me ? urgentClients() : [];
   return `<div>
     ${urg.length ? `<button class="urgent-card" data-act="see-clients">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 3 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách đã lâu chưa quay lại (mốc 40 / 60 ngày). " : ""}Bấm để xem và nhắc khách.</small></span>${ic("chevron-right")}</button>` : ""}
-    ${bannersHTML()}
-    ${videoHTML()}
     ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     ${tierCardHTML(p, refCount)}
     ${giftSliderHTML("home")}
     <div class="tier-acts">
-      <button class="tb" data-act="copy-link">${ic("copy")} Sao chép link</button>
-      <button class="tb" data-act="share-link">${ic("send")} Gửi cho khách</button>
+      <button class="tb" data-act="share-link">${ic("send")} Gửi link</button>
+      <button class="tb" data-act="invite">${ic("message-square-text")} Chép tin mời</button>
       <button class="tb qr" data-act="qr" aria-label="Mã QR link giới thiệu">${ic("qr-code")}</button>
-      <button class="tb invite" data-act="invite">${ic("message-square-text")} Chép tin mời khách · TMJ, Niềng, Răng sứ</button>
     </div>
     <div class="sec-title">Bắt đầu nhanh</div>
     <div class="quick">
@@ -1566,11 +1564,12 @@ function homeHTML() {
     </div>
     <div class="sec-title">Hoa hồng của bạn</div>
     ${commissionCardHTML(w)}
-    ${expertsHTML()}
-    <div class="sec-title">Quy tắc hoa hồng</div>
+    ${bannersHTML()}
+    ${videoHTML()}
+    <div class="sec-title">Chính sách & cách tính</div>
     ${policyTimelineHTML(p)}
     ${calcHTML(p)}
-    <div class="card">
+    <details class="card rules-more"><summary>${ic("list-checks")} Xem chi tiết quy tắc hoa hồng</summary>
       <ul class="rules">
         <li>Nhận <b>${esc(p.rate || POLICY_RATE)}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
         <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
@@ -1579,11 +1578,12 @@ function homeHTML() {
         <li><b>Kích hoạt:</b> khách cần <b>thanh toán lần đầu trong 30 ngày</b> kể từ lúc bạn đặt hộ / khách mở link, quét QR. Quá hạn: bấm <b>“Đặt lại”</b> hoặc gửi lại link để kích hoạt lại.</li>
         <li><b>Dịch vụ thường:</b> khách quay lại thanh toán trong <b>40 ngày</b> kể từ lần trước → giữ ${esc(p.rate || POLICY_RATE)}%; 41–60 ngày → 5% rồi kết thúc; quá 60 ngày → kết thúc.</li>
         <li><b>TMJ / Niềng răng:</b> ${esc(p.rate || POLICY_RATE)}% trên mọi đợt thanh toán của liệu trình, đến khi khách trả xong liệu trình đó.</li>
-        <li><b>Tặng khách:</b> bạn có thể tặng khách 0–15% (kéo thanh 🎁); khách được giảm phần đó, bạn nhận phần còn lại (không âm).</li>
+        <li><b>Tặng khách:</b> bạn có thể tặng khách 0–15% (chọn ở ô 🎁); khách được giảm phần đó, bạn nhận phần còn lại (không âm).</li>
         <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
       </ul>
       <button class="btn btn-outline btn-block" style="margin-top:10px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
-    </div>
+    </details>
+    ${expertsHTML()}
     <div class="sec-title">Đồng hành cùng Đối tác</div>
     <div class="card perks-card">
       <div class="perk"><i data-lucide="video"></i><span><b>Buổi Zoom chia sẻ & hỏi đáp</b> kiến thức nha khoa để tư vấn khách tự tin hơn.</span></div>
@@ -1674,7 +1674,7 @@ function pricesHTML() {
     if (s) return `<div>${detailHTML(s)}</div>`;
     state.service = null;
   }
-  const guestBtn = state.guestView ? "" : `<button class="guest-btn" data-act="guest-on">${ic("eye")} Cho khách xem bảng giá <small>ẩn tên, hoa hồng & thanh điều hướng</small></button>`;
+  const guestBtn = state.guestView ? "" : `<button class="guest-btn" data-act="guest-on">${ic("eye")} Cho khách xem bảng giá <small>ẩn tên bạn và thanh điều hướng</small></button>`;
   const search = guestBtn + `<div class="search">${ic("search")}<input id="svcSearch" type="search" placeholder="Tìm dịch vụ: implant, bọc sứ, cạo vôi..." value="${esc(state.search)}" autocomplete="off"></div>`;
   if (state.search.trim()) {
     const list = searchServices(state.search);
@@ -1777,9 +1777,8 @@ function clientCardHTML(c, i) {
     <div class="cl-prog"><span>Tiến độ thanh toán</span><b>${p === null ? "Chưa chốt chi phí" : p + "%"}</b></div>
     <div class="prog-bar"><i data-w="${p || 0}"></i></div>
     ${p !== null ? `<div class="cl-paysub">Đã trả <b>${money(pp.paid)}</b> / ${money(pp.bill)}${pp.left ? ` · còn ${money(pp.left)}` : " · đã trả đủ ✓"}</div>` : ""}
-    <div class="cl-money">
-      <div><small>Đã thanh toán</small><b>${money(c.paid)}</b></div>
-      <div><small>Hoa hồng</small><b class="gold">${money(c.commission)}</b></div>
+    <div class="cl-money one">
+      <div><small>Hoa hồng của bạn</small><b class="gold">${money(c.commission)}</b></div>
     </div>
     <div class="cl-foot">${hasMoney ? `${ic("list")} Xem ${c.installments.length} đợt` : `${ic("info")} Chưa thanh toán`}${status || ic("chevron-right")}</div>
   </div>`;
@@ -1851,10 +1850,10 @@ function bookingBadgeHTML(c, i) {
   if (a.status === AFF_STATUS.ACTIVE) {
     let clock = "";
     const gap = a.lastPay ? Math.round((Date.parse(todayVN()) - Date.parse(a.lastPay)) / 86400000) : null;
-    if (a.course) clock = ` · liệu trình TMJ / Niềng răng: tính đủ % đến khi trả xong`;
+    if (a.course) clock = ` · TMJ / Niềng: đủ % đến khi trả xong`;
     else if (gap !== null) {
-      clock = gap <= 40 ? ` · còn <b>${40 - gap} ngày</b> (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 40)))}) để giữ mức đủ % khi khách quay lại thanh toán`
-        : gap <= 60 ? ` · đang ở mức 5%, còn <b>${60 - gap} ngày</b> (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 60)))}) trước khi kết thúc` : "";
+      clock = gap <= 40 ? ` · còn <b>${40 - gap} ngày</b> giữ đủ % (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 40)))})`
+        : gap <= 60 ? ` · đang 5%, còn <b>${60 - gap} ngày</b> (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 60)))})` : "";
     }
     const warn = !a.course && gap !== null && gap >= 35 && gap <= 60;
     return `<div class="aff-badge${warn ? " wait" : ""}">${ic(warn ? "alarm-clock" : "badge-check")}<span>Đang hoạt động${a.gift ? ` · khách được tặng ${a.gift}%` : ""}${clock}</span>${warn && !c.hasNext ? `<button class="cl-remind" data-remind="${i}" data-kind="back">${ic("bell-ring")} Nhắc khách</button>` : ""}</div>${next}`;
@@ -1862,7 +1861,7 @@ function bookingBadgeHTML(c, i) {
   if (a.status === AFF_STATUS.ENDED) return `<div class="aff-badge off">${ic("circle-slash")}<span>Đã kết thúc – gửi lại link / mã hoặc đặt lại để kích hoạt lại</span>${again}</div>${next}`;
   const left = a.daysLeft === null || a.daysLeft === undefined ? null : Number(a.daysLeft);
   if (left !== null && left < 0) return `<div class="aff-badge out">${ic("calendar-x")}<span>Hết hạn kích hoạt (${esc(fmtDate(a.deadline))}) – đặt lại để kích hoạt lại</span>${again}</div>${next}`;
-  return `<div class="aff-badge ${left !== null && left <= 3 ? "out" : "wait"}">${ic(left !== null && left <= 3 ? "alarm-clock" : "hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> để khách thanh toán lần đầu (hạn ${esc(fmtDate(a.deadline))})` : ""}</span><button class="cl-remind" data-remind="${i}" data-kind="first">${ic("bell-ring")} Nhắc khách</button></div>${next}`;
+  return `<div class="aff-badge ${left !== null && left <= 3 ? "out" : "wait"}">${ic(left !== null && left <= 3 ? "alarm-clock" : "hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> (hạn ${esc(fmtDate(a.deadline))})` : ""}</span><button class="cl-remind" data-remind="${i}" data-kind="first">${ic("bell-ring")} Nhắc khách</button></div>${next}`;
 }
 
 function otherRowHTML(x) {
@@ -2445,7 +2444,7 @@ function bookingFormHTML(kind) {
       <button data-who="client" class="${!self ? "on" : ""}">${ic("users-round")}Đặt hộ khách<small>Khách tôi giới thiệu</small></button>
     </div>` : "";
   const lock = kind === "ref"
-    ? `<div class="ref-lock">${ic("lock")}<div>Mã giới thiệu <b>${esc(refCode)}</b>${state.ref.name ? ` · ${esc(state.ref.name)}` : ""}<br><small>Mã được gắn tự động theo link, không thay đổi được.</small></div></div>`
+    ? `<div class="ref-lock">${ic("lock")}<div>Mã giới thiệu <b>${esc(refCode)}</b> được gắn tự động theo link.</div></div>`
       /* ưu đãi đã hiện ở tiêu đề trang đích */
     : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Đặt lại = kích hoạt lại: khách có ${BOOKING_VALID_DAYS} ngày để thanh toán lần đầu.</small></div></div>`
     : !self ? `<div class="ref-lock">${ic("heart-handshake")}<div>Lịch hẹn sẽ được gắn mã giới thiệu <b>${esc(refCode)}</b> của bạn.</div></div>` : "";
@@ -2715,14 +2714,13 @@ function giftSliderHTML(where) {
   return `<div class="gift-box" data-gift-box="${where}">
     <div class="gb-top"><span>🎁 Ưu đãi bạn tặng khách</span><b data-gift-val>${g}%</b></div>
     <div class="gift-chips">${[0, 5, 10, 15].filter(v => v <= max).map(v => `<button type="button" data-gift-set="${v}" class="${v === g ? "on" : ""}">${v}%</button>`).join("")}<button type="button" data-gift-step="-1" aria-label="Giảm 1%">−</button><button type="button" data-gift-step="1" aria-label="Tăng 1%">+</button></div>
-    <input type="range" min="0" max="${max}" step="1" value="${g}" data-gift-range aria-label="Phần trăm ưu đãi tặng khách">
     <small data-gift-note>${giftNote(g, base)}</small>
   </div>`;
 }
 function giftNote(g, base) {
   return g > 0
     ? `Khách được giảm <b>${g}%</b> hóa đơn · bạn nhận <b>${Math.max(0, base - g)}%</b> (${base}% − ${g}%). Áp dụng cho link, mã QR và lịch đặt hộ.`
-    : `Kéo để tặng khách 1–${giftMaxOf()}% từ phần hoa hồng ${base}% của bạn (khách giảm trực tiếp trên hóa đơn).`;
+    : `Chọn % muốn tặng khách (tối đa ${giftMaxOf()}%) – trừ vào phần hoa hồng ${base}% của bạn, khách được giảm trực tiếp trên hóa đơn.`;
 }
 function setGift(v) {
   state.gift = Math.max(0, Math.min(giftMaxOf(), Math.round(Number(v) || 0)));
