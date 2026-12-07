@@ -858,6 +858,23 @@
   .ot-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ot-name small{color:#64748B}
   .ot-row button{min-height:40px;padding:0 12px;border-radius:999px;font-size:13.5px}
+  .oc-edit{float:right;font-size:12.5px;font-weight:700;color:var(--primary);background:#F1F5F9;border-radius:999px;padding:4px 10px;min-height:30px}
+  .pm-head{margin-bottom:6px}
+  .pm-head h3{margin:0 0 2px}
+  .pm-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+  .pm-sec h4{margin:0 0 4px;font-size:15px}
+  .pm-sec p.pm-hint{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+  .pm-inline{display:flex;gap:8px;align-items:center}
+  .pm-inline input{flex:1;min-width:0}
+  #pmFind{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;margin-top:4px}
+  .pm-sib{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#F8FAFC;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+  .pm-sib small{display:block;color:var(--muted);font-size:12px}
+  .pm-visit{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px dashed #E2E8F0;font-size:14px;cursor:pointer}
+  .pm-visit input{margin-top:3px;width:18px;height:18px;flex:none}
+  .pm-visit small{display:block;color:var(--muted);font-size:12px}
+  .pm-visit.recall{opacity:.6;cursor:default}
+  .pm-warn{background:#FEF3C7;color:#78350F;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+  .pm-err{background:#FEE2E2;color:#7F1D1D;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
   .aff-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
   .aff-pill.on{background:#DCFCE7;color:#166534} .aff-pill.wait{background:#FEF3C7;color:#92400E} .aff-pill.off{background:#E5E7EB;color:#4B5563}
   /* ---------- Khu vực Lịch hẹn ---------- */
@@ -3045,7 +3062,7 @@ function logout() {
   if (wasVip) { closeVipSheet(); restoreVipContact(); $("#vipBar").classList.add("hidden"); }
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
-  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null;
   state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
@@ -3478,7 +3495,7 @@ function checkAuthError(data) {
   lsRemove(LS.session);
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
-  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
+  state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null;
   state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
@@ -4218,11 +4235,13 @@ function renderOmni() {
     </div>`).join("");
   html += pats.map(p => {
     const here = inLobby.has(p.code);
+    const sameCount = (state.patients || []).filter(x => x.phone === p.phone).length;
     const hist = String(p.history || "").split("\n").filter(Boolean).slice(0, 4).join("\n");
     return `
     <div class="omni-card omni-b" data-code="${esc(p.code)}">
-      <h4>🔄 KHÁCH CŨ QUAY LẠI</h4>
+      <h4>🔄 KHÁCH CŨ QUAY LẠI <button class="oc-edit" data-oact="pt-manage" data-code="${esc(p.code)}">✏️ Sửa hồ sơ</button></h4>
       <div class="oc-name">${esc(p.name)} <small class="muted">· ${esc(p.code)}</small></div>
+      ${sameCount > 1 ? `<div class="oc-meta">👨‍👩‍👧 SĐT này có ${sameCount} hồ sơ. Gõ nhầm tên tạo hồ sơ trùng thì bấm <b>Sửa hồ sơ</b> để gộp.</div>` : ""}
       <div class="oc-meta">📞 ${esc(p.phone)} · ${p.visits || 0} lượt khám · Tổng chi tiêu <b>${money(p.spent || 0)}</b>${p.source ? " · Nguồn: " + esc(p.source) : ""}</div>
       ${hist ? `<div class="oc-hist">${esc(hist)}</div>` : ""}
       <div class="oc-kv">
@@ -4447,6 +4466,124 @@ async function checkinReturning(code, btn) {
   toast(r.queued ? `📴 Mất mạng – đã lưu ${p.name}, sẽ tự đồng bộ` : `✅ ${p.name} đã vào sảnh chờ${doctor ? " → " + doctor : ""}${res.partner ? " · Đối tác: " + res.partner : ""}`, r.queued ? "warn" : "success", 4000);
   renderCustomers(); renderTabBadges();
   if (!r.queued) loadToday(true);
+}
+
+/* ---------- Gộp / tách hồ sơ dùng chung SĐT (Lễ tân) ----------
+ * Gõ nhầm tên -> sinh hồ sơ trùng (SĐT-2): GỘP về hồ sơ đúng.
+ * Chọn nhầm hồ sơ -> 2 người bị dồn chung: TÁCH các lượt khám sang hồ sơ mới.
+ * Quyền Đối tác do máy chủ giữ an toàn (chặn gộp làm đổi người nhận hoa hồng). Mọi lần gộp / tách ghi Nhật ký hoa hồng. */
+async function openPatientManager(code, notice) {
+  if (!navigator.onLine) { toast("Cần có mạng để sửa hồ sơ", "warn"); return; }
+  state.pm = { code, loading: true, notice: notice || "" };
+  openModal(`<h3>Hồ sơ ${esc(code)}</h3>${skeletonCards(1)}`);
+  let res;
+  try { res = await postAPI({ action: "patient_detail", code }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (!state.pm || state.pm.code !== code || !state.modalOpen) return;
+  if (res.status !== "success") {
+    $("#modalBody").innerHTML = `<h3>Hồ sơ ${esc(code)}</h3><div class="pm-err">${esc(res.message)}</div>
+      <div class="modal-actions"><button class="btn-ghost btn-lg" data-act="close-modal">Đóng</button></div>`;
+    return;
+  }
+  state.pm = { ...state.pm, ...res, loading: false };
+  renderPatientManager();
+}
+function pmVisitLabel(v) {
+  return `${esc(fmtShortDate(v.date))}${v.date && v.date.slice(0, 4) !== todayVN().slice(0, 4) ? "/" + esc(v.date.slice(2, 4)) : ""} · ${esc(v.service || "(chưa có dịch vụ)")}`;
+}
+function renderPatientManager() {
+  const pm = state.pm;
+  const p = pm.patient;
+  const visits = pm.visits || [];
+  const main = visits.filter(v => !v.recall);
+  const recalls = visits.filter(v => v.recall);
+  $("#modalBody").innerHTML = `
+    <div class="pm-head"><h3>✏️ ${esc(p.name || "(chưa có tên)")}</h3>
+      <div class="oc-meta">Mã ${esc(p.code)} · 📞 ${esc(p.phone)} · ${main.length} lượt khám · Tổng chi tiêu <b>${money(p.spent || 0)}</b></div>
+      <div class="oc-kv" style="margin-top:6px">${affPillHTML({ ...p, partner: p.partnerId })}</div>
+      ${pm.notice ? `<div class="pm-warn" style="background:#DCFCE7;color:#14532D">✅ ${esc(pm.notice)}</div>` : ""}
+    </div>
+
+    <div class="pm-sec"><h4>1. Sửa tên</h4>
+      <p class="pm-hint">Đổi tên trên hồ sơ và trên mọi lượt khám của hồ sơ này.</p>
+      <div class="pm-inline"><input id="pmName" value="${esc(p.name)}" maxlength="120" autocomplete="off">
+        <button class="btn-outline" data-act="pm-rename">Lưu tên</button></div>
+    </div>
+
+    <div class="pm-sec"><h4>2. Gộp hồ sơ trùng vào hồ sơ này</h4>
+      <p class="pm-hint">Dùng khi <b>cùng 1 người</b> bị tạo 2 hồ sơ (gõ sai tên hoặc sai SĐT). Mọi lượt khám, chi tiêu, chỉ định của hồ sơ kia chuyển về đây, hồ sơ kia bị xóa.</p>
+      ${(pm.siblings || []).length ? pm.siblings.map(sb => pmSiblingHTML(sb, "cùng SĐT")).join("") : `<p class="pm-hint" style="margin:0 0 6px">SĐT này không có hồ sơ nào khác.</p>`}
+      <input id="pmFind" placeholder="Hồ sơ trùng khác SĐT? Gõ SĐT hoặc mã BN để tìm" autocomplete="off" inputmode="tel">
+      <div id="pmFindRes"></div>
+    </div>
+
+    <div class="pm-sec"><h4>3. Tách lượt khám sang người khác</h4>
+      <p class="pm-hint">Dùng khi <b>2 người</b> (VD: mẹ và con dùng chung SĐT) bị dồn vào 1 hồ sơ. Đánh dấu các lượt khám của người kia rồi nhập tên người đó. Lịch tái khám của lượt được chọn tự đi theo.</p>
+      ${main.length ? main.map(v => `<label class="pm-visit"><input type="checkbox" data-pm-visit="${esc(v.id)}">
+        <span><b>${pmVisitLabel(v)}</b><small>${esc(v.name)} · ${esc(v.status)}${v.doctor ? " · " + esc(v.doctor) : ""}${v.collected ? " · đã thu " + money(v.collected) : ""}${v.partnerId ? " · 🤝 " + esc(v.partnerId) : ""}</small></span></label>`).join("") : `<p class="pm-hint">Hồ sơ chưa có lượt khám.</p>`}
+      ${recalls.length ? `<p class="pm-hint" style="margin-top:6px">+ ${recalls.length} lịch hẹn tái khám (đi theo lượt khám gốc).</p>` : ""}
+      ${main.length ? `
+      <div class="field-row" style="margin-top:10px">
+        <label class="field"><span>Họ tên người được tách ra</span><input id="pmSplitName" maxlength="120" autocomplete="off" placeholder="VD: Trần Minh Khoa"></label>
+        <label class="field"><span>SĐT (để nguyên nếu dùng chung)</span><input id="pmSplitPhone" inputmode="tel" maxlength="15" value="${esc(p.phone)}"></label>
+      </div>
+      <button class="btn-outline btn-lg" style="width:100%" data-act="pm-split">Tách thành hồ sơ mới</button>` : ""}
+      ${p.partnerId ? `<div class="pm-warn">🤝 Hồ sơ đang gắn Đối tác ${esc(p.partnerId)}. Đối tác chỉ chuyển sang hồ sơ mới khi <b>mọi</b> lượt khám có mã Đối tác này đều được tách đi.</div>` : ""}
+    </div>
+    <div id="pmMsg"></div>
+    <div class="modal-actions" style="grid-template-columns:1fr"><button class="btn-ghost btn-lg" data-act="close-modal">Đóng</button></div>`;
+}
+function pmSiblingHTML(sb, why) {
+  return `<div class="pm-sib"><span><b>${esc(sb.name || "(chưa có tên)")}</b><small>${esc(sb.code)} · ${why} · chi tiêu ${money(sb.spent || 0)}${sb.partnerId ? " · 🤝 " + esc(sb.partnerId) + " (" + esc(sb.aff || "") + ")" : ""}</small></span>
+    <button class="btn-outline" data-act="pm-merge" data-src="${esc(sb.code)}" data-name="${esc(sb.name || sb.code)}">Gộp vào đây</button></div>`;
+}
+function renderPmFind() {
+  const box = $("#pmFindRes");
+  if (!box || !state.pm || !state.pm.patient) return;
+  const q = ($("#pmFind").value || "").trim();
+  const qd = digitsOf(q);
+  const p = state.pm.patient;
+  const skip = new Set([p.code, ...(state.pm.siblings || []).map(x => x.code)]);
+  const list = qd.length >= 6 ? (state.patients || []).filter(x => !skip.has(x.code) && (x.code === q || digitsOf(x.phone).includes(qd))).slice(0, 5) : [];
+  box.innerHTML = qd.length < 6 ? "" : list.length ? list.map(x => pmSiblingHTML(x, "SĐT " + x.phone)).join("") : `<p class="pm-hint">Không tìm thấy hồ sơ khớp.</p>`;
+}
+function pmMessage(text, bad) {
+  const el = $("#pmMsg");
+  if (el) { el.innerHTML = `<div class="${bad ? "pm-err" : "pm-warn"}">${esc(text)}</div>`; el.scrollIntoView({ block: "nearest" }); }
+}
+async function patientManagerAction(act, btn) {
+  const pm = state.pm;
+  if (!pm || !pm.patient) return;
+  const p = pm.patient;
+  let payload, again = p.code;
+  if (act === "pm-rename") {
+    const name = $("#pmName").value.trim();
+    if (name.length < 2) return pmMessage("Vui lòng nhập họ tên.", true);
+    if (name === p.name) return pmMessage("Tên chưa thay đổi.");
+    payload = { action: "patient_rename", code: p.code, name };
+  } else if (act === "pm-merge") {
+    if (!confirm(`Gộp hồ sơ "${btn.dataset.name}" (${btn.dataset.src}) vào hồ sơ "${p.name}" (${p.code})?\n\nChỉ làm khi đây là CÙNG MỘT NGƯỜI. Hồ sơ ${btn.dataset.src} sẽ bị xóa sau khi chuyển hết lượt khám.`)) return;
+    payload = { action: "patient_merge", target: p.code, source: btn.dataset.src };
+  } else if (act === "pm-split") {
+    const ids = $$("[data-pm-visit]").filter(c => c.checked).map(c => c.dataset.pmVisit);
+    const name = $("#pmSplitName").value.trim();
+    const phone = digitsOf($("#pmSplitPhone").value);
+    if (!ids.length) return pmMessage("Hãy đánh dấu các lượt khám của người cần tách.", true);
+    if (name.length < 2) return pmMessage("Hãy nhập họ tên người được tách ra.", true);
+    if (phone.length < 9) return pmMessage("Số điện thoại chưa đúng.", true);
+    if (!confirm(`Tách ${ids.length} lượt khám sang hồ sơ mới "${name}" (SĐT ${phone})?`)) return;
+    payload = { action: "patient_split", code: p.code, ids, name, phone };
+  } else return;
+  btn.disabled = true;
+  const old = btn.textContent; btn.textContent = "⏳ Đang lưu…";
+  let res;
+  try { res = await postAPI(payload); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { btn.disabled = false; btn.textContent = old; return pmMessage(res.message || "Không lưu được", true); }
+  toast("✅ " + res.message, "success", 4500);
+  if (act === "pm-merge") again = res.code || p.code;
+  loadPatients(true); loadToday(true);
+  openPatientManager(again, res.message);
 }
 
 /* ---------- Chỉ định điều trị tiếp theo (Bác sĩ, trong màn Xuất Bill) ---------- */
@@ -6835,7 +6972,7 @@ const AUDIT_GROUPS = {
   all: { label: "Tất cả", test: () => true },
   manual: { label: "Sửa tay trên Sheet", test: e => /Google Sheet/.test(e.action) },
   money: { label: "Thu & hoàn tiền", test: e => e.action === "Thu tiền" || e.action === "Hoàn tiền" },
-  bill: { label: "Bill & gắn khách", test: e => /bill|Gắn khách/i.test(e.action) },
+  bill: { label: "Bill & hồ sơ khách", test: e => /bill|Gắn khách|hồ sơ khách/i.test(e.action) },
   payout: { label: "Chi trả & đối soát", test: e => /rút|chi hoa hồng|đối soát|trạng thái Đối tác/i.test(e.action) }
 };
 async function loadAuditLog(month, silent = false) {
@@ -7208,6 +7345,7 @@ function bindEvents() {
     if (act === "checkin-booking") checkinBooking(b.dataset.id, b);
     else if (act === "returning") checkinReturning(b.dataset.code, b);
     else if (act === "new") openCheckinModal(b.dataset.prefill || "");
+    else if (act === "pt-manage") openPatientManager(b.dataset.code);
   }));
   ["input", "change"].forEach(ev => $("#bookingSection").addEventListener(ev, e => {
     const f = e.target.closest("[data-bk]");
@@ -7387,6 +7525,7 @@ function bindEvents() {
     const act = e.target.closest("[data-act]");
     if (!act) return;
     if (act.dataset.act === "close-modal") closeModal();
+    if (/^pm-/.test(act.dataset.act)) { patientManagerAction(act.dataset.act, act); return; }
     if (act.dataset.act === "confirm-pay") confirmPay(act.dataset.id);
     if (act.dataset.act === "save-checkin") submitCheckin();
     if (["consult", "edit-bill", "pay"].includes(act.dataset.act)) {
@@ -7401,6 +7540,7 @@ function bindEvents() {
     if (e.target.id === "ckName") $("#ckNameField").classList.remove("invalid");
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
     if (e.target.id === "vpSearch") renderVipPicker();
+    if (e.target.id === "pmFind") renderPmFind();
   });
   $("#modal").addEventListener("change", e => {
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
