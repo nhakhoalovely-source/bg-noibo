@@ -943,6 +943,17 @@
     padding:10px 16px;border-radius:999px;border:0;color:#fff;font:inherit;font-weight:700;font-size:14px;white-space:nowrap;
     background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);box-shadow:0 12px 24px -10px rgba(168,127,61,.9)}
   .lx-upd svg{width:17px;height:17px}
+  /* Cửa sổ: đồng bộ kiểu cao cấp */
+  .success .big{width:84px;height:84px;margin:6px auto 14px;color:#0F8A5F;
+    background:radial-gradient(circle at 35% 30%,#fff,#E3F6EE);box-shadow:0 0 0 1px var(--hair),0 0 0 6px #fff,0 0 0 7px var(--hair2),0 14px 24px -12px rgba(11,94,99,.45)}
+  .success .big.wait{color:var(--gold-d);background:radial-gradient(circle at 35% 30%,#fff,#FFF3D9)}
+  .success .big svg{width:38px;height:38px}
+  .success .lx-eyebrow{margin-bottom:4px}
+  .success h3.lx-sh{display:block;text-align:center;margin-bottom:10px}
+  .success p{text-wrap:pretty}
+  .modal-card .btn-primary{color:#fff;text-shadow:0 1px 1px rgba(90,60,15,.4);background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(110,75,20,.25),0 12px 22px -10px rgba(168,127,61,.75)}
+  .modal-card>.lx-eyebrow:first-of-type{margin-bottom:2px}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1197,6 +1208,7 @@ function toast(msg, type = "info", ms = 2800) {
 }
 
 function openModal(html, center = false) {
+  if (/^\s*<h3[ >]/.test(html)) html = `<div class="lx-eyebrow">Nha khoa Lovely</div>` + html;
   $("#modalCard").innerHTML = `<button class="modal-x" data-act="close-modal" aria-label="Đóng">${ic("x")}</button>` + html;
   $("#modal").className = "modal" + (center ? " center" : "");
   refreshIcons();
@@ -1513,9 +1525,9 @@ async function doRegister() {
     setAuthTab("login");
     $("#lPhone").value = phoneDigits(phone);
     const m = $("#loginMsg"); m.className = "auth-msg ok"; m.textContent = r.message;
-    openModal(`<div class="success"><div class="big" style="background:#FEF3C7;color:#B45309">${ic("hourglass")}</div>
-      <h3>Đã gửi đăng ký!</h3><p>${esc(r.message)}</p>
-      <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đã hiểu</button></div>`, true);
+    openModal(`<div class="success"><div class="big wait">${ic("hourglass")}</div>
+      <div class="lx-eyebrow c">Nha khoa Lovely</div><h3 class="lx-sh">Đã gửi đăng ký!</h3><p>${esc(r.message)}</p>
+      <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">Đã hiểu</button></div>`, true);
     return;
   }
   saveSession({ token: r.token, exp: r.exp, profile: r.profile });
@@ -2211,9 +2223,9 @@ async function doWithdraw(key, btn) {
     btn.disabled = false; btn.innerHTML = `${ic("send")} Gửi yêu cầu`; refreshIcons();
     return toast(r.message || "Gửi yêu cầu không thành công", "error", 4500);
   }
-  openModal(`<div class="success"><div class="big">${ic("send")}</div><h3>Đã gửi yêu cầu!</h3>
+  openModal(`<div class="success"><div class="big">${ic("send")}</div><div class="lx-eyebrow c">Nha khoa Lovely</div><h3 class="lx-sh">Đã gửi yêu cầu!</h3>
     <p>${esc(r.message)}</p><p class="muted">Mã yêu cầu: <b>${esc(r.id)}</b>. Trạng thái chuyển thành <b>“Đang chờ duyệt chi”</b>.</p>
-    <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đã hiểu</button></div>`, true);
+    <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">Đã hiểu</button></div>`, true);
   confettiBurst();
   loadMe(true);
 }
@@ -2424,7 +2436,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.1";
+const APP_VERSION = "2026-12-07.2";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3029,11 +3041,11 @@ async function submitBooking(kind) {
   state.cart = []; state.free = false; state.groups = [];
   if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "client"; state.rebook = null; loadMe(true); render(); }
   openModal(`<div class="success"><div class="big">${ic("check")}</div>
-    <h3>Đặt lịch hẹn thành công!</h3>
+    <div class="lx-eyebrow c">Nha khoa Lovely</div><h3 class="lx-sh">Đặt lịch hẹn thành công!</h3>
     <p>Nha khoa Lovely đã nhận lịch hẹn của <b>${esc(name)}</b>${when}${payload.interest ? ` cho <b>${esc(payload.interest)}</b>` : ""}.</p>
     ${details.length ? `<p>Chi phí dự kiến: <b>${moneyRange(t.gross, t.grossMax)}</b>.</p>` : ""}
     <p class="muted">Lễ tân sẽ gọi số <b>${esc(phoneDigits(phone))}</b> để ${date ? "xác nhận lịch" : "hẹn ngày giờ phù hợp"} với Bác sĩ.</p>${typeNote}
-    <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Hoàn tất</button></div>`, true);
+    <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">Hoàn tất</button></div>`, true);
   confettiBurst();
 }
 
