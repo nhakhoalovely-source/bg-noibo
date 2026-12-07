@@ -802,6 +802,25 @@
   .aff-pill.on{background:#DCFCE7;color:#166534} .aff-pill.wait{background:#FEF3C7;color:#92400E} .aff-pill.off{background:#E5E7EB;color:#4B5563}
   /* ---------- Khu vực Lịch hẹn ---------- */
   .appt-area{margin-top:22px}
+  .remind-area{margin-top:22px;border:1px solid #F5D0E0;background:#FFF7FB;border-radius:18px;padding:14px 14px 6px}
+  .remind-area > h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:6px}
+  .remind-area .sec-hint{margin:0 0 8px}
+  .rm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 4px;border-top:1px dashed #F1C6D8}
+  .rm-row.done{opacity:.6}
+  .rm-when{min-width:74px;font-weight:700;color:#9D174D;line-height:1.2}
+  .rm-when small{display:block;font-weight:500;color:#64748B;font-size:12px}
+  .rm-who{flex:1;min-width:160px;line-height:1.3}
+  .rm-who small{display:block;color:#64748B}
+  .rm-kind{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+  .rm-kind.appointment{background:#DBEAFE;color:#1E40AF}
+  .rm-kind.recall{background:#FCE7F3;color:#9D174D}
+  .rm-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .rm-acts a{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid transparent}
+  .rm-zalo{background:#0068FF;color:#fff}
+  .rm-sms{background:#fff;color:#0B5E63;border-color:#0B5E63 !important}
+  .rm-call{background:#fff;color:#334155;border-color:#CBD5E1 !important}
+  .rm-done{font-size:12px;color:#15803D;font-weight:600}
+  .remind-more{margin:6px 0 8px;font-size:13px;background:none;border:0;padding:4px 2px;color:#0B5E63;font-weight:600;cursor:pointer;text-decoration:underline}
   .appt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   .appt-head h3{margin:0;font-size:17px;display:flex;align-items:center;gap:6px}
   .appt-head .seg button{min-height:38px}
@@ -3186,6 +3205,7 @@ function normRecord(r) {
     nextService: String(r.nextService || ""),
     nextDate: String(r.nextDate || ""),
     nextNote: String(r.nextNote || ""),
+    reminded: String(r.reminded || ""),
     forecast: Number(r.forecast) || 0,
     baseRate: Number(r.baseRate) || 0,
     giftRate: Number(r.giftRate) || 0,
@@ -3494,6 +3514,10 @@ function applyLocalTo(list, p, pending, includesToday) {
     if (r) { r.note = p.note; if (pending) r._pending = true; }
     return;
   }
+  if (p.action === "remind_customer") {
+    if (r) { r.reminded = p.reminded || "Đã nhắc"; if (pending) r._pending = true; }
+    return;
+  }
   if (p.action === "cancel_booking") {
     if (r) { Object.assign(r, { status: STATUS.CANCELED, note: p.note }); if (pending) r._pending = true; }
     return;
@@ -3526,7 +3550,7 @@ function applyLocalTo(list, p, pending, includesToday) {
       if (src) { r = { ...src }; list.push(r); }
     }
     if (!r) return;
-    Object.assign(r, { status: STATUS.SCHEDULED, doctor: p.doctor, apptTime: p.time, date: p.date || r.date });
+    Object.assign(r, { status: STATUS.SCHEDULED, doctor: p.doctor, apptTime: p.time, date: p.date || r.date, reminded: "" });
     if (state.apptEdit) state.apptEdit.delete(p.id);
     if (p.note !== undefined) r.note = p.note;
     if (list === state.today && r.date !== state.custDate) list.splice(list.indexOf(r), 1);
@@ -3898,6 +3922,7 @@ function renderCustomers() {
     const area1 = [...lists.lobby, ...lists.unpaid];
     $("#bookingSection").innerHTML = `<h3 class="area-title">${ic("armchair")} Khu vực sảnh chờ <small class="muted">· ${area1.length} khách</small></h3>
       ${loading ? skeletonCards(2) : area1.length ? `<div class="cust-list">${area1.map(customerCardHTML).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}
+      ${reminderAreaHTML()}
       ${appointmentAreaHTML()}`;
     apptList().filter(r => state.apptEdit.has(r.id)).forEach(r => updateBookingHint(r.id));
   } else {
@@ -4175,6 +4200,107 @@ function renderOmniToday() {
       <span class="ot-name"><b>${esc(r.name)}</b><small>${esc(r.status === STATUS.RECALL ? "Hẹn tái khám" : r.doctor || "Chưa chọn Bác sĩ")}${r.interest ? " · " + esc(r.interest) : ""}</small></span>
       <button class="btn-success" data-oact="checkin-booking" data-id="${esc(r.id)}">✓ Check-in</button>
     </div>`).join("");
+}
+
+/* ----------------------------- Nhắc khách bán tự động -----------------------------
+ * Lịch hẹn ("Đã xếp lịch"): nhắc trước 24 giờ (ngày hẹn = ngày mai).
+ * Hẹn tái khám: nhắc trước 3 ngày (còn hiện đến đúng ngày hẹn nếu chưa nhắc).
+ * Bấm Zalo: chép tin nhắn soạn sẵn + mở Zalo của khách. Bấm SMS: mở tin nhắn điện thoại có sẵn nội dung. */
+const REMIND_APPOINTMENT_DAYS = 1;
+const REMIND_RECALL_DAYS = 3;
+const WEEKDAY_VN = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+function reminderKindOf(r, today) {
+  if (!r.phone || !r.date || r.date < today) return "";
+  const daysAhead = daysBetweenVN(today, r.date);
+  if (r.status === STATUS.SCHEDULED && daysAhead >= 1 && daysAhead <= REMIND_APPOINTMENT_DAYS) return "appointment";
+  if (r.status === STATUS.RECALL && daysAhead <= REMIND_RECALL_DAYS) return "recall";
+  return "";
+}
+function daysBetweenVN(fromYmd, toYmd) {
+  return Math.round((Date.parse(toYmd + "T00:00:00Z") - Date.parse(fromYmd + "T00:00:00Z")) / 86400000);
+}
+function reminderDueList() {
+  const today = todayVN();
+  return openAppointments().filter(r => reminderKindOf(r, today))
+    .sort((a, b) => (a.date + (a.apptTime || "99")).localeCompare(b.date + (b.apptTime || "99")));
+}
+function weekdayDateVN(ymd) {
+  const d = new Date(ymd + "T00:00:00Z");
+  const label = `${WEEKDAY_VN[d.getUTCDay()]} ${fmtShortDate(ymd)}`;
+  const ahead = daysBetweenVN(todayVN(), ymd);
+  return ahead === 0 ? `hôm nay (${label})` : ahead === 1 ? `ngày mai (${label})` : label;
+}
+function reminderMessage(r) {
+  const kind = reminderKindOf(r, todayVN());
+  if (kind === "recall") {
+    return `Nha khoa Lovely xin chào anh/chị ${r.name}. Theo chỉ định của ${r.doctor || "Bác sĩ"}, anh/chị có lịch tái khám` +
+      `${r.interest ? " " + r.interest : ""} ${weekdayDateVN(r.date)}. Anh/chị vui lòng nhắn lại giờ thuận tiện để phòng khám sắp xếp nhé. Cảm ơn anh/chị!`;
+  }
+  return `Nha khoa Lovely xin chào anh/chị ${r.name}. Phòng khám xin nhắc lịch hẹn của anh/chị lúc ${r.apptTime || "(giờ hẹn)"} ${weekdayDateVN(r.date)}` +
+    `${r.doctor ? " với " + r.doctor : ""}. Nếu cần đổi lịch, anh/chị vui lòng nhắn lại cho phòng khám. Hẹn gặp anh/chị!`;
+}
+function zaloPhoneOf(phone) {
+  const d = digitsOf(phone);
+  return d.startsWith("84") ? "0" + d.slice(2) : d;
+}
+function reminderRowHTML(r) {
+  const kind = reminderKindOf(r, todayVN());
+  const phone = zaloPhoneOf(r.phone);
+  const sms = `sms:${phone}?&body=${encodeURIComponent(reminderMessage(r))}`;
+  return `<div class="rm-row ${r.reminded ? "done" : ""}">
+    <div class="rm-when">${esc(fmtShortDate(r.date))}<small>${r.apptTime ? esc(r.apptTime) : "chưa có giờ"}</small></div>
+    <div class="rm-who"><b>${esc(r.name)}</b><span class="rm-kind ${kind}">${kind === "recall" ? "Tái khám" : "Lịch hẹn"}</span>
+      <small>${esc(r.phone)}${r.doctor ? " · " + esc(r.doctor) : ""}${r.interest ? " · " + esc(r.interest) : ""}</small>
+      ${r.reminded ? `<span class="rm-done">✓ Đã nhắc ${esc(r.reminded)}</span>` : ""}</div>
+    <div class="rm-acts">
+      <a class="rm-zalo" href="https://zalo.me/${esc(phone)}" target="_blank" rel="noopener" data-act="remind-cust" data-ch="zalo" data-id="${esc(r.id)}">Zalo</a>
+      <a class="rm-sms" href="${esc(sms)}" data-act="remind-cust" data-ch="sms" data-id="${esc(r.id)}">SMS</a>
+      <a class="rm-call" href="tel:${esc(phone)}" data-act="remind-cust" data-ch="call" data-id="${esc(r.id)}">${ic("phone-call")} Gọi</a>
+    </div>
+  </div>`;
+}
+function reminderAreaHTML() {
+  const list = reminderDueList();
+  if (!list.length) return "";
+  const todo = list.filter(r => !r.reminded);
+  const done = list.filter(r => r.reminded);
+  return `<div class="remind-area">
+    <h3>🔔 Cần nhắc khách <small class="muted">· ${todo.length ? todo.length + " chưa nhắc" : "đã nhắc hết"}</small></h3>
+    <p class="sec-hint">Lịch hẹn ngày mai (trước 24 giờ) và hẹn tái khám trong 3 ngày tới. Bấm <b>Zalo</b>: tin nhắn được chép sẵn, mở Zalo của khách rồi dán và gửi. Bấm <b>SMS</b>: mở tin nhắn điện thoại có sẵn nội dung.</p>
+    ${todo.map(reminderRowHTML).join("")}
+    ${done.length ? (state.remindShowDone
+      ? done.map(reminderRowHTML).join("") + `<button class="btn-link remind-more" data-act="remind-toggle">Ẩn khách đã nhắc ▴</button>`
+      : `<button class="btn-link remind-more" data-act="remind-toggle">Xem ${done.length} khách đã nhắc ▾</button>`) : ""}
+  </div>`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+/** Bấm Zalo / SMS / Gọi: trình duyệt tự mở ứng dụng theo link; app chép tin nhắn (Zalo) và ghi "Đã nhắc" */
+async function remindCustomer(id, channel) {
+  const r = openAppointments().find(x => x.id === id);
+  if (!r) return;
+  if (channel === "zalo") {
+    const copied = await copyText(reminderMessage(r));
+    toast(copied ? "📋 Đã chép tin nhắn – dán vào khung chat Zalo của khách rồi gửi" : "Không chép được tin nhắn – vui lòng gõ tay trên Zalo", copied ? "success" : "warn", 6000);
+  }
+  const label = { zalo: "Zalo", sms: "SMS", call: "Gọi điện" }[channel];
+  const stamp = fmtShortDate(todayVN()) + " " + nowHM();
+  const payload = { action: "remind_customer", id, channel, reminded: stamp + " · " + label };
+  state.myActs[id] = Date.now();
+  const res = await submitAction(payload);
+  if (!res.ok) return toast(res.message, "error", 4500);
+  applyLocal(payload, res.queued);
+  renderCustomers();
 }
 
 /** Khu vực 2: Lịch hẹn theo ngày (Hôm nay | Ngày mai | Tùy chỉnh) */
@@ -6690,6 +6816,8 @@ function bindEvents() {
     else if (b.dataset.act === "bk-note") saveBookingNote(id, b);
     else if (b.dataset.act === "bk-cancel") cancelBooking(id, b);
     else if (b.dataset.act === "remind-partner") remindPartner(id, b);
+    else if (b.dataset.act === "remind-cust") remindCustomer(id, b.dataset.ch);
+    else if (b.dataset.act === "remind-toggle") { state.remindShowDone = !state.remindShowDone; renderCustomers(); }
     else if (b.dataset.act === "checkin-booking") checkinBooking(id, b);
     else if (b.dataset.act === "appt-edit") { if (state.apptEdit.has(id)) state.apptEdit.delete(id); else state.apptEdit.add(id); renderCustomers(); }
     else if (b.dataset.act === "appt-day") { state.apptDay = b.dataset.day; if (b.dataset.day !== "custom") state.apptDate = b.dataset.day === "tomorrow" ? addDaysVN(todayVN(), 1) : todayVN(); renderCustomers(); }
