@@ -954,6 +954,18 @@
   .modal-card .btn-primary{color:#fff;text-shadow:0 1px 1px rgba(90,60,15,.4);background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(110,75,20,.25),0 12px 22px -10px rgba(168,127,61,.75)}
   .modal-card>.lx-eyebrow:first-of-type{margin-bottom:2px}
+  /* Tin mới trên Trang chủ: thanh nhỏ xanh đậm */
+  .lx-news{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:7px 8px 7px 8px;border-radius:999px;cursor:pointer;
+    font:inherit;color:#fff;text-align:left;background:var(--deep);border:1px solid rgba(232,211,162,.45);box-shadow:0 10px 20px -12px rgba(8,74,78,.8)}
+  .lx-news .ln-bell{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--gold-l);background:rgba(255,255,255,.12)}
+  .lx-news .ln-bell svg{width:17px;height:17px;animation:lnRing 2.4s ease-in-out infinite;transform-origin:50% 10%}
+  .lx-news .ln-bell i{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#DC2626;color:#fff;
+    font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #0B5E63}
+  @keyframes lnRing{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}85%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+  .lx-news .ln-t{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lx-news .ln-t b{color:var(--gold-l)}
+  .lx-news .ln-go{display:flex;align-items:center;gap:2px;padding:5px 8px 5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-2);background:#fff}
+  .lx-news .ln-go svg{width:15px;height:15px}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1686,10 +1698,15 @@ async function loadMe(silent = false) {
   renderLiveStamp();
   const sig = d => JSON.stringify([d.events, d.wallet, d.content, d.requests, d.clients, d.bookings]);
   const before = state.me ? sig(state.me) : "";
+  const prevTop = state.me && state.me.events && state.me.events[0] ? state.me.events[0].t : null;
   state.me = r;
   state.session.profile = r.profile;
   saveSession(state.session);
   saveMeCache(r);
+  if (prevTop && silent) {
+    const fresh = (r.events || []).filter(e => e.t > prevTop);
+    if (fresh.length) toast("🔔 " + (fresh.length > 1 ? `${fresh.length} tin mới · ` : "") + fresh[0].text, "info", 4500);
+  }
 
   renderBadge();
   // Tự làm mới nền: chỉ vẽ lại khi có thay đổi (không làm giật trang đang xem)
@@ -1762,8 +1779,9 @@ function homeHTML() {
   const refCount = state.me ? (state.me.clients || []).length : "–";
   const urg = state.me ? urgentClients() : [];
   return `<div>
+    ${newsCardHTML()}
     ${urg.length ? `<button class="urgent-card" data-act="see-soon">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 7 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách còn ≤ 7 ngày tới mốc 40 / 60 ngày. " : ""}Bấm để xem.</small></span>${ic("chevron-right")}</button>` : ""}
-    ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
+    ${policyFirstTime() ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     ${tierCardHTML(p, refCount)}
@@ -2268,6 +2286,7 @@ function openNotifications() {
   state.notiSeenBefore = lastSeen();      // giữ chữ "Mới" trong lúc đang xem
   renderNotifications();
   markSeen();
+  if (state.tab === "home") { const n = $(".lx-news"); if (n) n.remove(); }
   if (!state.me) loadMe(true);
 }
 function renderNotifications() {
@@ -2285,6 +2304,21 @@ function eventsHTML(ev, seen) {
       return `<div class="ev ${e.t > seen ? "is-new" : ""}"><span class="ev-ic" style="color:${icn[1]};background:${icn[1]}1a">${ic(icn[0])}</span>
         <div><div class="ev-text">${esc(e.text)}</div><small>${esc(fmtDate(d))}${t && t !== "00:00" ? " · " + esc(t) : ""}${e.t > seen ? ' · <b class="new">Mới</b>' : ""}</small></div></div>`;
     }).join("")}</div>`;
+}
+
+/** Ghi chú Chính sách hợp tác: chỉ hiện trong lần đầu mở app (giữ đến khi tải lại trang), sau đó không hiện nữa */
+function policyFirstTime() {
+  if (state.policyNow) return true;
+  if (lsGet("lovely_dt_policy_seen", "") === LEGAL_VERSION) return false;
+  state.policyNow = true; lsSet("lovely_dt_policy_seen", LEGAL_VERSION);
+  return true;
+}
+/** Trang chủ: tin mới hiện ngay đầu trang (khách đến khám, thanh toán, hoa hồng đã chuyển…) */
+function newsCardHTML() {
+  const n = state.me ? newEvents().length : 0;
+  if (!n) return "";
+  return `<button class="lx-news" data-act="open-noti"><span class="ln-bell">${ic("bell-ring")}<i>${n > 9 ? "9+" : n}</i></span>
+    <span class="ln-t">Bạn có <b>${n} tin mới</b></span><span class="ln-go">Xem ${ic("chevron-right")}</span></button>`;
 }
 
 /** Nút hỗ trợ: gọi điện / nhắn Zalo phòng khám */
@@ -2436,7 +2470,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.2";
+const APP_VERSION = "2026-12-07.3";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3296,7 +3330,7 @@ function bindEvents() {
       case "share-link": return shareLink();
       case "qr": return openQR();
       case "terms": e.preventDefault(); return openTerms();
-      case "policy-seen": lsSet("lovely_dt_policy_seen", LEGAL_VERSION); openTerms(); return render(false);
+      case "policy-seen": lsSet("lovely_dt_policy_seen", LEGAL_VERSION); state.policyNow = false; openTerms(); return render(false);
       case "privacy": e.preventDefault(); return openPrivacy();
       case "card-save": return saveCard();
       case "card-share": return shareCard();
@@ -3316,6 +3350,7 @@ function bindEvents() {
       case "go-prices": return switchTab("prices");
       case "go-library": { const el = $("#libBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       case "save-email": return saveEmail();
+      case "open-noti": return openNotifications();
       case "acc-statement": return openAccStatement();
       case "acc-email": return openAccEmail();
       case "acc-pass": return openAccPass();
