@@ -1389,8 +1389,7 @@ function init() {
 function showAuth(which = "login", msg = "") {
   show("authView");
   setAuthTab(which);
-  const sr = storedRef(), sg = storedGift();
-  $("#refResume").innerHTML = sr ? `<button class="btn btn-gold btn-block btn-lg resume-btn" data-act="ref-resume">${ic("calendar-heart")} Tiếp tục đặt lịch với mã ${esc(sr)}${sg.gift ? ` · ưu đãi ${sg.gift}%` : ""}</button>` : "";
+  $("#refResume").innerHTML = "";   // bỏ nút "Tiếp tục đặt lịch với mã…" ở màn Đăng nhập Đối tác
   if (msg) { $("#loginMsg").textContent = msg; }
   refreshIcons();
 }
@@ -2470,7 +2469,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.3";
+const APP_VERSION = "2026-12-07.4";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
