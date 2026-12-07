@@ -257,6 +257,21 @@
   .aud-delta{font-weight:700;white-space:nowrap;font-size:14px}
   .aud-delta.up{color:#15803D}
   .aud-delta.down{color:#B91C1C}
+  .bkp-state{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:14px;line-height:1.45}
+  .bkp-state.ok{background:#DCFCE7;color:#14532D}
+  .bkp-state.warn{background:#FEF3C7;color:#78350F}
+  .bkp-state.bad{background:#FEE2E2;color:#7F1D1D}
+  .bkp-state b{display:block}
+  .bkp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .bkp-grid div{background:#F8FAFC;border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted)}
+  .bkp-grid b{display:block;font-size:16px;color:#0F2A2A}
+  .bkp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  a.prog-btn{text-decoration:none;border:1px solid var(--line)}
+  .bkp-list{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
+  .bkp-guide{font-size:13px;line-height:1.55;margin-top:8px}
+  .bkp-guide summary{cursor:pointer;font-weight:700;color:var(--brand,#0B5E63)}
+  .bkp-guide ol{padding-left:18px;margin:6px 0}
+  @media (max-width:560px){.bkp-grid{grid-template-columns:1fr 1fr}}
   @media (max-width:560px){.aud-item{grid-template-columns:1fr auto}.aud-time{grid-column:1 / -1}}
   .pt-stats div{background:var(--mint);border-radius:12px;padding:8px 10px}
   .pt-stats small{display:block;color:var(--muted);font-size:11.5px}
@@ -3031,7 +3046,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -3054,7 +3069,7 @@ function startApp(session) {
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.wdList = null; state.partnerList = null;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.partnerList = null;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -3464,7 +3479,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -6546,6 +6561,7 @@ async function loadPartnerAdmin(silent = false) {
   renderPartnerAdmin(err);
   if (!silent || !(state.recon || {})[reconMonthValue()]) loadRecon(reconMonthValue(), silent);
   if (!silent || !(state.audit || {})[state.auditMonth || monthChoices()[0]]) loadAuditLog(state.auditMonth, silent);
+  if (!silent || !state.backup) loadBackupStatus(silent);
 }
 
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
@@ -6737,6 +6753,84 @@ async function reconAction(act, pid, btn) {
 /* ----------------------------- Nhật ký thay đổi hoa hồng -----------------------------
  * Mọi thao tác làm thay đổi hoa hồng + mọi lần sửa tay trên Google Sheet (cột nhạy cảm).
  * Máy chủ ký từng dòng nối chuỗi: dòng bị sửa / xóa sau khi ghi sẽ bị phát hiện. */
+/* ----------------------------- Sao lưu dữ liệu -----------------------------
+ * Máy chủ tự chép nguyên Google Sheet mỗi tối 23h vào thư mục Drive của phòng khám.
+ * Kế toán xem trạng thái, bấm "Sao lưu ngay" trước khi sửa nhiều dữ liệu, và có hướng dẫn khôi phục. */
+async function loadBackupStatus(silent = false) {
+  if (!silent) { state.backupLoading = true; renderPartnerAdmin(); }
+  let res;
+  try { res = await postAPI({ action: "backup_status" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  state.backupLoading = false;
+  if (res.status === "success") { state.backup = res; state.backupError = ""; }
+  else state.backupError = res.message;
+  if (document.activeElement && document.activeElement.id === "acctSearch") return;
+  renderPartnerAdmin();
+}
+async function backupNow(btn) {
+  if (!confirm("Tạo ngay 1 bản sao lưu toàn bộ Google Sheet vào thư mục sao lưu?")) return;
+  btn.disabled = true; btn.textContent = "Đang sao lưu…";
+  let res;
+  try { res = await postAPI({ action: "backup_now" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status === "success") toast("✅ " + res.message, "success", 4000);
+  else toast(res.message || "Sao lưu không thành công", "error", 5000);
+  loadBackupStatus(true);
+}
+/** "2026-12-06 23:00" -> "23:00 hôm qua" / "23:00 05/12" */
+function backupWhen(at) {
+  const [d, t] = String(at || "").split(" ");
+  if (!d) return "";
+  const days = daysBetweenVN(d, todayVN());
+  return (t || "") + " " + (days === 0 ? "hôm nay" : days === 1 ? "hôm qua" : fmtShortDate(d) + (d.slice(0, 4) !== todayVN().slice(0, 4) ? "/" + d.slice(0, 4) : ""));
+}
+function backupPanelHTML() {
+  const b = state.backup;
+  let body;
+  if (!b) body = state.backupLoading ? skeletonCards(1) : `<p class="sec-empty">${esc(state.backupError || "Chưa tải trạng thái sao lưu.")}</p>`;
+  else {
+    const problems = [];
+    if (!b.latest) problems.push("Chưa có bản sao lưu nào trong thư mục.");
+    else if (b.ageHours > 26) problems.push(`Đã ${Math.floor(b.ageHours / 24) || 1} ngày không có bản mới (bản cuối ${backupWhen(b.latest.at)}).`);
+    if (!b.scheduled) problems.push("Lịch sao lưu 23h đang tắt. Lần đăng nhập tới của nhân viên sẽ tự bật lại.");
+    if (b.lastError && (!b.latest || b.lastError.at > b.latest.at)) problems.push(`Lần sao lưu lúc ${backupWhen(b.lastError.at)} bị lỗi: ${b.lastError.message}`);
+    const shareBad = b.sharing && !b.sharing.ok;
+    const cls = problems.length ? "bad" : shareBad ? "warn" : "ok";
+    const head = problems.length
+      ? `⛔<div><b>Sao lưu đang có vấn đề</b>${problems.map(esc).join("<br>")}</div>`
+      : `🛡️<div><b>Sao lưu đang chạy tốt</b>Bản mới nhất lúc ${esc(backupWhen(b.latest.at))}. Tự sao lưu ${b.hour}h mỗi tối, giữ ${b.keepDays} ngày gần nhất và 1 bản lưu trữ vĩnh viễn mỗi tháng.</div>`;
+    const share = shareBad ? `<div class="bkp-state warn">⚠️<div><b>Thư mục sao lưu đang được chia sẻ</b>${esc(b.sharing.text)}. Trong đó có toàn bộ dữ liệu khách hàng. Mở thư mục bằng tài khoản Google phòng khám → <b style="display:inline">Chia sẻ</b> → gỡ người ngoài và chọn "Bị hạn chế".</div></div>` : "";
+    body = `<div class="bkp-state ${cls}">${head}</div>${share}
+      <div class="bkp-grid">
+        <div>Bản mới nhất<b>${b.latest ? esc(backupWhen(b.latest.at)) : "—"}</b></div>
+        <div>Số bản đang giữ<b>${b.count}</b></div>
+        <div>Lưu trữ theo tháng<b>${b.archives.length}</b></div>
+      </div>
+      <div class="bkp-actions">
+        <button class="prog-btn" data-act="bk-now">💾 Sao lưu ngay</button>
+        <a class="prog-btn" href="${esc(b.folderUrl)}" target="_blank" rel="noopener">📂 Mở thư mục sao lưu</a>
+      </div>
+      <p class="sec-hint" style="margin:4px 0 0">Bấm <b>Sao lưu ngay</b> trước khi sửa hay xóa nhiều dữ liệu trên Google Sheet (tối đa 1 lần mỗi giờ). Thư mục chỉ mở được bằng tài khoản Google của phòng khám.</p>
+      <details class="bkp-guide"><summary>Các bản gần nhất${b.archives.length ? " và bản lưu trữ tháng" : ""}</summary>
+        <ul class="bkp-list">${b.recent.map(f => `<li>${esc(backupWhen(f.at))} · ${(f.size / 1048576).toFixed(1)} MB</li>`).join("") || "<li>Chưa có</li>"}</ul>
+        ${b.archives.length ? `<ul class="bkp-list">${b.archives.map(m => `<li>📦 Lưu trữ tháng ${esc(m.split("-").reverse().join("/"))} (giữ vĩnh viễn)</li>`).join("")}</ul>` : ""}
+      </details>
+      <details class="bkp-guide"><summary>Cách khôi phục khi mất hoặc sửa nhầm dữ liệu</summary>
+        <ol>
+          <li><b>Sửa nhầm vài ô trong ngày:</b> mở Google Sheet → Tệp → Nhật ký phiên bản → Xem nhật ký phiên bản → chọn thời điểm trước khi sửa → <b>Khôi phục phiên bản này</b>. Không cần dùng bản sao lưu.</li>
+          <li><b>Mất cả một trang hoặc nhiều dòng:</b> mở thư mục sao lưu → mở bản gần nhất trước lúc mất → chọn trang cần lấy → chuột phải tên trang → <b>Sao chép vào</b> → Bảng tính hiện có → chọn file chính. Đổi tên trang vừa chép cho đúng tên cũ (ví dụ DonHang) sau khi xóa trang hỏng.</li>
+          <li><b>Hỏng cả file:</b> báo kỹ thuật. Không tự đổi tên hoặc xóa file chính vì app đang nối vào file đó.</li>
+        </ol>
+        Bản sao lưu chỉ là bản chép, mở ra xem không làm ảnh hưởng dữ liệu chính.
+      </details>`;
+  }
+  return `<div class="panel rep-section">
+    <div class="rc-head"><h3 style="margin:0">🗄️ Sao lưu dữ liệu</h3>
+      <button class="prog-btn" style="margin-left:auto" data-act="bk-reload">⟳ Tải lại</button></div>
+    ${body}
+  </div>`;
+}
+
 const AUDIT_GROUPS = {
   all: { label: "Tất cả", test: () => true },
   manual: { label: "Sửa tay trên Sheet", test: e => /Google Sheet/.test(e.action) },
@@ -6871,6 +6965,7 @@ function renderPartnerAdmin(err = "") {
     </div>
     ${reconPanelHTML()}
     ${auditPanelHTML()}
+    ${backupPanelHTML()}
     <div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
       <span>📊 Excel hoa hồng</span>
       <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
@@ -6948,6 +7043,8 @@ function bindPartnerAdminEvents() {
     else if (act === "xl-export") exportCommission(b);
     else if (act === "rc-reload") loadRecon(reconMonthValue());
     else if (act === "al-reload") loadAuditLog(state.auditMonth);
+    else if (act === "bk-reload") loadBackupStatus();
+    else if (act === "bk-now") backupNow(b);
     else if (act === "al-more") { state.auditLimit = (state.auditLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "rc-open" || act === "rc-copy" || act === "rc-lock") reconAction(act, b.dataset.id, b);
     else if (act === "pw-reset") resetPartnerPassword(b);
