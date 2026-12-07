@@ -1990,7 +1990,7 @@ function clientsHTML() {
         <div><small>${ic("hourglass")} Đang chờ 7 ngày</small><b>${money(w.pending)}</b></div>
         <div><small>${ic("wallet")} Có thể rút</small><b>${money(w.available)}</b></div>
         <div><small>${ic("send")} Chờ duyệt chi</small><b>${money(w.requested)}</b></div>
-        <div><small>${ic("badge-check")} Đã nhận</small><b>${money(w.received)}</b>${w.year ? `<em>Năm ${esc(w.year)}: ${money(w.receivedYear || 0)}</em>` : ""}</div>
+        <div><small>${ic("badge-check")} Đã nhận</small><b>${money(w.received)}</b></div>
       </div>
       <button class="w-btn" data-withdraw="" ${w.available > 0 ? "" : "disabled"}>${ic("banknote")} ${w.available > 0 ? `Gửi yêu cầu nhận ${money(w.available)}` : "Chưa có hoa hồng đủ điều kiện rút"}</button>
       <p>Mỗi đợt thanh toán của khách cần qua 7 ngày mới rút được. Gửi yêu cầu xong, Kế toán sẽ liên hệ bạn để chuyển tiền.</p>
