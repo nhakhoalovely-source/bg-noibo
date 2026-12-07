@@ -896,6 +896,19 @@
   .group-card .gi.lx-ring{width:42px;height:42px;border-radius:50%;color:var(--primary)}
   .group-card .gi.lx-ring svg{width:19px;height:19px}
   .lx-tvc{cursor:pointer}
+  /* Hỗ trợ */
+  .support-opt{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;text-decoration:none;color:var(--ink-2);
+    background:linear-gradient(180deg,#fff,#FBFEFE);border:1px solid var(--hair2);box-shadow:var(--shadow);margin-bottom:10px}
+  .support-opt .so-t{flex:1;min-width:0}
+  .support-opt b{display:block;font-size:15.5px;color:var(--ink-2)} .support-opt small{display:block;color:var(--muted);font-size:13px}
+  .support-opt>svg:last-child{color:var(--gold-d)}
+  /* Bảng giá: màu từng nhóm */
+  .group-card{border-top:3px solid var(--gc)!important}
+  .group-card .gi.lx-ring{color:var(--gc);background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--gc) 16%,#fff))}
+  .svc{border-left:4px solid var(--gc)!important}
+  /* Xen màu cho dễ nhìn */
+  .svc-list .svc:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
+  .lx-clist .client:nth-child(even){background:linear-gradient(180deg,#F1F9F9,#EAF5F5)}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1688,7 +1701,7 @@ function homeHTML() {
   const refCount = state.me ? (state.me.clients || []).length : "–";
   const urg = state.me ? urgentClients() : [];
   return `<div>
-    ${urg.length ? `<button class="urgent-card" data-act="see-soon">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 3 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách đã lâu chưa quay lại (mốc 40 / 60 ngày). " : ""}Bấm để xem.</small></span>${ic("chevron-right")}</button>` : ""}
+    ${urg.length ? `<button class="urgent-card" data-act="see-soon">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 7 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách còn ≤ 7 ngày tới mốc 40 / 60 ngày. " : ""}Bấm để xem.</small></span>${ic("chevron-right")}</button>` : ""}
     ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
@@ -1823,7 +1836,8 @@ const GROUP_ICON_GUESS = [[/khớp|tmj|thái dương/i, "scan-face"], [/niềng|
 function groupStyle(name) {
   const g = SERVICE_GROUPS.find(x => x.name === name);
   const icon = g ? g.icon : (GROUP_ICON_GUESS.find(([re]) => re.test(String(name))) || [0, "stethoscope"])[1];
-  return { name, icon, color: "#0B5E63" };   // một màu thương hiệu cho mọi nhóm, đồng bộ với Trang chủ
+  let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return { name, icon, color: g ? g.color : EXTRA_COLORS[h % EXTRA_COLORS.length] };
 }
 function groupedServices() {
   const map = new Map();
@@ -1936,7 +1950,7 @@ function clientsHTML() {
   const clients = state.me.clients || [];
   const w = state.me.wallet || { total: 0, pending: 0, available: 0, requested: 0, received: 0 };
   const others = (state.me.bookings || []).filter(x => x.type === "Đối tác tự khám" || x.type === "Khách cũ (không tính HH)");
-  const view = ["others", "soon"].includes(state.clientFilter) ? state.clientFilter : "ref";
+  const view = state.clientFilter === "others" ? "others" : "ref";
   const reqs = state.me.requests || [];
   const soon = clients.map((c, i) => [c, i]).filter(([c]) => clientUrgency(c));
   const shown = view === "soon" ? soon : clients.map((c, i) => [c, i]);
@@ -1957,10 +1971,9 @@ function clientsHTML() {
       ${reqs.length > 2 ? `<button class="lx-seeall" data-act="see-reqs">Xem tất cả ${reqs.length} yêu cầu ${ic("chevron-right")}</button>` : ""}</div>` : ""}
     <div class="filter lx-filt">
       <button data-filter="ref" class="${view === "ref" ? "on" : ""}">Khách giới thiệu (${clients.length})</button>
-      <button data-filter="soon" class="${view === "soon" ? "on" : ""}">Sắp hết hạn (${soon.length})</button>
       <button data-filter="others" class="${view === "others" ? "on" : ""}">Tự khám & khách cũ (${others.length})</button>
     </div>
-    ${view !== "others" ? (cut.length ? cut.map(([c, i]) => clientCardHTML(c, i)).join("")
+    ${view !== "others" ? (cut.length ? `<div class="lx-clist">${cut.map(([c, i]) => clientCardHTML(c, i)).join("")}</div>`
         + (shown.length > cut.length ? `<button class="lx-seeall card-like" data-act="more-clients">Xem thêm ${shown.length - cut.length} khách ${ic("chevron-down")}</button>` : "")
       : view === "soon" ? `<div class="empty">${ic("badge-check")}Không có khách nào sắp hết hạn.</div>`
       : `<div class="empty">${ic("users-round")}Chưa có khách giới thiệu nào.<br>Gửi link hoặc mã QR cho bạn bè để bắt đầu nhé!</div>`)
@@ -2010,18 +2023,19 @@ function remindBoxHTML(kind, days, until, benefit, title) {
 }
 
 const NEXT_STATE = "Bác sĩ có chỉ định tiếp theo";
-/** Khách cần nhắc gấp: chờ kích hoạt còn ≤ 3 ngày, hoặc dịch vụ thường đã 35–60 ngày chưa quay lại */
+/** Nhắc Đối tác trước 1 tuần: chờ kích hoạt còn ≤ 7 ngày, hoặc dịch vụ thường còn ≤ 7 ngày tới mốc 40 / 60 ngày */
+const REMIND_DAYS = 7;
 function clientUrgency(c) {
   const a = c && c.aff;
   if (!a) return "";
   if (a.status === AFF_STATUS.ACTIVE) {
     if (a.course || !a.lastPay) return "";
     const gap = Math.round((Date.parse(todayVN()) - Date.parse(a.lastPay)) / 86400000);
-    return gap >= 35 && gap <= 60 ? "back" : "";
+    return (gap >= 40 - REMIND_DAYS && gap <= 40) || (gap >= 60 - REMIND_DAYS && gap <= 60) ? "back" : "";
   }
   if (a.status === AFF_STATUS.ENDED) return "";
   const left = a.daysLeft === null || a.daysLeft === undefined ? null : Number(a.daysLeft);
-  return left !== null && left >= 0 && left <= 3 ? "first" : "";
+  return left !== null && left >= 0 && left <= REMIND_DAYS ? "first" : "";
 }
 function urgentClients() { return ((state.me && state.me.clients) || []).filter(clientUrgency); }
 /** Trạng thái Affiliate của khách: Chờ kích hoạt (còn N ngày) / Đang hoạt động / Đã kết thúc -> nút Đặt lại để kích hoạt lại */
@@ -2040,7 +2054,7 @@ function bookingBadgeHTML(c, i) {
       clock = gap <= 40 ? ` · còn <b>${40 - gap} ngày</b> giữ đủ % (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 40)))})`
         : gap <= 60 ? ` · đang 5%, còn <b>${60 - gap} ngày</b> (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 60)))})` : "";
     }
-    const warn = !a.course && gap !== null && gap >= 35 && gap <= 60;
+    const warn = !a.course && gap !== null && ((gap >= 40 - REMIND_DAYS && gap <= 40) || (gap >= 60 - REMIND_DAYS && gap <= 60));
     if (warn) return (gap <= 40
       ? remindBoxHTML("back", 40 - gap, addDaysYMD(a.lastPay, 40), `Kịp hạn: bạn giữ đủ ${r}% cho lần trả tới. Sau đó còn 5%.`, "Nên nhắc khách quay lại")
       : remindBoxHTML("back", 60 - gap, addDaysYMD(a.lastPay, 60), "Kịp hạn: bạn còn nhận 5% cho lần trả tới. Sau đó dừng tính.", "Nên nhắc khách quay lại")) + nextOf(true);
@@ -2049,7 +2063,7 @@ function bookingBadgeHTML(c, i) {
   if (a.status === AFF_STATUS.ENDED) return `<div class="aff-badge off">${ic("circle-slash")}<span>Đã kết thúc – gửi lại link / mã hoặc đặt lại để kích hoạt lại</span>${again}</div>${next}`;
   const left = a.daysLeft === null || a.daysLeft === undefined ? null : Number(a.daysLeft);
   if (left !== null && left < 0) return `<div class="aff-badge out">${ic("calendar-x")}<span>Hết hạn kích hoạt (${esc(fmtDate(a.deadline))}) – đặt lại để kích hoạt lại</span>${again}</div>${next}`;
-  if (left !== null && left <= 3) return remindBoxHTML("first", left, a.deadline, `Kịp hạn: khách được kích hoạt, bạn nhận ${r}% trên khoản khách trả. Quá hạn phải đặt lại.`, "Nên nhắc khách thanh toán lần đầu") + next;
+  if (left !== null && left <= REMIND_DAYS) return remindBoxHTML("first", left, a.deadline, `Kịp hạn: khách được kích hoạt, bạn nhận ${r}% trên khoản khách trả. Quá hạn phải đặt lại.`, "Nên nhắc khách thanh toán lần đầu") + next;
   return `<div class="aff-badge wait">${ic("hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> (hạn ${esc(fmtDate(a.deadline))})` : ""}</span></div>${next}`;
 }
 
@@ -2215,13 +2229,13 @@ function eventsHTML(ev, seen) {
 /** Nút hỗ trợ: gọi điện / nhắn Zalo phòng khám */
 function openSupport() {
   const tel = CONTACT.phone.replace(/\s/g, "");
-  openModal(`<h3>${ic("headset")} Hỗ trợ Đối tác</h3>
-    <p class="note" style="margin-top:0">Cần hỏi về khách, hoa hồng hay nhận tiền? Nha khoa Lovely luôn sẵn sàng hỗ trợ bạn.</p>
-    <a class="support-opt" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener"><span class="so-ic" style="background:#E0F2FE;color:#0369A1">${ic("message-circle")}</span>
-      <span><b>Nhắn Zalo</b><small>Trả lời nhanh trong giờ làm việc</small></span></a>
-    <a class="support-opt" href="tel:${esc(tel)}"><span class="so-ic" style="background:var(--mint);color:var(--primary)">${ic("phone")}</span>
-      <span><b>Gọi ${esc(CONTACT.phone)}</b><small>Gọi trực tiếp phòng khám</small></span></a>
-    <button class="btn btn-ghost btn-block" data-act="close-modal">Đóng</button>`);
+  openModal(`<div class="lx-eyebrow">Nha khoa Lovely</div><h3>${ic("headset")} Hỗ trợ Đối tác</h3>
+    <p class="note" style="margin:0 0 14px">Cần hỏi về khách, hoa hồng hay nhận tiền? Nha khoa Lovely luôn sẵn sàng hỗ trợ bạn.</p>
+    <a class="support-opt" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener"><span class="lx-ring">${ic("message-circle")}</span>
+      <span class="so-t"><b>Nhắn Zalo</b><small>Trả lời nhanh trong giờ làm việc</small></span>${ic("chevron-right")}</a>
+    <a class="support-opt" href="tel:${esc(tel)}"><span class="lx-ring">${ic("phone")}</span>
+      <span class="so-t"><b>Gọi ${esc(CONTACT.phone)}</b><small>Gọi trực tiếp phòng khám</small></span>${ic("chevron-right")}</a>
+    <button class="btn lx-btn-line btn-block" style="margin-top:4px" data-act="close-modal">Đóng</button>`);
 }
 
 function contentOf(type) { return ((state.me && state.me.content) || []).filter(x => x.type === type); }
@@ -3147,7 +3161,7 @@ function bindEvents() {
       case "gift-go": closeModal(); return runShare(act.dataset.go);
       case "play-tvc": return openTvc();
       case "policy-detail": return openPolicyDetail();
-      case "see-soon": state.clientFilter = "soon"; state.clientMore = false; closeModal(); return switchTab("clients");
+      case "see-soon": state.clientFilter = "ref"; closeModal(); return switchTab("clients");
       case "see-reqs": return openAllRequests();
       case "more-clients": state.clientMore = true; return render(false);
       case "guest-on": state.guestView = true; document.body.classList.add("guest-view"); render(false); window.scrollTo({ top: 0 }); return;
