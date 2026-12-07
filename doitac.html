@@ -874,6 +874,28 @@
     background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 24px -12px rgba(168,127,61,.8)}
   .lx-tiles button.g .lx-ring{color:var(--gold-d);text-shadow:none}
   .lx-tiles button.g::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-50%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);animation:lxSheen 6s ease-in-out infinite}
+  /* Nút Đặt lịch nổi bật */
+  .lx-cta{min-height:60px;font-size:17px;letter-spacing:.01em}
+  .fab{position:fixed!important;min-height:58px;padding:0 26px;font-size:16.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 4px rgba(201,163,90,.22),0 16px 30px -10px rgba(168,127,61,.95)!important;animation:lxPulse 2.6s ease-in-out infinite}
+  .fab svg{width:21px;height:21px}
+  @keyframes lxPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 4px rgba(201,163,90,.22),0 16px 30px -10px rgba(168,127,61,.95)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 9px rgba(201,163,90,.12),0 16px 30px -10px rgba(168,127,61,.95)}}
+  .cart-bar .btn-gold{min-height:50px;padding:0 22px;font-size:15.5px}
+  @media (min-width:760px){
+    .fab{right:calc(50% - 344px);min-height:62px;padding:0 32px;font-size:17.5px}
+    .lx-cta{min-height:64px;font-size:18px}
+  }
+  /* Hạn chế rớt 1 chữ xuống dòng (máy tính, iPad, điện thoại) */
+  h1,h2,h3,h4,b,strong,button,.btn,label>span,.lx-stp,.lx-cd .tx,.lx-tiles,.lx-tshare,.tier-name,.cl-name,.cl-svc,.ci-name{text-wrap:balance}
+  p,small,li,.note,.lx-fine,.lx-shp,blockquote{text-wrap:pretty}
+  .group-card b{text-wrap:balance}
+  .lx-tiles{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)!important}
+  .lx-tiles.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}
+  .lx-tiles button{padding:12px 10px}
+  .lx-tiles b{white-space:nowrap;font-size:13.5px}
+  /* Bảng giá: icon vòng tròn như Trang chủ */
+  .group-card .gi.lx-ring{width:42px;height:42px;border-radius:50%;color:var(--primary)}
+  .group-card .gi.lx-ring svg{width:19px;height:19px}
+  .lx-tvc{cursor:pointer}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1549,6 +1571,7 @@ function render(animate = true) {
   renderNavDot();
   refreshIcons();
   animateNumbers(main, animate);
+  if (state.tab === "home") watchTvc();
 }
 function renderNavDot() {
   const b = $(".nav [data-tab=clients]");
@@ -1695,11 +1718,29 @@ function tvcSrc(v) {
 function policyCardHTML(p) {
   const v = contentOf("Video")[0], src = tvcSrc(v);
   return `<div class="lx-card lx-frame lx-pol">
-    ${src ? `<div class="video-box playing lx-tvc"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video giới thiệu Nha khoa Lovely"></iframe>
-      <div class="vid-shield ${src.includes("drive.google") ? "drive" : ""}" aria-hidden="true"></div></div>` : ""}
+    ${src ? `<div class="video-box lx-tvc" data-tvc="${esc(src)}" aria-label="Video giới thiệu Nha khoa Lovely">
+      ${v.image ? `<img src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="play">${ic("play")}</span></div>` : ""}
     <button class="btn lx-btn-line btn-block" data-act="policy-detail">${ic("book-open")} Đọc chi tiết chính sách</button>
   </div>`;
 }
+/** Khung TVC vào màn hình (≥ 40%) -> nạp video tự phát, tắt tiếng; bấm vào khung khi chưa phát cũng phát ngay */
+let tvcObs = null;
+function startTvc(box) {
+  if (!box || box.classList.contains("playing")) return;
+  const src = box.dataset.tvc;
+  box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video giới thiệu Nha khoa Lovely"></iframe>
+    <div class="vid-shield ${src.includes("drive.google") ? "drive" : ""}" aria-hidden="true"></div>`;
+  box.classList.add("playing");
+}
+function watchTvc() {
+  if (tvcObs) tvcObs.disconnect();
+  const box = document.querySelector("[data-tvc]");
+  if (!box) return;
+  if (!("IntersectionObserver" in window)) return startTvc(box);
+  tvcObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { startTvc(e.target); tvcObs.disconnect(); } }), { threshold: 0.4 });
+  tvcObs.observe(box);
+}
+
 /** Sơ đồ 4 bước + ví dụ + TMJ (hiện trong cửa sổ chi tiết chính sách) */
 function policyStepsHTML(p) {
   const r = Number(p.rate) || POLICY_RATE;
@@ -1777,11 +1818,12 @@ function classifyService(name) {
   return OTHER_GROUP;
 }
 function groupOf(s) { return (s && String(s.group || "").trim()) || classifyService(s ? s.name : ""); }
+const GROUP_ICON_GUESS = [[/khớp|tmj|thái dương/i, "scan-face"], [/niềng|chỉnh nha|mắc cài|invisalign/i, "smile"], [/implant|trồng/i, "shield-plus"],
+  [/sứ|veneer|chụp|cầu/i, "crown"], [/trẻ em|nhi/i, "baby"], [/tẩy trắng/i, "sun"], [/nhổ|tiểu phẫu/i, "scissors"], [/cạo vôi|nha chu/i, "droplets"]];
 function groupStyle(name) {
   const g = SERVICE_GROUPS.find(x => x.name === name);
-  if (g) return g;
-  let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return { name, icon: "stethoscope", color: EXTRA_COLORS[h % EXTRA_COLORS.length] };
+  const icon = g ? g.icon : (GROUP_ICON_GUESS.find(([re]) => re.test(String(name))) || [0, "stethoscope"])[1];
+  return { name, icon, color: "#0B5E63" };   // một màu thương hiệu cho mọi nhóm, đồng bộ với Trang chủ
 }
 function groupedServices() {
   const map = new Map();
@@ -1858,7 +1900,7 @@ function pricesHTML() {
   }
   return `<div>${search}<div class="group-grid">${groups.map(([g, list]) => {
     const st = groupStyle(g);
-    return `<button class="group-card" data-group="${esc(g)}" style="--gc:${st.color}"><span class="gi">${ic(st.icon)}</span><b>${esc(g)}</b><small>${list.length} dịch vụ</small></button>`;
+    return `<button class="group-card" data-group="${esc(g)}" style="--gc:${st.color}"><span class="gi lx-ring">${ic(st.icon)}</span><b>${esc(g)}</b><small>${list.length} dịch vụ</small></button>`;
   }).join("")}</div></div>`;
 }
 
@@ -2620,7 +2662,7 @@ function bookingFormHTML(kind) {
     </div>${kind === "ref" ? "</details>" : ""}
     ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
       : !self ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi xác nhận <b>khách đã đồng ý</b> cung cấp họ tên & số điện thoại cho Nha khoa Lovely để liên hệ đặt lịch (<button type="button" data-act="privacy">Chính sách bảo mật</button>).</span></label>` : ""}
-    <button id="bSubmit" class="btn btn-primary btn-block btn-lg" data-act="submit-booking" data-kind="${kind}">${ic("calendar-check")} Gửi phiếu đặt lịch</button>
+    <button id="bSubmit" class="btn btn-gold btn-block btn-lg lx-cta" data-act="submit-booking" data-kind="${kind}">${ic("calendar-check")} Gửi phiếu đặt lịch</button>
     <p class="note" style="text-align:center">Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.</p>`;
 }
 
@@ -3072,6 +3114,8 @@ function bindEvents() {
     if (ci && ci.tagName === "BUTTON") return handleCartCtl(ci);
     const who = t.closest("[data-who]");
     if (who) return setWho(who.dataset.who);
+    const tv = t.closest("[data-tvc]");
+    if (tv && !tv.classList.contains("playing")) return startTvc(tv);
     const vb = t.closest("[data-video]");
     if (vb && !vb.classList.contains("playing")) return playVideo(vb);
     const ex = t.closest("[data-expert]");
