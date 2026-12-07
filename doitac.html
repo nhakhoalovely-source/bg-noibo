@@ -28,9 +28,10 @@
 <link rel="icon" id="favIcon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="script" href="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js">
+<script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   /* =====================================================================
      NHA KHOA LOVELY – CỔNG ĐỐI TÁC (cùng bộ màu với app nội bộ)
@@ -937,6 +938,11 @@
   .lx-gmore .gift-box{margin-bottom:0;padding-top:12px}
   .lx-gmore .gift-box .gb-top{display:none}
   .opt-more>summary{position:relative}
+  /* Thanh báo có bản cập nhật */
+  .lx-upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:120;display:flex;align-items:center;gap:8px;
+    padding:10px 16px;border-radius:999px;border:0;color:#fff;font:inherit;font-weight:700;font-size:14px;white-space:nowrap;
+    background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);box-shadow:0 12px 24px -10px rgba(168,127,61,.9)}
+  .lx-upd svg{width:17px;height:17px}
   /* TVC ngang toàn khung */
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
@@ -1117,7 +1123,7 @@ const TZ = "Asia/Ho_Chi_Minh";
 const FREE_CONSULT_LABEL = "Khám & tư vấn miễn phí";
 const RANGE_MIN_LABEL = "Mức thấp nhất";
 const RANGE_MAX_LABEL = "Mức cao nhất";
-const LS = { session: "lovely_dt_session", ref: "lovely_dt_ref", services: "lovely_dt_services" };
+const LS = { session: "lovely_dt_session", ref: "lovely_dt_ref", services: "lovely_dt_services", me: "lovely_dt_me" };
 const BOOK_TYPE_PILL = {
   "Đối tác tự khám": ["self", "user-round", "Tự khám"],
   "Khách được giới thiệu": ["ref", "heart-handshake", "Được giới thiệu"],
@@ -1288,7 +1294,16 @@ function getSession() {
   return s;
 }
 function saveSession(s) { state.session = s; try { const st = sessStore(); if (st) st.setItem(LS.session, JSON.stringify(s)); } catch (e) {} }
-function clearSession() { lsRemove(LS.session); try { sessionStorage.removeItem(LS.session); } catch (e) {} }
+function clearSession() { lsRemove(LS.session); lsRemove(LS.me); try { sessionStorage.removeItem(LS.session); sessionStorage.removeItem(LS.me); } catch (e) {} }
+/** Bộ nhớ đệm dữ liệu Đối tác: chỉ dùng lại nếu đúng Đối tác đang đăng nhập */
+function saveMeCache(r) { try { const st = sessStore(); if (st) st.setItem(LS.me, JSON.stringify({ id: r.profile && r.profile.id, at: Date.now(), r })); } catch (e) {} }
+function loadMeCache() {
+  try {
+    const st = sessStore(), v = st && st.getItem(LS.me), c = v ? JSON.parse(v) : null;
+    if (!c || !c.r || !state.session || c.id !== state.session.profile.id) return null;
+    return c;
+  } catch (e) { return null; }
+}
 
 /** Mã giới thiệu được nhớ 30 ngày; ai giới thiệu trước thì giữ (không bị link sau ghi đè) */
 function storedRef() {
@@ -1327,6 +1342,9 @@ function show(view) {
 
 function init() {
   $$("img.logo").forEach(img => { img.src = LOGO_DATA_URI; });
+  // thư viện icon / QR tải xong (defer) -> vẽ icon, vẽ lại trang Tài khoản (có mã QR)
+  document.addEventListener("DOMContentLoaded", () => { refreshIcons(); if (state.mode === "app" && state.tab === "account") render(false); });
+  checkUpdate(true);
   document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-gift-range]")) setGift(e.target.value); });
   setupPWA();
   bindEvents();
@@ -1584,6 +1602,8 @@ function startApp(justLoggedIn) {
   $("#hello").textContent = `Xin chào · Mã ${p.ref}`;
   state.cart = []; state.free = false; state.bookFor = "client";
   state.tab = "home"; state.group = null; state.service = null; state.search = "";
+  const cached = justLoggedIn ? null : loadMeCache();
+  if (cached) { state.me = cached.r; state.lastMeAt = cached.at; }
   switchTab("home");
   loadPrices();
   loadMe(true);
@@ -1657,6 +1677,7 @@ async function loadMe(silent = false) {
   state.me = r;
   state.session.profile = r.profile;
   saveSession(state.session);
+  saveMeCache(r);
 
   renderBadge();
   // Tự làm mới nền: chỉ vẽ lại khi có thay đổi (không làm giật trang đang xem)
@@ -2402,12 +2423,44 @@ function liveTick(force = false) {
   loadMe(true);
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
+/** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
+const APP_VERSION = "2026-12-07.1";
+async function checkUpdate(atStart = false) {
+  if (state.updating || !navigator.onLine) return;
+  try {
+    const res = await fetch("doitac-version.txt?nc=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const v = (await res.text()).trim();
+    if (!/^[\w.-]{4,40}$/.test(v) || v === APP_VERSION) return;
+    if (new URLSearchParams(location.search).get("v") === v) return;   // đã tải lại đúng bản này rồi -> không lặp
+    try { if (sessionStorage.getItem("lovely_dt_upd") === v) return; } catch (e) {}
+    const typing = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if (typing || state.sending) return atStart ? undefined : showUpdateBar(v);          // đang gõ -> không tải lại
+    if (!atStart && (state.sheetOpen || !$("#modal").classList.contains("hidden"))) return showUpdateBar(v);
+    applyUpdate(v);
+  } catch (e) {}
+}
+function applyUpdate(v) {
+  state.updating = true;
+  try { sessionStorage.setItem("lovely_dt_upd", v); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set("v", v);
+  location.replace(u.toString());
+}
+function showUpdateBar(v) {
+  if ($("#updBar")) return;
+  const b = document.createElement("button");
+  b.id = "updBar"; b.className = "lx-upd"; b.type = "button";
+  b.innerHTML = `${ic("refresh-cw")}<span>Có bản mới – bấm để cập nhật</span>`;
+  b.addEventListener("click", () => applyUpdate(v));
+  document.body.appendChild(b); refreshIcons();
+}
 function startMePolling() {
   clearInterval(state.meTimer);
   state.meTimer = setInterval(() => liveTick(), LIVE_MS);
   if (!state.liveBound) {
     state.liveBound = true;
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") liveTick(true); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { liveTick(true); checkUpdate(); } });
+    setInterval(() => { if (document.visibilityState === "visible") checkUpdate(); }, 5 * 60000);
     window.addEventListener("focus", () => liveTick(true));
     window.addEventListener("online", () => liveTick(true));
     window.addEventListener("pageshow", e => { if (e.persisted) liveTick(true); });
