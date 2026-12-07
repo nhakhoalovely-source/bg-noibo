@@ -843,6 +843,25 @@
   .lx-m2 small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .lx-m2 b{font-size:19px;color:var(--gold-d)} .lx-m2 b.g,.lx-g{color:#047857!important}
   .cl-detail-head div{background:linear-gradient(180deg,#fff,#F7FBFB);border:1px solid var(--hair2)}
+  /* Số & tiền: dùng font chữ chính cho rõ ràng, dễ đọc */
+  .lx-sec .no,.lx-pcts button,.lx-split b,.money .big,.w-main b,.lx-m2 b,.req b,.cl-detail-head b,.lx-ex b,.lx-stp i,.lx-stp em,.lx-pk .cap,.lx-cd .d,.ref-hero h1 .lx-foil{
+    font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-style:normal!important;font-weight:800;letter-spacing:-.01em}
+  .lx-sec .no{font-size:13px;font-weight:800;color:var(--gold-d);letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:#FFF8E8;border:1px solid var(--hair)}
+  .ref-hero h1 .lx-foil{font-size:42px}
+  /* Hoa hồng | Đã nhận trên thẻ khách */
+  .lx-m2{gap:8px;border-top:0;padding-top:0}
+  .lx-m2 div{border-radius:14px;padding:10px 12px;background:#FFF8E8;border:1px solid var(--hair)}
+  .lx-m2 div+div{border:1px solid #A7F3D0;padding-left:12px;background:#ECFDF5}
+  .lx-m2 small{font-size:12px;letter-spacing:.04em;text-transform:none;color:#7A5A1E;font-weight:700}
+  .lx-m2 div+div small{color:#047857}
+  .lx-m2 b{display:block;font-size:20px;color:#8A6420;margin-top:2px}
+  /* Bắt đầu nhanh: 1 dải gọn */
+  .lx-quick{display:flex;gap:8px;margin:0 0 6px}
+  .lx-quick button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--primary);background:var(--mint);border:1px solid var(--mint-2);white-space:nowrap}
+  .lx-quick button svg{width:17px;height:17px}
+  /* TVC ngang toàn khung */
+  .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
+  .modal-card .lx-steps{margin-top:4px}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -961,7 +980,6 @@
     <div class="lx-refchip lx-glass" id="refChip"><b>#…</b><span>Đang tải…</span></div>
   </div>
   <div class="ref-main">
-    <div id="refTop"></div>
     <div id="refForm"></div>
   </div>
 </section>
@@ -1471,55 +1489,10 @@ function setRefHero(code, name, gift) {
 }
 /** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
 function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
-/** Thẻ đánh giá Google: điểm + số đánh giá (dòng "Phòng khám / Đánh giá Google") và câu nhận xét 5 sao xoay vòng ngẫu nhiên (Loại "Đánh giá") */
-let revTimer = 0;
-function refTopHTML(list) {
-  clearInterval(revTimer);
-  const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc);
-  for (let i = revs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [revs[i], revs[j]] = [revs[j], revs[i]]; }
-  const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title));
-  const real = rating && !isPlaceholder(rating);
-  const rm = real ? /(\d+[.,]\d)/.exec(rating.desc) : null;
-  const score = rm ? rm[1].replace(".", ",") : "";
-  const cm = real ? /(\d[\d.]*)\s*(khách|đánh giá|lượt|review)/i.exec(rating.desc) : null;
-  const link = rating && rating.link ? rating.link : "";
-  if (!revs.length && !score) return "";
-  state.revs = revs; state.revAt = 0;
-  return `<div class="lx-card lx-rev">
-    <div class="lx-rev-h">${score ? `<span class="sc">${esc(score)}</span>` : ""}
-      <div><span class="st">★★★★★</span><small>${cm ? `${esc(cm[1])} đánh giá trên Google` : "Đánh giá trên Google"}</small></div>
-      <span class="gg" aria-hidden="true">G</span></div>
-    ${revs.length ? `<blockquote id="revQ">“${esc(revs[0].desc)}”</blockquote>` : ""}
-    <div class="lx-rev-f">${revs.length ? `<span class="av" id="revAv">${esc(revInitial(revs[0].title))}</span><span id="revN">${esc(revs[0].title)}</span>
-      ${revs.length > 1 ? `<span class="lx-dots" id="revDots">${revs.slice(0, 6).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}` : `<span class="muted">Nhận xét thực tế của khách hàng</span>`}
-      ${link ? `<a class="lx-more" href="${esc(link)}" target="_blank" rel="noopener">Xem thêm</a>` : ""}</div>
-  </div>`;
-}
-function revInitial(name) { const w = String(name || "").replace(/^(chị|anh|cô|chú|bạn|em|bác|ông|bà)\s+/i, "").trim(); return (w[0] || "★").toUpperCase(); }
-function startReviewRotation() {
-  clearInterval(revTimer);
-  const revs = state.revs || [];
-  if (revs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  revTimer = setInterval(() => {
-    const q = $("#revQ");
-    if (!q || !document.body.contains(q)) return clearInterval(revTimer);
-    state.revAt = (state.revAt + 1) % revs.length;
-    const r = revs[state.revAt];
-    q.classList.add("out");
-    setTimeout(() => {
-      q.textContent = `“${r.desc}”`; $("#revN").textContent = r.title; $("#revAv").textContent = revInitial(r.title);
-      $$("#revDots i").forEach((d, i) => d.classList.toggle("on", i === state.revAt % Math.min(6, revs.length)));
-      q.classList.remove("out");
-    }, 280);
-  }, 6000);
-}
-
 function renderRefForm() {
-  $("#refTop").innerHTML = refTopHTML(state.ref && state.ref.trust);
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
-  startReviewRotation();
 }
 
 /* =====================================================================
@@ -1682,10 +1655,10 @@ function homeHTML() {
       <button data-act="gift-share"><span class="lx-ring">${ic("send")}</span>Gửi qua ứng dụng</button>
       <button data-act="gift-qr"><span class="lx-ring">${ic("qr-code")}</span>Mã QR</button>
     </div>
-    <div class="quick">
-      <button class="q" data-act="open-sheet"><span class="duo">${ic("calendar-plus")}</span>Đặt lịch<br>cho khách</button>
-      <button class="q" data-act="go-prices"><span class="duo gold">${ic("tags")}</span>Xem<br>bảng giá</button>
-      ${contentOf("Tư liệu").length ? `<button class="q" data-act="go-library"><span class="duo">${ic("folder-open")}</span>Ảnh & video<br>gửi khách</button>` : ""}
+    <div class="lx-quick">
+      <button data-act="open-sheet">${ic("calendar-plus")}<span>Đặt lịch hộ</span></button>
+      <button data-act="go-prices">${ic("tags")}<span>Bảng giá</span></button>
+      ${contentOf("Tư liệu").length ? `<button data-act="go-library">${ic("folder-open")}<span>Tư liệu</span></button>` : ""}
     </div>
     ${secHTML("01", "Hoa hồng của bạn")}
     ${commissionCardHTML(w)}
@@ -1697,31 +1670,39 @@ function homeHTML() {
   </div>`;
 }
 
-/** Chính sách: video TVC bên trái, 4 bước tính hoa hồng bên phải, ví dụ + dòng TMJ, nút đọc chi tiết */
+/** Chính sách: video TVC ngang, tự phát (tắt tiếng), bên dưới là nút đọc chi tiết */
+function tvcSrc(v) {
+  const src = v && v.embed || "";
+  if (!/^https:\/\/(www\.youtube-nocookie\.com|drive\.google\.com)\//.test(src)) return "";
+  const yt = /\/embed\/([\w-]{11})/.exec(src);
+  return yt ? src + `&autoplay=1&mute=1&loop=1&playlist=${yt[1]}&modestbranding=1&iv_load_policy=3` : src;
+}
 function policyCardHTML(p) {
+  const v = contentOf("Video")[0], src = tvcSrc(v);
+  return `<div class="lx-card lx-frame lx-pol">
+    ${src ? `<div class="video-box playing lx-tvc"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video giới thiệu Nha khoa Lovely"></iframe>
+      <div class="vid-shield ${src.includes("drive.google") ? "drive" : ""}" aria-hidden="true"></div></div>` : ""}
+    <button class="btn lx-btn-line btn-block" data-act="policy-detail">${ic("book-open")} Đọc chi tiết chính sách</button>
+  </div>`;
+}
+/** Sơ đồ 4 bước + ví dụ + TMJ (hiện trong cửa sổ chi tiết chính sách) */
+function policyStepsHTML(p) {
   const r = Number(p.rate) || POLICY_RATE;
-  const v = contentOf("Video")[0];
   const steps = [
     ["Khách trả lần đầu", `trong ${BOOKING_VALID_DAYS} ngày`, `${r}%`, ""],
     ["Quay lại trả tiếp", "trong 40 ngày", `${r}%`, ""],
     ["Quay lại muộn", "ngày 41–60", "5%", "o"],
     ["Sau 60 ngày", "dừng tính", "0%", "x"]
   ];
-  return `<div class="lx-card lx-frame lx-pol">
-    <div class="lx-pol-g ${v ? "" : "novid"}">
-      ${v ? `<button class="lx-vid" data-act="play-tvc" aria-label="Xem video giới thiệu" ${v.image ? `style="background-image:linear-gradient(180deg,rgba(5,40,38,.25),rgba(5,40,38,.85)),url('${esc(v.image)}')"` : ""}>
-        <span class="pl">${ic("play")}</span><small>TVC</small><em>Nha khoa Lovely</em><span class="t">Bấm để xem</span></button>` : ""}
-      <div class="lx-steps">${steps.map(([b, sm, pct, k], i) => `<div class="lx-stp"><i>${i + 1}</i><div><b>${b}</b><small>${sm}</small></div><em class="${k}">${pct}</em></div>`).join("")}</div>
-    </div>
+  return `<div class="lx-steps">${steps.map(([b, sm, pct, k], i) => `<div class="lx-stp"><i>${i + 1}</i><div><b>${b}</b><small>${sm}</small></div><em class="${k}">${pct}</em></div>`).join("")}</div>
     <div class="lx-ex"><small>Ví dụ</small><span>Khách trả <b>10.000.000 đ</b> → bạn nhận <b class="g">${money(10000000 * r / 100)}</b></span></div>
-    <div class="lx-tmj">${ic("git-branch")}<span><b>Niềng răng & TMJ:</b> ${r}% mọi đợt trả góp đến khi khách trả xong</span></div>
-    <button class="btn lx-btn-line btn-block" data-act="policy-detail">${ic("book-open")} Đọc chi tiết chính sách</button>
-  </div>`;
+    <div class="lx-tmj">${ic("git-branch")}<span><b>Niềng răng & TMJ:</b> ${r}% mọi đợt trả góp đến khi khách trả xong</span></div>`;
 }
 function openPolicyDetail() {
   const p = state.session.profile, r = esc(p.rate || POLICY_RATE);
   openModal(`<div class="lx-eyebrow">Nha khoa Lovely</div><h3>${ic("scroll-text")} Chính sách hợp tác</h3>
-    <ul class="rules">
+    ${policyStepsHTML(p)}
+    <ul class="rules" style="margin-top:14px">
       <li>Nhận <b>${r}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
       <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
       <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
@@ -1882,8 +1863,7 @@ function detailHTML(s) {
     <div class="card" style="border-top:4px solid ${st.color}"><h3 style="color:${st.color}">${ic(st.icon)} ${esc(groupOf(s))}</h3>
       <h2 style="font-size:20px">${esc(s.name)}</h2></div>
     <div class="levels">${levels}</div>
-    <p class="note">${ic("info")} Chọn được nhiều dịch vụ – chi phí dự kiến hiện trong Phiếu đặt lịch. Giá chính xác do Bác sĩ tư vấn sau khi thăm khám.</p>
-    <button class="btn btn-gold btn-block btn-lg" data-act="open-sheet">${ic("calendar-plus")} Đặt lịch với dịch vụ đã chọn</button>`;
+    <p class="note">${ic("info")} Chọn được nhiều dịch vụ – chi phí dự kiến hiện trong Phiếu đặt lịch. Giá chính xác do Bác sĩ tư vấn sau khi thăm khám.</p>`;
 }
 
 /* ---------- Khách của tôi: nhật ký khách giới thiệu & hoa hồng ---------- */
@@ -2053,7 +2033,6 @@ function openClient(i) {
       <thead><tr><th>Đợt</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`
       : `<div class="empty" style="box-shadow:none">${ic("receipt")}Khách chưa thanh toán đợt nào.<br>Hoa hồng sẽ hiện ngay khi khách đóng tiền.</div>`}
-    ${bookingBadgeHTML(c, i)}
     <button class="btn btn-outline btn-block" style="margin-top:10px" data-rebook="${i}">${ic("calendar-plus")} ${c.aff && c.aff.status !== AFF_STATUS.ACTIVE ? "Đặt lại để kích hoạt lại" : "Đặt lịch hẹn cho khách"}</button>
     <p class="note">Khách cần thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày để kích hoạt. Sau đó: dịch vụ thường giữ ${esc((state.session.profile.rate) || POLICY_RATE)}% khi khách quay lại thanh toán trong 40 ngày; TMJ / Niềng răng tính đến khi khách trả xong liệu trình.</p>
     <p class="note">Lịch sử thanh toán của khách được cập nhật sau mỗi lần khách đóng tiền. Hoa hồng tính trên từng đợt khách đã thanh toán (đã trừ phần bạn tặng khách). Mỗi đợt chờ 7 ngày rồi mới rút được; nếu khách được hoàn tiền thì hoa hồng của phần đó được trừ lại.</p>
