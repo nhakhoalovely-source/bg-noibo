@@ -644,6 +644,206 @@
   .aff-badge.wait{background:#FFFBEB;color:#92400E} .aff-badge.out{background:#FEF2F2;color:#991B1B} .aff-badge.off{background:#F1F5F9;color:#475569}
   .aff-badge svg{width:16px;height:16px}
   .next-flag{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-radius:14px!important;font-size:13px;font-weight:700;color:#6D28D9;background:#F5F3FF;border-radius:999px;padding:4px 10px;margin:4px 0}
+
+  /* =====================================================================
+     PHONG CÁCH CAO CẤP (giữ màu & font thương hiệu): viền vàng mảnh, khung đôi,
+     nền xanh nhiều lớp + hạt, ánh vàng kim, nút vàng có vệt sáng, đổ bóng 2 lớp
+     ===================================================================== */
+  :root{
+    --hair:rgba(201,163,90,.30); --hair2:rgba(201,163,90,.18); --gold-d:#A87F3D;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+    --deep:radial-gradient(60% 55% at 88% 8%,rgba(13,149,157,.95) 0%,transparent 70%),radial-gradient(55% 45% at 8% 92%,rgba(203,233,234,.40) 0%,transparent 70%),radial-gradient(70% 60% at 25% 18%,#0B5E63 0%,transparent 75%),linear-gradient(160deg,#084A4E 0%,#0B5E63 50%,#0D959D 100%);
+    --foil:linear-gradient(100deg,#A87F3D 0%,#E8D3A2 30%,#C9A35A 48%,#FFF4D6 58%,#A87F3D 85%);
+    --shadow:inset 0 1px 0 #fff,0 1px 2px rgba(11,94,99,.06),0 18px 32px -20px rgba(11,94,99,.38);
+  }
+  body{background:radial-gradient(90% 40% at 50% 100%,rgba(203,233,234,.55),transparent 70%) fixed,var(--bg);font-variant-numeric:tabular-nums}
+  .lx-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-d)}
+  .lx-eyebrow.c{text-align:center}
+  .lx-foil{background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lxFoil 6s ease-in-out infinite}
+  @keyframes lxFoil{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+  .lx-deep{position:relative;overflow:hidden;color:#fff;background:var(--deep)}
+  .lx-deep::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.55;pointer-events:none}
+  .lx-deep>*{position:relative;z-index:1}
+  .lx-glass{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .lx-ring{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--primary);
+    background:radial-gradient(circle at 35% 30%,#fff,#EAF6F6);box-shadow:0 0 0 1px var(--hair),0 0 0 4px #fff,0 0 0 5px var(--hair2),0 6px 12px -6px rgba(11,94,99,.4)}
+  .lx-ring svg{width:18px;height:18px}
+  .lx-card,.card,.form-card,.money,.q,.client,.empty,.req,.ref-top,.video-card,.group-card{
+    background:linear-gradient(180deg,#fff,#FBFEFE);border:1px solid var(--hair2);box-shadow:var(--shadow)}
+  .lx-card{position:relative;border-radius:22px;padding:16px;margin-bottom:14px}
+  .lx-frame::before,.form-card::before{content:"";position:absolute;inset:5px;border-radius:17px;border:1px solid var(--hair2);pointer-events:none}
+  .form-card{position:relative}
+  /* Tiêu đề mục "01 ——" */
+  .lx-sec{display:flex;align-items:baseline;gap:10px;margin:26px 4px 12px}
+  .lx-sec .no{font-family:var(--font-head);font-style:italic;color:var(--gold);font-size:16px}
+  .lx-sec h3{margin:0;font-family:var(--font-head);font-size:20px;color:var(--ink-2);font-weight:700}
+  .lx-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent);align-self:center}
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.22em;color:var(--gold-d);font-weight:700}
+  .sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
+  /* Nút */
+  .btn-gold,.m-cta,.w-btn:not(:disabled),.cl-req{color:#fff;text-shadow:0 1px 1px rgba(90,60,15,.4);
+    background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(110,75,20,.25),0 12px 22px -10px rgba(168,127,61,.75)}
+  .btn-gold,.m-cta,.w-btn{position:relative;overflow:hidden}
+  .btn-gold::after,.m-cta:not(.ghost)::after,.w-btn:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-50%;pointer-events:none;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);animation:lxSheen 6s ease-in-out infinite}
+  @keyframes lxSheen{0%,75%{left:-50%}100%{left:130%}}
+  .m-cta.ghost{color:var(--primary);text-shadow:none;background:#fff;box-shadow:inset 0 0 0 1px var(--hair)}
+  .btn-outline,.lx-btn-line{color:var(--primary);background:#fff;border:1px solid var(--hair);box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px rgba(11,94,99,.4)}
+  .btn-primary{background:linear-gradient(180deg,#0D6E73,#084A4E);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(201,163,90,.35),0 12px 22px -12px rgba(8,74,78,.8)}
+  /* Thanh đầu trang + nút Hỗ trợ */
+  .topbar,.sheet-head{background:var(--deep);border-bottom:1px solid rgba(232,211,162,.35)}
+  .topbar::before,.sheet-head::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+  .topbar-in{position:relative}
+  .topbar .mini-logo{box-shadow:0 0 0 1px rgba(232,211,162,.9),0 0 0 4px rgba(255,255,255,.1)}
+  .lx-sup{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;border-radius:999px;padding:0 14px 0 6px;font-weight:800;font-size:14px;color:#fff;white-space:nowrap}
+  .lx-sup-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#E2C07F,#A87F3D);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .lx-sup-ic svg{width:16px;height:16px;color:#fff}
+  .topbar .t-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .form-card h4{flex-wrap:wrap}.form-card h4 .count{white-space:nowrap}
+  .nav{border-top:1px solid var(--hair2)}
+  .nav button.on::after{content:"";position:absolute;bottom:8px;left:50%;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:var(--gold)}
+  .modal-card{background:linear-gradient(90deg,transparent,var(--gold),transparent) top/100% 3px no-repeat,linear-gradient(180deg,#fff,#F8FCFC)}
+  /* ---------- Trang khách ---------- */
+  .ref-hero{background:var(--deep);padding-bottom:74px}
+  .ref-hero::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-150px;height:210px;border-radius:50%;border-top:1px solid rgba(232,211,162,.5);pointer-events:none;z-index:0}
+  .ref-hero .lx-mono{position:absolute;right:-30px;top:10px;font-family:var(--font-head);font-style:italic;font-size:220px;line-height:1;color:rgba(255,255,255,.045);z-index:0;pointer-events:none}
+  .ref-hero .logo-ring{width:84px;height:84px;box-shadow:0 0 0 1px rgba(232,211,162,.9),0 0 0 8px rgba(255,255,255,.09),0 0 0 9px rgba(232,211,162,.25),0 14px 26px -8px rgba(0,0,0,.5)}
+  .ref-hero .logo-ring img{width:64px}
+  .lx-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-l);margin-top:4px}
+  .lx-tag svg{width:14px;height:14px}
+  .ref-hero h1{font-size:30px;font-weight:700;margin-top:8px;text-shadow:0 2px 14px rgba(4,40,42,.35)}
+  .ref-hero h1 .lx-foil{font-size:46px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+  .ref-hero p{font-size:14.5px;opacity:.9}
+  .lx-refchip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:5px 14px 5px 5px;border-radius:999px;font-weight:700;font-size:13.5px;color:#fff}
+  .lx-refchip b{background:linear-gradient(180deg,#fff,#E9F6F6);color:var(--primary);border-radius:999px;padding:3px 11px;letter-spacing:.06em;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .ref-main{margin-top:-50px;z-index:2}
+  .lx-rev .lx-rev-h{display:flex;align-items:center;gap:10px}
+  .lx-rev .sc{font-family:var(--font-head);font-size:32px;font-weight:700;line-height:1;background:linear-gradient(180deg,#0D959D,#0B5E63);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lx-rev .st{background:linear-gradient(180deg,#E8D3A2,#C9A35A);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px;font-size:15px}
+  .lx-rev .lx-rev-h small{display:block;color:var(--muted);font-size:12.5px}
+  .lx-rev .gg{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#4285F4;background:#fff;box-shadow:0 0 0 1px var(--line)}
+  .lx-rev blockquote{margin:12px 0 10px;padding:0 0 0 12px;border-left:2px solid var(--gold-l);font-family:var(--font-head);font-style:italic;font-size:15.5px;color:var(--ink-2);line-height:1.5;transition:opacity .28s ease;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .lx-rev blockquote.out{opacity:0}
+  .lx-rev-f{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .lx-rev-f .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#E8D3A2,#C9A35A);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:none}
+  .lx-dots{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .lx-dots i{width:5px;height:5px;border-radius:50%;background:var(--line);transition:all .3s}
+  .lx-dots i.on{width:16px;border-radius:4px;background:var(--gold)}
+  .lx-more{margin-left:10px;font-size:13px;font-weight:800;color:var(--primary);text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
+  .lx-dots+.lx-more{margin-left:10px}
+  .lx-rev-f>.lx-more:only-of-type{margin-left:auto}
+  .lx-fine{margin:10px 2px 0;font-size:12.5px;color:var(--muted);text-align:center}
+  .lx-fine b{color:var(--gold-d)}
+  .lx-tags:empty{display:none}
+  .lx-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .lx-tags span{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 4px 4px 12px;font-size:13.5px;font-weight:700;color:var(--primary);background:var(--mint);border:1px solid var(--mint-2)}
+  .lx-tags button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--primary)}
+  .lx-tags button svg{width:14px;height:14px}
+  .cart-item{border-left:3px solid var(--gold-l);padding-left:10px;border-radius:0}
+  .add-svc{border:1px dashed var(--gold);color:var(--gold-d);background:linear-gradient(180deg,#FFFDF7,#FFF8EA);border-radius:14px}
+  /* Bảng chọn nhóm / tặng ưu đãi */
+  .lx-sh{justify-content:center;text-align:center;font-family:var(--font-head);font-size:21px!important;margin:4px 0 4px!important}
+  .lx-shp{margin:0 0 14px;color:var(--muted);font-size:13.5px;text-align:center}
+  .lx-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .lx-groups button{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 10px;border-radius:16px;text-align:left;background:#fff;border:1px solid var(--hair2);box-shadow:0 10px 18px -16px rgba(11,94,99,.6)}
+  .lx-groups button .lx-ring{width:34px;height:34px}.lx-groups button .lx-ring svg{width:16px;height:16px}
+  .lx-groups button b{font-size:14px;color:var(--ink-2);line-height:1.25}
+  .lx-groups .ck{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;display:none;place-items:center;color:#fff;background:linear-gradient(180deg,#E2C07F,#A87F3D)}
+  .lx-groups .ck svg{width:12px;height:12px;stroke-width:3}
+  .lx-groups button.on{border-color:var(--gold);background:linear-gradient(180deg,#FFFDF7,#FFF6E2);box-shadow:0 0 0 1px var(--gold),0 10px 18px -14px rgba(168,127,61,.8)}
+  .lx-groups button.on .ck{display:grid}
+  .lx-pcts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .lx-pcts button{height:56px;border-radius:16px;font-family:var(--font-head);font-weight:700;font-size:20px;color:var(--gold-d);background:#fff;border:1px solid var(--hair)}
+  .lx-pcts button.on{color:#fff;background:linear-gradient(180deg,#E2C07F,#A87F3D);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 18px -10px rgba(168,127,61,.8)}
+  .lx-split{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-radius:18px;border:1px solid var(--hair2);background:#fff;padding:12px 6px;margin-bottom:14px;text-align:center}
+  .lx-split small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .lx-split b{font-family:var(--font-head);font-size:28px;color:var(--ink-2)}
+  .lx-split i{width:1px;height:38px;background:var(--hair)}
+  .lx-cancel{display:block;width:100%;min-height:46px;text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin-top:4px}
+  /* ---------- Trang chủ ---------- */
+  .tier{background:var(--deep);border-radius:22px;min-height:196px;box-shadow:inset 0 0 0 1px rgba(232,211,162,.55),inset 0 1px 0 rgba(255,255,255,.25),0 26px 40px -20px rgba(6,50,53,.8)}
+  .tier::after{width:250px;height:250px;right:-70px;top:auto;bottom:-110px;border:1px solid rgba(232,211,162,.35);box-shadow:0 0 0 26px rgba(232,211,162,.04),0 0 0 27px rgba(232,211,162,.18)}
+  .tier .badge{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:#2E2108;background:linear-gradient(180deg,#F3E2B8,#C9A35A)}
+  .tier-code{background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lxFoil 6s ease-in-out infinite}
+  .chip{background:linear-gradient(135deg,#F3E2B8,#C9A35A 50%,#E8D3A2);box-shadow:inset 0 0 0 1px rgba(110,75,20,.35)}
+  .lx-share{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px}
+  .lx-share button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border-radius:18px;background:linear-gradient(180deg,#fff,#FBFEFE);border:1px solid var(--hair2);box-shadow:var(--shadow);font-size:13px;font-weight:800;color:var(--ink-2);line-height:1.25;text-align:center}
+  .q .duo,.perk svg{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#EAF6F6);box-shadow:0 0 0 1px var(--hair),0 0 0 4px #fff,0 0 0 5px var(--hair2)}
+  .money .big,.w-main b,.lx-m2 b,.req b,.cl-detail-head b.gold,.lx-ex b{font-family:var(--font-head);font-weight:700}
+  .lx-pol-g{display:grid;grid-template-columns:128px 1fr;gap:12px}
+  .lx-pol-g.novid{grid-template-columns:1fr}
+  .lx-vid{border-radius:16px;min-height:232px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--gold-l);
+    background:radial-gradient(circle at 50% 28%,#1C6A66,#052826 72%);background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
+  .lx-vid .pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.95);color:var(--primary);margin-bottom:12px;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+  .lx-vid .pl svg{width:18px;height:18px;fill:var(--primary);margin-left:2px}
+  .lx-vid small{font-size:9.5px;letter-spacing:.22em;font-weight:700}
+  .lx-vid em{font-family:var(--font-head);font-style:italic;color:#fff;font-size:15px;margin-top:4px}
+  .lx-vid .t{font-size:11px;color:rgba(255,255,255,.7);margin-top:8px}
+  .lx-stp{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:start;position:relative;padding-bottom:12px}
+  .lx-stp:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:26px;bottom:0;width:1px;background:linear-gradient(var(--hair),var(--hair2))}
+  .lx-stp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--font-head);font-weight:700;font-size:13px;color:var(--primary);background:#fff;box-shadow:0 0 0 1px var(--hair)}
+  .lx-stp b{display:block;font-size:13.5px;color:var(--ink-2);line-height:1.25}
+  .lx-stp small{display:block;font-size:12px;color:var(--muted)}
+  .lx-stp em{font-style:normal;font-family:var(--font-head);font-weight:700;font-size:17px;color:var(--primary)}
+  .lx-stp em.o{color:#B45309}.lx-stp em.x{color:var(--muted-2)}
+  .lx-ex{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#FFFCF5,#FFF6E4);border:1px solid var(--hair)}
+  .lx-ex small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);font-weight:800;flex:none}
+  .lx-ex span{font-size:13.5px;color:var(--body)} .lx-ex b{color:var(--ink-2)} .lx-ex b.g{color:var(--gold-d);font-size:16px}
+  .lx-tmj{display:flex;gap:10px;align-items:flex-start;margin:8px 0 12px;padding:10px 12px;border-radius:14px;background:#F4FBFB;border:1px solid var(--mint-2);font-size:13.5px;color:var(--ink-2)}
+  .lx-tmj svg{color:var(--primary);margin-top:1px}
+  .lx-perks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .lx-pk{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--hair2);box-shadow:0 12px 22px -18px rgba(11,94,99,.5)}
+  .lx-pk .ph{height:100px;position:relative;display:flex;align-items:flex-end;padding:8px;background-size:cover;background-position:center}
+  .lx-pk .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(4,32,34,.55))}
+  .lx-pk .ph0{background-color:#0B5E63;background-image:radial-gradient(circle at 80% 20%,#0D959D,transparent 60%),linear-gradient(135deg,#084A4E,#0B5E63)}
+  .lx-pk .ph1{background-color:#C9A35A;background-image:radial-gradient(circle at 20% 20%,#F3E2B8,transparent 60%),linear-gradient(135deg,#C9A35A,#A87F3D)}
+  .lx-pk .ph2{background-color:#0D959D;background-image:radial-gradient(circle at 70% 80%,#CBE9EA,transparent 55%),linear-gradient(135deg,#0D959D,#0B5E63)}
+  .lx-pk .ph3{background-color:#A87F3D;background-image:radial-gradient(circle at 75% 25%,#E8D3A2,transparent 55%),linear-gradient(135deg,#0B5E63,#A87F3D)}
+  .lx-pk .phi{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:rgba(255,255,255,.85);z-index:1}
+  .lx-pk .phi svg{width:34px;height:34px;stroke-width:1.4}
+  .lx-pk .cap{position:relative;z-index:1;font-family:var(--font-head);font-style:italic;font-size:14px;color:var(--gold-l)}
+  .lx-pk em{position:absolute;right:8px;top:8px;font-style:normal;font-size:10px;color:rgba(255,255,255,.85);font-weight:700;z-index:1;letter-spacing:.06em;background:rgba(0,0,0,.22);border-radius:999px;padding:1px 7px}
+  .lx-pk b{display:block;padding:9px 10px 0;font-size:13.5px;color:var(--ink-2);line-height:1.25}
+  .lx-pk small{display:block;padding:2px 10px 10px;font-size:12px;color:var(--muted)}
+  .lx-lib{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair2)}
+  .lx-segs{display:flex;margin:8px 0 10px;border-radius:999px;padding:3px;background:var(--mint)}
+  .lx-segs button{flex:1;min-height:38px;border-radius:999px;font-weight:800;font-size:13px;color:var(--primary)}
+  .lx-segs button small{font-weight:700;opacity:.6}
+  .lx-segs button.on{background:#fff;box-shadow:0 2px 6px rgba(11,94,99,.15)}
+  .lx-segs button:disabled{opacity:.4}
+  /* ---------- Khách của tôi ---------- */
+  .wallet{background:var(--deep);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(232,211,162,.5),0 24px 36px -20px rgba(6,50,53,.8)}
+  .wallet::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+  .wallet>*{position:relative}
+  .w-main b{background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lxFoil 6s ease-in-out infinite;font-size:32px}
+  .w-grid div{background:rgba(255,255,255,.08);border:1px solid rgba(232,211,162,.22)}
+  .lx-reqs{padding:4px 14px}
+  .lx-reqs>.req{background:none;border:0;box-shadow:none;border-radius:0;padding:12px 0;margin:0;border-top:1px solid var(--line)}
+  .lx-reqs>.req:first-child{border-top:0}
+  .lx-seeall{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;min-height:46px;border-top:1px solid var(--line);font-size:13.5px;font-weight:800;color:var(--primary)}
+  .lx-seeall svg{width:16px;height:16px}
+  .lx-seeall.card-like{border:1px solid var(--hair2);border-radius:16px;background:#fff;box-shadow:var(--shadow);margin-bottom:12px}
+  .lx-filt button.on{color:#fff;background:linear-gradient(180deg,#0D6E73,#084A4E);box-shadow:0 0 0 1px rgba(201,163,90,.4)}
+  .client{border-left:1px solid var(--hair2);position:relative}
+  .client::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--gold-l),var(--gold))}
+  .next-flag{flex-wrap:nowrap!important;align-items:flex-start!important;padding:8px 10px!important;font-weight:600!important}
+  .next-flag svg{flex:none;margin-top:1px}
+  .lx-cd{display:flex;gap:12px;align-items:center;margin:10px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#FFFCF5,#FFF6E4);border:1px solid var(--hair)}
+  .lx-cd .d{font-family:var(--font-head);font-size:28px;font-weight:700;color:#B45309;line-height:1;text-align:center;flex:none;min-width:44px}
+  .lx-cd .d small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:9.5px;letter-spacing:.12em;font-weight:800;margin-top:3px}
+  .lx-cd .tx{font-size:12.5px;color:#7C4A03;border-left:1px solid var(--hair);padding-left:12px;line-height:1.4}
+  .lx-cd .tx b{display:block;font-size:13.5px;color:#78350F;margin-bottom:2px}
+  .lx-prog{margin-top:10px}
+  .lx-prog .prog-bar{height:6px;margin-top:0}
+  .lx-prog small{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:5px}
+  .lx-prog small b{color:var(--primary)}
+  .lx-m2{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .lx-m2 div+div{border-left:1px solid var(--line);padding-left:12px}
+  .lx-m2 small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .lx-m2 b{font-size:19px;color:var(--gold-d)} .lx-m2 b.g,.lx-g{color:#047857!important}
+  .cl-detail-head div{background:linear-gradient(180deg,#fff,#F7FBFB);border:1px solid var(--hair2)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -752,17 +952,17 @@
 
 <!-- ===================== KHÁCH ĐƯỢC GIỚI THIỆU (link ?ref=) ===================== -->
 <section id="refView" class="hidden">
-  <div class="ref-hero">
+  <div class="ref-hero lx-deep">
+    <span class="lx-mono" aria-hidden="true">L</span>
     <div class="logo-ring"><img class="logo" alt="Nha khoa Lovely"></div>
+    <div class="lx-tag" id="refTag"><i data-lucide="gift"></i> <span>Đặt lịch qua người giới thiệu</span></div>
     <h1 id="refTitle">Đặt lịch khám – Nha khoa Lovely</h1>
-    <p id="refSub">Điền thông tin bên dưới, Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.</p>
-    <div class="ref-badge"><i data-lucide="heart-handshake"></i> <span id="refBadge">Được giới thiệu</span></div>
+    <p id="refSub">Để lại tên &amp; số điện thoại, Lễ tân sẽ gọi bạn.</p>
+    <div class="lx-refchip lx-glass" id="refChip"><b>#…</b><span>Đang tải…</span></div>
   </div>
   <div class="ref-main">
     <div id="refTop"></div>
     <div id="refForm"></div>
-    <div id="refFaq"></div>
-    <div id="refTrust"></div>
   </div>
 </section>
 
@@ -772,7 +972,7 @@
     <div class="topbar-in">
       <div class="mini-logo"><img class="logo" alt=""></div>
       <div class="t-text"><small id="hello">Xin chào</small><b id="helloName">Đối tác</b></div>
-      <button class="icon-btn" id="btnSupport" aria-label="Hỗ trợ qua Zalo / điện thoại"><i data-lucide="headset"></i></button>
+      <button class="lx-sup lx-glass" id="btnSupport" aria-label="Hỗ trợ qua Zalo / điện thoại"><span class="lx-sup-ic"><i data-lucide="headset"></i></span>Hỗ trợ</button>
       <button class="icon-btn bell" id="btnBell" aria-label="Thông báo"><i data-lucide="bell"></i><span class="top-dot hidden" id="bellDot"></span></button>
     </div>
   </header>
@@ -877,6 +1077,8 @@ function refStartYMD() {
 function bookingStartYMD(kind) { return kind === "ref" ? refStartYMD() : todayVN(); }
 function addDaysYMD(ymd, n) { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
 function fmtDate(ymd) { const [y, m, d] = String(ymd).split("-"); return d ? `${d}/${m}/${y}` : ymd; }
+/** "2026-11-25 15:20" -> "25/11/2026 15:20"; chuỗi khác giữ nguyên */
+function fmtDateTime(s) { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}/${m[1]}${m[4] ? " " + m[4] : ""}` : String(s || ""); }
 function randTag() { return Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, "0"); }
 function genBookingId() { const p = vnParts(); return `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}${randTag()}`; }
 function phoneDigits(v) { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2); return d; }
@@ -1230,8 +1432,8 @@ function sessionExpired() {
 async function enterRef(code, fromInput = false) {
   show("refView");
   state.ref = { code, name: "" };
-  state.cart = []; state.free = false;
-  $("#refBadge").textContent = `Mã giới thiệu ${code}`;
+  state.cart = []; state.free = false; state.groups = [];
+  setRefHero(code, "", 0);
   $("#refForm").innerHTML = `<div class="card"><div class="spinner"></div></div>`;
   renderContacts($("#refContacts"));
   refreshIcons();
@@ -1254,108 +1456,70 @@ async function enterRef(code, fromInput = false) {
   state.ref.trust = Array.isArray(r.trust) ? r.trust : [];
   state.ref.gift = Number(r.gift) || 0;           // máy chủ đã kiểm tra chữ ký – sai thì 0%
   state.ref.gs = sg.gs;
-  $("#refBadge").textContent = state.ref.name ? `Được giới thiệu bởi ${state.ref.name}` : `Mã giới thiệu ${code}`;
-  $("#refTitle").textContent = state.ref.gift ? `Ưu đãi ${state.ref.gift}% dành riêng cho bạn` : "Đặt lịch khám – Nha khoa Lovely";
-  $("#refSub").textContent = state.ref.gift
-    ? `Giảm trực tiếp trên hóa đơn khi bạn thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày. Chỉ cần họ tên & số điện thoại, Lễ tân sẽ gọi lại xác nhận lịch với Bác sĩ.`
-    : "Chỉ cần họ tên & số điện thoại, Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.";
+  setRefHero(code, state.ref.name, state.ref.gift);
   renderRefForm();
   if (fromInput) toast("✓ Mã giới thiệu hợp lệ", "success");
 }
 
-/** Thông tin phòng khám (tab NoiDung, Loại "Phòng khám") + ảnh chuyên gia: giúp khách mới yên tâm đặt lịch */
-const TRUST_ICONS = [[/địa chỉ|đ\/c|cơ sở/i, "map-pin"], [/giờ/i, "clock"], [/giấy phép|chứng/i, "shield-check"], [/đánh giá|review|sao/i, "star"], [/bác sĩ/i, "stethoscope"]];
+/** Đầu trang đích: dòng nhỏ, tiêu đề ưu đãi (số % ánh vàng), chip mã + người giới thiệu */
+function setRefHero(code, name, gift) {
+  $("#refTag").innerHTML = `${ic("gift")} <span>${gift ? "Ưu đãi đặt lịch qua người giới thiệu" : "Đặt lịch qua người giới thiệu"}</span>`;
+  $("#refTitle").innerHTML = gift ? `Ưu đãi <span class="lx-foil">${esc(gift)}%</span> cho bạn` : "Đặt lịch khám – Nha khoa Lovely";
+  $("#refSub").textContent = "Để lại tên & số điện thoại, Lễ tân sẽ gọi bạn.";
+  $("#refChip").innerHTML = `<b>#${esc(code)}</b><span>${name ? `${esc(name)} giới thiệu` : "Mã giới thiệu"}</span>`;
+  refreshIcons();
+}
 /** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
 function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
-const WHY_LOVELY = [
-  { icon: "award", stat: "15+", unit: "năm", title: "Phát triển & uy tín", desc: "Đội ngũ bác sĩ giàu kinh nghiệm, đào tạo bài bản, có chứng chỉ hành nghề." },
-  { icon: "sparkles", stat: "", unit: "", title: "Nghệ sĩ & doanh nhân tin chọn", desc: "Chú trọng chất lượng điều trị, sự an toàn và trải nghiệm chăm sóc." },
-  { icon: "heart-pulse", stat: "", unit: "", title: "Điều trị toàn diện", desc: "Chi phí rõ ràng trước khi làm, đồng hành đến khi hoàn thành." }
-];
-function trustHTML(list, skipDocsWithPhoto = false) {
-  // Ô đánh giá còn chữ mẫu nhưng đã có link -> vẫn hiện nút xem đánh giá (không hiện điểm)
-  const info = (list || []).filter(x => x.type === "Phòng khám" && (!isPlaceholder(x) || (/đánh giá|review/i.test(x.title) && x.link)));
-  const ex = (list || []).filter(x => x.type === "Chuyên gia" && !(skipDocsWithPhoto && x.image));
-  const icon = t => (TRUST_ICONS.find(([re]) => re.test(t)) || [0, "badge-check"])[1];
-  const rating = info.find(x => /đánh giá|review/i.test(x.title));
-  const rest = info.filter(x => x !== rating);
-  const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
-  const ratingReal = rating && !isPlaceholder(rating);
-  const score = ratingReal && rm ? rm[1].replace(".", ",") : "";
-  const ratingText = !rating ? "" : ratingReal ? rating.desc.replace(/\d+[.,]\d\s*★?/, "").replace(/^[\s·:–-]+/, "").trim() || rating.desc
-    : "Xem nhận xét thực tế của khách hàng về Nha khoa Lovely";
-  const stars = n => { const v = parseFloat(String(n).replace(",", ".")) || 5; return Array.from({ length: 5 }, (_, k) => `<i class="${k < Math.round(v) ? "on" : ""}">★</i>`).join(""); };
-  const actLabel = x => /map/i.test(x.link) ? ["navigation", "Chỉ đường"] : ["external-link", "Xem"];
-  return `<div class="trust">
-    <div class="why">
-      <div class="why-head"><span class="eyebrow">NHA KHOA LOVELY</span><h3>Vì sao khách hàng tin chọn</h3><p>Trao niềm tin – gửi trọn nụ cười</p></div>
-      <div class="why-grid">${WHY_LOVELY.map(w => `<div class="why-card">
-        <span class="why-ic">${ic(w.icon)}</span>
-        ${w.stat ? `<div class="why-stat">${esc(w.stat)}${w.unit ? `<small>${esc(w.unit)}</small>` : ""}</div>` : ""}
-        <b>${esc(w.title)}</b><p>${esc(w.desc)}</p></div>`).join("")}</div>
-      <div class="why-cta">
-        <a class="why-btn gold" href="tel:${esc(CONTACT.phone.replace(/\s/g, ""))}">${ic("phone")}<span>Gọi ${esc(CONTACT.phone)}</span></a>
-        <a class="why-btn" href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${ic("message-circle")}<span>Nhắn Zalo</span></a>
-      </div>
-    </div>
-    ${rating || rest.length ? `<div class="about">
-      <div class="about-h">${ic("building-2")} Về Nha khoa Lovely</div>
-      ${rating ? `<div class="rating">
-        ${score ? `<div class="r-score">${esc(score)}<div class="r-stars">${stars(score)}</div></div>`
-          : `<div class="r-score r-g"><span>★</span><small>Google</small></div>`}
-        <div class="r-text"><b>Đánh giá trên Google</b><span>${esc(ratingText)}</span>
-          ${rating.link ? `<a href="${esc(rating.link)}" target="_blank" rel="noopener">${ic("external-link")} Xem đánh giá</a>` : ""}</div></div>` : ""}
-      ${rest.length ? `<div class="about-list">${rest.map(x => `<div class="about-row">
-        <span class="ab-ic">${ic(icon(x.title))}</span>
-        <div class="ab-main"><small>${esc(x.title)}</small><b>${esc(x.desc)}</b></div>
-        ${x.link ? `<a class="ab-act" href="${esc(x.link)}" target="_blank" rel="noopener">${ic(actLabel(x)[0])}<span>${actLabel(x)[1]}</span></a>` : ""}
-      </div>`).join("")}</div>` : ""}
-    </div>` : ""}
-    ${ex.length ? `<div class="about-h" style="margin-top:18px">${ic("stethoscope")} Bác sĩ & chuyên môn</div>
-      <div class="trust-ex">${ex.map(x => `<figure>${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">` : ""}
-        <figcaption><b>${esc(x.title)}</b>${x.desc ? esc(x.desc) : ""}</figcaption></figure>`).join("")}</div>` : ""}
-  </div>`;
-}
-
-/** Phần đầu trang đích: ảnh Bác sĩ + điểm đánh giá Google (nếu phòng khám đã điền) + 2 nút chính */
+/** Thẻ đánh giá Google: điểm + số đánh giá (dòng "Phòng khám / Đánh giá Google") và câu nhận xét 5 sao xoay vòng ngẫu nhiên (Loại "Đánh giá") */
+let revTimer = 0;
 function refTopHTML(list) {
-  const ex = (list || []).filter(x => x.type === "Chuyên gia" && x.image).slice(0, 3);
-  const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title) && !isPlaceholder(x));
-  const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
+  clearInterval(revTimer);
+  const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc);
+  for (let i = revs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [revs[i], revs[j]] = [revs[j], revs[i]]; }
+  const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title));
+  const real = rating && !isPlaceholder(rating);
+  const rm = real ? /(\d+[.,]\d)/.exec(rating.desc) : null;
   const score = rm ? rm[1].replace(".", ",") : "";
-  return `<div class="ref-top">
-    ${ex.length || score ? `<div class="rt-proof">
-      ${ex.length ? `<div class="rt-docs">${ex.map(x => `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>
-        <div class="rt-doc-name"><b>${esc(ex[0].title)}</b>${ex.length > 1 ? ` và ${ex.length - 1} Bác sĩ khác` : ""}<small>${esc(ex[0].desc || "Bác sĩ Nha khoa Lovely")}</small></div>` : ""}
-      ${score ? `<div class="rt-score">${esc(score)}<span>★</span><small>Google</small></div>` : ""}
-    </div>` : ""}
-    <div class="rt-acts">
-      <button class="btn btn-gold btn-lg" data-act="ref-form">${ic("calendar-check")} Đặt lịch ngay</button>
-      <button class="btn btn-outline btn-lg" data-act="ref-prices">${ic("tags")} Xem bảng giá</button>
-    </div>
+  const cm = real ? /(\d[\d.]*)\s*(khách|đánh giá|lượt|review)/i.exec(rating.desc) : null;
+  const link = rating && rating.link ? rating.link : "";
+  if (!revs.length && !score) return "";
+  state.revs = revs; state.revAt = 0;
+  return `<div class="lx-card lx-rev">
+    <div class="lx-rev-h">${score ? `<span class="sc">${esc(score)}</span>` : ""}
+      <div><span class="st">★★★★★</span><small>${cm ? `${esc(cm[1])} đánh giá trên Google` : "Đánh giá trên Google"}</small></div>
+      <span class="gg" aria-hidden="true">G</span></div>
+    ${revs.length ? `<blockquote id="revQ">“${esc(revs[0].desc)}”</blockquote>` : ""}
+    <div class="lx-rev-f">${revs.length ? `<span class="av" id="revAv">${esc(revInitial(revs[0].title))}</span><span id="revN">${esc(revs[0].title)}</span>
+      ${revs.length > 1 ? `<span class="lx-dots" id="revDots">${revs.slice(0, 6).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}` : `<span class="muted">Nhận xét thực tế của khách hàng</span>`}
+      ${link ? `<a class="lx-more" href="${esc(link)}" target="_blank" rel="noopener">Xem thêm</a>` : ""}</div>
   </div>`;
 }
-/** Câu hỏi thường gặp – chỉ nêu điều đúng với quy trình hiện tại */
-function refFaqHTML() {
-  const g = state.ref && state.ref.gift;
-  const qa = [
-    ["Đặt lịch xong thì sao?", "Lễ tân Nha khoa Lovely sẽ gọi lại số điện thoại bạn để lại để xác nhận ngày giờ khám với Bác sĩ."],
-    ["Chưa biết nên làm dịch vụ gì?", `Không cần chọn trước – cứ chọn “${FREE_CONSULT_LABEL}”, Bác sĩ khám và tư vấn cho bạn.`],
-    ["Chi phí thế nào?", "Bảng giá trên app là giá niêm yết. Bác sĩ khám rồi báo chi phí cụ thể trước khi làm."],
-    g ? ["Ưu đãi được áp dụng ra sao?", `Ưu đãi ${g}% được giảm trực tiếp trên hóa đơn khi bạn thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày kể từ khi mở link này.`] : null,
-    ["Người giới thiệu có thấy thông tin của tôi không?", "Không. Người giới thiệu chỉ thấy tên rút gọn, không thấy số điện thoại, chẩn đoán hay ghi chú của Bác sĩ."]
-  ].filter(Boolean);
-  return `<div class="ref-faq"><div class="about-h">${ic("circle-help")} Câu hỏi thường gặp</div>
-    ${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;
+function revInitial(name) { const w = String(name || "").replace(/^(chị|anh|cô|chú|bạn|em|bác|ông|bà)\s+/i, "").trim(); return (w[0] || "★").toUpperCase(); }
+function startReviewRotation() {
+  clearInterval(revTimer);
+  const revs = state.revs || [];
+  if (revs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  revTimer = setInterval(() => {
+    const q = $("#revQ");
+    if (!q || !document.body.contains(q)) return clearInterval(revTimer);
+    state.revAt = (state.revAt + 1) % revs.length;
+    const r = revs[state.revAt];
+    q.classList.add("out");
+    setTimeout(() => {
+      q.textContent = `“${r.desc}”`; $("#revN").textContent = r.title; $("#revAv").textContent = revInitial(r.title);
+      $$("#revDots i").forEach((d, i) => d.classList.toggle("on", i === state.revAt % Math.min(6, revs.length)));
+      q.classList.remove("out");
+    }, 280);
+  }, 6000);
 }
 
 function renderRefForm() {
   $("#refTop").innerHTML = refTopHTML(state.ref && state.ref.trust);
-  $("#refFaq").innerHTML = refFaqHTML();
-  $("#refTrust").innerHTML = trustHTML(state.ref && state.ref.trust, true);   // ảnh Bác sĩ đã hiện ở đầu trang
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
+  startReviewRotation();
 }
 
 /* =====================================================================
@@ -1499,45 +1663,8 @@ function animateNumbers(root, animate = true) {
   }, 40));
 }
 
-/** Sơ đồ chính sách 3.0: kích hoạt 30 ngày -> mốc 40 / 60 ngày; nhánh TMJ / Niềng răng */
-function policyTimelineHTML(p) {
-  const r = esc(p.rate || POLICY_RATE);
-  return `<div class="card pt-card">
-    <div class="pt-row">
-      <div class="pt-step s0"><b>Gửi link / đặt hộ</b><small>Bắt đầu đếm</small></div>
-      <div class="pt-arrow"><span>≤ 30 ngày</span></div>
-      <div class="pt-step s1"><b>Khách trả lần đầu</b><small>Kích hoạt · nhận ${r}%</small></div>
-    </div>
-    <div class="pt-sub">Sau mỗi lần khách thanh toán, đếm lại từ đầu:</div>
-    <div class="pt-bar">
-      <div class="pt-seg full"><b>${r}%</b><small>quay lại ≤ 40 ngày</small></div>
-      <div class="pt-seg half"><b>5%</b><small>41–60 ngày · rồi kết thúc</small></div>
-      <div class="pt-seg end"><b>0%</b><small>&gt; 60 ngày · kết thúc</small></div>
-    </div>
-    <div class="pt-course">${ic("git-branch")}<span><b>TMJ / Niềng răng:</b> ${r}% trên mọi đợt trả góp, không tính mốc 40 / 60 ngày, đến khi khách trả xong liệu trình.</span></div>
-    <small class="muted">Kết thúc rồi vẫn kích hoạt lại được: gửi lại link / mã hoặc bấm “Đặt lại”.</small>
-  </div>`;
-}
-/** Bảng tính nhanh: khách trả X đồng thì bạn nhận bao nhiêu (theo % đang tặng khách) */
-function calcHTML(p) {
-  return `<div class="card calc-card">
-    <div class="calc-head">${ic("calculator")} <b>Tính nhanh hoa hồng</b></div>
-    <label class="field"><span>Giá dịch vụ (trước ưu đãi)</span>
-      <input id="calcAmt" inputmode="numeric" placeholder="VD: 10.000.000" value="${state.calcAmt ? money(state.calcAmt).replace(/\s*đ$/, "") : ""}" autocomplete="off"></label>
-    <div id="calcOut">${calcOutHTML(p)}</div>
-  </div>`;
-}
-function calcOutHTML(p) {
-  const v = Number(state.calcAmt) || 0;
-  if (!v) return `<small class="muted">Nhập giá để xem khách được giảm bao nhiêu và bạn nhận bao nhiêu.</small>`;
-  const base = Number(p.rate) || POLICY_RATE, g = currentGift();
-  const gHalf = Math.min(g, 5);
-  const row = (label, pct, gift) => `<div class="calc-row"><span>${label}</span><b>${money(Math.round(v * Math.max(0, pct - gift) / 100))}</b></div>`;
-  return `${g ? `<div class="calc-row muted"><span>Khách được giảm ${g}%</span><b>− ${money(Math.round(v * g / 100))}</b></div>` : ""}
-    ${row(`Lần đầu / quay lại ≤ 40 ngày / TMJ, Niềng răng (${Math.max(0, base - g)}%)`, base, g)}
-    ${row(`Quay lại sau 41–60 ngày (${Math.max(0, 5 - gHalf)}%)`, 5, gHalf)}
-    <small class="muted">Số ước tính theo ưu đãi ${g}% đang chọn. Số thật tính trên từng đợt khách thanh toán.</small>`;
-}
+/** Tiêu đề mục có số thứ tự kiểu "01 ——" */
+function secHTML(no, title) { return `<div class="lx-sec"><span class="no">${no}</span><h3>${esc(title)}</h3></div>`; }
 
 function homeHTML() {
   const p = state.session.profile;
@@ -1545,52 +1672,95 @@ function homeHTML() {
   const refCount = state.me ? (state.me.clients || []).length : "–";
   const urg = state.me ? urgentClients() : [];
   return `<div>
-    ${urg.length ? `<button class="urgent-card" data-act="see-clients">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 3 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách đã lâu chưa quay lại (mốc 40 / 60 ngày). " : ""}Bấm để xem và nhắc khách.</small></span>${ic("chevron-right")}</button>` : ""}
+    ${urg.length ? `<button class="urgent-card" data-act="see-soon">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 3 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách đã lâu chưa quay lại (mốc 40 / 60 ngày). " : ""}Bấm để xem.</small></span>${ic("chevron-right")}</button>` : ""}
     ${lsGet("lovely_dt_policy_seen", "") !== LEGAL_VERSION ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     ${tierCardHTML(p, refCount)}
-    ${giftSliderHTML("home")}
-    <div class="tier-acts">
-      <button class="tb" data-act="share-link">${ic("send")} Gửi link</button>
-      <button class="tb" data-act="invite">${ic("message-square-text")} Chép tin mời</button>
-      <button class="tb qr" data-act="qr" aria-label="Mã QR link giới thiệu">${ic("qr-code")}</button>
+    <div class="lx-share">
+      <button data-act="gift-copy"><span class="lx-ring">${ic("link")}</span>Sao chép link</button>
+      <button data-act="gift-share"><span class="lx-ring">${ic("send")}</span>Gửi qua ứng dụng</button>
+      <button data-act="gift-qr"><span class="lx-ring">${ic("qr-code")}</span>Mã QR</button>
     </div>
-    <div class="sec-title">Bắt đầu nhanh</div>
     <div class="quick">
       <button class="q" data-act="open-sheet"><span class="duo">${ic("calendar-plus")}</span>Đặt lịch<br>cho khách</button>
       <button class="q" data-act="go-prices"><span class="duo gold">${ic("tags")}</span>Xem<br>bảng giá</button>
       ${contentOf("Tư liệu").length ? `<button class="q" data-act="go-library"><span class="duo">${ic("folder-open")}</span>Ảnh & video<br>gửi khách</button>` : ""}
     </div>
-    <div class="sec-title">Hoa hồng của bạn</div>
+    ${secHTML("01", "Hoa hồng của bạn")}
     ${commissionCardHTML(w)}
     ${bannersHTML()}
-    ${videoHTML()}
-    <div class="sec-title">Chính sách & cách tính</div>
-    ${policyTimelineHTML(p)}
-    ${calcHTML(p)}
-    <details class="card rules-more"><summary>${ic("list-checks")} Xem chi tiết quy tắc hoa hồng</summary>
-      <ul class="rules">
-        <li>Nhận <b>${esc(p.rate || POLICY_RATE)}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
-        <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
-        <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
-        <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
-        <li><b>Kích hoạt:</b> khách cần <b>thanh toán lần đầu trong 30 ngày</b> kể từ lúc bạn đặt hộ / khách mở link, quét QR. Quá hạn: bấm <b>“Đặt lại”</b> hoặc gửi lại link để kích hoạt lại.</li>
-        <li><b>Dịch vụ thường:</b> khách quay lại thanh toán trong <b>40 ngày</b> kể từ lần trước → giữ ${esc(p.rate || POLICY_RATE)}%; 41–60 ngày → 5% rồi kết thúc; quá 60 ngày → kết thúc.</li>
-        <li><b>TMJ / Niềng răng:</b> ${esc(p.rate || POLICY_RATE)}% trên mọi đợt thanh toán của liệu trình, đến khi khách trả xong liệu trình đó.</li>
-        <li><b>Tặng khách:</b> bạn có thể tặng khách 0–15% (chọn ở ô 🎁); khách được giảm phần đó, bạn nhận phần còn lại (không âm).</li>
-        <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
-      </ul>
-      <button class="btn btn-outline btn-block" style="margin-top:10px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
-    </details>
-    ${expertsHTML()}
-    <div class="sec-title">Đồng hành cùng Đối tác</div>
-    <div class="card perks-card">
-      <div class="perk"><i data-lucide="video"></i><span><b>Buổi Zoom chia sẻ & hỏi đáp</b> kiến thức nha khoa để tư vấn khách tự tin hơn.</span></div>
-      <div class="perk"><i data-lucide="images"></i><span><b>Thư viện Marketing:</b> ảnh, video, bài viết, tài liệu giới thiệu dịch vụ.</span></div>
-      <div class="perk"><i data-lucide="package"></i><span><b>Tài liệu & vật phẩm trưng bày</b> hỗ trợ giới thiệu.</span></div>
-      <div class="perk"><i data-lucide="gift"></i><span><b>Quà tặng chăm sóc răng miệng</b> cho khách của bạn (theo chương trình).</span></div>
+    ${secHTML("02", "Chính sách hợp tác")}
+    ${policyCardHTML(p)}
+    ${secHTML("03", "Đồng hành cùng Đối tác")}
+    ${companionHTML()}
+  </div>`;
+}
+
+/** Chính sách: video TVC bên trái, 4 bước tính hoa hồng bên phải, ví dụ + dòng TMJ, nút đọc chi tiết */
+function policyCardHTML(p) {
+  const r = Number(p.rate) || POLICY_RATE;
+  const v = contentOf("Video")[0];
+  const steps = [
+    ["Khách trả lần đầu", `trong ${BOOKING_VALID_DAYS} ngày`, `${r}%`, ""],
+    ["Quay lại trả tiếp", "trong 40 ngày", `${r}%`, ""],
+    ["Quay lại muộn", "ngày 41–60", "5%", "o"],
+    ["Sau 60 ngày", "dừng tính", "0%", "x"]
+  ];
+  return `<div class="lx-card lx-frame lx-pol">
+    <div class="lx-pol-g ${v ? "" : "novid"}">
+      ${v ? `<button class="lx-vid" data-act="play-tvc" aria-label="Xem video giới thiệu" ${v.image ? `style="background-image:linear-gradient(180deg,rgba(5,40,38,.25),rgba(5,40,38,.85)),url('${esc(v.image)}')"` : ""}>
+        <span class="pl">${ic("play")}</span><small>TVC</small><em>Nha khoa Lovely</em><span class="t">Bấm để xem</span></button>` : ""}
+      <div class="lx-steps">${steps.map(([b, sm, pct, k], i) => `<div class="lx-stp"><i>${i + 1}</i><div><b>${b}</b><small>${sm}</small></div><em class="${k}">${pct}</em></div>`).join("")}</div>
     </div>
+    <div class="lx-ex"><small>Ví dụ</small><span>Khách trả <b>10.000.000 đ</b> → bạn nhận <b class="g">${money(10000000 * r / 100)}</b></span></div>
+    <div class="lx-tmj">${ic("git-branch")}<span><b>Niềng răng & TMJ:</b> ${r}% mọi đợt trả góp đến khi khách trả xong</span></div>
+    <button class="btn lx-btn-line btn-block" data-act="policy-detail">${ic("book-open")} Đọc chi tiết chính sách</button>
+  </div>`;
+}
+function openPolicyDetail() {
+  const p = state.session.profile, r = esc(p.rate || POLICY_RATE);
+  openModal(`<div class="lx-eyebrow">Nha khoa Lovely</div><h3>${ic("scroll-text")} Chính sách hợp tác</h3>
+    <ul class="rules">
+      <li>Nhận <b>${r}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
+      <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
+      <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
+      <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
+      <li><b>Kích hoạt:</b> khách cần <b>thanh toán lần đầu trong 30 ngày</b> kể từ lúc bạn đặt hộ / khách mở link, quét QR. Quá hạn: bấm <b>“Đặt lại”</b> hoặc gửi lại link để kích hoạt lại.</li>
+      <li><b>Dịch vụ thường:</b> khách quay lại thanh toán trong <b>40 ngày</b> kể từ lần trước → giữ ${r}%; 41–60 ngày → 5% rồi kết thúc; quá 60 ngày → kết thúc.</li>
+      <li><b>TMJ / Niềng răng:</b> ${r}% trên mọi đợt thanh toán của liệu trình, đến khi khách trả xong liệu trình đó.</li>
+      <li><b>Tặng khách:</b> bạn có thể tặng khách 0–${giftMaxOf() || GIFT_MAX}% khi gửi link; khách được giảm phần đó, bạn nhận phần còn lại (không âm).</li>
+      <li>Gửi yêu cầu rút trong app – Nha khoa Lovely chuyển khoản trong <b>07 ngày làm việc</b>.</li>
+    </ul>
+    <button class="btn lx-btn-line btn-block" style="margin-top:12px" data-act="terms">${ic("file-text")} Xem đầy đủ Chính sách hợp tác</button>
+    <button class="btn btn-primary btn-block" style="margin-top:8px" data-act="close-modal">Đóng</button>`);
+}
+function openTvc() {
+  const v = contentOf("Video")[0];
+  if (!v) return;
+  openModal(`<h3>${ic("clapperboard")} Video giới thiệu</h3>
+    <div class="video-card intro-video"><div class="video-box" data-video="${esc(v.embed)}"></div></div>
+    <button class="btn btn-primary btn-block" style="margin-top:12px" data-act="close-modal">Đóng</button>`, true);
+  const box = $("#modal .video-box");
+  if (box) playVideo(box);
+}
+
+/** Đồng hành cùng Đối tác: 4 ô ảnh quyền lợi (Loại "Đồng hành"; chưa có thì ảnh mẫu) + kho tư liệu chia tab */
+const COMPANION_DEFAULT = [
+  { title: "Zoom chia sẻ hằng tháng", desc: "Kiến thức & kinh nghiệm tư vấn cùng Bác sĩ", icon: "video" },
+  { title: "Ảnh trước – sau", desc: "Ca thật của phòng khám để gửi khách", icon: "images" },
+  { title: "Standee & tờ rơi", desc: "Ấn phẩm in sẵn đặt tại cửa hàng", icon: "panels-top-left" },
+  { title: "Bộ chăm sóc răng", desc: "Quà tặng cho khách bạn giới thiệu", icon: "gift" }
+];
+function companionHTML() {
+  const real = contentOf("Đồng hành").filter(x => x.title);
+  const list = real.length ? real : COMPANION_DEFAULT.map(x => Object.assign({ sample: true }, x));
+  return `<div class="lx-card lx-comp">
+    <div class="lx-perks">${list.map((x, i) => `<div class="lx-pk">
+      <div class="ph ph${i % 4}" ${x.image ? `style="background-image:url('${esc(x.image)}')"` : ""}>
+        ${x.image ? "" : `<span class="phi">${ic(x.icon || COMPANION_DEFAULT[i % 4].icon)}</span>`}
+        ${x.sample ? `<em>ảnh mẫu</em>` : ""}<span class="cap">${String(i + 1).padStart(2, "0")}</span></div>
+      <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</div>`).join("")}</div>
     ${libraryHTML()}
   </div>`;
 }
@@ -1674,8 +1844,7 @@ function pricesHTML() {
     if (s) return `<div>${detailHTML(s)}</div>`;
     state.service = null;
   }
-  const guestBtn = state.guestView ? "" : `<button class="guest-btn" data-act="guest-on">${ic("eye")} Cho khách xem bảng giá <small>ẩn tên bạn và thanh điều hướng</small></button>`;
-  const search = guestBtn + `<div class="search">${ic("search")}<input id="svcSearch" type="search" placeholder="Tìm dịch vụ: implant, bọc sứ, cạo vôi..." value="${esc(state.search)}" autocomplete="off"></div>`;
+  const search = `<div class="search">${ic("search")}<input id="svcSearch" type="search" placeholder="Tìm dịch vụ: implant, bọc sứ, cạo vôi..." value="${esc(state.search)}" autocomplete="off"></div>`;
   if (state.search.trim()) {
     const list = searchServices(state.search);
     return `<div>${search}<div class="svc-list">${list.length ? list.map(svcRowHTML).join("") : `<div class="empty">${ic("search-x")}Không tìm thấy dịch vụ phù hợp.</div>`}</div></div>`;
@@ -1730,7 +1899,11 @@ function clientsHTML() {
   const clients = state.me.clients || [];
   const w = state.me.wallet || { total: 0, pending: 0, available: 0, requested: 0, received: 0 };
   const others = (state.me.bookings || []).filter(x => x.type === "Đối tác tự khám" || x.type === "Khách cũ (không tính HH)");
-  const view = state.clientFilter === "others" ? "others" : "ref";
+  const view = ["others", "soon"].includes(state.clientFilter) ? state.clientFilter : "ref";
+  const reqs = state.me.requests || [];
+  const soon = clients.map((c, i) => [c, i]).filter(([c]) => clientUrgency(c));
+  const shown = view === "soon" ? soon : clients.map((c, i) => [c, i]);
+  const LIMIT = 5, cut = state.clientMore ? shown : shown.slice(0, LIMIT);
   return `<div>
     <div class="wallet">
       <div class="w-main"><small>Tổng hoa hồng</small><b>${money(w.total)}</b></div>
@@ -1743,12 +1916,16 @@ function clientsHTML() {
       <button class="w-btn" data-withdraw="" ${w.available > 0 ? "" : "disabled"}>${ic("banknote")} ${w.available > 0 ? `Gửi yêu cầu nhận ${money(w.available)}` : "Chưa có hoa hồng đủ điều kiện rút"}</button>
       <p>Mỗi đợt thanh toán của khách cần qua 7 ngày mới rút được. Gửi yêu cầu xong, Kế toán sẽ liên hệ bạn để chuyển tiền.</p>
     </div>
-    ${(state.me.requests || []).length ? `<div class="sec-title" style="margin-top:4px">Lịch sử rút tiền</div><div class="req-list">${state.me.requests.map(reqRowHTML).join("")}</div>` : ""}
-    <div class="filter">
+    ${reqs.length ? `<div class="sec-title" style="margin-top:4px">Lịch sử rút tiền</div><div class="lx-card lx-reqs">${reqs.slice(0, 2).map(reqRowHTML).join("")}
+      ${reqs.length > 2 ? `<button class="lx-seeall" data-act="see-reqs">Xem tất cả ${reqs.length} yêu cầu ${ic("chevron-right")}</button>` : ""}</div>` : ""}
+    <div class="filter lx-filt">
       <button data-filter="ref" class="${view === "ref" ? "on" : ""}">Khách giới thiệu (${clients.length})</button>
+      <button data-filter="soon" class="${view === "soon" ? "on" : ""}">Sắp hết hạn (${soon.length})</button>
       <button data-filter="others" class="${view === "others" ? "on" : ""}">Tự khám & khách cũ (${others.length})</button>
     </div>
-    ${view === "ref" ? (clients.length ? clients.map((c, i) => clientCardHTML(c, i)).join("")
+    ${view !== "others" ? (cut.length ? cut.map(([c, i]) => clientCardHTML(c, i)).join("")
+        + (shown.length > cut.length ? `<button class="lx-seeall card-like" data-act="more-clients">Xem thêm ${shown.length - cut.length} khách ${ic("chevron-down")}</button>` : "")
+      : view === "soon" ? `<div class="empty">${ic("badge-check")}Không có khách nào sắp hết hạn.</div>`
       : `<div class="empty">${ic("users-round")}Chưa có khách giới thiệu nào.<br>Gửi link hoặc mã QR cho bạn bè để bắt đầu nhé!</div>`)
       : (others.length ? others.map(otherRowHTML).join("") : `<div class="empty">${ic("calendar")}Chưa có lịch tự khám hay khách cũ.</div>`)}
     <p class="note">${ic("shield-check")} Vì quyền riêng tư của khách, chỉ hiện tên rút gọn – không hiện số điện thoại, chẩn đoán hay ghi chú của Bác sĩ.</p>
@@ -1774,14 +1951,25 @@ function clientCardHTML(c, i) {
     <div class="cl-top"><div class="cl-name">${esc(c.name)}</div><span class="cl-state">${esc(c.state)}</span></div>
     <div class="cl-svc">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</div>
     ${bookingBadgeHTML(c, i)}
-    <div class="cl-prog"><span>Tiến độ thanh toán</span><b>${p === null ? "Chưa chốt chi phí" : p + "%"}</b></div>
-    <div class="prog-bar"><i data-w="${p || 0}"></i></div>
-    ${p !== null ? `<div class="cl-paysub">Đã trả <b>${money(pp.paid)}</b> / ${money(pp.bill)}${pp.left ? ` · còn ${money(pp.left)}` : " · đã trả đủ ✓"}</div>` : ""}
-    <div class="cl-money one">
-      <div><small>Hoa hồng của bạn</small><b class="gold">${money(c.commission)}</b></div>
+    ${progressHTML(pp)}
+    <div class="lx-m2">
+      <div><small>Hoa hồng</small><b>${money(c.commission)}</b></div>
+      <div><small>Đã nhận</small><b class="g">${money(sm.received)}</b></div>
     </div>
     <div class="cl-foot">${hasMoney ? `${ic("list")} Xem ${c.installments.length} đợt` : `${ic("info")} Chưa thanh toán`}${status || ic("chevron-right")}</div>
   </div>`;
+}
+
+/** Tiến độ thanh toán: thanh + ghi chú bên dưới */
+function progressHTML(pp, still = false) {
+  if (pp.pct === null) return `<div class="lx-prog"><div class="prog-bar"><i data-w="0"></i></div><small>Chưa chốt chi phí điều trị</small></div>`;
+  return `<div class="lx-prog"><div class="prog-bar"><i ${still ? `style="width:${pp.pct}%"` : `data-w="${pp.pct}"`}></i></div>
+    <small><span>Đã trả ${money(pp.paid)} / ${money(pp.bill)}</span><b>${pp.left ? pp.pct + "%" : "Đã trả đủ ✓"}</b></small></div>`;
+}
+/** Hộp đếm ngược "N NGÀY" + lợi ích khi nhắc khách kịp hạn (app chỉ báo, Đối tác tự liên hệ khách) */
+function remindBoxHTML(kind, days, until, benefit, title) {
+  return `<div class="lx-cd"><div class="d">${days}<small>NGÀY</small></div>
+    <div class="tx"><b>${title} trước ${esc(fmtDate(until).slice(0, 5))}</b>${benefit}</div></div>`;
 }
 
 const NEXT_STATE = "Bác sĩ có chỉ định tiếp theo";
@@ -1799,52 +1987,12 @@ function clientUrgency(c) {
   return left !== null && left >= 0 && left <= 3 ? "first" : "";
 }
 function urgentClients() { return ((state.me && state.me.clients) || []).filter(clientUrgency); }
-/** Tin nhắc khách: chỉ lời nhắc lịch, KHÔNG có chẩn đoán / dịch vụ / ghi chú của Bác sĩ */
-function remindText(kind, c) {
-  const p = state.session.profile;
-  if (kind === "first") {
-    // Giữ đúng % ưu đãi khách đã được tặng (nếu còn chữ ký hợp lệ), không lấy % đang chọn
-    const want = Math.round(Number(c && c.aff && c.aff.gift) || 0);
-    const g = want > 0 && p.giftSigs && p.giftSigs[want] ? want : 0;
-    return `Chào bạn, mình gửi lại link đặt lịch Nha khoa Lovely nhé${g ? ` – đặt qua link này bạn được ưu đãi ${g}% trên hóa đơn` : ""}. Bạn chọn giờ phù hợp rồi ghé khám sớm nha, cần đổi lịch cứ nhắn mình: ${myLink(g)}`;
-  }
-  return `Chào bạn, Nha khoa Lovely nhắc bạn sắp xếp thời gian quay lại phòng khám theo hẹn với Bác sĩ nhé. Bạn chọn giờ tiện cho mình tại link này (mã ${p.ref}), cần đổi lịch cứ nhắn mình: ${p.link}`;
-}
-async function copyRemind(kind, i) {
-  const ok = await copyText(remindText(kind, ((state.me && state.me.clients) || [])[i]));
-  toast(ok ? "✓ Đã chép tin nhắc – dán vào Zalo / Messenger gửi khách" : "Không sao chép được tin nhắc", ok ? "success" : "error", 3600);
-}
-
-/* Mẫu tin mời khách – lời mời chung, không hứa hẹn kết quả điều trị */
-const INVITE_TPL = {
-  tmj: { label: "TMJ", text: (dr, g, ref, link) => `Chào bạn, nếu bạn hay bị mỏi hàm, đau hoặc kêu lụp cụp ở khớp thái dương hàm, mình giới thiệu Nha khoa Lovely – ${dr} khám kỹ và giải thích rõ tình trạng trước khi tư vấn hướng điều trị.${g} Đặt lịch tại đây (mã giới thiệu ${ref}): ${link}` },
-  nr: { label: "Niềng răng", text: (dr, g, ref, link) => `Chào bạn, nếu bạn đang tìm hiểu niềng răng, mình giới thiệu Nha khoa Lovely – ${dr} khám, chụp phim và tư vấn kế hoạch cụ thể, chi phí rõ ràng để bạn cân nhắc trước khi quyết định.${g} Đặt lịch tại đây (mã giới thiệu ${ref}): ${link}` },
-  su: { label: "Răng sứ", text: (dr, g, ref, link) => `Chào bạn, nếu bạn muốn làm răng sứ, mình giới thiệu Nha khoa Lovely – ${dr} khám, tư vấn loại sứ phù hợp và báo giá rõ trước khi làm.${g} Đặt lịch tại đây (mã giới thiệu ${ref}): ${link}` }
-};
-function inviteDoctors() { return contentOf("Chuyên gia").map(x => String(x.title || "").trim()).filter(Boolean).slice(0, 8); }
-function inviteText() {
-  const p = state.session.profile, g = currentGift();
-  const t = INVITE_TPL[state.inviteTpl] || INVITE_TPL.tmj;
-  const docs = inviteDoctors();
-  const dr = docs.includes(state.inviteDr) ? state.inviteDr : "Bác sĩ";
-  return t.text(dr, g ? ` Đặt qua link này bạn được ưu đãi ${g}% trên hóa đơn.` : "", p.ref, myLink());
-}
-function openInvite() {
-  state.inviteTpl = state.inviteTpl || "tmj";
-  const docs = inviteDoctors();
-  openModal(`<h3>${ic("message-square-text")} Tin mời khách</h3>
-    <div class="invite-seg">${Object.keys(INVITE_TPL).map(k => `<button type="button" data-invite-tpl="${k}" class="${state.inviteTpl === k ? "on" : ""}">${INVITE_TPL[k].label}</button>`).join("")}</div>
-    ${docs.length ? `<label class="field"><span>Bác sĩ</span><select id="inviteDr"><option value="">Bác sĩ (không nêu tên)</option>${docs.map(d => `<option ${d === state.inviteDr ? "selected" : ""}>${esc(d)}</option>`).join("")}</select></label>` : ""}
-    <textarea id="inviteText" class="invite-text" rows="7" aria-label="Nội dung tin mời">${esc(inviteText())}</textarea>
-    <small class="muted">Đã kèm link + mã giới thiệu${currentGift() ? ` và ưu đãi ${currentGift()}%` : ""}. Bạn có thể sửa lời trước khi chép.</small>
-    <button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" data-act="invite-copy">${ic("copy")} Chép tin mời</button>
-    <button class="btn btn-ghost btn-block" data-act="close-modal">Để sau</button>`);
-}
-
 /** Trạng thái Affiliate của khách: Chờ kích hoạt (còn N ngày) / Đang hoạt động / Đã kết thúc -> nút Đặt lại để kích hoạt lại */
 function bookingBadgeHTML(c, i) {
   const a = c.aff;
-  const next = c.hasNext ? `<div class="next-flag">${ic("calendar-heart")} <span>${c.state === NEXT_STATE ? "Nhắc khách quay lại đúng hẹn" : "Bác sĩ có chỉ định tiếp theo"}</span><button class="cl-remind" data-remind="${i}" data-kind="next">${ic("bell-ring")} Nhắc khách</button></div>` : "";
+  const nextOf = short => c.hasNext ? `<div class="next-flag">${ic("calendar-heart")} <span>${c.state === NEXT_STATE && !short ? "Nên nhắc khách quay lại đúng hẹn – để bạn tiếp tục nhận hoa hồng lần trả tới" : "Bác sĩ có chỉ định tiếp theo"}</span></div>` : "";
+  const next = nextOf(false);
+  const r = Number(state.session.profile.rate) || POLICY_RATE;
   if (!a) return next;
   const again = `<button class="cl-rebook" data-rebook="${i}">${ic("rotate-ccw")} Đặt lại</button>`;
   if (a.status === AFF_STATUS.ACTIVE) {
@@ -1856,12 +2004,16 @@ function bookingBadgeHTML(c, i) {
         : gap <= 60 ? ` · đang 5%, còn <b>${60 - gap} ngày</b> (đến ${esc(fmtDate(addDaysYMD(a.lastPay, 60)))})` : "";
     }
     const warn = !a.course && gap !== null && gap >= 35 && gap <= 60;
-    return `<div class="aff-badge${warn ? " wait" : ""}">${ic(warn ? "alarm-clock" : "badge-check")}<span>Đang hoạt động${a.gift ? ` · khách được tặng ${a.gift}%` : ""}${clock}</span>${warn && !c.hasNext ? `<button class="cl-remind" data-remind="${i}" data-kind="back">${ic("bell-ring")} Nhắc khách</button>` : ""}</div>${next}`;
+    if (warn) return (gap <= 40
+      ? remindBoxHTML("back", 40 - gap, addDaysYMD(a.lastPay, 40), `Kịp hạn: bạn giữ đủ ${r}% cho lần trả tới. Sau đó còn 5%.`, "Nên nhắc khách quay lại")
+      : remindBoxHTML("back", 60 - gap, addDaysYMD(a.lastPay, 60), "Kịp hạn: bạn còn nhận 5% cho lần trả tới. Sau đó dừng tính.", "Nên nhắc khách quay lại")) + nextOf(true);
+    return `<div class="aff-badge">${ic("badge-check")}<span>Đang hoạt động${a.gift ? ` · khách được tặng ${a.gift}%` : ""}${clock}</span></div>${next}`;
   }
   if (a.status === AFF_STATUS.ENDED) return `<div class="aff-badge off">${ic("circle-slash")}<span>Đã kết thúc – gửi lại link / mã hoặc đặt lại để kích hoạt lại</span>${again}</div>${next}`;
   const left = a.daysLeft === null || a.daysLeft === undefined ? null : Number(a.daysLeft);
   if (left !== null && left < 0) return `<div class="aff-badge out">${ic("calendar-x")}<span>Hết hạn kích hoạt (${esc(fmtDate(a.deadline))}) – đặt lại để kích hoạt lại</span>${again}</div>${next}`;
-  return `<div class="aff-badge ${left !== null && left <= 3 ? "out" : "wait"}">${ic(left !== null && left <= 3 ? "alarm-clock" : "hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> (hạn ${esc(fmtDate(a.deadline))})` : ""}</span><button class="cl-remind" data-remind="${i}" data-kind="first">${ic("bell-ring")} Nhắc khách</button></div>${next}`;
+  if (left !== null && left <= 3) return remindBoxHTML("first", left, a.deadline, `Kịp hạn: khách được kích hoạt, bạn nhận ${r}% trên khoản khách trả. Quá hạn phải đặt lại.`, "Nên nhắc khách thanh toán lần đầu") + next;
+  return `<div class="aff-badge wait">${ic("hourglass")}<span>Chờ kích hoạt${left !== null ? ` · còn <b>${left} ngày</b> (hạn ${esc(fmtDate(a.deadline))})` : ""}</span></div>${next}`;
 }
 
 function otherRowHTML(x) {
@@ -1891,12 +2043,11 @@ function openClient(i) {
   openModal(`<h3>${ic("user-round")} ${esc(c.name)}</h3>
     <div class="cl-detail-head">
       <div><small>Tình trạng</small><b>${esc(c.state)}</b></div>
-      <div><small>Tiến độ thanh toán</small><b>${pp.pct === null ? "—" : pp.pct + "%"}</b></div>
-      <div><small>Đã thanh toán</small><b>${money(pp.paid)}${pp.bill ? ` <small style="display:inline;font-weight:600">/ ${money(pp.bill)}</small>` : ""}</b></div>
-      <div><small>Còn phải trả</small><b>${pp.bill ? money(pp.left) : "—"}</b></div>
+      <div><small>Đã thanh toán</small><b>${money(pp.paid)}</b></div>
       <div><small>Hoa hồng</small><b class="gold">${money(c.commission)}</b></div>
+      <div><small>Hoa hồng đã nhận</small><b class="lx-g">${money((c.sums || {}).received)}</b></div>
     </div>
-    ${pp.pct !== null ? `<div class="prog-bar" style="margin:-4px 0 12px"><i style="width:${pp.pct}%"></i></div>` : ""}
+    <div style="margin:-2px 0 12px">${progressHTML(pp, true)}</div>
     <p class="note" style="margin-top:0">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</p>
     ${rows ? `<div class="tbl-wrap"><table class="inst">
       <thead><tr><th>Đợt</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
@@ -1912,8 +2063,14 @@ function openClient(i) {
 const REQ_STATE = { "Chờ duyệt chi": ["req", "Chờ duyệt chi"], "Đã chi": ["done", "✓ Đã nhận"], "Từ chối": ["no", "Bị từ chối"] };
 function reqRowHTML(r) {
   const st = REQ_STATE[r.status] || ["req", r.status];
-  return `<div class="req"><div><b>${money(r.amount)}</b><small>${esc(r.id)} · gửi ${esc(r.created)}${r.doneAt ? " · xử lý " + esc(r.doneAt) : ""}</small>
+  return `<div class="req"><div><b>${money(r.amount)}</b><small>${esc(r.id)} · gửi ${esc(fmtDateTime(r.created))}${r.doneAt ? " · xử lý " + esc(fmtDateTime(r.doneAt)) : ""}</small>
     ${r.note ? `<small>Lý do: ${esc(r.note)}</small>` : ""}</div><span class="cl-pill ${st[0] === "done" ? "done" : "req"}" ${st[0] === "no" ? 'style="background:#FEE2E2;color:#B91C1C"' : ""}>${esc(st[1])}</span></div>`;
+}
+
+function openAllRequests() {
+  const reqs = (state.me && state.me.requests) || [];
+  openModal(`<h3>${ic("history")} Lịch sử rút tiền</h3><div class="lx-reqs">${reqs.map(reqRowHTML).join("")}</div>
+    <button class="btn btn-primary btn-block" style="margin-top:12px" data-act="close-modal">Đóng</button>`);
 }
 
 /** Bấm "Gửi yêu cầu nhận tiền": kiểm tra tài khoản ngân hàng rồi xác nhận */
@@ -2052,18 +2209,14 @@ function videoHTML() {
       <span class="play">${ic("play")}</span></div></div>`;
 }
 
-function expertsHTML() {
-  const list = contentOf("Chuyên gia");
-  if (!list.length) return "";
-  return `<div class="sec-title">Góc uy tín & chuyên gia</div>
-    <div class="experts">${list.map((x, i) => `<button class="expert" data-expert="${i}">
-      ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ex-ph">${ic("award")}</span>`}
-      <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</button>`).join("")}</div>`;
+/** Kho tư liệu gửi khách: chia 3 tab Ảnh ca / Video / Tài liệu (đoán theo link, tiêu đề, mô tả) */
+const LIB_TABS = [["photo", "Ảnh ca"], ["video", "Video"], ["doc", "Tài liệu"]];
+function libKind(x) {
+  const t = (x.title || "") + " " + (x.desc || "");
+  if (/youtu|\.mp4|\.mov|vimeo|tiktok/i.test(x.link) || /video|clip|phim/i.test(t)) return "video";
+  if (/ảnh|hình|trước|sau|ca thật|ca điều trị|before|after/i.test(t)) return "photo";
+  return "doc";
 }
-
-/** Kho tư liệu chia nhóm theo dịch vụ (đoán theo tên / mô tả), nhóm nào trống thì ẩn */
-const LIB_GROUPS = [["TMJ", /tmj|khớp|thái dương/i], ["Niềng răng", /niềng|chỉnh nha|invisalign|mắc cài/i], ["Răng sứ", /sứ|veneer|bọc/i],
-  ["Implant", /implant|trồng răng/i], ["Phòng khám & Bác sĩ", /phòng khám|bác sĩ|cơ sở|giới thiệu/i]];
 function libRowHTML(x) {
   return `<div class="lib-row">
       ${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lib-ic">${ic(/folders/.test(x.link) ? "folder-open" : "file-image")}</span>`}
@@ -2074,19 +2227,17 @@ function libRowHTML(x) {
 function libraryHTML() {
   const list = contentOf("Tư liệu");
   if (!list.length) return "";
-  const groups = LIB_GROUPS.map(([name]) => [name, []]).concat([["Khác", []]]);
-  list.forEach(x => {
-    const t = (x.title || "") + " " + (x.desc || "");
-    const k = LIB_GROUPS.findIndex(([, re]) => re.test(t));
-    groups[k < 0 ? groups.length - 1 : k][1].push(x);
-  });
-  const used = groups.filter(([, xs]) => xs.length);
+  const by = { photo: [], video: [], doc: [] };
+  list.forEach(x => by[libKind(x)].push(x));
+  let tab = state.libTab;
+  if (!by[tab] || !by[tab].length) tab = (LIB_TABS.find(([k]) => by[k].length) || ["doc"])[0];
   const app = inAppBrowser();
-  return `<div class="sec-title">Kho tư liệu gửi khách</div>
-    <div class="card lib">
-      ${app ? `<div class="ref-lock" style="margin:0 0 10px">${ic("info")}<div>Đang mở trong <b>${esc(app)}</b>: ảnh / video trên Google Drive có thể không tải được.<br><small>${openInBrowserHint()}</small></div></div>` : ""}
-      ${used.map(([name, xs]) => `${used.length > 1 ? `<div class="lib-group">${esc(name)} <small>${xs.length}</small></div>` : ""}${xs.map(libRowHTML).join("")}`).join("")}
-      <p class="note" style="margin-bottom:0">Bấm <b>Mở</b> để xem / tải về, hoặc sao chép link gửi thẳng cho khách qua Zalo.</p></div>`;
+  return `<div class="lx-lib" id="libBox">
+    <div class="lx-libh"><span class="lx-eyebrow">Kho tư liệu gửi khách</span></div>
+    <div class="lx-segs" role="tablist">${LIB_TABS.map(([k, n]) => `<button type="button" role="tab" data-lib-tab="${k}" class="${k === tab ? "on" : ""}" ${by[k].length ? "" : "disabled"}>${n} <small>${by[k].length}</small></button>`).join("")}</div>
+    ${app ? `<div class="ref-lock" style="margin:0 0 10px">${ic("info")}<div>Đang mở trong <b>${esc(app)}</b>: ảnh / video trên Google Drive có thể không tải được.<br><small>${openInBrowserHint()}</small></div></div>` : ""}
+    <div class="lib">${by[tab].map(libRowHTML).join("")}</div>
+    <p class="note" style="margin-bottom:0">Bấm <b>Mở</b> để xem / tải về, hoặc sao chép link gửi khách qua Zalo.</p></div>`;
 }
 
 function openExpert(i) {
@@ -2187,7 +2338,7 @@ function startMePolling() {
 function renderLiveStamp() {
   if (!state.session || state.mode !== "app") return;
   const p = vnParts(new Date(state.lastMeAt || Date.now()));
-  $("#hello").textContent = `Mã ${state.session.profile.ref} · cập nhật ${p.hour}:${p.minute}`;
+  $("#hello").textContent = `Mã ${state.session.profile.ref} · ${p.hour}:${p.minute}`;
 }
 
 /* ---------- Tài khoản ---------- */
@@ -2443,9 +2594,7 @@ function bookingFormHTML(kind) {
       <button data-who="self" class="${self ? "on" : ""}">${ic("user-round")}Đặt cho tôi<small>Tự đi khám</small></button>
       <button data-who="client" class="${!self ? "on" : ""}">${ic("users-round")}Đặt hộ khách<small>Khách tôi giới thiệu</small></button>
     </div>` : "";
-  const lock = kind === "ref"
-    ? `<div class="ref-lock">${ic("lock")}<div>Mã giới thiệu <b>${esc(refCode)}</b> được gắn tự động theo link.</div></div>`
-      /* ưu đãi đã hiện ở tiêu đề trang đích */
+  const lock = kind === "ref" ? ""   /* mã + ưu đãi đã hiện ở đầu trang đích */
     : rebook ? `<div class="ref-lock">${ic("rotate-ccw")}<div>Đặt lịch hẹn mới cho khách <b>${esc(rebook.name)}</b> · mã giới thiệu <b>${esc(refCode)}</b>.<br><small>Dùng lại họ tên & SĐT khách đã đăng ký trước đó. Đặt lại = kích hoạt lại: khách có ${BOOKING_VALID_DAYS} ngày để thanh toán lần đầu.</small></div></div>`
     : !self ? `<div class="ref-lock">${ic("heart-handshake")}<div>Lịch hẹn sẽ được gắn mã giới thiệu <b>${esc(refCode)}</b> của bạn.</div></div>` : "";
   const giftPick = kind === "partner" && !self ? giftSliderHTML("form") : "";
@@ -2455,8 +2604,10 @@ function bookingFormHTML(kind) {
         <input id="bName" type="text" autocomplete="off" placeholder="VD: Nguyễn Văn An" value="${self ? esc(p.name) : ""}" ${self ? "readonly" : ""}></label>
       <label class="field" id="bPhoneF" style="margin-bottom:0"><span>Số điện thoại <em>*</em></span>
         <input id="bPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="09xx xxx xxx" value="${self ? esc(p.phone) : ""}" ${self ? "readonly" : ""}></label>
+      ${kind === "ref" && state.ref.gift ? `<p class="lx-fine">Ưu đãi <b>${esc(state.ref.gift)}%</b> áp dụng khi thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày.</p>` : ""}
     </div>`}
     <div class="form-card"><h4>${ic("stethoscope")} Dịch vụ quan tâm ${kind === "ref" ? `<small class="muted" style="font-weight:600">(không bắt buộc)</small>` : ""}<span class="count" id="bCount"></span></h4>
+      <div id="bGroups" class="lx-tags"></div>
       <div id="bCart"></div>
       <button class="add-svc" data-act="pick">${ic("plus")} Thêm dịch vụ</button>
       <button class="free-toggle ${state.free ? "on" : ""}" data-act="free" aria-pressed="${state.free}">
@@ -2498,8 +2649,11 @@ function renderCart() {
       <div class="ci-sub">${range ? `Giá theo tình trạng: ${moneyRange(range.min, range.max)}` : money(it.price)}${it.unit ? " / " + esc(String(it.unit).toLowerCase()) : ""}</div>${levelCtl}</div>
       <div class="stepper"><button data-ci="minus" data-i="${i}" aria-label="Giảm">−</button><span>${it.qty}</span><button data-ci="plus" data-i="${i}" aria-label="Tăng">+</button></div>
       <button class="del" data-ci="del" data-i="${i}" aria-label="Xóa">${ic("trash-2")}</button></div>`;
-  }).join("") : (state.free ? "" : `<p class="note" style="margin:0 0 4px">Chưa chọn dịch vụ nào – bấm “Thêm dịch vụ” hoặc chọn “${FREE_CONSULT_LABEL}”.</p>`);
-  $("#bCount").textContent = state.cart.length ? `${state.cart.length} dịch vụ` : "";
+  }).join("") : (state.free || (state.groups || []).length ? "" : `<p class="note" style="margin:0 0 4px">Chưa chọn – bấm “Thêm dịch vụ” hoặc chọn “${FREE_CONSULT_LABEL}”.</p>`);
+  const gb = $("#bGroups");
+  if (gb) gb.innerHTML = (state.groups || []).map(g => `<span>${esc(g)}<button type="button" data-grp-del="${esc(g)}" aria-label="Bỏ ${esc(g)}">${ic("x")}</button></span>`).join("");
+  const nSel = (state.groups || []).length + state.cart.length;
+  $("#bCount").textContent = nSel ? `${nSel} đã chọn` : "";
   const t = cartTotals();
   $("#bTotals").innerHTML = state.cart.length ? `<div class="totals"><div class="r"><span>Chi phí dự kiến</span><b>${moneyRange(t.gross, t.grossMax)}</b></div>
     <small>Giá niêm yết – Bác sĩ sẽ tư vấn chính xác sau khi thăm khám.</small></div>` : "";
@@ -2554,6 +2708,32 @@ function handleCartCtl(el) {
   renderCart();
 }
 
+/** Nhóm vấn đề cho khách / Đối tác chọn nhanh (khách thường không biết tên dịch vụ chi tiết) */
+const INTEREST_GROUPS = [
+  ["Implant", "shield-plus"], ["Răng sứ", "crown"], ["Niềng răng", "smile"], ["Khớp TMJ", "activity"],
+  ["Cạo vôi, nha chu", "droplets"], ["Tẩy trắng", "sun"], ["Trám, đau răng", "zap"], ["Nhổ răng", "scissors"]
+];
+function openGroupPicker() {
+  openModal(`<div class="lx-gs"><div class="lx-eyebrow c">Dịch vụ quan tâm</div>
+    <h3 class="lx-sh">Bạn quan tâm vấn đề gì?</h3>
+    <p class="lx-shp">Chọn một hoặc nhiều – Bác sĩ sẽ khám và tư vấn cụ thể.</p>
+    <div class="lx-groups" id="grpList">${groupPickerItems()}</div>
+    <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">${ic("check")} Xong</button></div>`);
+}
+function groupPickerItems() {
+  const on = new Set(state.groups || []);
+  return INTEREST_GROUPS.map(([g, icon]) => `<button type="button" data-grp="${esc(g)}" class="${on.has(g) ? "on" : ""}" aria-pressed="${on.has(g)}">
+    <span class="lx-ring">${ic(icon)}</span><b>${esc(g)}</b><span class="ck">${ic("check")}</span></button>`).join("");
+}
+function toggleGroup(g) {
+  state.groups = state.groups || [];
+  const i = state.groups.indexOf(g);
+  if (i >= 0) state.groups.splice(i, 1); else state.groups.push(g);
+  const box = $("#grpList");
+  if (box) { box.innerHTML = groupPickerItems(); refreshIcons(); }
+  renderCart();
+}
+
 /* Menu chọn nhanh dịch vụ */
 function openPicker() {
   if (!state.services.length) { toast("Đang tải bảng giá, vui lòng thử lại sau giây lát…"); return; }
@@ -2592,7 +2772,7 @@ function pickService(name) {
 function openRebook(i) {
   const c = (state.me && state.me.clients || [])[i];
   if (!c) return;
-  state.cart = []; state.free = false;
+  state.cart = []; state.free = false; state.groups = [];
   openSheet({ key: c.key, name: c.name });
 }
 function openSheet(rebook = null) {
@@ -2640,8 +2820,9 @@ async function submitBooking(kind) {
   if (date && date < todayVN()) return bad("#bDateF", "#bDate", "Ngày hẹn không được ở quá khứ");
   const lastDay = addDaysYMD(bookingStartYMD(kind), BOOKING_VALID_DAYS);
   if (date && date > lastDay) return bad("#bDateF", "#bDate", `Ngày hẹn cần đến hết ngày ${fmtDate(lastDay)} (khách cần thanh toán lần đầu trong ${BOOKING_VALID_DAYS} ngày)`);
-  if (!state.cart.length && !state.free && kind === "ref") state.free = true;   // khách không chọn -> khám & tư vấn
-  if (!state.cart.length && !state.free) return toast(`Vui lòng chọn ít nhất 1 dịch vụ hoặc “${FREE_CONSULT_LABEL}”`, "error", 3500);
+  const groups = (state.groups || []).slice();
+  if (!state.cart.length && !groups.length && !state.free && kind === "ref") state.free = true;   // khách không chọn -> khám & tư vấn
+  if (!state.cart.length && !groups.length && !state.free) return toast(`Vui lòng chọn ít nhất 1 dịch vụ hoặc “${FREE_CONSULT_LABEL}”`, "error", 3500);
   const agreeBox = $("#bAgree");
   if (agreeBox) {
     $("#bAgreeF").classList.toggle("invalid", !agreeBox.checked);
@@ -2657,7 +2838,7 @@ async function submitBooking(kind) {
     action: kind === "ref" ? "ref_booking" : "partner_booking",
     id: genBookingId(),
     name, phone: phoneDigits(phone),
-    interest: [svcText, state.free ? FREE_CONSULT_LABEL : ""].filter(Boolean).join(" · "),
+    interest: [groups.length ? "Quan tâm: " + groups.join(", ") : "", svcText, state.free ? FREE_CONSULT_LABEL : ""].filter(Boolean).join(" · "),
     date: date || todayVN(),
     time: /^\d{2}:\d{2}$/.test(time) ? time : "",
     details,
@@ -2682,7 +2863,7 @@ async function submitBooking(kind) {
   const typeNote = kind === "partner" && r.type === "Khách cũ (không tính HH)"
     ? `<p class="muted" style="font-size:13.5px">Khách này đã có hồ sơ tại Nha khoa Lovely trước đó nên lượt này không tính hoa hồng.</p>` : "";
   // Gửi xong: xóa trắng phiếu để người sau không thấy thông tin người trước
-  state.cart = []; state.free = false;
+  state.cart = []; state.free = false; state.groups = [];
   if (kind === "ref") renderRefForm(); else { closeSheet(); state.bookFor = "self"; state.rebook = null; loadMe(true); render(); }
   openModal(`<div class="success"><div class="big">${ic("check")}</div>
     <h3>Đặt lịch hẹn thành công!</h3>
@@ -2730,10 +2911,26 @@ function setGift(v) {
   $$("[data-gift-range]").forEach(el => { if (Number(el.value) !== state.gift) el.value = state.gift; });
   $$("[data-gift-note]").forEach(el => { el.innerHTML = giftNote(state.gift, base); });
   $$("[data-gift-set]").forEach(c => c.classList.toggle("on", Number(c.dataset.giftSet) === state.gift));
-  const co = $("#calcOut");
-  if (co) co.innerHTML = calcOutHTML(state.session.profile);
+  $$("[data-gift-you]").forEach(el => { el.textContent = Math.max(0, base - state.gift) + "%"; });
+  $$("[data-gift-btn]").forEach(el => { el.textContent = giftBtnLabel(el.dataset.giftBtn, state.gift); });
   state.qrUrl = "";
 }
+
+/** Bấm Sao chép link / Gửi qua ứng dụng / Mã QR: hỏi % tặng khách trước rồi mới gửi */
+const GIFT_GO = { copy: ["copy", "Sao chép link"], share: ["send", "Gửi link"], qr: ["qr-code", "Tạo mã QR"] };
+function giftBtnLabel(go, g) { return GIFT_GO[go][1] + (g ? ` · tặng ${g}%` : ""); }
+function openGiftSheet(go) {
+  const max = giftMaxOf();
+  if (!max) return runShare(go);
+  const g = currentGift(), base = Number(state.session.profile.rate) || POLICY_RATE;
+  openModal(`<div class="lx-gs"><div class="lx-eyebrow c">Trước khi gửi link</div>
+    <h3 class="lx-sh">Tặng ưu đãi cho người được giới thiệu?</h3>
+    <div class="lx-pcts">${[0, 5, 10, 15].filter(v => v <= max).map(v => `<button type="button" data-gift-set="${v}" class="${v === g ? "on" : ""}">${v}%</button>`).join("")}</div>
+    <div class="lx-split"><div><small>Khách được giảm</small><b data-gift-val>${g}%</b></div><i></i><div><small>Bạn nhận</small><b data-gift-you>${Math.max(0, base - g)}%</b></div></div>
+    <button class="btn btn-gold btn-block btn-lg" data-act="gift-go" data-go="${go}">${ic(GIFT_GO[go][0])} <span data-gift-btn="${go}">${giftBtnLabel(go, g)}</span></button>
+    <button class="lx-cancel" data-act="close-modal">Để sau</button></div>`);
+}
+function runShare(go) { return go === "share" ? shareLink() : go === "qr" ? openQR() : copyLink(); }
 
 async function copyLink() {
   const ok = await copyText(myLink());
@@ -2873,6 +3070,10 @@ function bindEvents() {
     if (add) return toggleCartItem(add.dataset.add, Number(add.dataset.lv));
     const pick = t.closest("[data-pick]");
     if (pick) return pickService(pick.dataset.pick);
+    const grpB = t.closest("[data-grp]");
+    if (grpB) return toggleGroup(grpB.dataset.grp);
+    const grpD = t.closest("[data-grp-del]");
+    if (grpD) return toggleGroup(grpD.dataset.grpDel);
     const ci = t.closest("[data-ci]");
     if (ci && ci.tagName === "BUTTON") return handleCartCtl(ci);
     const who = t.closest("[data-who]");
@@ -2883,10 +3084,8 @@ function bindEvents() {
     if (ex) return openExpert(Number(ex.dataset.expert));
     const cp = t.closest("[data-copy]");
     if (cp) return copyText(cp.dataset.copy).then(ok => toast(ok ? "✓ Đã sao chép link tư liệu" : "Không sao chép được", ok ? "success" : "error"));
-    const rmd = t.closest("[data-remind]");
-    if (rmd) return copyRemind(rmd.dataset.kind, Number(rmd.dataset.remind));
-    const itp = t.closest("[data-invite-tpl]");
-    if (itp) { state.inviteTpl = itp.dataset.inviteTpl; $$("[data-invite-tpl]").forEach(b => b.classList.toggle("on", b === itp)); $("#inviteText").value = inviteText(); return; }
+    const ltab = t.closest("[data-lib-tab]");
+    if (ltab) { state.libTab = ltab.dataset.libTab; const lb = $("#libBox"); if (lb) { lb.outerHTML = libraryHTML(); refreshIcons(); } return; }
     const gset = t.closest("[data-gift-set]");
     if (gset) return setGift(gset.dataset.giftSet);
     const gstep = t.closest("[data-gift-step]");
@@ -2898,16 +3097,21 @@ function bindEvents() {
     const cl = t.closest("[data-client]");
     if (cl) return openClient(Number(cl.dataset.client));
     const flt = t.closest("[data-filter]");
-    if (flt) { state.clientFilter = flt.dataset.filter; return render(); }
+    if (flt) { state.clientFilter = flt.dataset.filter; state.clientMore = false; return render(); }
     const act = t.closest("[data-act]");
     if (!act) return;
     switch (act.dataset.act) {
       case "close-modal": return closeModal();
       case "ref-resume": { const sr = storedRef(); return sr ? enterRef(sr) : showAuth("login"); }
-      case "ref-prices": return openPicker();
-      case "ref-form": { const f = $("#bName"); if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => f.focus({ preventScroll: true }), 350); } return; }
-      case "invite": return openInvite();
-      case "invite-copy": { const v = ($("#inviteText") || {}).value || inviteText(); return copyText(v).then(ok => { toast(ok ? "✓ Đã chép tin mời – dán vào Zalo / Messenger gửi khách" : "Không sao chép được", ok ? "success" : "error", 3600); if (ok) closeModal(); }); }
+      case "gift-copy": return openGiftSheet("copy");
+      case "gift-share": return openGiftSheet("share");
+      case "gift-qr": return openGiftSheet("qr");
+      case "gift-go": closeModal(); return runShare(act.dataset.go);
+      case "play-tvc": return openTvc();
+      case "policy-detail": return openPolicyDetail();
+      case "see-soon": state.clientFilter = "soon"; state.clientMore = false; closeModal(); return switchTab("clients");
+      case "see-reqs": return openAllRequests();
+      case "more-clients": state.clientMore = true; return render(false);
       case "guest-on": state.guestView = true; document.body.classList.add("guest-view"); render(false); window.scrollTo({ top: 0 }); return;
       case "guest-off": state.guestView = false; document.body.classList.remove("guest-view"); render(false); return;
       case "open-sheet": return openSheet();
@@ -2921,7 +3125,7 @@ function bindEvents() {
       case "card-share": return shareCard();
       case "qr-download": return downloadQR();
       case "qr-share": return shareQR();
-      case "pick": return openPicker();
+      case "pick": return openGroupPicker();
       case "free": state.free = !state.free; return renderCart();
       case "submit-booking": return submitBooking(act.dataset.kind);
       case "groups": state.group = null; state.search = ""; return render();
@@ -2933,22 +3137,13 @@ function bindEvents() {
       case "withdraw-go": return doWithdraw(act.dataset.key, act);
       case "see-clients": closeModal(); return switchTab("clients");
       case "go-prices": return switchTab("prices");
-      case "go-library": { const el = $(".lib"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      case "go-library": { const el = $("#libBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       case "save-email": return saveEmail();
       case "statement": return downloadStatement(act);
       case "go-account": closeModal(); return switchTab("account");
     }
   });
-  document.addEventListener("input", e => {
-    if (e.target.id !== "calcAmt") return;
-    const digits = e.target.value.replace(/\D/g, "").slice(0, 12);
-    state.calcAmt = Number(digits) || 0;
-    e.target.value = digits ? Number(digits).toLocaleString("vi-VN") : "";
-    const out = $("#calcOut");
-    if (out && state.session) out.innerHTML = calcOutHTML(state.session.profile);
-  });
   document.addEventListener("change", e => {
-    if (e.target.id === "inviteDr") { state.inviteDr = e.target.value; $("#inviteText").value = inviteText(); return; }
     const el = e.target.closest("[data-ci=level]");
     if (!el) return;
     const it = state.cart[Number(el.dataset.i)];
