@@ -919,7 +919,15 @@ function storedRef() {
 }
 function rememberRef(code, force = false, gift = 0, gs = "") {
   const cur = storedRef();
-  if (cur && !force) return cur;
+  if (cur && !force) {
+    // Cùng Đối tác gửi lại link có % ưu đãi mới -> cập nhật ưu đãi, GIỮ NGUYÊN mốc 30 ngày.
+    // Link không ghi % (gift = null, VD nhập mã tay) thì giữ ưu đãi đã lưu.
+    if (cur === code && gift !== null) {
+      const r = lsGet(LS.ref, {});
+      lsSet(LS.ref, { code, t: Number(r.t) || Date.now(), gift: Number(gift) || 0, gs: String(gs || "") });
+    }
+    return cur;
+  }
   lsSet(LS.ref, { code, t: Date.now(), gift: Number(gift) || 0, gs: String(gs || "") });
   return code;
 }
@@ -945,7 +953,7 @@ function init() {
   bindEvents();
   const qs = new URLSearchParams(location.search);
   const urlRef = cleanRef(qs.get("ref"));
-  const urlGift = Math.max(0, Math.min(GIFT_MAX, Math.round(Number(qs.get("gift")) || 0)));
+  const urlGift = qs.has("gift") ? Math.max(0, Math.min(GIFT_MAX, Math.round(Number(qs.get("gift")) || 0))) : null;
   const urlGs = String(qs.get("gs") || "").replace(/[^\w-]/g, "").slice(0, 16);
   // Mở link trong trình duyệt: không dùng lại phiên đăng nhập cũ lưu lâu dài trên máy (của người khác / lần trước)
   if (!isInstalledApp()) lsRemove(LS.session);
@@ -1688,9 +1696,20 @@ async function doWithdraw(key, btn) {
   if (state.sending) return;
   state.sending = true;
   btn.disabled = true; btn.textContent = "Đang gửi...";
-  const r = await api({ action: "partner_withdraw", clientKey: key || "", note: ($("#wNote") || {}).value || "" });
+  const knownIds = new Set(((state.me && state.me.requests) || []).map(q => q.id));
+  let r = await api({ action: "partner_withdraw", clientKey: key || "", note: ($("#wNote") || {}).value || "" });
+  if (r.status !== "success" && r.code !== "UNAUTHORIZED" && r.code !== "MUST_CHANGE") {
+    // Mạng chập chờn: máy chủ có thể đã ghi yêu cầu dù app không nhận được trả lời -> tải lại ví để kiểm tra
+    btn.textContent = "Đang kiểm tra lại...";
+    for (let i = 0; i < 30 && state.meLoading; i++) await new Promise(res => setTimeout(res, 500));
+    await loadMe(true);
+    const fresh = ((state.me && state.me.requests) || []).find(q => !knownIds.has(q.id) && q.status === "Chờ duyệt chi");
+    if (fresh) r = { status: "success", id: fresh.id, amount: fresh.amount,
+      message: "Yêu cầu nhận " + money(fresh.amount) + " đã được ghi nhận lúc " + String(fresh.created).slice(11, 16) + " ngày " + fmtDate(String(fresh.created).slice(0, 10)) + ". Nha khoa Lovely sẽ chuyển khoản sau khi duyệt." };
+  }
   state.sending = false;
   if (r.status !== "success") {
+    if (!document.body.contains(btn)) return toast(r.message || "Gửi yêu cầu không thành công", "error", 4500);
     btn.disabled = false; btn.innerHTML = `${ic("send")} Gửi yêu cầu`; refreshIcons();
     return toast(r.message || "Gửi yêu cầu không thành công", "error", 4500);
   }
@@ -1861,6 +1880,12 @@ async function downloadStatement(btn) {
       return;
     }
   } catch (e) { if (e && e.name === "AbortError") return; }
+  if (inAppBrowser()) {
+    return openModal(`<h3>${ic("file-down")} Sao kê tháng ${esc(month.split("-").reverse().join("/"))}</h3>
+      <p>Sao kê đã tạo xong (hoa hồng <b>${money(r.summary.commission)}</b>) nhưng ${esc(inAppBrowser())} không cho tải file PDF.</p>
+      <p class="note">${openInBrowserHint()} Sao kê tháng cũng được gửi tự động qua email ngày 1 hằng tháng nếu bạn đã khai báo email.</p>
+      <button class="btn btn-primary btn-block" data-act="close-modal">Đã hiểu</button>`);
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = r.filename;
@@ -2001,6 +2026,10 @@ async function cardBlob() {
 }
 async function saveCard() {
   try {
+    if (inAppBrowser()) {
+      const c = await drawPartnerCard();
+      return showSaveImage(c.toDataURL("image/png"), "Thẻ Đối tác");
+    }
     const blob = await cardBlob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `The-Doi-tac-Lovely-${state.session.profile.ref}.png`;
@@ -2508,7 +2537,8 @@ async function openQR() {
     $("#modalCard").innerHTML = `<div class="qr-box"><h3 style="justify-content:center">${ic("qr-code")} Mã QR giới thiệu</h3>
       <img src="${url}" alt="Mã QR giới thiệu ${esc(state.session.profile.ref)}">
       <p class="note">Khách quét mã bằng camera điện thoại sẽ mở ngay phiếu đặt lịch có gắn mã của bạn${currentGift() ? ` và ưu đãi <b>${currentGift()}%</b>` : ""}.</p>
-      <div class="qr-actions"><button class="btn btn-primary" data-act="qr-download">${ic("download")} Tải ảnh</button>
+      ${inAppBrowser() ? `<p class="note" style="color:#0B5E63"><b>Nhấn giữ ảnh mã QR → “Lưu ảnh”</b> để lưu vào máy (${esc(inAppBrowser())} không cho tải file trực tiếp).</p>` : ""}
+      <div class="qr-actions"><button class="btn btn-primary" data-act="qr-download">${ic("download")} ${inAppBrowser() ? "Lưu ảnh" : "Tải ảnh"}</button>
         <button class="btn btn-outline" data-act="qr-share">${ic("share-2")} Chia sẻ</button></div>
       <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="close-modal">Đóng</button></div>`;
     refreshIcons();
@@ -2517,9 +2547,29 @@ async function openQR() {
   }
 }
 
+/** Mở trong Zalo, Facebook, Messenger, Instagram, TikTok…: các app này chặn tải file về máy */
+function inAppBrowser() {
+  const ua = navigator.userAgent || "";
+  return /Zalo/i.test(ua) ? "Zalo" : /FBAN|FBAV|FB_IAB|Messenger/i.test(ua) ? "Facebook" : /Instagram/i.test(ua) ? "Instagram"
+    : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? "TikTok" : /\bLine\//i.test(ua) ? "Line" : "";
+}
+function openInBrowserHint() {
+  return `Trong ${esc(inAppBrowser() || "app")}, bấm nút <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (Safari / Chrome) để tải file.`;
+}
+/** Hiện ảnh to để nhấn giữ → Lưu ảnh (thay cho tải file khi app chặn) */
+function showSaveImage(url, title) {
+  openModal(`<div class="qr-box"><h3 style="justify-content:center">${ic("image-down")} ${esc(title)}</h3>
+    <img src="${url}" alt="${esc(title)}" style="-webkit-touch-callout:default;user-select:auto">
+    <div class="ref-lock" style="margin:10px 0;text-align:left">${ic("hand")}<div><b>Nhấn giữ ảnh ở trên → chọn “Lưu ảnh”</b> để lưu vào máy.<br><small>${openInBrowserHint()}</small></div></div>
+    <button class="btn btn-primary btn-block" data-act="close-modal">Đóng</button></div>`, true);
+  refreshIcons();
+}
+
 function qrFileName() { return `QR-NhaKhoaLovely-${state.session.profile.ref}.png`; }
 
 function downloadQR() {
+  if (!state.qrUrl) return;
+  if (inAppBrowser()) return showSaveImage(state.qrUrl, "Mã QR giới thiệu");
   const a = document.createElement("a");
   a.href = state.qrUrl; a.download = qrFileName();
   document.body.appendChild(a); a.click(); a.remove();
