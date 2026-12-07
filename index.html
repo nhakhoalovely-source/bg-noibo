@@ -237,6 +237,27 @@
   .rc-table .rc-flag{display:block;font-size:12px;color:#B45309;font-weight:700;margin-top:2px}
   .rc-scroll{overflow-x:auto}
   @media (max-width:560px){.rc-stats{grid-template-columns:1fr 1fr}}
+  .aud-integrity{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:14px;line-height:1.45}
+  .aud-integrity.ok{background:#DCFCE7;color:#14532D}
+  .aud-integrity.bad{background:#FEE2E2;color:#7F1D1D}
+  .aud-integrity b{display:block}
+  .aud-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .aud-filters select{min-height:36px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font:inherit}
+  .aud-item{border-top:1px dashed #E2E8F0;padding:10px 2px;display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:start}
+  .aud-item.manual{background:#FFF7ED}
+  .aud-item.tampered{background:#FEE2E2}
+  .aud-time{font-size:12px;color:#475569;line-height:1.3}
+  .aud-time span{display:block}
+  .aud-time b{display:block;color:#0F2A2A;font-size:13px}
+  .aud-main{font-size:14px;line-height:1.4;min-width:0}
+  .aud-main .aud-act{font-weight:700}
+  .aud-main small{display:block;color:#64748B;overflow-wrap:anywhere}
+  .aud-change{font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+  .aud-change s{color:#94A3B8}
+  .aud-delta{font-weight:700;white-space:nowrap;font-size:14px}
+  .aud-delta.up{color:#15803D}
+  .aud-delta.down{color:#B91C1C}
+  @media (max-width:560px){.aud-item{grid-template-columns:1fr auto}.aud-time{grid-column:1 / -1}}
   .pt-stats div{background:var(--mint);border-radius:12px;padding:8px 10px}
   .pt-stats small{display:block;color:var(--muted);font-size:11.5px}
   .pt-stats b{font-size:14px;color:var(--ink-2)} .pt-stats b.gold{color:#A87F3D}
@@ -3010,7 +3031,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.wdList = null; state.partnerList = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -3033,7 +3054,7 @@ function startApp(session) {
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.wdList = null; state.partnerList = null;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.wdList = null; state.partnerList = null;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -3443,7 +3464,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.wdList = null; state.partnerList = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -6524,6 +6545,7 @@ async function loadPartnerAdmin(silent = false) {
   if (silent && document.activeElement && document.activeElement.id === "acctSearch") return;
   renderPartnerAdmin(err);
   if (!silent || !(state.recon || {})[reconMonthValue()]) loadRecon(reconMonthValue(), silent);
+  if (!silent || !(state.audit || {})[state.auditMonth || monthChoices()[0]]) loadAuditLog(state.auditMonth, silent);
 }
 
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
@@ -6712,6 +6734,76 @@ async function reconAction(act, pid, btn) {
   }
 }
 
+/* ----------------------------- Nhật ký thay đổi hoa hồng -----------------------------
+ * Mọi thao tác làm thay đổi hoa hồng + mọi lần sửa tay trên Google Sheet (cột nhạy cảm).
+ * Máy chủ ký từng dòng nối chuỗi: dòng bị sửa / xóa sau khi ghi sẽ bị phát hiện. */
+const AUDIT_GROUPS = {
+  all: { label: "Tất cả", test: () => true },
+  manual: { label: "Sửa tay trên Sheet", test: e => /Google Sheet/.test(e.action) },
+  money: { label: "Thu & hoàn tiền", test: e => e.action === "Thu tiền" || e.action === "Hoàn tiền" },
+  bill: { label: "Bill & gắn khách", test: e => /bill|Gắn khách/i.test(e.action) },
+  payout: { label: "Chi trả & đối soát", test: e => /rút|chi hoa hồng|đối soát|trạng thái Đối tác/i.test(e.action) }
+};
+async function loadAuditLog(month, silent = false) {
+  month = month || state.auditMonth || monthChoices()[0];
+  state.auditMonth = month;
+  state.audit = state.audit || {};
+  if (!silent) { state.auditLoading = true; renderPartnerAdmin(); }
+  let res;
+  try { res = await postAPI({ action: "commission_log", month }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  state.auditLoading = false;
+  if (res.status === "success") { state.audit[month] = res; state.auditError = ""; }
+  else state.auditError = res.message;
+  if (document.activeElement && document.activeElement.id === "acctSearch") return;
+  renderPartnerAdmin();
+}
+function auditItemHTML(e) {
+  const manual = /Google Sheet/.test(e.action);
+  const [d, t] = String(e.time).split(" ");
+  const delta = Number(e.delta) || 0;
+  return `<div class="aud-item ${e.tampered ? "tampered" : manual ? "manual" : ""}">
+    <div class="aud-time"><b>${esc(fmtShortDate(d))}</b><span>${esc((t || "").slice(0, 5))}</span></div>
+    <div class="aud-main">
+      <span class="aud-act">${e.tampered ? "⛔ " : manual ? "✍️ " : ""}${esc(e.action)}</span> · ${esc(e.actor)}
+      <small>${esc(e.subject || "")}${e.partnerId ? " · " + esc(e.partnerId) : ""}${e.ref ? " · " + esc(e.ref) : ""}</small>
+      ${e.before || e.after ? `<div class="aud-change">${e.before ? `<s>${esc(e.before)}</s> → ` : ""}${esc(e.after || "")}</div>` : ""}
+      ${e.note ? `<small>📝 ${esc(e.note)}</small>` : ""}
+      ${e.tampered ? `<small style="color:#B91C1C;font-weight:700">Dòng này (hoặc dòng ngay trước nó) đã bị sửa / xóa trên Google Sheet sau khi ghi</small>` : ""}
+    </div>
+    <div class="aud-delta ${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${delta ? (delta > 0 ? "+" : "−") + money(Math.abs(delta)) : ""}</div>
+  </div>`;
+}
+function auditPanelHTML() {
+  const month = state.auditMonth || monthChoices()[0];
+  const data = (state.audit || {})[month];
+  const grp = state.auditGroup || "all";
+  const pid = state.auditPartner || "";
+  const all = data ? data.entries || [] : [];
+  const shown = all.filter(AUDIT_GROUPS[grp].test).filter(e => !pid || e.partnerId === pid);
+  const limit = state.auditLimit || 30;
+  const pids = [...new Set(all.map(e => e.partnerId).filter(Boolean))].sort();
+  const ig = data && data.integrity;
+  const manualCount = all.filter(AUDIT_GROUPS.manual.test).length;
+  const integrityHTML = !ig ? "" : ig.ok
+    ? `<div class="aud-integrity ok">🛡️<div><b>Nhật ký nguyên vẹn</b>${ig.total} dòng từ trước đến nay, không dòng nào bị sửa hay xóa.${manualCount ? ` Tháng này có <b style="display:inline">${manualCount} lần sửa tay</b> trên Google Sheet (tô cam).` : ""}</div></div>`
+    : `<div class="aud-integrity bad">⛔<div><b>Phát hiện nhật ký bị can thiệp</b>${ig.badCount ? `${ig.badCount} dòng bị sửa / xóa (tô đỏ${ig.bad && ig.bad[0] ? ", đầu tiên lúc " + esc(ig.bad[0].time) : ""}). ` : ""}${ig.missingTail ? `${ig.missingTail} dòng cuối đã bị xóa. ` : ""}${ig.lastMismatch ? "Dòng cuối không khớp bản lưu của máy chủ. " : ""}Kiểm tra lại lịch sử phiên bản của Google Sheet (Tệp → Nhật ký phiên bản).</div></div>`;
+  return `<div class="panel rep-section">
+    <div class="rc-head"><h3 style="margin:0">📜 Nhật ký thay đổi hoa hồng</h3>
+      <select id="alMonth" aria-label="Tháng nhật ký">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+      <button class="prog-btn" style="margin-left:auto" data-act="al-reload">⟳ Tải lại</button></div>
+    <p class="sec-hint">Ai làm gì, lúc nào: chốt / sửa bill có Đối tác, thu tiền, hoàn tiền, gắn khách, yêu cầu rút, duyệt chi, chốt đối soát và mọi lần <b>sửa tay trực tiếp trên Google Sheet</b> ở các cột liên quan hoa hồng.</p>
+    ${state.auditLoading && !data ? skeletonCards(1) : !data ? `<p class="sec-empty">${esc(state.auditError || "Chưa tải nhật ký.")}</p>` : `
+      ${integrityHTML}
+      <div class="aud-filters">
+        <div class="seg acct-seg">${Object.keys(AUDIT_GROUPS).map(k => `<button data-al-group="${k}" class="${grp === k ? "active" : ""}">${AUDIT_GROUPS[k].label}${k === "manual" && manualCount ? ` (${manualCount})` : ""}</button>`).join("")}</div>
+        ${pids.length ? `<select id="alPartner" aria-label="Lọc theo đối tác"><option value="">Mọi đối tác</option>${pids.map(x => `<option value="${esc(x)}" ${x === pid ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
+      </div>
+      ${shown.length ? shown.slice(0, limit).map(auditItemHTML).join("") : `<p class="sec-empty">Không có thay đổi nào phù hợp trong tháng.</p>`}
+      ${shown.length > limit ? `<button class="remind-more" data-act="al-more">Xem thêm ${Math.min(30, shown.length - limit)} dòng ▾</button>` : ""}`}
+  </div>`;
+}
+
 const PARTNER_STATUS_CLS = { "Hoạt động": "paid", "Chờ duyệt": "pending", "Khóa": "canceled", "Từ chối": "canceled" };
 
 function renderPartnerAdmin(err = "") {
@@ -6778,6 +6870,7 @@ function renderPartnerAdmin(err = "") {
       ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
     </div>
     ${reconPanelHTML()}
+    ${auditPanelHTML()}
     <div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
       <span>📊 Excel hoa hồng</span>
       <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
@@ -6844,6 +6937,8 @@ function bindPartnerAdminEvents() {
   document.addEventListener("click", e => {
     const f = e.target.closest("[data-acct-filter]");
     if (f) { state.acctFilter = f.dataset.acctFilter; return renderPartnerAdmin(); }
+    const g = e.target.closest("[data-al-group]");
+    if (g) { state.auditGroup = g.dataset.alGroup; state.auditLimit = 30; return renderPartnerAdmin(); }
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const act = b.dataset.act;
@@ -6852,11 +6947,15 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-reload") loadPartnerAdmin();
     else if (act === "xl-export") exportCommission(b);
     else if (act === "rc-reload") loadRecon(reconMonthValue());
+    else if (act === "al-reload") loadAuditLog(state.auditMonth);
+    else if (act === "al-more") { state.auditLimit = (state.auditLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "rc-open" || act === "rc-copy" || act === "rc-lock") reconAction(act, b.dataset.id, b);
     else if (act === "pw-reset") resetPartnerPassword(b);
     else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
   });
   document.addEventListener("change", e => {
+    if (e.target.id === "alMonth") { state.auditMonth = e.target.value; state.auditLimit = 30; state.auditPartner = ""; if (!(state.audit || {})[e.target.value]) loadAuditLog(e.target.value); else renderPartnerAdmin(); }
+    if (e.target.id === "alPartner") { state.auditPartner = e.target.value; state.auditLimit = 30; renderPartnerAdmin(); }
     if (e.target.id === "rcMonth") { state.reconMonth = e.target.value; if (!(state.recon || {})[e.target.value]) loadRecon(e.target.value); else renderPartnerAdmin(); }
   });
   document.addEventListener("input", e => {
