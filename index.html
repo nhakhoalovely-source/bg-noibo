@@ -1398,6 +1398,11 @@
   .drawer-sheet{background:linear-gradient(90deg,transparent,var(--gold),transparent) top/100% 3px no-repeat,var(--bg)}
   .modal-card h3,.modal-card h2{font-family:var(--font-head)}
   .pay-amount{background:var(--deep);border:1px solid rgba(232,211,162,.4)}
+  /* Nút báo có bản cập nhật */
+  .lx-upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:200;display:flex;align-items:center;gap:8px;
+    padding:10px 16px;border-radius:999px;border:0;color:#fff;font:inherit;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;
+    background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);box-shadow:0 12px 24px -10px rgba(168,127,61,.9)}
+  .lx-upd svg{width:17px;height:17px}
   /* Điện thoại: hạn chế rớt chữ (thu lề, chữ nhỏ lại chút, dòng phụ dài thì cắt "…") */
   @media (max-width:480px){
     main{padding-left:10px;padding-right:10px}
@@ -7772,9 +7777,57 @@ function bindEvents() {
 }
 
 /* =====================================================================
+   TỰ CẬP NHẬT BẢN MỚI (so với file noibo-version.txt)
+   - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
+   - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
+   ===================================================================== */
+const APP_VERSION = "2026-12-08.2";
+function appBusy() {
+  const a = document.activeElement;
+  if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
+  if (state.sending || state.flushing || state.modalOpen || state.drawerOpen) return true;
+  if ($$(".modal:not(.hidden), .drawer:not(.hidden)").length) return true;
+  if (state.view !== "list") return true;
+  const omni = $("#omniInput");
+  if (omni && omni.value.trim()) return true;
+  if (state.apptEdit && state.apptEdit.size) return true;
+  return false;
+}
+async function checkUpdate(mode = "bar") {   // mode: "start" | "resume" | "bar"
+  if (state.updating || !navigator.onLine) return;
+  try {
+    const res = await fetch("noibo-version.txt?nc=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const v = (await res.text()).trim();
+    if (!/^[\w.-]{4,40}$/.test(v) || v === APP_VERSION) return;
+    if (new URL(location.href).searchParams.get("v") === v) return;   // vừa tải bản này rồi
+    try { if (sessionStorage.getItem("lovely_nb_upd") === v) return showUpdateBar(v); } catch (e) {}
+    if (mode !== "bar" && !appBusy()) return applyUpdate(v);
+    showUpdateBar(v);
+  } catch (e) {}
+}
+function applyUpdate(v) {
+  state.updating = true;
+  try { sessionStorage.setItem("lovely_nb_upd", v); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set("v", v);
+  location.replace(u.toString());
+}
+function showUpdateBar(v) {
+  if ($("#updBar")) return;
+  const b = document.createElement("button");
+  b.id = "updBar"; b.className = "lx-upd"; b.type = "button";
+  b.innerHTML = `${ic("refresh-cw")}<span>Có bản mới – bấm để cập nhật</span>`;
+  b.addEventListener("click", () => applyUpdate(v));
+  document.body.appendChild(b);
+}
+
+/* =====================================================================
    KHỞI CHẠY
    ===================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  checkUpdate("start");
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate("resume"); });
+  setInterval(() => { if (!document.hidden) checkUpdate("bar"); }, 5 * 60000);
   startIconObserver();
   setupPWA();
   bindEvents();
