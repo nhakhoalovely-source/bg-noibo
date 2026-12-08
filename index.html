@@ -1341,6 +1341,96 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
+
+  /* =====================================================================
+     Đồng bộ kiểu cao cấp với app Đối tác (viền vàng mảnh, nền xanh sâu có vân, nút vàng)
+     ===================================================================== */
+  :root{
+    --hair:rgba(201,163,90,.30); --hair2:rgba(201,163,90,.18); --gold-d:#A87F3D;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+    --deep:radial-gradient(60% 55% at 88% 8%,rgba(13,149,157,.95) 0%,transparent 70%),radial-gradient(55% 45% at 8% 92%,rgba(203,233,234,.40) 0%,transparent 70%),radial-gradient(70% 60% at 25% 18%,#0B5E63 0%,transparent 75%),linear-gradient(160deg,#084A4E 0%,#0B5E63 50%,#0D959D 100%);
+    --shadow:inset 0 1px 0 #fff,0 1px 2px rgba(11,94,99,.06),0 18px 32px -20px rgba(11,94,99,.38);
+  }
+  body{background:radial-gradient(90% 40% at 50% 100%,rgba(203,233,234,.55),transparent 70%) fixed,var(--bg)}
+  /* Đăng nhập */
+  .login{background:var(--deep)}
+  .login::before{content:"";position:fixed;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+  .login-inner{position:relative}
+  .radar span{border-color:rgba(232,211,162,.45)}
+  .radar-core{box-shadow:0 0 0 1px rgba(232,211,162,.9),0 0 0 10px rgba(255,255,255,.09),0 0 0 11px rgba(232,211,162,.25),0 18px 40px -10px rgba(0,0,0,.45)}
+  .login-title{font-family:var(--font-head);font-weight:700;letter-spacing:0}
+  .login-hint{font-size:11px;letter-spacing:.24em;color:var(--gold-l)}
+  .role-btn,.pin-card{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06));border:1px solid rgba(232,211,162,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -12px rgba(0,0,0,.45)}
+  .role-btn .role-ic,.pin-role{background:radial-gradient(circle at 35% 30%,#fff,#EAF6F6);box-shadow:0 0 0 1px var(--gold-l),0 0 0 4px rgba(255,255,255,.14)}
+  .keypad button{border:1px solid rgba(255,255,255,.18)}
+  .login-btn{color:#fff;text-shadow:0 1px 1px rgba(90,60,15,.4);background:linear-gradient(180deg,#E2C07F 0%,#C9A35A 52%,#A87F3D 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(110,75,20,.25),0 12px 22px -10px rgba(0,0,0,.45)}
+  /* Đầu trang */
+  .app-head{background:var(--deep);border-bottom:1px solid rgba(232,211,162,.4);overflow:hidden}
+  .app-head::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+  .app-head>*{position:relative}
+  .brand-logo{border-radius:50%;box-shadow:0 0 0 1px rgba(232,211,162,.9),0 0 0 4px rgba(255,255,255,.1),0 8px 18px -8px rgba(0,0,0,.4)}
+  .greet{font-family:var(--font-head);letter-spacing:0}
+  .role-chip{background:rgba(255,255,255,.14);border:1px solid rgba(232,211,162,.5);color:var(--gold-l)}
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.3)}
+  /* Thanh điều hướng */
+  .tabs{border:1px solid var(--hair);box-shadow:0 14px 30px -12px rgba(8,47,50,.35)}
+  .tabs button.active{background:linear-gradient(180deg,#0D6E73,#084A4E);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(201,163,90,.45),0 10px 20px -10px rgba(8,74,78,.8)}
+  .tabs button.active::after{content:"";position:absolute;bottom:7px;left:50%;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--gold)}
+  /* Tiêu đề */
+  .view-head h2{font-family:var(--font-head);font-weight:700;letter-spacing:0;color:var(--ink-2)}
+  .panel h3,.side-head h3{font-family:var(--font-head);font-weight:700}
+  /* Thẻ / khung */
+  .panel,.sk-card,.cust,.side-card,.filter-bar,.bill,.kpi,.tl-list,.vs-sec,.confirm-box,.group-head,.svc-card,.vip-level,.omni-today,.omni-card,.stat,.ce-item,.bc{
+    background:linear-gradient(180deg,#fff,#FBFEFE);border:1px solid var(--hair2);box-shadow:var(--shadow)}
+  .svc-card{background:linear-gradient(180deg,#fff,#FBFEFE)!important}
+  .empty{border:1px dashed var(--hair);background:linear-gradient(180deg,#fff,#FFFDF7)}
+  .empty svg{color:var(--gold-l)}
+  .board-col{border-color:var(--hair2)}
+  /* Nút */
+  .btn-primary{background:linear-gradient(180deg,#0D6E73,#084A4E);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(201,163,90,.35),0 12px 22px -12px rgba(8,74,78,.8)}
+  .btn-primary:hover{background:linear-gradient(180deg,#0B5E63,#063E41)}
+  .btn-outline,.btn-back{border:1px solid var(--hair);box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px rgba(11,94,99,.4)}
+  .seg button.active{background:linear-gradient(180deg,#0D6E73,#084A4E);box-shadow:0 0 0 1px rgba(201,163,90,.45),0 8px 18px -8px rgba(11,94,99,.6)}
+  /* Cửa sổ */
+  .modal-card,.drawer-sheet{background:linear-gradient(90deg,transparent,var(--gold),transparent) top/100% 3px no-repeat,linear-gradient(180deg,#fff,#F8FCFC)}
+  .drawer-sheet{background:linear-gradient(90deg,transparent,var(--gold),transparent) top/100% 3px no-repeat,var(--bg)}
+  .modal-card h3,.modal-card h2{font-family:var(--font-head)}
+  .pay-amount{background:var(--deep);border:1px solid rgba(232,211,162,.4)}
+  /* Điện thoại: hạn chế rớt chữ (thu lề, chữ nhỏ lại chút, dòng phụ dài thì cắt "…") */
+  @media (max-width:480px){
+    main{padding-left:10px;padding-right:10px}
+    .panel{padding:16px 14px}
+    .cust,.bill{padding:16px 12px 16px 18px}
+    .cust::before{width:5px}
+    .cust-top small{font-size:12px}
+    .cust-meta{font-size:12px;letter-spacing:-.01em;white-space:nowrap}
+    .cust-line{font-size:14px}
+    .card-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .card-actions>*{flex:1 1 auto}
+    .card-actions button{padding:0 6px;font-size:13.5px;letter-spacing:-.015em;white-space:nowrap;min-width:0}
+    .card-actions button:not(:only-child) svg{display:none}
+    .bk-actions button{padding:0 6px;font-size:13.5px;letter-spacing:-.015em;white-space:nowrap}
+    .bill-mini{padding:9px 11px;font-size:13.5px}
+    .pd-line{font-size:13px;gap:8px}
+    .pd-line span:last-child{white-space:nowrap}
+    .prog-top{font-size:12px;letter-spacing:-.01em}
+    .prog-btn{padding:0 10px;white-space:nowrap}
+    .ot-name small,.rm-who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kpi-grid{gap:10px}
+    .kpi-grid .kpi,.kpi{padding:14px 12px 12px}
+    .kpi small{font-size:12px;text-transform:none;letter-spacing:0;font-weight:700}
+    .kpi>span{display:block;font-size:11.5px;letter-spacing:-.01em}
+    .ps{padding:12px 12px 12px 14px}
+    .ps small{font-size:12px;white-space:nowrap}
+    .fc-kpis{gap:8px}
+    .fc-kpi{padding:10px 9px}
+    .fc-kpi small{white-space:nowrap;font-size:11.5px}
+    .fc-kpi span{display:block;font-size:11px;line-height:1.3}
+    .fc-kpi b{font-size:15.5px;white-space:nowrap;letter-spacing:-.01em}
+    .greet{font-size:20px}
+  }
 </style>
 </head>
 <body>
