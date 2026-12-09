@@ -1900,7 +1900,7 @@
     <section id="tab-customers" class="tab-panel hidden">
       <div class="cust-top">
         <div>
-          <h2>Danh sách khách hàng</h2>
+          <h2 id="custTitle">Danh sách khách hàng</h2>
           <small id="custDate"></small> · <small id="syncInfo"></small>
         </div>
         <button id="btnCheckin" class="btn-primary btn-lg hidden" aria-label="Tiếp nhận khách mới"><i data-lucide="user-plus"></i> <span class="fab-lbl">Tiếp nhận khách mới</span></button>
@@ -4211,11 +4211,13 @@ function startApp(session) {
 /** Lễ tân không chốt bill -> tab Tư vấn chỉ còn là Bảng giá để báo giá */
 function tabLabel(t, short) {
   if (t === "consult" && !isDoctorRole()) return short ? "Bảng giá" : "Bảng giá dịch vụ";
+  if (t === "customers" && isDoctorRole()) return short ? "Điều khiển" : "Bảng điều khiển";
   return short ? TAB_META[t].short : TAB_META[t].label;
 }
 
-/** Khách hàng + Lịch khám là 1 mục trên menu (chuyển bằng nút Bảng điều khiển | Lịch khám trong trang) */
-function navTabs() { const t = role().tabs; return t.includes("timeline") ? t.filter(x => x !== "customers") : t; }
+/** Lễ tân: Bảng điều khiển đã gộp vào Lịch khám (1 mục). Bác sĩ: giữ riêng trang Bảng điều khiển (Tại sảnh · Chờ thanh toán · Đang điều trị) */
+function boardMerged() { return canTab("timeline") && !isDoctorRole(); }
+function navTabs() { const t = role().tabs; return boardMerged() ? t.filter(x => x !== "customers") : t; }
 function renderTabs() {
   const r = role();
   $("#tabsNav").innerHTML = navTabs().map((t, i) =>
@@ -4227,9 +4229,9 @@ function renderTabs() {
 }
 
 function switchTab(tab) {
-  if (tab === "customers" && canTab("timeline")) tab = "timeline";      // Bảng điều khiển đã gộp vào Lịch khám
+  if (tab === "customers" && boardMerged()) tab = "timeline";      // Lễ tân: Bảng điều khiển đã gộp vào Lịch khám
   if (!canTab(tab)) tab = role().tabs[0];
-  if (tab === "customers" && canTab("timeline")) tab = "timeline";
+  if (tab === "customers" && boardMerged()) tab = "timeline";
   state.activeTab = tab;
   $$("#tabsNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   ["customers", "timeline", "patients", "consult", "history", "report", "vip", "partners"].forEach(t => $(`#tab-${t}`).classList.toggle("hidden", t !== tab));
@@ -5033,6 +5035,7 @@ function isInLobby(r) { return r.status === STATUS.WAITING || r.status === STATU
 function renderCustomers() {
   if (!state.session || !canTab("customers")) return;
   setCustDayButtons();
+  $("#custTitle").textContent = isDoctorRole() ? "Bảng điều khiển" : "Danh sách khách hàng";
   const base = visibleCustomerRecords();
   const shown = base.filter(matchesDocFilter);
   const timeOf = r => r.apptTime || r.time || "99:99";
@@ -9458,7 +9461,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.22";
+const APP_VERSION = "2026-12-09.23";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
