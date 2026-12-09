@@ -1053,6 +1053,11 @@
   .tlg-hint{font-size:12px;color:var(--muted);margin-left:6px}
   .tlb{display:flex;flex-direction:column;gap:14px}
   .tlb-head{display:flex;align-items:center;gap:12px}
+  .tz-btn{min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+  .tz-btn svg{width:18px;height:18px}
+  .tz-day{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px}
+  .tz-day .day-input{max-width:180px}
+  .tz-text{width:100%;box-sizing:border-box;font-family:inherit;font-size:14.5px;line-height:1.55;font-weight:500;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#FAFCFC;resize:vertical;min-height:300px}
   .tlb-head .tlb-ic{width:44px;height:44px;border-radius:14px;background:var(--primary-soft,#E6F4F3);color:var(--primary);display:grid;place-items:center;flex:none}
   .tlb-head .tlb-ic svg{width:22px;height:22px}
   .tlb-head h3{margin:0}
@@ -1941,6 +1946,7 @@
           <h2>Lịch khám các Bác sĩ</h2>
           <small id="tlDate"></small> · <small id="tlCount"></small>
         </div>
+        <button id="tlZaloBtn" class="btn-outline tz-btn hidden"><i data-lucide="message-circle"></i> Tin nhắn Zalo</button>
       </div>
       <div id="tlIntake" class="tl-intake"></div>
       <div class="day-filter">
@@ -3296,6 +3302,71 @@ function tlDayRecords() {
   });
   return out;
 }
+/* ---------- Tin nhắn Zalo: lịch hẹn các Bác sĩ trong 1 ngày (Lễ tân sao chép / gửi vào nhóm Zalo cuối ca) ---------- */
+const TZ_ICONS = ["🌺", "🌸", "🍀", "🌼", "🌷", "🌻", "🌿", "💐"];
+function tzDayRecords(date) {
+  const seen = new Set(), out = [];
+  [...(state.today || []), ...(state.upcoming || []), ...(state.missed || [])].forEach(r => {
+    if (seen.has(r.id) || r.date !== date || r.status === STATUS.BOOKING || r.status === STATUS.CANCELED) return;
+    seen.add(r.id); out.push(r);
+  });
+  return out;
+}
+/** 13:30 -> "1h30" · 09:00 -> "9h00" (giống cách Lễ tân vẫn nhắn) */
+function tzTime(t) {
+  const m = tlMin(t);
+  if (m === null) return "";
+  const h = Math.floor(m / 60) % 12 || 12;
+  return `${h}h${String(m % 60).padStart(2, "0")}`;
+}
+function tzDocName(d) { return String(d).replace(/^\s*(Bác sĩ|Bác sỹ|BS\.?|Bs\.?)\s*/i, "Bs "); }
+function tzText(date) {
+  const [y, mo, da] = date.split("-").map(Number);
+  const wd = new Date(Date.UTC(y, mo - 1, da)).getUTCDay();
+  const head = `LỊCH HẸN ${wd === 0 ? "CN" : "T" + (wd + 1)} (${da}/${mo}/${String(y).slice(2)}):`;
+  const recs = tzDayRecords(date);
+  const docs = [...(state.config.doctors || [])];
+  recs.forEach(r => { if (r.doctor && !docs.includes(r.doctor)) docs.push(r.doctor); });
+  if (recs.some(r => !r.doctor)) docs.push(NO_DOCTOR);
+  const blocks = [];
+  docs.forEach(d => {
+    const list = recs.filter(r => (r.doctor || NO_DOCTOR) === d)
+      .sort((a, b) => (tlMin(tlTimeOf(a)) ?? 9999) - (tlMin(tlTimeOf(b)) ?? 9999));
+    if (!list.length) return;
+    const icon = TZ_ICONS[blocks.length % TZ_ICONS.length];
+    const lines = list.map(r => "- " + [tzTime(tlTimeOf(r)) || "(chưa có giờ)", r.name || "(chưa có tên)", tlSvc(r)].filter(Boolean).join(" "));
+    blocks.push(`${icon} ${d === NO_DOCTOR ? "Chưa chọn Bác sĩ" : tzDocName(d)} :\n${lines.join("\n")}`);
+  });
+  return head + "\n" + (blocks.length ? blocks.join("\n") : "(Chưa có lịch hẹn)");
+}
+function openTlZalo(date) {
+  const d = date || state.custDate || todayVN();
+  const t = todayVN(), tm = addDays(t, 1);
+  openModal(`<div class="tlb tz">
+    <div class="tlb-head"><span class="tlb-ic">${ic("message-circle")}</span>
+      <div><h3>Tin nhắn Zalo lịch hẹn</h3><small class="muted">Sửa thêm ghi chú nếu cần (VD: Buổi sáng đi họp), rồi bấm Sao chép và dán vào nhóm Zalo.</small></div></div>
+    <div class="tz-day">
+      <div class="seg">${[[t, "Hôm nay"], [tm, "Ngày mai"]].map(([v, l]) => `<button data-act="tz-day" data-d="${v}" class="${v === d ? "active" : ""}">${l}</button>`).join("")}</div>
+      <input type="date" id="tzDate" class="day-input" value="${esc(d)}">
+    </div>
+    <textarea id="tzText" class="tz-text" rows="16" spellcheck="false">${esc(tzText(d))}</textarea>
+    <div class="tlb-foot">
+      <button class="btn-outline" data-act="close-modal">Đóng</button>
+      ${navigator.share ? `<button class="btn-outline" data-act="tz-share">${ic("send")} Gửi qua Zalo</button>` : ""}
+      <button class="btn-success" data-act="tz-copy">${ic("copy")} Sao chép</button>
+    </div></div>`);
+  setTimeout(() => $("#tzText") && $("#tzText").focus(), 50);
+}
+async function tzAction(a, el) {
+  if (a === "tz-day") { openTlZalo(el.dataset.d); return; }
+  const text = $("#tzText").value;
+  if (a === "tz-copy") {
+    toast(await copyText(text) ? "✅ Đã sao chép – mở nhóm Zalo và dán vào" : "Không sao chép được, hãy chọn chữ rồi sao chép tay", "success", 3500);
+  }
+  if (a === "tz-share") {
+    try { await navigator.share({ text }); } catch (e) { if (e && e.name !== "AbortError") { await copyText(text); toast("Đã sao chép – mở Zalo và dán vào", "success"); } }
+  }
+}
 /** Lịch khách tự đặt (link Đối tác / VIP) chờ Lễ tân xếp giờ */
 function tlBookings() { return (state.upcoming || []).filter(r => r.status === STATUS.BOOKING); }
 function tlWantText(r) {
@@ -3323,6 +3394,7 @@ function renderTlTray() {
 function renderTimeline() {
   if (!state.session || !canTab("timeline")) return;
   setCustDayButtons();
+  $("#tlZaloBtn").classList.toggle("hidden", !canCheckin());
   $("#tlStats").innerHTML = "";
   renderTlTray();
   const list = tlDayRecords().filter(matchesDocFilter);
@@ -9027,6 +9099,7 @@ function bindEvents() {
     renderCustomers();
     renderTabBadges();
   }));
+  $("#tlZaloBtn").addEventListener("click", () => openTlZalo());
   $("#tlStats").addEventListener("click", e => {
     const b = e.target.closest("[data-tls]");
     if (!b) return;
@@ -9277,6 +9350,7 @@ function bindEvents() {
     const act = e.target.closest("[data-act]");
     if (!act) return;
     if (act.dataset.act === "close-modal") closeModal();
+    if (/^tz-/.test(act.dataset.act)) { tzAction(act.dataset.act, act); return; }
     if (/^pm-/.test(act.dataset.act)) { patientManagerAction(act.dataset.act, act); return; }
     if (act.dataset.act === "jr-more") { state.journey.limit += JR_PAGE; renderJourney(); return; }
     if (act.dataset.act === "confirm-pay") confirmPay(act.dataset.id);
@@ -9296,6 +9370,7 @@ function bindEvents() {
     if (e.target.id === "pmFind") renderPmFind();
   });
   $("#modal").addEventListener("change", e => {
+    if (e.target.id === "tzDate" && e.target.value) openTlZalo(e.target.value);
     if (e.target.id === "payCashier") $("#payCashierField").classList.remove("invalid");
   });
 
@@ -9320,7 +9395,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.13";
+const APP_VERSION = "2026-12-09.14";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
