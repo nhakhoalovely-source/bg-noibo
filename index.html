@@ -1041,10 +1041,9 @@
   .tlg-now{position:absolute;left:0;right:0;height:2px;background:#EF4444;z-index:3;pointer-events:none}
   .tlg-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#EF4444}
   .tlg-hint{font-size:12px;color:var(--muted);margin-left:6px}
-  .tl-intake{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
-  .tl-intake .omni{margin:0 0 10px}
-  .tl-intake-acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
-  .tl-intake-acts button{min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+  .tl-intake{margin-bottom:12px}
+  .tl-intake:empty{display:none}
+  .tl-intake .omni{margin:0}
   .tl-tray{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:16px;padding:10px 12px;margin-bottom:12px}
   .tl-tray-h{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#1E40AF;font-size:14px}
   .tl-tray-h svg{width:18px;height:18px}
@@ -1904,12 +1903,8 @@
           <h2>Lịch khám các Bác sĩ</h2>
           <small id="tlDate"></small> · <small id="tlCount"></small>
         </div>
-        <button id="tlIntakeBtn" class="btn-primary btn-lg hidden"><i data-lucide="user-plus"></i> <span class="fab-lbl">Tiếp nhận khách</span></button>
       </div>
-      <div id="tlIntake" class="tl-intake hidden">
-        <div class="tl-intake-acts"><button class="btn-outline" id="tlNewCust"><i data-lucide="user-round-plus"></i> Khách mới đến trực tiếp</button>
-          <button class="btn-ghost" id="tlIntakeClose">Đóng</button></div>
-      </div>
+      <div id="tlIntake" class="tl-intake"></div>
       <div class="day-filter">
         <div class="seg cust-day-btns" id="tlDayBtns">
           <button data-day="today">Hôm nay</button>
@@ -3291,7 +3286,6 @@ function renderTimeline() {
   if (!state.session || !canTab("timeline")) return;
   setCustDayButtons();
   $("#tlStats").innerHTML = "";
-  $("#tlIntakeBtn").classList.toggle("hidden", !canCheckin());
   renderTlTray();
   const list = tlDayRecords().filter(matchesDocFilter);
   $("#tlDate").textContent = custDayLabel();
@@ -3568,6 +3562,7 @@ function openTlBooking(doc, time) {
     <div class="tlb-grid tlb-new" id="tbNew">
       <label class="field"><span>Tên khách</span><input id="tbName" maxlength="100" placeholder="Nguyễn Văn A"></label>
       <label class="field"><span>Số điện thoại</span><input id="tbPhone" type="tel" inputmode="tel" maxlength="15" placeholder="09xx xxx xxx"></label>
+      <label class="field tlb-src"><span>Nguồn khách <em>*</em></span><select id="tbSource"><option value="">— Chọn nguồn —</option>${(state.config.sources || []).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select></label>
     </div>
     <label class="field"><span>Ghi chú</span><input id="tbNote" maxlength="300" placeholder="VD: khách muốn bác sĩ nữ"></label>
     <div class="pt-book-acts"><button class="btn-ghost" data-act="close-modal">Hủy</button>
@@ -3608,6 +3603,8 @@ async function saveTlBooking() {
     data.name = $("#tbName").value.trim(); data.phone = $("#tbPhone").value.trim();
     if (!data.name) return toast("Vui lòng chọn khách cũ hoặc nhập tên khách mới", "warn");
     if (digitsOf(data.phone).length < 9) return toast("Vui lòng nhập số điện thoại khách", "warn");
+    data.source = $("#tbSource").value;
+    if (!data.source) { $("#tbSource").focus(); return toast("Vui lòng chọn nguồn khách", "warn"); }
   }
   if (!data.date || data.date < todayVN()) return toast("Ngày hẹn không hợp lệ", "warn");
   if (!data.time) return toast("Vui lòng chọn giờ hẹn", "warn");
@@ -8865,13 +8862,7 @@ function bindEvents() {
   });
   // Tiếp nhận khách: dùng lại ô tiếp nhận 1 chạm, đặt ở đầu Lịch khám
   $("#tlIntake").prepend($("#omniWrap"));
-  $("#tlIntakeBtn").addEventListener("click", () => {
-    const box = $("#tlIntake");
-    box.classList.toggle("hidden");
-    if (!box.classList.contains("hidden")) { loadPatients(false); setTimeout(() => $("#omniInput").focus(), 30); }
-  });
-  $("#tlIntakeClose").addEventListener("click", () => { $("#tlIntake").classList.add("hidden"); $("#omniInput").value = ""; renderOmni(); });
-  $("#tlNewCust").addEventListener("click", () => openCheckinModal($("#omniInput").value.trim()));
+  $("#omniInput").addEventListener("focus", () => loadPatients(false));
   $("#tlTray").addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
     if (!b) return;
@@ -9229,7 +9220,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.9";
+const APP_VERSION = "2026-12-09.10";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
