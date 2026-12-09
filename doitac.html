@@ -2683,7 +2683,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.7";
+const APP_VERSION = "2026-12-09.8";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3049,7 +3049,7 @@ function bookingFormHTML(kind) {
     ${kind === "ref" ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi đồng ý để Nha khoa Lovely dùng họ tên & số điện thoại trên để liên hệ xác nhận lịch hẹn, theo <button type="button" data-act="privacy">Chính sách bảo mật</button>.</span></label>`
       : !self ? `<label class="agree" id="bAgreeF"><input type="checkbox" id="bAgree"><span>Tôi xác nhận <b>khách đã đồng ý</b> cung cấp họ tên & số điện thoại cho Nha khoa Lovely để liên hệ đặt lịch (<button type="button" data-act="privacy">Chính sách bảo mật</button>).</span></label>` : ""}
     <button id="bSubmit" class="btn btn-gold btn-block btn-lg lx-cta" data-act="submit-booking" data-kind="${kind}">${ic("calendar-check")} Gửi phiếu đặt lịch</button>
-    <p class="note" style="text-align:center">Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.</p>`;
+    ${kind === "ref" ? "" : `<p class="note" style="text-align:center">Lễ tân sẽ gọi lại để xác nhận lịch hẹn với Bác sĩ.</p>`}`;
 }
 
 function cartTotals() {
