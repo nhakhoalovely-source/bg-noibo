@@ -786,6 +786,11 @@
   .lf-where>div{display:flex;align-items:center;gap:9px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink-2)}
   .lf-where>div+div{border-top:1px solid var(--hair2)}
   .lf-where>div>svg{width:24px;height:24px;padding:5px;flex:none;border-radius:50%;color:#fff;background:var(--primary);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--mint-2);stroke-width:2.2}
+  .lf-legal{margin:14px 0 0;display:grid;gap:4px;justify-items:center;text-align:center}
+  .lf-legal p{margin:0;display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.78)}
+  .lf-legal b{font-weight:700;color:#fff}
+  .lf-legal svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--gold-l)}
+  .lf-legal+.lf-copy{margin-top:6px}
   .lf-copy{margin:14px 0 0;text-align:center;font-size:11.5px;color:rgba(255,255,255,.55)}
   /* iPad / máy tính: chữ & biểu tượng lớn hơn, đánh giá và bản đồ nằm cạnh nhau */
   @media (min-width:640px){
@@ -813,6 +818,8 @@
     .lx-foot .lx-revin blockquote{font-size:16px}
     .lf-where>div{padding:11px 14px;font-size:14px}
     .lf-copy{margin-top:18px;font-size:12px}
+    .lf-legal{margin-top:18px}
+    .lf-legal p{font-size:12.5px}
   }
   .lx-revbox{transition:opacity .3s ease;min-height:104px}
   .lx-revbox.out{opacity:0}
@@ -1776,6 +1783,7 @@ function clinicFootHTML(list, forPartner) {
   const BOX_IC = ["award", "heart-pulse", "heart-handshake"];
   const addr = rows.find(x => /địa chỉ/i.test(x.title));
   const hourRow = rows.find(x => /giờ/i.test(x.title));
+  const legal = rows.filter(x => /giấy phép|chứng nhận|mã số thuế|\bmst\b/i.test(x.title));
   const where = [addr && { k: "Địa chỉ", i: "map-pin", v: addr.desc }, hourRow && { k: "Giờ mở cửa", i: "clock", v: hourRow.desc }].filter(Boolean);
   const q = addr ? (/lovely/i.test(addr.desc) ? addr.desc : "Nha Khoa Lovely, " + addr.desc) : CLINIC_MAP_Q;
   const dir = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
@@ -1795,6 +1803,7 @@ function clinicFootHTML(list, forPartner) {
       <a class="lf-go" href="${esc(dir)}" target="_blank" rel="noopener" aria-label="Chỉ đường đến Nha khoa Lovely"><span>${ic("navigation")} Bấm để chỉ đường</span></a></div>
       ${where.length ? `<div class="lf-where">${where.map(w => `<div title="${w.k}">${ic(w.i)}<span>${esc(w.v)}</span></div>`).join("")}</div>` : ""}
     </div></div>
+    ${legal.length ? `<div class="lf-legal">${legal.map(x => `<p>${ic("badge-check")}<span><b>${esc(x.title)}:</b> ${esc(x.desc)}</span></p>`).join("")}</div>` : ""}
     <p class="lf-copy">© Nha khoa Lovely</p>
   </div>`;
 }
@@ -2668,7 +2677,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.3";
+const APP_VERSION = "2026-12-09.4";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
