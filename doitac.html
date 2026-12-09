@@ -741,6 +741,10 @@
   .lx-revfoot .gg{width:28px;height:28px;font-size:14px}
   .lx-revq{display:block;color:inherit;text-decoration:none}
   .lx-revfoot blockquote{margin:12px 0 4px;-webkit-line-clamp:3;font-size:15px}
+  .lx-revfoot.top{margin:0 0 14px}
+  .lx-revbox{transition:opacity .3s ease;min-height:104px}
+  .lx-revbox.out{opacity:0}
+  .lx-revdots{margin:8px 0 0;justify-content:center}
   .lx-revq small{display:block;padding-left:14px;color:var(--muted);font-size:13px;font-weight:700}
   .lx-revall{display:flex;justify-content:flex-end;margin:6px 0 -6px}
   .lx-fine{margin:10px 2px 0;font-size:12.5px;color:var(--muted);text-align:center}
@@ -1105,8 +1109,8 @@
     <div class="lx-refchip lx-glass" id="refChip"><b>#…</b><span>Đang tải…</span></div>
   </div>
   <div class="ref-main">
-    <div id="refForm"></div>
     <div id="refRev"></div>
+    <div id="refForm"></div>
   </div>
 </section>
 
@@ -1627,32 +1631,59 @@ function setRefHero(code, name, gift) {
 }
 /** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
 function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
-/** Thẻ đánh giá Google ở chân trang (chép tay trong tab NoiDung):
+/** Thẻ đánh giá Google (chép tay trong tab NoiDung):
  *  dòng "Phòng khám / Đánh giá Google" (C = "4,9★ · 224 đánh giá", D = link trang phòng khám)
- *  + các dòng Loại "Đánh giá" (B = tên rút gọn, C = nội dung, D = link bài đánh giá gốc). Mỗi lần mở trang chọn ngẫu nhiên 1 câu. */
-const REV_SEED = Math.random();
-function revCardHTML(list) {
+ *  + các dòng Loại "Đánh giá" (B = tên rút gọn, C = nội dung, D = link bài đánh giá gốc).
+ *  Đánh giá xếp ngẫu nhiên mỗi lần mở trang, tự chuyển 5 giây / lần. */
+let revList = [], revI = 0, revKey = "", revTimer = 0;
+function revQuoteHTML(r) {
+  if (!r) return "";
+  const txt = r.desc.length > 170 ? r.desc.slice(0, 165).replace(/\s+\S*$/, "") + "…" : r.desc;
+  const own = /^https:\/\//i.test(r.link || "") ? r.link : "";
+  return `${own ? `<a class="lx-revq" href="${esc(own)}" target="_blank" rel="noopener">` : `<div class="lx-revq">`}
+      <blockquote>“${esc(txt)}”</blockquote><small>– ${esc(r.title)}</small>${own ? "</a>" : "</div>"}`;
+}
+function revCardHTML(list, top) {
   const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc);
   const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title) && !isPlaceholder(x));
   if (!revs.length && !rating) return "";
+  const key = revs.map(x => x.title + "|" + x.desc).join("§");
+  if (key !== revKey) {                       // danh sách đổi -> xáo lại thứ tự ngẫu nhiên
+    revKey = key; revI = 0; revList = revs.slice();
+    for (let i = revList.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [revList[i], revList[j]] = [revList[j], revList[i]]; }
+  }
   const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
   const score = rm ? rm[1].replace(".", ",") : "";
   const cm = rating ? /(\d[\d.]*)\s*(khách|đánh giá|lượt|review)/i.exec(rating.desc) : null;
   const all = rating && /^https:\/\//i.test(rating.link || "") ? rating.link : "";
-  const r = revs.length ? revs[Math.floor(REV_SEED * revs.length)] : null;
-  const txt = r ? (r.desc.length > 170 ? r.desc.slice(0, 165).replace(/\s+\S*$/, "") + "…" : r.desc) : "";
-  const own = r && /^https:\/\//i.test(r.link || "") ? r.link : "";
   const head = [score, cm ? `${cm[1]} đánh giá` : ""].filter(Boolean).join(" · ");
-  return `<div class="lx-card lx-rev lx-revfoot">
+  startRevTimer();
+  return `<div class="lx-card lx-rev lx-revfoot${top ? " top" : ""}">
     <div class="lx-rev-h"><span class="st">★★★★★</span>${head ? `<b>${esc(head)}</b>` : ""}<span class="gg" title="Đánh giá trên Google" aria-label="Google">G</span></div>
-    ${r ? `${own ? `<a class="lx-revq" href="${esc(own)}" target="_blank" rel="noopener">` : `<div class="lx-revq">`}
-      <blockquote>“${esc(txt)}”</blockquote><small>– ${esc(r.title)}</small>${own ? "</a>" : "</div>"}` : ""}
+    ${revList.length ? `<div class="lx-revbox" data-revbox aria-live="polite">${revQuoteHTML(revList[revI % revList.length])}</div>` : ""}
+    ${revList.length > 1 ? `<div class="lx-dots lx-revdots">${revList.slice(0, 8).map((_, i) => `<i class="${i === revI % Math.min(8, revList.length) ? "on" : ""}"></i>`).join("")}</div>` : ""}
     ${all ? `<a class="lx-more lx-revall" href="${esc(all)}" target="_blank" rel="noopener">Xem tất cả →</a>` : ""}
   </div>`;
 }
+function startRevTimer() {
+  if (revTimer || revList.length < 2) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  revTimer = setInterval(() => {
+    const box = document.querySelector("[data-revbox]");
+    if (!box || document.hidden || revList.length < 2) return;
+    revI = (revI + 1) % revList.length;
+    box.classList.add("out");
+    setTimeout(() => {
+      box.innerHTML = revQuoteHTML(revList[revI]);
+      const n = Math.min(8, revList.length);
+      box.parentNode.querySelectorAll(".lx-revdots i").forEach((d, i) => d.classList.toggle("on", i === revI % n));
+      box.classList.remove("out");
+    }, 300);
+  }, 5000);
+}
 
 function renderRefForm() {
-  $("#refRev").innerHTML = revCardHTML(state.ref && state.ref.trust);
+  $("#refRev").innerHTML = revCardHTML(state.ref && state.ref.trust, true);
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
@@ -2517,7 +2548,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.1";
+const APP_VERSION = "2026-12-09.2";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
