@@ -1020,16 +1020,22 @@
   .tlg2>.tlg-h{border-bottom:1px solid var(--line)}
   .tlg-nt{display:flex;align-items:center;justify-content:flex-end;font-size:12px;border-bottom:1px solid var(--line)}
   .tlg-ntc{border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:5px;background:#FAFCFC}
-  .tlg-times{position:relative;border-right:1px solid var(--line)}
+  .tlg-times{position:sticky;left:0;z-index:3;background:#fff;border-right:1px solid var(--line)}
   .tlg-times span{position:absolute;right:8px;transform:translateY(-1px);font-size:12.5px;font-weight:800;color:var(--muted);padding-top:4px}
   .tlg-times span.half{font-weight:600;font-size:11.5px;opacity:.7}
   .tlg-times span.now{color:#DC2626;opacity:1}
-  .tlg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,#EEF4F4 55px,#EEF4F4 56px)}
+  .tlg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 83px,#EEF4F4 83px,#EEF4F4 84px)}
   .tlg-col .tlg-ev.abs{position:absolute;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;z-index:2}
   .tlg-l1{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
   .tlg-l1 b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tlg-l1 .tlg-st{flex:none;font-size:10.5px;padding:1px 7px}
   .tlg-ev .tlg-l2{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .tlg-ev.abs:not(.one) .tlg-l1 b,.tlg-ev.abs:not(.one) .tlg-l2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .tlg-ev.abs:not(.one) .tlg-l1{align-items:flex-start}
+  .tlg-ev.abs .tlg-row{margin-top:auto;padding-top:4px}
+  .tlg-ev.abs.short .tlg-l2,.tlg-ev.abs.short .tlg-l1 b{-webkit-line-clamp:1}
+  .tlg-ev.abs.short .tlg-row{padding-top:2px}
+  .tlg-ev.abs.short .tlg-btn{min-height:26px;padding:0 10px;font-size:12px}
   .tlg-time{font-weight:800;color:var(--ink-2)}
   .tlg-ev.one{padding:5px 8px;justify-content:center}
   .tlg-ev.one .tlg-row{display:none}
@@ -1126,8 +1132,8 @@
   .tlg>div{border-bottom:1px solid var(--line)}
   .tlg-h{position:sticky;top:0;z-index:2;background:#F7FBFB;padding:12px 10px;font-weight:800;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px;border-left:1px solid var(--line)}
   .tlg-h .dot{width:10px;height:10px;border-radius:50%;background:var(--dc);flex:none}
-  .tlg-h.tlg-t{border-left:none}
-  .tlg-t{position:sticky;left:0;z-index:1;background:#fff;padding:10px 8px;font-weight:800;font-size:13px;color:var(--muted);text-align:right}
+  .tlg-h.tlg-t{border-left:none;left:0;z-index:4}
+  .tlg-t{position:sticky;left:0;z-index:3;background:#fff;padding:10px 8px;font-weight:800;font-size:13px;color:var(--muted);text-align:right}
   .tlg-t.now{color:#DC2626}
   .tlg-band{grid-column:1/-1;background:#EEF5F5;padding:6px 14px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .tlg-c{border-left:1px solid var(--line);padding:5px;min-height:56px;display:flex;flex-direction:column;gap:5px}
@@ -3240,7 +3246,7 @@ async function submitVipBooking() {
 /* ---------- Trang LỊCH KHÁM: thời gian biểu 30 phút × Bác sĩ (buổi sáng / chiều) ----------
    Mọi lượt có ngày khám là ngày đang xem đều nằm ở đây (kể cả đã hủy, đã thanh toán, lỡ hẹn);
    lịch dời sang ngày khác thì tự rời khỏi ngày cũ. Thẻ dài theo thời lượng dịch vụ. Không hiện tiền. */
-const TL_SLOT = 30, TL_ROWH = 56;
+const TL_SLOT = 30, TL_ROWH = 84;
 const TL_PARTS = { am: [8 * 60, 12 * 60], pm: [13 * 60, 20 * 60] };
 const DUR_BY_GROUP = {
   "Implant & ghép xương": 120, "Răng sứ – Chụp & Cầu": 90, "Hàm giả tháo lắp": 90,
@@ -3327,8 +3333,10 @@ function renderTimeline() {
   el.classList.toggle("placing", !!state.tlPlace);
   if (state.loadingToday && !state.today.length) { el.innerHTML = skeletonCards(3); return; }
   // Cột Bác sĩ theo bộ lọc; thêm cột "Chưa chọn BS" khi có khách chưa gán
-  let docs = state.docFilter === "all" ? [...(state.config.doctors || [])] : state.docFilter === NO_DOCTOR ? [] : [state.docFilter];
-  list.forEach(r => { if (r.doctor && !docs.includes(r.doctor) && (state.docFilter === "all" || state.docFilter === r.doctor)) docs.push(r.doctor); });
+  const sel = docSel();
+  let docs = (state.config.doctors || []).filter(d => !sel || sel.includes(d));
+  (sel || []).forEach(d => { if (d !== NO_DOCTOR && !docs.includes(d)) docs.push(d); });
+  list.forEach(r => { if (r.doctor && !docs.includes(r.doctor)) docs.push(r.doctor); });
   if (list.some(r => !r.doctor)) docs.push(NO_DOCTOR);
   if (!docs.length) docs = [NO_DOCTOR];
   // Buổi sáng / chiều
@@ -3350,7 +3358,7 @@ function renderTimeline() {
   html += `<div class="tlg-times" style="height:${slots * TL_ROWH}px">${Array.from({ length: slots }, (_, i) =>
     `<span style="top:${i * TL_ROWH}px" class="${(start + i * 30) % 60 ? "half" : ""} ${o.isToday && o.nowM >= start + i * 30 && o.nowM < start + i * 30 + 30 ? "now" : ""}">${hm(start + i * 30)}</span>`).join("")}</div>`;
   html += docs.map(d => tlColHTML(d, inPart.filter(r => (r.doctor || NO_DOCTOR) === d), start, end, o)).join("");
-  el.innerHTML = `<div class="tlg-scroll"><div class="tlg2" style="grid-template-columns:64px repeat(${docs.length},minmax(170px,1fr))">${html}</div></div>
+  el.innerHTML = `<div class="tlg-scroll"><div class="tlg2" style="grid-template-columns:64px repeat(${docs.length},minmax(230px,1fr))">${html}</div></div>
     <div class="tlg-leg">${[["Đã hẹn", "sch"], ["Tại sảnh", "wait"], ["Đang khám", "doing"], ["Chờ thu", "pay"], ["Đã thanh toán", "done"], ["Lỡ hẹn", "miss"], ["Đã hủy", "cxl"]].map(([l, c]) => `<span class="tlg-st ${c}">${l}</span>`).join("")}
       <span class="tlg-hint">Thẻ dài theo thời lượng dịch vụ · bấm thẻ để Đến rồi / Dời / Hủy</span></div>`;
 }
@@ -3360,6 +3368,11 @@ function tlColHTML(doc, evs, start, end, o) {
   const cxl = evs.filter(r => r.status === STATUS.CANCELED);
   const act = evs.filter(r => r.status !== STATUS.CANCELED).map(r => ({ r, s: tlMin(tlTimeOf(r)), e: tlMin(tlTimeOf(r)) + tlDur(r) }))
     .sort((a, b) => a.s - b.s || b.e - a.e);
+  // Chồng nhau ít (≤ 15 phút, do giờ đến thật + thời lượng ước tính): thẻ trên ngắn lại tới giờ khách sau bắt đầu, không chia cột
+  act.forEach(x => {
+    const nx = act.filter(y => y !== x && y.s > x.s && y.s < x.e).reduce((m, y) => Math.min(m, y.s), Infinity);
+    if (nx !== Infinity && x.e - nx <= 15 && nx - x.s >= 30) x.e = nx;
+  });
   let cluster = [], cEnd = -1;
   // Chia làn khi chồng giờ; chỉ báo đỏ "Trùng giờ" khi 2 lịch HẸN (khách chưa đến) đè lên nhau
   const flush = () => {
@@ -3405,11 +3418,12 @@ function tlQuickBtn(r, big) {
 function tlCardHTML(r, g) {
   const [label, cls] = tlStatusOf(r);
   const t = tlTimeOf(r), d = tlDur(r), svc = tlSvc(r);
-  const tall = !g || (!g.cxl && g.h >= TL_ROWH * 2 - 4);
+  const tall = !g || (!g.cxl && g.h >= 60);
+  const short = g && tall && g.h < TL_ROWH * 2 - 4;
   const pos = g ? `style="top:${g.top}px;height:${g.h}px;left:calc(${g.left}% + 3px);width:calc(${g.w}% - 6px)"` : "";
   const when = t ? `${t}–${hm(tlMin(t) + d)}` : `${d} phút`;
   const btn = tall && !(g && g.cxl) ? tlQuickBtn(r) : "";
-  return `<div class="tlg-ev ${cls} ${g ? "abs" : ""} ${g && g.clash ? "clash" : ""} ${tall ? "" : "one"} ${state.newIds.has(r.id) ? "is-new" : ""}" ${pos} data-act="tl-card" data-id="${esc(r.id)}">
+  return `<div class="tlg-ev ${cls} ${g ? "abs" : ""} ${g && g.clash ? "clash" : ""} ${tall ? "" : "one"} ${short ? "short" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" ${pos} title="${esc([r.name, when, svc, label].filter(Boolean).join(" · "))}" data-act="tl-card" data-id="${esc(r.id)}">
       <div class="tlg-l1"><b>${esc(r.name || "(chưa có tên)")}</b><span class="tlg-st ${cls}">${label}</span></div>
       <small class="tlg-l2"><span class="tlg-time">${esc(when)}</span>${svc ? " · " + esc(svc) : ""}</small>
       ${btn ? `<span class="tlg-row">${btn}</span>` : ""}
@@ -4822,9 +4836,8 @@ function visibleCustomerRecords() {
 }
 
 function matchesDocFilter(r) {
-  if (state.docFilter === "all") return true;
-  if (state.docFilter === NO_DOCTOR) return !r.doctor;
-  return r.doctor === state.docFilter;
+  const sel = docSel();
+  return !sel || sel.includes(r.doctor || NO_DOCTOR);
 }
 
 function customerRank(r) {
@@ -4840,15 +4853,20 @@ function renderDocFilter(base, secList) {
   $("#tlDocFilter").innerHTML = docFilterHTML(tlDayRecords());
 }
 
+/** Bác sĩ đang chọn ở bộ lọc: null = tất cả, hoặc danh sách (chọn được nhiều) */
+function docSel() {
+  const v = String(state.docFilter || "all");
+  return v === "all" ? null : v.split("|").filter(Boolean);
+}
 function docFilterHTML(base) {
   const counts = {};
   base.forEach(r => { const k = r.doctor || NO_DOCTOR; counts[k] = (counts[k] || 0) + 1; });
   const names = [...state.config.doctors];
   Object.keys(counts).forEach(k => { if (k !== NO_DOCTOR && !names.includes(k)) names.push(k); });
-  if (state.docFilter !== "all" && state.docFilter !== NO_DOCTOR && !names.includes(state.docFilter)) names.push(state.docFilter);
+  (docSel() || []).forEach(k => { if (k !== NO_DOCTOR && !names.includes(k)) names.push(k); });
 
   const chip = (key, label, color, count) => {
-    const active = state.docFilter === key;
+    const active = key === "all" ? !docSel() : (docSel() || []).includes(key);
     const style = active ? `background:${color};border-color:${color}` : `border-color:${hexToRgba(color, .35)}`;
     return `<button class="doc-chip ${active ? "active" : ""}" data-doc="${esc(key)}" style="${style}">
       <span class="dot" style="background:${active ? "#fff" : color}"></span>${esc(label)}<span class="cnt">${count || 0}</span></button>`;
@@ -9001,7 +9019,10 @@ function bindEvents() {
   ["#docFilter", "#tlDocFilter"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-doc]");
     if (!b) return;
-    state.docFilter = b.dataset.doc;
+    // Bấm nhiều Bác sĩ để xem cùng lúc; bấm lại để bỏ; "Tất cả Bác sĩ" để xem hết
+    const k = b.dataset.doc, cur = docSel() || [];
+    const next = k === "all" ? [] : cur.includes(k) ? cur.filter(x => x !== k) : cur.concat(k);
+    state.docFilter = next.length ? next.join("|") : "all";
     lsSet(LS.docFilter, state.docFilter);
     renderCustomers();
     renderTabBadges();
@@ -9299,7 +9320,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.12";
+const APP_VERSION = "2026-12-09.13";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
