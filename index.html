@@ -1058,6 +1058,8 @@
   .tlg-hint{font-size:12px;color:var(--muted);margin-left:6px}
   .tlb{display:flex;flex-direction:column;gap:14px}
   .tlb-head{display:flex;align-items:center;gap:12px}
+  .tl-part .tlp-l{display:inline-flex;flex-direction:column;line-height:1.1;text-align:left}
+  .tl-part .tlp-l small{font-size:11px;font-weight:600;opacity:.7}
   .tz-btn{min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
   .tz-btn svg{width:18px;height:18px}
   .tz-day{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px}
@@ -2412,7 +2414,7 @@ const state = {
   filter: { preset: "today", start: todayVN(), end: todayVN() },
   docFilter: lsGet(LS.docFilter, "all"),
   custView: lsGet(LS.custView, "customers"),
-  tlPart: "",                // "am" | "pm" – trống = tự theo giờ hiện tại
+  tlPart: "",                // "am" | "noon" | "pm" | "eve" – trống = tự theo giờ hiện tại
   tlPlace: null,             // { id, mode: "book" | "move" } – đang chọn ô trống để xếp / dời lịch
   tlFill: null,              // giờ vừa trống -> gợi ý khách bù
   durations: {},             // thời lượng lịch hẹn (phút) do Lễ tân chỉnh – theo mã lịch
@@ -3258,7 +3260,16 @@ async function submitVipBooking() {
    Mọi lượt có ngày khám là ngày đang xem đều nằm ở đây (kể cả đã hủy, đã thanh toán, lỡ hẹn);
    lịch dời sang ngày khác thì tự rời khỏi ngày cũ. Thẻ dài theo thời lượng dịch vụ. Không hiện tiền. */
 const TL_SLOT = 30, TL_ROWH = 64;
-const TL_PARTS = { am: [8 * 60, 12 * 60], pm: [13 * 60, 20 * 60] };
+/** 4 buổi: [khung hiển thị bắt đầu, kết thúc, giờ bắt đầu buổi sau (để xếp lịch vào buổi)] */
+const TL_PARTS = {
+  am:  { label: "Buổi sáng",  hint: "8h–11h30",    icon: "sunrise", from: 8 * 60,      to: 11 * 60 + 30, next: 12 * 60 },
+  noon:{ label: "Buổi trưa",  hint: "12h–13h",     icon: "sun",     from: 12 * 60,     to: 13 * 60,      next: 13 * 60 + 30 },
+  pm:  { label: "Buổi chiều", hint: "13h30–17h30", icon: "sunset",  from: 13 * 60 + 30, to: 17 * 60 + 30, next: 17 * 60 + 30 },
+  eve: { label: "Buổi tối",   hint: "17h30–20h",   icon: "moon",    from: 17 * 60 + 30, to: 20 * 60,      next: 24 * 60 }
+};
+const TL_PART_KEYS = ["am", "noon", "pm", "eve"];
+/** Phút trong ngày -> buổi (giờ lẻ giữa 2 buổi tính vào buổi trước, VD 11h45 -> sáng, 13h15 -> trưa) */
+function tlPartOf(m) { return TL_PART_KEYS.find(k => m < TL_PARTS[k].next) || "eve"; }
 const DUR_BY_GROUP = {
   "Implant & ghép xương": 120, "Răng sứ – Chụp & Cầu": 90, "Hàm giả tháo lắp": 90,
   "Trám & phục hồi răng": 60, "Điều trị tủy (nội nha)": 60, "Nhổ răng & tiểu phẫu": 60,
@@ -3418,13 +3429,12 @@ function renderTimeline() {
   if (!docs.length) docs = [NO_DOCTOR];
   // Buổi sáng / chiều
   const startOf = r => tlMin(tlTimeOf(r));
-  const nAm = list.filter(r => startOf(r) !== null && startOf(r) < 720).length;
-  const nPm = list.filter(r => startOf(r) !== null && startOf(r) >= 720).length;
-  const part = state.tlPart || (state.custDate === todayVN() && tlMin(nowHM()) >= 720 ? "pm" : "am");
-  $("#tlPart").innerHTML = [["am", "Buổi sáng", nAm, "sun"], ["pm", "Buổi chiều", nPm, "sunset"]].map(([k, l, n, i]) =>
-    `<button data-part="${k}" class="${part === k ? "active" : ""}">${ic(i)} ${l} <b>${n}</b></button>`).join("");
-  let [start, end] = TL_PARTS[part];
-  const inPart = list.filter(r => startOf(r) !== null && (part === "am" ? startOf(r) < 720 : startOf(r) >= 720));
+  const cnt = k => list.filter(r => startOf(r) !== null && tlPartOf(startOf(r)) === k).length;
+  const part = TL_PARTS[state.tlPart] ? state.tlPart : state.custDate === todayVN() ? tlPartOf(tlMin(nowHM())) : (TL_PART_KEYS.find(k => cnt(k)) || "am");
+  $("#tlPart").innerHTML = TL_PART_KEYS.map(k => [k, TL_PARTS[k].label, cnt(k), TL_PARTS[k].icon, TL_PARTS[k].hint]).map(([k, l, n, i, h]) =>
+    `<button data-part="${k}" class="${part === k ? "active" : ""}" title="${h}">${ic(i)} <span class="tlp-l">${l}<small>${h}</small></span> <b>${n}</b></button>`).join("");
+  let start = TL_PARTS[part].from, end = TL_PARTS[part].to;
+  const inPart = list.filter(r => startOf(r) !== null && tlPartOf(startOf(r)) === part);
   inPart.forEach(r => { start = Math.min(start, Math.floor(startOf(r) / 30) * 30); end = Math.max(end, Math.ceil((startOf(r) + tlDur(r)) / 30) * 30); });
   const slots = (end - start) / TL_SLOT;
   const o = { isToday: state.custDate === todayVN(), nowM: tlMin(nowHM()), canBook: canCheckin() && state.custDate >= todayVN(), P: state.tlPlace };
@@ -3457,7 +3467,7 @@ function tlGoTo(id) {
   if (!r) return;
   state.tlFocus = { id, until: Date.now() + 20000 };
   const m = tlMin(tlTimeOf(r));
-  if (m !== null) state.tlPart = m >= 720 ? "pm" : "am";
+  if (m !== null) state.tlPart = tlPartOf(m);
   const sel = docSel();
   if (sel && r.doctor && !sel.includes(r.doctor)) { state.docFilter = "all"; lsSet(LS.docFilter, "all"); }
   if (r.status !== STATUS.BOOKING && r.date && r.date !== state.custDate) setCustDay("custom", r.date);
@@ -3641,7 +3651,7 @@ function tlStartPlace(id, mode) {
   const r = tlFindRec(id);
   // Khách đặt có chọn ngày -> mở đúng ngày khách muốn
   if (mode === "book" && r && !/chưa chọn ngày/i.test(r.note || "") && r.date >= todayVN() && r.date !== state.custDate) {
-    state.tlPart = r.apptTime && tlMin(r.apptTime) >= 720 ? "pm" : r.apptTime ? "am" : "";
+    state.tlPart = r.apptTime && tlMin(r.apptTime) !== null ? tlPartOf(tlMin(r.apptTime)) : "";
     setCustDay("custom", r.date);
   }
   renderTimeline();
@@ -9443,7 +9453,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.15";
+const APP_VERSION = "2026-12-09.16";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
