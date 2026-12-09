@@ -1024,7 +1024,7 @@
   .tlg-times span{position:absolute;right:8px;transform:translateY(-1px);font-size:12.5px;font-weight:800;color:var(--muted);padding-top:4px}
   .tlg-times span.half{font-weight:600;font-size:11.5px;opacity:.7}
   .tlg-times span.now{color:#DC2626;opacity:1}
-  .tlg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 83px,#EEF4F4 83px,#EEF4F4 84px)}
+  .tlg-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,#EEF4F4 63px,#EEF4F4 64px)}
   .tlg-col .tlg-ev.abs{position:absolute;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;z-index:2}
   .tlg-l1{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
   .tlg-l1 b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1034,8 +1034,13 @@
   .tlg-ev.abs:not(.one) .tlg-l1{align-items:flex-start}
   .tlg-ev.abs .tlg-row{margin-top:auto;padding-top:4px}
   .tlg-ev.abs.short .tlg-l2,.tlg-ev.abs.short .tlg-l1 b{-webkit-line-clamp:1}
-  .tlg-ev.abs.short .tlg-row{padding-top:2px}
-  .tlg-ev.abs.short .tlg-btn{min-height:26px;padding:0 10px;font-size:12px}
+  .tlg-ev.abs.short .tlg-row{position:absolute;right:6px;bottom:5px;margin:0;padding:0}
+  .tlg-ev.abs.short.hasbtn .tlg-l2{padding-right:78px}
+  .tlg-ev.abs.short .tlg-btn{min-height:24px;padding:0 10px;font-size:12px}
+  .tlg-ev.abs{padding:5px 8px}
+  .tlg-scroll{max-height:calc(100dvh - 120px);overflow:auto}
+  .tlg-ev.flash,.tl-chip.flash{animation:tlFlash 1s ease-in-out 3;box-shadow:0 0 0 3px #F59E0B}
+  @keyframes tlFlash{50%{box-shadow:0 0 0 6px rgba(245,158,11,.35)}}
   .tlg-time{font-weight:800;color:var(--ink-2)}
   .tlg-ev.one{padding:5px 8px;justify-content:center}
   .tlg-ev.one .tlg-row{display:none}
@@ -3252,7 +3257,7 @@ async function submitVipBooking() {
 /* ---------- Trang LỊCH KHÁM: thời gian biểu 30 phút × Bác sĩ (buổi sáng / chiều) ----------
    Mọi lượt có ngày khám là ngày đang xem đều nằm ở đây (kể cả đã hủy, đã thanh toán, lỡ hẹn);
    lịch dời sang ngày khác thì tự rời khỏi ngày cũ. Thẻ dài theo thời lượng dịch vụ. Không hiện tiền. */
-const TL_SLOT = 30, TL_ROWH = 84;
+const TL_SLOT = 30, TL_ROWH = 64;
 const TL_PARTS = { am: [8 * 60, 12 * 60], pm: [13 * 60, 20 * 60] };
 const DUR_BY_GROUP = {
   "Implant & ghép xương": 120, "Răng sứ – Chụp & Cầu": 90, "Hàm giả tháo lắp": 90,
@@ -3388,7 +3393,7 @@ function renderTlTray() {
   }
   const bk = tlBookings();
   tray.innerHTML = bk.length ? `<div class="tl-tray"><span class="tl-tray-h">${ic("bell-ring")} Chờ xếp lịch <b>${bk.length}</b></span>
-     ${bk.map(r => `<button class="tl-chip" data-act="tl-pick" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc([r.partner, tlWantText(r), tlSvc(r)].filter(Boolean).join(" · "))}</small></button>`).join("")}</div>` : "";
+     ${bk.map(r => `<button class="tl-chip ${tlIsFlash(r.id) ? "flash" : ""}" data-act="tl-pick" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc([r.partner, tlWantText(r), tlSvc(r)].filter(Boolean).join(" · "))}</small></button>`).join("")}</div>` : "";
 }
 
 function renderTimeline() {
@@ -3430,9 +3435,51 @@ function renderTimeline() {
   html += `<div class="tlg-times" style="height:${slots * TL_ROWH}px">${Array.from({ length: slots }, (_, i) =>
     `<span style="top:${i * TL_ROWH}px" class="${(start + i * 30) % 60 ? "half" : ""} ${o.isToday && o.nowM >= start + i * 30 && o.nowM < start + i * 30 + 30 ? "now" : ""}">${hm(start + i * 30)}</span>`).join("")}</div>`;
   html += docs.map(d => tlColHTML(d, inPart.filter(r => (r.doctor || NO_DOCTOR) === d), start, end, o)).join("");
+  const oldSc = el.querySelector(".tlg-scroll");
+  const prevPos = oldSc ? [oldSc.scrollTop, oldSc.scrollLeft] : null;
+  const viewKey = [state.custDate, part, docs.join("|")].join("#");
   el.innerHTML = `<div class="tlg-scroll"><div class="tlg2" style="grid-template-columns:64px repeat(${docs.length},minmax(230px,1fr))">${html}</div></div>
     <div class="tlg-leg">${[["Đã hẹn", "sch"], ["Tại sảnh", "wait"], ["Đang khám", "doing"], ["Chờ thu", "pay"], ["Đã thanh toán", "done"], ["Lỡ hẹn", "miss"], ["Đã hủy", "cxl"]].map(([l, c]) => `<span class="tlg-st ${c}">${l}</span>`).join("")}
       <span class="tlg-hint">Thẻ dài theo thời lượng dịch vụ · bấm thẻ để Đến rồi / Dời / Hủy</span></div>`;
+  const sc = el.querySelector(".tlg-scroll");
+  if (prevPos && state.tlViewKey === viewKey) { sc.scrollTop = prevPos[0]; sc.scrollLeft = prevPos[1]; }
+  else {
+    const firstM = inPart.map(startOf).reduce((a, b) => Math.min(a, b), Infinity);
+    const target = o.isToday && o.nowM >= start && o.nowM <= end ? o.nowM - 30 : firstM !== Infinity ? firstM - 15 : start;
+    sc.scrollTop = Math.max(0, (target - start) / TL_SLOT * TL_ROWH);
+  }
+  state.tlViewKey = viewKey;
+  tlApplyFocus();
+}
+/** Bấm thông báo -> tới đúng thẻ (đổi ngày / buổi / bộ lọc Bác sĩ nếu cần), nháy sáng thẻ */
+function tlGoTo(id) {
+  const r = (state.upcoming || []).find(x => x.id === id) || (state.today || []).find(x => x.id === id);
+  if (!r) return;
+  state.tlFocus = { id, until: Date.now() + 20000 };
+  const m = tlMin(tlTimeOf(r));
+  if (m !== null) state.tlPart = m >= 720 ? "pm" : "am";
+  const sel = docSel();
+  if (sel && r.doctor && !sel.includes(r.doctor)) { state.docFilter = "all"; lsSet(LS.docFilter, "all"); }
+  if (r.status !== STATUS.BOOKING && r.date && r.date !== state.custDate) setCustDay("custom", r.date);
+  else renderCustomers();
+}
+function tlIsFlash(id) { return !!state.tlFlash && state.tlFlash.id === id && Date.now() < state.tlFlash.until; }
+function tlApplyFocus() {
+  const f = state.tlFocus;
+  if (!f) return;
+  if (Date.now() > f.until) { state.tlFocus = null; return; }
+  const el = document.querySelector(`#tab-timeline .tl-chip[data-id="${CSS.escape(f.id)}"], #custList .tlg-ev[data-id="${CSS.escape(f.id)}"]`);
+  if (!el) return;
+  state.tlFocus = null;
+  state.tlFlash = { id: f.id, until: Date.now() + 4000 };   // giữ nháy sáng cả khi bảng tự làm mới
+  el.classList.add("flash");
+  const sc = el.closest(".tlg-scroll");
+  if (sc) {
+    const b = sc.getBoundingClientRect(), c = el.getBoundingClientRect();
+    sc.scrollTop += c.top - b.top - 60; sc.scrollLeft += c.left - b.left - 80;
+    sc.scrollIntoView({ block: "start", behavior: "smooth" });
+  } else el.scrollIntoView({ block: "center", behavior: "smooth" });
+  setTimeout(() => document.querySelectorAll(".flash").forEach(x => x.classList.remove("flash")), 4000);
 }
 /** 1 cột Bác sĩ: thẻ đặt theo giờ, cao theo thời lượng; trùng giờ thì chia làn và báo đỏ */
 function tlColHTML(doc, evs, start, end, o) {
@@ -3495,7 +3542,7 @@ function tlCardHTML(r, g) {
   const pos = g ? `style="top:${g.top}px;height:${g.h}px;left:calc(${g.left}% + 3px);width:calc(${g.w}% - 6px)"` : "";
   const when = t ? `${t}–${hm(tlMin(t) + d)}` : `${d} phút`;
   const btn = tall && !(g && g.cxl) ? tlQuickBtn(r) : "";
-  return `<div class="tlg-ev ${cls} ${g ? "abs" : ""} ${g && g.clash ? "clash" : ""} ${tall ? "" : "one"} ${short ? "short" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" ${pos} title="${esc([r.name, when, svc, label].filter(Boolean).join(" · "))}" data-act="tl-card" data-id="${esc(r.id)}">
+  return `<div class="tlg-ev ${cls} ${g ? "abs" : ""} ${g && g.clash ? "clash" : ""} ${tall ? "" : "one"} ${short ? "short" : ""} ${btn ? "hasbtn" : ""} ${tlIsFlash(r.id) ? "flash" : ""} ${state.newIds.has(r.id) ? "is-new" : ""}" ${pos} title="${esc([r.name, when, svc, label].filter(Boolean).join(" · "))}" data-act="tl-card" data-id="${esc(r.id)}">
       <div class="tlg-l1"><b>${esc(r.name || "(chưa có tên)")}</b><span class="tlg-st ${cls}">${label}</span></div>
       <small class="tlg-l2"><span class="tlg-time">${esc(when)}</span>${svc ? " · " + esc(svc) : ""}</small>
       ${btn ? `<span class="tlg-row">${btn}</span>` : ""}
@@ -3846,6 +3893,7 @@ function openAlert(id) {
   closeModal();
   closeCartDrawer();
   switchTab(a.target.tab);
+  if (a.target.id && state.activeTab === "timeline") tlGoTo(a.target.id);
 }
 
 function dismissAlert(id) {
@@ -4493,14 +4541,14 @@ function detectChanges(upcoming) {
     const when = r => `${fmtShortDate(r.date)}${r.apptTime ? " " + r.apptTime : ""}`;
     [...waiting, ...scheduled, ...bills].forEach(r => state.newIds.add(r.id));
     if (isDoctorRole()) {
-      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" });
-      if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline" });
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby", id: waiting[0].id });
+      if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline", id: scheduled[0].id });
     } else if (canCashier()) {
-      if (bookings.length) notifyChange("booking", `${bookings.length} lịch hẹn mới chờ xác nhận: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
+      if (bookings.length) notifyChange("booking", `${bookings.length} lịch hẹn mới chờ xác nhận: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking", id: bookings[0].id });
       // Lễ tân: khách mới vào sảnh chỉ kêu 1 tiếng "tít" (chuông to dành cho lịch hẹn VIP và bill)
-      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "board" }, "beep");
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "board", id: waiting[0].id }, "beep");
       // Bác sĩ đã xong -> chuông to ở máy Lễ tân, thẻ khách tự sang cột "Chờ thanh toán" (nháy sáng)
-      if (bills.length) notifyChange("bill", `${bills.length === 1 ? (bills[0].doctor || "Bác sĩ") + " đã xong" : bills.length + " khách Bác sĩ đã xong"} – mời thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "board" });
+      if (bills.length) notifyChange("bill", `${bills.length === 1 ? (bills[0].doctor || "Bác sĩ") + " đã xong" : bills.length + " khách Bác sĩ đã xong"} – mời thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "board", id: bills[0].id });
     }
   }
   state.knownUp = new Map(upcoming.map(r => [r.id, r.status]));
@@ -9395,7 +9443,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.14";
+const APP_VERSION = "2026-12-09.15";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
