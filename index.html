@@ -1882,8 +1882,8 @@
       <div id="omniWrap" class="omni hidden">
         <div class="omni-box">
           <i data-lucide="scan-search"></i>
-          <input id="omniInput" type="search" placeholder="Tìm khách hoặc tiếp nhận: nhập SĐT / tên..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-          <button id="omniClear" class="hidden" aria-label="Xóa ô tiếp nhận"><i data-lucide="x"></i></button>
+          <input id="omniInput" type="search" placeholder="Tìm khách: nhập SĐT / tên..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <button id="omniClear" class="hidden" aria-label="Xóa ô tìm khách"><i data-lucide="x"></i></button>
         </div>
         <div id="omniResults" class="omni-results"></div>
         <div id="omniToday" class="omni-today hidden"></div>
@@ -5655,13 +5655,10 @@ function renderOmni() {
       <div class="oc-actions"><button class="btn-primary btn-lg" data-oact="returning" data-code="${esc(p.code)}">+ Đưa vào sảnh chờ</button></div>`}
     </div>`;
   }).join("");
-  const loadingNote = !state.patients && navigator.onLine ? `<div class="oc-meta">⏳ Đang tải hồ sơ bệnh nhân…</div>` : "";
-  html += `
+  const loadingNote = !state.patients && navigator.onLine;
+  if (!appts.length && !pats.length) html += `
     <div class="omni-card omni-c">
-      <h4>➕ TIẾP NHẬN KHÁCH MỚI</h4>
-      <div class="oc-meta">${appts.length || pats.length ? "Không phải các khách trên?" : "Chưa có hồ sơ khớp với “" + esc(q) + "”."} Tạo hồ sơ mới với thông tin đã nhập.</div>
-      ${loadingNote}
-      <div class="oc-actions"><button class="btn-outline btn-lg" data-oact="new" data-prefill="${esc(q)}">➕ Tiếp nhận khách mới</button></div>
+      <div class="oc-meta">${loadingNote ? "⏳ Đang tải hồ sơ bệnh nhân…" : "Không tìm thấy khách khớp với “" + esc(q) + "”. Khách mới: bấm vào ô giờ trống trên lịch để đặt hẹn."}</div>
     </div>`;
   box.innerHTML = html;
 }
@@ -9302,7 +9299,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.11";
+const APP_VERSION = "2026-12-09.12";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
