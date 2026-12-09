@@ -783,12 +783,14 @@
   .lf-map .lf-go span{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--primary-2),var(--primary-dk));box-shadow:0 0 0 1px var(--gold-l),0 6px 14px -6px rgba(0,0,0,.45)}
   .lf-map .lf-go svg{width:14px;height:14px}
   .lf-where{display:grid}
-  .lf-where>div{display:flex;align-items:center;gap:9px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .lf-where>div{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:12.5px;letter-spacing:-.1px;font-weight:600;line-height:1.3;color:var(--ink-2)}
   .lf-where>div+div{border-top:1px solid var(--hair2)}
   .lf-where>div>svg{width:24px;height:24px;padding:5px;flex:none;border-radius:50%;color:#fff;background:var(--primary);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--mint-2);stroke-width:2.2}
   .lf-legal{margin:14px 0 0;display:grid;gap:4px;justify-items:center;text-align:center}
   .lf-legal p{margin:0;display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.78)}
   .lf-legal b{font-weight:700;color:#fff}
+  .lf-legal i{font-style:normal}
+  @media (max-width:639px){.lf-legal p{display:block}.lf-legal svg{display:inline-block;vertical-align:-2px;margin:0 4px 0 0}.lf-legal i{display:block}}
   .lf-legal svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--gold-l)}
   .lf-legal+.lf-copy{margin-top:6px}
   .lf-copy{margin:14px 0 0;text-align:center;font-size:11.5px;color:rgba(255,255,255,.55)}
@@ -812,8 +814,6 @@
     .lf-pair>.lf-mapbox{margin-top:16px}
     .lf-pair>.lf-mapbox:only-child{margin-top:22px}
     .lf-map{height:240px}
-    .lf-where{grid-template-columns:auto 1fr}
-    .lf-where>div+div{border-top:0;border-left:1px solid var(--hair2)}
     .lx-foot .lx-revin{padding:16px 18px}
     .lx-foot .lx-revin blockquote{font-size:16px}
     .lf-where>div{padding:11px 14px;font-size:14px}
@@ -1803,7 +1803,7 @@ function clinicFootHTML(list, forPartner) {
       <a class="lf-go" href="${esc(dir)}" target="_blank" rel="noopener" aria-label="Chỉ đường đến Nha khoa Lovely"><span>${ic("navigation")} Bấm để chỉ đường</span></a></div>
       ${where.length ? `<div class="lf-where">${where.map(w => `<div title="${w.k}">${ic(w.i)}<span>${esc(w.v)}</span></div>`).join("")}</div>` : ""}
     </div></div>
-    ${legal.length ? `<div class="lf-legal">${legal.map(x => `<p>${ic("badge-check")}<span><b>${esc(x.title)}:</b> ${esc(x.desc)}</span></p>`).join("")}</div>` : ""}
+    ${legal.length ? `<div class="lf-legal">${legal.map(x => `<p>${ic("badge-check")}<span><b>${esc(x.title)}:</b> <i>${esc(x.desc)}</i></span></p>`).join("")}</div>` : ""}
     <p class="lf-copy">© Nha khoa Lovely</p>
   </div>`;
 }
@@ -1986,10 +1986,10 @@ function homeHTML() {
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
       <button data-act="policy-seen">Xem chính sách</button></div></div>` : ""}
     ${tierCardHTML(p, refCount)}
-    <div class="lx-tiles ${contentOf("Tư liệu").length ? "" : "two"}">
+    <div class="lx-tiles">
       <button class="g" data-act="open-sheet"><span class="lx-ring">${ic("calendar-plus")}</span><b>Đặt lịch cho khách</b><small>Lễ tân gọi xác nhận</small></button>
       <button data-act="go-prices"><span class="lx-ring">${ic("tags")}</span><b>Bảng giá</b></button>
-      ${contentOf("Tư liệu").length ? `<button data-act="go-library"><span class="lx-ring">${ic("folder-open")}</span><b>Tư liệu</b></button>` : ""}
+      <button data-act="go-companion"><span class="lx-ring">${ic("handshake")}</span><b>Đồng hành</b></button>
     </div>
     ${secHTML("01", "Hoa hồng của bạn")}
     ${commissionCardHTML(w)}
@@ -2086,7 +2086,7 @@ const COMPANION_DEFAULT = [
 function companionHTML() {
   const real = contentOf("Đồng hành").filter(x => x.title);
   const list = real.length ? real : COMPANION_DEFAULT.map(x => Object.assign({ sample: true }, x));
-  return `<div class="lx-card lx-comp">
+  return `<div class="lx-card lx-comp" id="compBox">
     <div class="lx-perks">${list.map((x, i) => `${/^https:\/\//i.test(x.link || "")
       ? `<a class="lx-pk" href="${esc(x.link)}" target="_blank" rel="noopener">` : `<button class="lx-pk" type="button" data-act="support">`}
       <div class="ph ph${i % 4}" ${x.image ? `style="background-image:url('${esc(x.image)}')"` : ""}>
@@ -2094,7 +2094,6 @@ function companionHTML() {
         ${x.sample ? `<em>ảnh mẫu</em>` : ""}<span class="cap">${String(i + 1).padStart(2, "0")}</span></div>
       <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}
       <span class="pk-go">${/^https:\/\//i.test(x.link || "") ? `Xem ${ic("arrow-up-right")}` : `Liên hệ ${ic("headset")}`}</span>${/^https:\/\//i.test(x.link || "") ? "</a>" : "</button>"}`).join("")}</div>
-    ${libraryHTML()}
   </div>`;
 }
 
@@ -2677,7 +2676,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.4";
+const APP_VERSION = "2026-12-09.5";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -2927,7 +2926,7 @@ function openTerms() {
       <li>Hoa hồng là thu nhập của đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
     <h4>IX. Chương trình hỗ trợ & đồng hành cùng đối tác</h4>
     <ul><li><b>Chia sẻ & hỏi đáp chuyên môn:</b> tham gia các buổi Zoom về ngành nha khoa, kiến thức chăm sóc răng miệng, giải đáp thắc mắc thường gặp khi tư vấn khách.</li>
-      <li><b>Thư viện tài nguyên Marketing:</b> hình ảnh dịch vụ & cơ sở vật chất, video giới thiệu, bài viết truyền thông, tài liệu giới thiệu nha khoa (mục “Kho tư liệu gửi khách” trong app).</li>
+      <li><b>Thư viện tài nguyên Marketing:</b> hình ảnh dịch vụ & cơ sở vật chất, video giới thiệu, bài viết truyền thông, tài liệu giới thiệu nha khoa (mục “Đồng hành cùng Đối tác” trong app).</li>
       <li><b>Tài liệu & vật phẩm trưng bày</b> giúp đối tác giới thiệu dịch vụ thuận tiện hơn.</li>
       <li><b>Quà tặng chăm sóc răng miệng</b> cho khách của đối tác, tùy chương trình từng thời điểm.</li>
       <li>Các quyền lợi, chương trình ưu tiên khác tùy mức độ hợp tác.</li></ul>
@@ -3556,7 +3555,7 @@ function bindEvents() {
       case "withdraw-go": return doWithdraw(act.dataset.key, act);
       case "see-clients": closeModal(); return switchTab("clients");
       case "go-prices": return switchTab("prices");
-      case "go-library": { const el = $("#libBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      case "go-companion": { const el = $("#compBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       case "save-email": return saveEmail();
       case "open-noti": return openNotifications();
       case "acc-statement": return openAccStatement();
