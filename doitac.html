@@ -2293,7 +2293,6 @@ function clientCardHTML(c, i) {
     : sm.received > 0 && !sm.pending ? `<span class="cl-pill done">✓ Đã nhận</span>` : "";
   return `<div class="client" role="button" tabindex="0" data-client="${i}">
     <div class="cl-top"><div class="cl-name">${esc(c.name)}</div><span class="cl-state">${esc(c.state)}</span></div>
-    <div class="cl-svc">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</div>
     ${bookingBadgeHTML(c, i)}
     ${progressHTML(pp)}
     <div class="lx-m2">
@@ -2380,7 +2379,7 @@ function openClient(i) {
   const rows = (c.installments || []).map(x => {
     const st = COM_STATE[x.state] || ["wait", "circle", x.state];
     return `<tr class="${x.refund ? "neg" : ""}">
-      <td><b>${esc(fmtDate(x.date))}</b>${x.time ? ` <small>${esc(x.time)}</small>` : ""}<br>${x.refund ? "<b>Hoàn tiền</b> · " : ""}<small>${esc(x.service)}</small></td>
+      <td><b>${esc(fmtDate(x.date))}</b>${x.time ? ` <small>${esc(x.time)}</small>` : ""}<br>${x.refund ? "<b>Hoàn tiền</b>" : ""}</td>
       <td class="num">${x.refund ? "− " + money(-x.amount) : money(x.amount)}${x.method ? `<br><small>${esc(x.method)}</small>` : ""}</td>
       <td class="num"><b>${x.commission < 0 ? "− " + money(-x.commission) : money(x.commission)}</b>${x.rate ? `<br><small>${esc(String(Math.round(Number(x.rate) * 100) / 100).replace(".", ","))}%</small>` : ""}<br><span class="cs ${st[0]}">${esc(st[2])}</span></td>
     </tr>${x.reason ? `<tr class="inst-why"><td colspan="3"><small>ⓘ ${esc(x.reason)}</small></td></tr>` : ""}`;
@@ -2393,7 +2392,6 @@ function openClient(i) {
       <div><small>Hoa hồng đã nhận</small><b class="lx-g">${money((c.sums || {}).received)}</b></div>
     </div>
     <div style="margin:-2px 0 12px">${progressHTML(pp, true)}</div>
-    <p class="note" style="margin-top:0">${ic("stethoscope")} ${esc(c.services || "Chưa chốt dịch vụ")}</p>
     ${rows ? `<div class="tbl-wrap"><table class="inst">
       <thead><tr><th>Đợt</th><th class="num">Khách trả</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`
@@ -2685,7 +2683,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.6";
+const APP_VERSION = "2026-12-09.7";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
