@@ -2734,7 +2734,7 @@ async function scheduleBooking(id, btn) {
     btn.textContent = rec && rec.status === STATUS.SCHEDULED ? "↻ Hẹn lại" : "✓ Xếp lịch";
     return;
   }
-  playSingleBeep();
+  // xếp lịch: không kêu chuông (chỉ khách vào sảnh mới kêu – 12/2026)
   const wasMissed = rec && (state.missed || []).includes(rec);
   applyLocal(payload, r.queued);
   if (wasMissed && !state.upcoming.some(x => x.id === id)) state.upcoming.push({ ...rec });
@@ -3690,7 +3690,7 @@ async function tlPlaceAt(doc, time, date, noFill) {
   state.tlPlace = null;
   state.durations[r.id] = dur;
   applyLocal(payload, res.queued);
-  playSingleBeep();
+  // xếp lịch: không kêu chuông (chỉ khách vào sảnh mới kêu – 12/2026)
   toast(`✅ ${P.mode === "move" ? "Đã dời" : "Đã xếp"} lịch ${r.name} · ${doc} · ${fmtShortDate(date)} ${time}`, "success", 3500);
   if (res.res && res.res.warning) setTimeout(() => toast("⚠️ " + res.res.warning, "warn", 9000), 600);
   renderCustomers(); renderTabBadges();
@@ -4537,7 +4537,7 @@ async function refreshNow(silent = false) {
 }
 
 /** Ma trận âm thanh (so với lần tải trước, dựa trên danh sách lịch hẹn & khách đang xử lý từ hôm nay trở đi):
- *  - Lễ tân tiếp nhận / xếp lịch  -> máy Bác sĩ kêu chuông (máy Lễ tân tự kêu 1 tiếng lúc bấm)
+ *  - Lễ tân xếp lịch khám          -> máy Bác sĩ chỉ hiện thông báo, KHÔNG kêu chuông (12/2026)
  *  - Bác sĩ gửi / sửa bill          -> máy Lễ tân kêu chuông (máy Bác sĩ tự kêu 1 tiếng lúc bấm)
  *  - Khách VIP đặt lịch hẹn         -> máy Lễ tân kêu chuông, máy Bác sĩ im lặng (máy VIP tự kêu 1 tiếng)
  *  - Khách mới vào sảnh chờ         -> máy Bác sĩ kêu chuông, máy Lễ tân kêu 1 tiếng "tít"
@@ -4563,7 +4563,7 @@ function detectChanges(upcoming) {
     [...waiting, ...scheduled, ...bills].forEach(r => state.newIds.add(r.id));
     if (isDoctorRole()) {
       if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby", id: waiting[0].id });
-      if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline", id: scheduled[0].id });
+      if (scheduled.length) notifyChange("schedule", `${scheduled.length} lịch khám mới: ${scheduled.map(r => `${r.name} (${when(r)})`).join(", ")}`, scheduled.length, { tab: "timeline", id: scheduled[0].id }, "none");
     } else if (canCashier()) {
       if (bookings.length) notifyChange("booking", `${bookings.length} lịch hẹn mới chờ xác nhận: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking", id: bookings[0].id });
       // Lễ tân: khách mới vào sảnh chỉ kêu 1 tiếng "tít" (chuông to dành cho lịch hẹn VIP và bill)
@@ -4578,7 +4578,7 @@ function detectChanges(upcoming) {
 
 /** Chuông to + dải thông báo bấm được + số đếm trên tiêu đề tab trình duyệt */
 function notifyChange(kind, message, count, target, sound = "bell") {
-  if (sound === "beep") playSingleBeep(); else playBillBell();
+  if (sound === "beep") playSingleBeep(); else if (sound !== "none") playBillBell();
   state.unseen += count;
   const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới" }[kind] || "Khách mới";
   document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
@@ -4586,7 +4586,7 @@ function notifyChange(kind, message, count, target, sound = "bell") {
   state.alerts = state.alerts.slice(0, 4);
   renderAlerts();
   scheduleAlertCollapse();
-  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+  try { if (sound !== "none" && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 
 function clearUnseen() {
@@ -5675,7 +5675,7 @@ async function savePatientBooking(code, btn) {
   } catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   if (res.status !== "success") { btn.disabled = false; btn.textContent = "✓ Lưu lịch hẹn"; return toast(res.message, "error", 5000); }
   toast("✅ " + res.message, "success", 5000);
-  playSingleBeep();
+  // xếp lịch: không kêu chuông (chỉ khách vào sảnh mới kêu – 12/2026)
   const S = ptState();
   S.book = false; delete S.jr[code]; p.hasAppt = true;
   loadToday(true);
@@ -9466,7 +9466,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.26";
+const APP_VERSION = "2026-12-09.27";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
