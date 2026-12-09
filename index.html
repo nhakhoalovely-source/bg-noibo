@@ -1387,6 +1387,22 @@
   .pt-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EEF5F5;border-radius:14px;padding:4px;margin:12px 0 10px}
   .pt-seg button{min-height:42px;border-radius:11px;font-weight:800;font-size:14px;color:var(--muted)}
   .pt-seg button.on{background:#fff;color:var(--ink-2);box-shadow:0 2px 8px -4px rgba(8,47,50,.35)}
+  .pt-note{display:flex;gap:6px;align-items:flex-start;margin-top:6px;background:#FFFBEB;border-radius:10px;padding:6px 9px;color:#78350F;font-size:13px}
+  .pt-note svg{width:15px;height:15px;flex:none;margin-top:2px}
+  .pt-note small{display:block;color:#A16207;font-size:11.5px;margin-top:1px}
+  .pt-cacts .rm-note,.done .pt-cacts .rm-note,.rm-note{min-height:42px;padding:0 12px;border-radius:999px;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px}
+  .pt-cacts .rm-note svg,.rm-note svg{width:16px;height:16px}
+  .pt-has-panel .rm-note span{display:none}
+  .pt-note-box{grid-column:1/-1;display:flex;gap:8px;align-items:center;cursor:default}
+  .pt-note-box input{flex:1;min-width:0;min-height:44px;border:1.5px solid #FCD34D;border-radius:12px;padding:0 12px;font-size:15px}
+  .pt-note-box button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
+  .pt-notes{margin:12px 0 4px}
+  .pt-notes h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--ink-2)}
+  .pt-note-i{background:#FFFBEB;border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:14px;color:#78350F}
+  .pt-note-i small{display:block;color:#A16207;font-size:12px;margin-top:2px}
+  .pt-note-add{display:flex;gap:8px;margin-top:6px}
+  .pt-note-add input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px}
+  .pt-note-add button{min-height:44px;padding:0 16px;border-radius:12px;font-weight:700}
   .pt-care-soft{background:#F0F9FF;border-color:#BAE6FD}
   .pt-care-soft .pt-care-i b{color:#075985}
   .pt-empty-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:8px 2px}
@@ -4713,8 +4729,13 @@ function renderPatientsPage() {
         <span class="pt-name"><b>${esc(x.name || "(chưa có tên)")}</b>
           <small>${esc(x.phone || "—")} · ${x.p ? `${x.p.visits || 0} lượt · ${money(x.p.spent || 0)}` : `<em class="pt-nofile">chưa có hồ sơ</em>`}</small></span>
         <span class="pt-todo"><b>${esc(x.when)}${x.whenSub ? ` <small>· ${esc(x.whenSub)}</small>` : ""}</b><small>${esc(x.sub || "")}</small>
-          ${x.done ? `<span class="rm-done">✓ Đã chăm sóc ${esc(x.done)}</span>` : ""}</span>
+          ${x.done ? `<span class="rm-done">✓ Đã chăm sóc ${esc(x.done)}</span>` : ""}
+          ${(() => { const ns = careNotesFor(careKeyOf(x), x.phone); return ns.length ? careNoteLineHTML(ns[0], ns.length - 1) : ""; })()}</span>
         ${careBtnsHTML(g, x)}
+        ${S.noteFor === g + "|" + x.ref ? `<div class="pt-note-box">
+          <input id="ptNoteIn" maxlength="300" placeholder="Ghi chú cho ${esc(x.name || "khách")} – VD: khách hẹn gọi lại thứ 7, đã hết đau…">
+          <button class="btn-ghost" data-ptnote-cancel>Hủy</button>
+          <button class="btn-primary" data-ptnote-save data-cg2="${g}" data-ref="${esc(x.ref)}">Lưu ghi chú</button></div>` : ""}
       </div>`;
     box.innerHTML = `<div class="pt-rows">${todo.slice(0, S.limit).map(crow).join("")}</div>
       ${todo.length > S.limit ? `<button class="remind-more pt-more" data-act="pt-more">Xem thêm ${Math.min(PT_PAGE, todo.length - S.limit)} khách ▾</button>` : ""}
@@ -4789,6 +4810,14 @@ function patientDetailHTML(p) {
     : upcoming.length
       ? `<div class="pt-care pt-care-soft">${upcoming.map(r => `<div class="pt-care-i"><span><b>${ic("calendar-clock")} ${esc(r.status || "Hẹn")}</b> <em>${esc(fmtDate(r.date))}</em><small>${[r.doctor, r.service].filter(Boolean).map(esc).join(" · ")}</small></span></div>`).join("")}</div>`
       : `<p class="pt-empty-note">${ic("circle-check")} Không có việc cần chăm sóc cho khách này.</p>`;
+  const notes = careNotesFor(p.code, p.phone);
+  const notesHTML = `<div class="pt-notes">
+      <h4>${ic("notebook-pen")} Ghi chú chăm sóc${notes.length ? ` (${notes.length})` : ""}</h4>
+      ${notes.slice(0, S.nAll ? 50 : 3).map(n => `<div class="pt-note-i"><span>${esc(n.note)}</span><small>${esc(n.at)}</small></div>`).join("")}
+      ${notes.length > 3 ? `<button class="btn-link" data-act="pt-nall">${S.nAll ? "Thu gọn ▴" : `Xem cả ${notes.length} ghi chú ▾`}</button>` : ""}
+      <div class="pt-note-add"><input id="ptPanelNote" maxlength="300" placeholder="Thêm ghi chú – VD: khách sợ đau, thích hẹn buổi chiều…">
+        <button class="btn-primary" data-act="pt-note-save" data-code="${esc(p.code)}">Lưu</button></div>
+    </div>`;
   const lastVisit = visits[0] ? `<div class="pt-last-v"><h4>${ic("history")} Lần khám gần nhất</h4><div class="jr-line">${jrVisitHTML(visits[0])}</div></div>` : "";
   const histBody = !j ? skeletonCards(2) : !d ? `<div class="pm-err">${esc(j.message || "Không tải được lịch sử khám")}</div>`
     : visits.length ? `<div class="jr-line">${visits.slice(0, S.hLimit || 10).map(jrVisitHTML).join("")}</div>
@@ -4813,7 +4842,7 @@ function patientDetailHTML(p) {
       <button data-act="pt-tab" data-v="ov" class="${hist ? "" : "on"}">Tổng quan</button>
       <button data-act="pt-tab" data-v="hist" class="${hist ? "on" : ""}">Lịch sử khám${d ? ` (${nVisits})` : ""}</button>
     </div>
-    <div class="pt-tabbody">${hist ? histBody : overview + lastVisit}</div>
+    <div class="pt-tabbody">${hist ? histBody : overview + notesHTML + lastVisit}</div>
     ${S.book ? `<div class="pt-book">
       <h4>${ic("calendar-plus")} Đặt lịch hẹn cho ${esc(p.name)}</h4>
       <div class="pt-book-grid">
@@ -4908,6 +4937,14 @@ function bindPatientsPage() {
     const S = ptState();
     const m = e.target.closest("[data-ptmenu]");
     if (m) { S.menu = S.menu === m.dataset.ptmenu ? "" : m.dataset.ptmenu; return renderPatientsPage(); }
+    if (e.target.closest(".pt-note-box")) {
+      if (e.target.closest("[data-ptnote-cancel]")) { S.noteFor = ""; renderCare(true); }
+      const sv = e.target.closest("[data-ptnote-save]");
+      if (sv) { const g = sv.dataset.cg2, x = ptCareRows(g).find(i => i.ref === sv.dataset.ref); if (x) careSaveNote(g, x, $("#ptNoteIn").value); }
+      return;
+    }
+    const nb = e.target.closest("[data-ptnote]");
+    if (nb) { S.noteFor = S.noteFor === nb.dataset.ptnote ? "" : nb.dataset.ptnote; renderCare(true); const i = $("#ptNoteIn"); if (i) i.focus(); return; }
     const cg = e.target.closest("[data-cg]");
     if (cg) return careMark(cg.dataset.cg, cg.dataset.ref, cg.dataset.ch);   // link Gọi vẫn mở cuộc gọi
     const f = e.target.closest("[data-ptc]");
@@ -4933,6 +4970,11 @@ function bindPatientsPage() {
     const b = e.target.closest("[data-act]");
     if (b) ptAction(b);
   });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.target.id === "ptNoteIn") { e.preventDefault(); const b = document.querySelector("[data-ptnote-save]"); if (b) b.click(); }
+    else if (e.target.id === "ptPanelNote") { e.preventDefault(); const b = document.querySelector('.pt-detail [data-act="pt-note-save"]'); if (b) ptAction(b); }
+  });
   $("#modalBody").addEventListener("click", e => {
     const cg = e.target.closest(".pt-detail [data-cg]");
     if (cg) { e.stopPropagation(); return careMark(cg.dataset.cg, cg.dataset.ref, cg.dataset.ch); }
@@ -4945,6 +4987,11 @@ function ptAction(b) {
   if (act === "pt-more") { S.limit += PT_PAGE; renderPatientsPage(); }
   else if (act === "pt-done") { S.showDone = !S.showDone; renderPatientsPage(); }
   else if (act === "pt-close") closePatientProfile();
+  else if (act === "pt-nall") { S.nAll = !S.nAll; renderPatientPanel(); }
+  else if (act === "pt-note-save") {
+    const p = (state.patients || []).find(q => q.code === b.dataset.code);
+    if (p) careSaveNote("note", { ref: p.code, code: p.code, p, name: p.name, phone: p.phone }, $("#ptPanelNote").value);
+  }
   else if (act === "pt-tab") { S.pv = b.dataset.v; renderPatientPanel(); }
   else if (act === "pt-hmore") { S.hLimit = (S.hLimit || 10) + 10; renderPatientPanel(); }
   else if (act === "pt-lobby") patientToLobby(b.dataset.code);
@@ -5102,8 +5149,37 @@ function careLogFor(group, ref, sinceDays) {
   if (!C.data) return null;
   const since = sinceDays ? addDaysVN(todayVN(), -sinceDays) : "";
   let hit = null;
-  C.data.log.forEach(x => { if (x.group === group && x.ref === ref && (!since || x.date >= since)) hit = x; });
+  C.data.log.forEach(x => { if (x.group === group && x.ref === ref && x.ch !== "Ghi chú" && (!since || x.date >= since)) hit = x; });
   return hit;
+}
+/** Ghi chú chăm sóc của Lễ tân cho 1 khách (theo mã BN, không có thì theo SĐT) – mới nhất trước */
+function careKeyOf(x) { return (x.p && x.p.code) || x.code || (x.phone ? "tel:" + digitsOf(x.phone) : ""); }
+function careNotesFor(key, phone) {
+  const C = careState();
+  if (!C.data || !key) return [];
+  const d = phone ? digitsOf(phone) : "";
+  return C.data.log.filter(e => e.note && (e.code === key || (d && e.phone && digitsOf(e.phone) === d) || (!e.code && e.ref === key))).slice().reverse();
+}
+async function careSaveNote(g, x, note) {
+  note = String(note || "").trim();
+  if (!note) return toast("Vui lòng nhập ghi chú", "warn");
+  const C = careState();
+  if (!C.data) return toast("Đang tải dữ liệu chăm sóc, thử lại sau giây lát", "warn");
+  const ref = String(x.ref || "").split(",")[0], code = careKeyOf(x);
+  const entry = { group: g, ref, date: todayVN(), at: fmtShortDate(todayVN()) + " " + nowHM() + " · Ghi chú", note, code, phone: x.phone || "", ch: "Ghi chú" };
+  C.data.log.push(entry);
+  const S = ptState(); S.noteFor = "";
+  renderCare(true); if (S.open) renderPatientPanel();
+  const res = await submitAction({ action: "care_log", group: g, ref, channel: "note", note, code, name: x.name || "", phone: x.phone || "" });
+  if (!res.ok) {
+    C.data.log.splice(C.data.log.indexOf(entry), 1);
+    renderCare(true); if (S.open) renderPatientPanel();
+    return toast(res.message, "error", 4500);
+  }
+  toast("📝 Đã lưu ghi chú", "success", 2000);
+}
+function careNoteLineHTML(n, more) {
+  return `<span class="pt-note">${ic("notebook-pen")}<span>“${esc(n.note)}”<small>${esc(n.at.replace(" · Ghi chú", ""))}${more ? ` · ${more} ghi chú khác` : ""}</small></span></span>`;
 }
 /** Danh sách từng nhóm: [{ref, name, phone, when, whenSub, sub, done}] */
 function careItemsRaw(g) {
@@ -5165,6 +5241,7 @@ function careBtnsHTML(g, x, compact) {
       <button class="rm-msg" data-cg="${g}" data-ch="msg" data-ref="${esc(x.ref)}">${ic("check")} Đã nhắn</button>
     </span>`;
   return `<span class="pt-cacts">
+      <button class="rm-note" data-ptnote="${g}|${esc(x.ref)}" title="Ghi chú">${ic("notebook-pen")}<span> Ghi chú</span></button>
       <a class="rm-call" href="tel:${esc(zaloPhoneOf(x.phone))}" data-cg="${g}" data-ch="call" data-ref="${esc(x.ref)}">${ic("phone-call")} Gọi</a>
       <button class="rm-msg" data-cg="${g}" data-ch="msg" data-ref="${esc(x.ref)}">${ic("check")} Đã nhắn</button>
     </span>`;
@@ -5183,8 +5260,10 @@ function ptCareRows(g) {
 function renderCare(force) {
   if (state.activeTab !== "patients" || !canTab("patients")) return;
   const S = ptState();
-  const sig = CARE_GROUPS.map(([k]) => careItems(k).map(x => x.ref + (x.done ? "+" : "")).join(",")).join("|") + "|" + !!careState().data + !!state.patients;
-  if (!force && (sig === state.careSig || S.menu)) return;
+  const C = careState();
+  const sig = CARE_GROUPS.map(([k]) => careItems(k).map(x => x.ref + (x.done ? "+" : "")).join(",")).join("|") + "|" + !!C.data + !!state.patients + "|" + (C.data ? C.data.log.length : 0);
+  const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".pt-note-box,.pt-notes");
+  if (!force && (sig === state.careSig || S.menu || typing)) return;
   state.careSig = sig;
   renderPatientsPage();
   if (force && S.open && !S.book) renderPatientPanel();
@@ -8561,7 +8640,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.4";
+const APP_VERSION = "2026-12-09.5";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
