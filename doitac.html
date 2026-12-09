@@ -1710,6 +1710,15 @@ function setRefHero(code, name, gift) {
   refreshIcons();
 }
 /** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
+const GOOGLE_REVIEWS_URL = "https://maps.app.goo.gl/dodbw1WoxbN2vCzM6";
+/** Dòng số sao Google: Loại "Phòng khám" (hoặc "Đánh giá") có số sao dạng 4,9 / 4.9 và số lượt (224 khách / đánh giá) */
+function isRatingRow(x) {
+  if (!x || isPlaceholder(x)) return false;
+  const d = String(x.desc || ""), t = String(x.title || "");
+  const looks = /\d[.,]\d/.test(d) && /\d+\s*(khách|đánh giá|lượt|review)/i.test(d);
+  if (x.type === "Phòng khám") return /đánh giá|review|google|số sao/i.test(t) || looks;
+  return x.type === "Đánh giá" && looks && /^\s*(google|đánh giá|tổng|số sao|\d)/i.test(t + " " + d);
+}
 function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
 /** Thẻ đánh giá Google (chép tay trong tab NoiDung):
  *  dòng "Phòng khám / Đánh giá Google" (C = "4,9★ · 224 đánh giá", D = link trang phòng khám)
@@ -1724,8 +1733,8 @@ function revQuoteHTML(r) {
       <blockquote>“${esc(txt)}”</blockquote><small>– ${esc(r.title)}</small>${own ? "</a>" : "</div>"}`;
 }
 function revCardHTML(list, top) {
-  const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc);
-  const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title) && !isPlaceholder(x));
+  const rating = (list || []).find(isRatingRow);
+  const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc && x !== rating);
   if (!revs.length && !rating) return "";
   const key = revs.map(x => x.title + "|" + x.desc).join("§");
   if (key !== revKey) {                       // danh sách đổi -> xáo lại thứ tự ngẫu nhiên
@@ -1735,7 +1744,7 @@ function revCardHTML(list, top) {
   const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
   const score = rm ? rm[1].replace(".", ",") : "";
   const cm = rating ? /(\d[\d.]*)\s*(khách|đánh giá|lượt|review)/i.exec(rating.desc) : null;
-  const all = rating && /^https:\/\//i.test(rating.link || "") ? rating.link : "";
+  const all = rating && /^https:\/\//i.test(rating.link || "") ? rating.link : GOOGLE_REVIEWS_URL;
   const head = [score, cm ? `${cm[1]} đánh giá` : ""].filter(Boolean).join(" · ");
   startRevTimer();
   return `<div class="${top === "in" ? "lx-rev lx-revfoot lx-revin" : `lx-card lx-rev lx-revfoot${top ? " top" : ""}`}">
@@ -1774,7 +1783,7 @@ const BRAND_SVG = {
   tiktok: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8V10c-1.4 0-2.9-.3-4.2-1-.6-.2-1.1-.5-1.6-.9v8.8c-.1 1.4-.5 2.8-1.4 3.9a7 7 0 0 1-5.9 3.2 6.9 6.9 0 0 1-7.7-6.7c0-.5 0-1 .1-1.5A7 7 0 0 1 9.4 9.2v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.7-.2.5-.1 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0Z"/></svg>`
 };
 function clinicRows(list) {
-  return (list || []).filter(x => x.type === "Phòng khám" && x.title && x.desc && !isPlaceholder(x) && !/đánh giá|review/i.test(x.title));
+  return (list || []).filter(x => x.type === "Phòng khám" && x.title && x.desc && !isPlaceholder(x) && !isRatingRow(x));
 }
 function clinicFootHTML(list, forPartner) {
   const rows = clinicRows(list);
@@ -2676,7 +2685,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.5";
+const APP_VERSION = "2026-12-09.6";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
