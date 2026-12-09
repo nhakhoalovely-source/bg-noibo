@@ -6372,7 +6372,7 @@ function renderNextIndication() {
       <input id="niService" list="svcNames" placeholder="Gõ để chọn dịch vụ…" value="${esc(ni.service)}" autocomplete="off"></label>
     <div class="field"><span>Thời gian hẹn tái khám</span>
       <div class="np-presets">${RECALL_PRESETS.map(([k, l]) => `<button type="button" data-np="${k}" class="${ni.preset === k ? "active" : ""}">${l}</button>`).join("")}</div>
-      <input id="niDate" type="date" value="${esc(ni.preset ? "" : ni.date)}" min="${todayVN()}"></div>
+      <input id="niDate" type="date" value="${esc(ni.date)}" min="${todayVN()}"></div>
     <label class="field"><span>Ghi chú chuyên môn</span>
       <textarea id="niNote" rows="2" placeholder="VD: Theo dõi sau điều trị tủy, chụp phim lại">${esc(ni.note)}</textarea></label>
     <div class="np-val" id="niValue"></div>
@@ -6384,7 +6384,7 @@ function updateNextValue() {
   const el = $("#niValue");
   if (!el || !ni) return;
   const v = nextValueOf(ni.service);
-  const when = ni.preset ? (RECALL_PRESETS.find(x => x[0] === ni.preset) || [])[1] : ni.date ? fmtDate(ni.date) : "";
+  const when = ni.preset ? `${((RECALL_PRESETS.find(x => x[0] === ni.preset) || [])[1] || "").toLowerCase()}${ni.date ? " – ngày " + fmtDate(ni.date) : ""}` : ni.date ? fmtDate(ni.date) : "";
   el.innerHTML = ni.service.trim()
     ? `📈 Giá trị dự phóng: <b>${v ? money(v) : "chưa có giá"}</b>${when ? " · hẹn " + esc(when) : " · chưa chọn thời gian (mặc định sau 7 ngày)"}`
     : ni.had ? "Đã xóa dịch vụ – lưu bill sẽ hủy chỉ định cũ." : "Để trống nếu không có chỉ định.";
@@ -9137,7 +9137,9 @@ function bindEvents() {
     const b = e.target.closest("[data-np]"); const ni = state.nextInd;
     if (!b || !ni) return;
     ni.preset = ni.preset === b.dataset.np ? "" : b.dataset.np;
-    if (ni.preset) { ni.date = addDaysVN(todayVN(), (RECALL_PRESETS.find(x => x[0] === ni.preset) || [0, 0, 7])[2]); $("#niDate").value = ""; }
+    // Bấm "Sau 7 ngày"… -> điền luôn ngày hẹn vào ô ngày; bấm lại để bỏ
+    ni.date = ni.preset ? addDaysVN(todayVN(), (RECALL_PRESETS.find(x => x[0] === ni.preset) || [0, 0, 7])[2]) : "";
+    $("#niDate").value = ni.date;
     $$("#nextIndBox [data-np]").forEach(x => x.classList.toggle("active", x.dataset.np === ni.preset));
     updateNextValue();
   });
@@ -9451,7 +9453,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.24";
+const APP_VERSION = "2026-12-09.25";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
