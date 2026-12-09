@@ -615,6 +615,7 @@
   .kpi svg.spark{position:absolute;right:14px;top:18px;width:84px;height:30px}
   /* Biểu đồ theo tab */
   .rpt-chart{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px;align-items:center;background:linear-gradient(180deg,#F7FBFB,#fff);border:1px solid var(--line);border-radius:20px;padding:16px;margin:6px 0 14px;animation:rcIn .45s cubic-bezier(.2,.8,.2,1) both}
+  .rpt-chart.one{grid-template-columns:1fr}
   @keyframes rcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .rc-donut{display:flex;align-items:center;gap:14px}
   .rc-donut svg{flex:none}
@@ -7718,24 +7719,6 @@ function sparkline(vals, color) {
 }
 /** Biểu đồ cho tab "Doanh thu theo …": vòng tròn tỉ trọng doanh thu + thanh ngang (nhạt = doanh số, đậm = doanh thu) */
 const rcShort = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " tỷ" : n >= 1e6 ? String(Math.round(n / 1e5) / 10).replace(".", ",") + " tr" : n >= 1e3 ? Math.round(n / 1e3) + "k" : money(n);
-/** Vòng tròn tỉ lệ + chú thích (dùng chung các mục Báo cáo) */
-function rcDonutHTML(list, key, total, label) {
-  const top = [...list].sort((a, b) => b[key] - a[key]);
-  const slices = top.slice(0, 5);
-  const rest = top.slice(5).reduce((a, x) => a + x[key], 0);
-  if (rest > 0) slices.push({ name: "Khác", color: "#CBD5E1", [key]: rest });
-  let acc = 0;
-  const arcs = slices.filter(x => x[key] > 0).map(x => {
-    const v = x[key] / total * 100, seg = `<circle class="seg" cx="21" cy="21" r="15.915" fill="none" stroke="${x.color}" stroke-width="6.5"
-      stroke-dasharray="${Math.max(0, v - .6).toFixed(2)} ${(100 - Math.max(0, v - .6)).toFixed(2)}" stroke-dashoffset="${(25 - acc).toFixed(2)}"><title>${esc(x.name)}: ${pct(x[key], total)}%</title></circle>`;
-    acc += v; return seg;
-  }).join("");
-  return `<div class="rc-donut">
-      <svg viewBox="0 0 42 42" width="150" height="150"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#EEF5F5" stroke-width="6.5"/>${arcs}
-        <text x="21" y="21.2" text-anchor="middle" class="d-big">${rcShort(total).replace(" đ", "")}</text><text x="21" y="26" text-anchor="middle" class="d-sm">${esc(label)}</text></svg>
-      <div class="rc-legend">${slices.filter(x => x[key] > 0).map(x => `<span><i style="background:${x.color}"></i><em>${esc(x.name)}</em><b>${pct(x[key], total)}%</b></span>`).join("")}</div>
-    </div>`;
-}
 function rptChartHTML(items, tot, what, single) {
   const list = items.filter(x => x.ds || x.dt);
   if (!list.length) return "";
@@ -7743,17 +7726,16 @@ function rptChartHTML(items, tot, what, single) {
   if (single) {   // 1 giá trị (VD dự phóng): vòng tròn + thanh ngang đơn
     const max = Math.max(...list.map(x => x[key]), 1);
     const bars = [...list].sort((a, b) => b[key] - a[key]).slice(0, 8);
-    return `<div class="rpt-chart">${rcDonutHTML(list, key, total, single)}
+    return `<div class="rpt-chart one">
       <div class="rc-bars"><div class="rc-cap">${esc(what)}</div>
       ${bars.map(x => `<div class="rc-row"><span class="rc-name"><i style="background:${x.color}"></i>${esc(x.name)}</span>
         <span class="rc-track"><i class="dt" style="--w:${(x[key] / max * 100).toFixed(1)}%;--c:${x.color}"></i></span>
-        <span class="rc-val"><b>${rcShort(x[key])}</b></span></div>`).join("")}</div></div>`;
+        <span class="rc-val"><b>${rcShort(x[key])}</b><small>${pct(x[key], total)}%</small></span></div>`).join("")}</div></div>`;
   }
   const short = rcShort;
   const maxDS = Math.max(...list.map(x => Math.max(x.ds, x.dt)), 1);
   const bars = [...list].sort((a, b) => b.ds - a.ds || b.dt - a.dt).slice(0, 8);
-  return `<div class="rpt-chart">
-    ${rcDonutHTML(list, key, total, useDT ? "doanh thu" : "doanh số")}
+  return `<div class="rpt-chart one">
     <div class="rc-bars">
       <div class="rc-cap">${esc(what)} <span><i class="l"></i>Doanh số <i class="d"></i>Doanh thu</span></div>
       ${bars.map(x => `<div class="rc-row">
@@ -7764,18 +7746,12 @@ function rptChartHTML(items, tot, what, single) {
     </div>
   </div>`;
 }
-const PAY_COLORS = { "Tiền mặt": "#10B981", "Chuyển khoản": "#2563EB", "Quẹt thẻ": "#7C3AED" };
-/** Biểu đồ Theo ngày thu: vòng tròn theo hình thức thu + cột Thực nhận từng ngày */
-function cashChartHTML(rows, pays) {
+/** Biểu đồ Theo ngày thu: cột Thực nhận từng ngày */
+function cashChartHTML(rows) {
   if (!rows.length) return "";
-  const byM = new Map();
-  pays.filter(p => p.amount > 0).forEach(p => { const m = p.method || "Khác"; byM.set(m, (byM.get(m) || 0) + p.amount); });
-  const mList = [...byM].map(([name, v]) => ({ name, dt: v, color: PAY_COLORS[name] || "#94A3B8" }));
-  const inSum = mList.reduce((a, x) => a + x.dt, 0);
   const asc = [...rows].sort((a, b) => a.date.localeCompare(b.date));
   const max = Math.max(...asc.map(d => Math.max(d.inn, 0)), 1);
-  return `<div class="rpt-chart">
-    ${inSum ? rcDonutHTML(mList, "dt", inSum, "đã thu") : `<div></div>`}
+  return `<div class="rpt-chart one">
     <div class="rc-bars">
       <div class="rc-cap">Tiền thu theo ngày <span><i class="d"></i>Thực nhận (đã trừ hoàn tiền)</span></div>
       <div class="cash-chart">${asc.map(d => {
@@ -7842,7 +7818,7 @@ function reportCashTable() {
   return `
     <div class="panel rep-section">
       <div class="rpt-head"><h3>💵 Doanh thu theo Ngày thu <small>· tiền thực vào quầy từng ngày, bấm từng dòng để xem khách</small></h3></div>
-      ${cashChartHTML(rows, pays)}
+      ${cashChartHTML(rows)}
       ${rows.length ? `<div class="table-wrap"><table class="rep-table rpt">
         <thead><tr><th>Ngày thu</th><th class="num">Số lần thu</th><th class="num">Thu vào</th><th class="num">Hoàn tiền</th><th class="num">Thực nhận</th></tr></thead>
         <tbody>${rows.map(d => {
@@ -9475,7 +9451,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.20";
+const APP_VERSION = "2026-12-09.21";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
