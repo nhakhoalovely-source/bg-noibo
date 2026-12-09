@@ -5280,8 +5280,19 @@ function installmentLineHTML(r) {
   return `<div class="inst-line">💳 Đã thu <b>${money(r.collected)}</b> / ${money(r.totalPaid)} <span class="due">· còn ${money(remainingAmt(r))}</span></div>`;
 }
 
-/** Thẻ khách không còn dòng "Tiến độ điều trị · Cập nhật" (bỏ theo yêu cầu 12/2026) */
-function progressHTML() { return ""; }
+/** Thanh tiến độ điều trị (Lễ tân bấm để cập nhật). Máy Bác sĩ không hiện dòng này (yêu cầu 12/2026) */
+function progressHTML(r) {
+  if (isDoctorRole()) return "";
+  if (!hasBill(r) && r.progress === null) return "";
+  const p = r.progress || 0;
+  const canEdit = canConsult() || canCashier();
+  if (r.progress === null && !canEdit) return "";
+  return `<div class="prog">
+    <div class="prog-top"><span>🦷 Tiến độ điều trị: ${r.progress === null ? "<span class=\"muted\">chưa cập nhật</span>" : p + "%"}</span>
+      ${canEdit ? `<button class="prog-btn" data-act="progress" data-id="${esc(r.id)}">${ic("sliders-horizontal")} Cập nhật</button>` : ""}</div>
+    ${r.progress !== null ? `<div class="prog-bar"><i style="width:${p}%"></i></div>` : ""}
+  </div>`;
+}
 
 function renderTabBadges() {
   const waiting = visibleCustomerRecords().filter(r => r.status === STATUS.WAITING && matchesDocFilter(r)).length;
@@ -9149,9 +9160,11 @@ function bindEvents() {
   ["#docFilter", "#tlDocFilter"].forEach(sel => $(sel).addEventListener("click", e => {
     const b = e.target.closest("[data-doc]");
     if (!b) return;
-    // Chọn 1 Bác sĩ mỗi lần; bấm lại Bác sĩ đang chọn hoặc "Tất cả Bác sĩ" để xem hết
+    // Bác sĩ: chọn 1 Bác sĩ mỗi lần (bấm lại để xem hết). Lễ tân: bấm nhiều Bác sĩ để xem cùng lúc
     const k = b.dataset.doc, cur = docSel() || [];
-    const next = k === "all" || (cur.length === 1 && cur[0] === k) ? [] : [k];
+    const next = k === "all" ? []
+      : isDoctorRole() ? (cur.length === 1 && cur[0] === k ? [] : [k])
+      : cur.includes(k) ? cur.filter(x => x !== k) : cur.concat(k);
     state.docFilter = next.length ? next.join("|") : "all";
     lsSet(LS.docFilter, state.docFilter);
     renderCustomers();
@@ -9453,7 +9466,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.25";
+const APP_VERSION = "2026-12-09.26";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
