@@ -641,7 +641,13 @@
   .cc-col{flex:1 0 26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
   .cc-bar{width:70%;max-width:34px;height:var(--h);border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#0D959D,#0B5E63);transform-origin:bottom;animation:ccGrow .8s cubic-bezier(.2,.8,.2,1) both}
   @keyframes ccGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-  .cc-col small{font-size:10.5px;color:var(--muted)}
+  .cc-col small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .rc-bars .cash-chart{height:190px;margin:0;padding-top:4px}
+  .cc-col{min-width:40px}
+  .cc-track{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+  .cc-track .cc-bar{flex:none}
+  .cc-v{font-size:11px;font-weight:800;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+
   @media (max-width:760px){
     .rpt-chart{grid-template-columns:1fr}
     .rc-donut svg{width:124px;height:124px}
@@ -6396,12 +6402,22 @@ function forecastHTML() {
   if (!f) return "";
   const items = Array.isArray(f.items) ? f.items : [];
   const k = (l, v, c) => `<div class="fc-kpi"><small>${l}</small><b>${money(v || 0)}</b><span>${c || 0} lượt hẹn tái khám</span></div>`;
-  return `<h3 class="area-title" style="margin-top:18px">${ic("trending-up")} Doanh số dự phóng</h3>
+  const byDoc = new Map();
+  items.forEach(x => { const d = x.doctor || NO_DOCTOR_LABEL; byDoc.set(d, (byDoc.get(d) || 0) + (Number(x.value) || 0)); });
+  const docs = [...byDoc].map(([name, v]) => ({ name, ds: v, dt: v, color: name === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(name) }));
+  const total = docs.reduce((a, x) => a + x.dt, 0);
+  return `<div class="panel rep-section">
+    <div class="rpt-head"><h3>📈 Doanh số dự phóng <small>· từ chỉ định điều trị tiếp theo của Bác sĩ (90 ngày tới)</small></h3></div>
     <div class="fc-kpis">${k("Tuần tới", f.week, f.weekCount)}${k("Tháng tới", f.month, f.monthCount)}${k("Quý tới", f.quarter, f.quarterCount)}</div>
-    ${items.length ? `<div class="tbl-wrap"><table class="rep-table"><thead><tr><th>Ngày hẹn</th><th>Khách</th><th>Bác sĩ</th><th>Dịch vụ chỉ định</th><th class="num">Dự phóng</th></tr></thead>
-      <tbody>${items.slice(0, 60).map(x => `<tr><td>${esc(fmtShortDate(x.date))}</td><td>${esc(x.name)}</td><td>${esc(x.doctor || "—")}</td><td>${esc(x.service)}</td><td class="num">${money(x.value)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sec-hint">Chưa có chỉ định điều trị tiếp theo nào trong 90 ngày tới.</p>`}`;
+    ${total ? rptChartHTML(docs, { ds: total, dt: total }, "Dự phóng theo Bác sĩ", "dự phóng") : ""}
+    ${items.length ? `<div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Ngày hẹn</th><th>Khách</th><th>Bác sĩ</th><th>Dịch vụ chỉ định</th><th class="num">Dự phóng</th></tr></thead>
+      <tbody>${items.slice(0, 60).map(x => `<tr><td><b>${esc(fmtShortDate(x.date))}</b></td><td>${esc(x.name)}</td>
+        <td><span class="dot-inline" style="background:${x.doctor ? doctorColor(x.doctor) : "#94a3b8"}"></span>${esc(x.doctor || "—")}</td>
+        <td class="wrap">${esc(x.service)}</td><td class="num rpt-dt"><b>${money(x.value)}</b></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Tổng</td><td>${items.length} lượt</td><td></td><td></td><td class="num">${money(total)}</td></tr></tfoot></table></div>`
+      : `<p class="hint-center">Chưa có chỉ định điều trị tiếp theo nào trong 90 ngày tới.</p>`}
+  </div>`;
 }
-
 function forecastPanelHTML() {
   return forecastHTML() || `<p class="sec-hint">${state.loadingToday ? "Đang tải doanh số dự phóng…" : "Chưa có số liệu dự phóng."}</p>`;
 }
@@ -7597,10 +7613,10 @@ function serviceLines(records) {
 let lastReportHTML = "";
 const REPORT_TABS = [
   { key: "doc", label: "Theo Bác sĩ", icon: "stethoscope" },
-  { key: "fc", label: "Theo dự phóng", icon: "trending-up" },
   { key: "svc", label: "Theo nhóm dịch vụ", icon: "layers" },
   { key: "src", label: "Theo nguồn khách", icon: "map-pin" },
-  { key: "cash", label: "Theo ngày thu", icon: "banknote" }
+  { key: "cash", label: "Theo ngày thu", icon: "banknote" },
+  { key: "fc", label: "Theo dự phóng", icon: "trending-up" }
 ];
 function reportTabsHTML() {
   return `<div class="seg rep-switch">${REPORT_TABS.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`;
@@ -7701,10 +7717,9 @@ function sparkline(vals, color) {
     <polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 /** Biểu đồ cho tab "Doanh thu theo …": vòng tròn tỉ trọng doanh thu + thanh ngang (nhạt = doanh số, đậm = doanh thu) */
-function rptChartHTML(items, tot, what) {
-  const list = items.filter(x => x.ds || x.dt);
-  if (!list.length) return "";
-  const useDT = tot.dt > 0, key = useDT ? "dt" : "ds", total = useDT ? tot.dt : tot.ds;
+const rcShort = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " tỷ" : n >= 1e6 ? String(Math.round(n / 1e5) / 10).replace(".", ",") + " tr" : n >= 1e3 ? Math.round(n / 1e3) + "k" : money(n);
+/** Vòng tròn tỉ lệ + chú thích (dùng chung các mục Báo cáo) */
+function rcDonutHTML(list, key, total, label) {
   const top = [...list].sort((a, b) => b[key] - a[key]);
   const slices = top.slice(0, 5);
   const rest = top.slice(5).reduce((a, x) => a + x[key], 0);
@@ -7715,15 +7730,30 @@ function rptChartHTML(items, tot, what) {
       stroke-dasharray="${Math.max(0, v - .6).toFixed(2)} ${(100 - Math.max(0, v - .6)).toFixed(2)}" stroke-dashoffset="${(25 - acc).toFixed(2)}"><title>${esc(x.name)}: ${pct(x[key], total)}%</title></circle>`;
     acc += v; return seg;
   }).join("");
-  const short = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " tỷ" : n >= 1e6 ? Math.round(n / 1e5) / 10 + " tr" : money(n);
+  return `<div class="rc-donut">
+      <svg viewBox="0 0 42 42" width="150" height="150"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#EEF5F5" stroke-width="6.5"/>${arcs}
+        <text x="21" y="21.2" text-anchor="middle" class="d-big">${rcShort(total).replace(" đ", "")}</text><text x="21" y="26" text-anchor="middle" class="d-sm">${esc(label)}</text></svg>
+      <div class="rc-legend">${slices.filter(x => x[key] > 0).map(x => `<span><i style="background:${x.color}"></i><em>${esc(x.name)}</em><b>${pct(x[key], total)}%</b></span>`).join("")}</div>
+    </div>`;
+}
+function rptChartHTML(items, tot, what, single) {
+  const list = items.filter(x => x.ds || x.dt);
+  if (!list.length) return "";
+  const useDT = tot.dt > 0, key = useDT ? "dt" : "ds", total = useDT ? tot.dt : tot.ds;
+  if (single) {   // 1 giá trị (VD dự phóng): vòng tròn + thanh ngang đơn
+    const max = Math.max(...list.map(x => x[key]), 1);
+    const bars = [...list].sort((a, b) => b[key] - a[key]).slice(0, 8);
+    return `<div class="rpt-chart">${rcDonutHTML(list, key, total, single)}
+      <div class="rc-bars"><div class="rc-cap">${esc(what)}</div>
+      ${bars.map(x => `<div class="rc-row"><span class="rc-name"><i style="background:${x.color}"></i>${esc(x.name)}</span>
+        <span class="rc-track"><i class="dt" style="--w:${(x[key] / max * 100).toFixed(1)}%;--c:${x.color}"></i></span>
+        <span class="rc-val"><b>${rcShort(x[key])}</b></span></div>`).join("")}</div></div>`;
+  }
+  const short = rcShort;
   const maxDS = Math.max(...list.map(x => Math.max(x.ds, x.dt)), 1);
   const bars = [...list].sort((a, b) => b.ds - a.ds || b.dt - a.dt).slice(0, 8);
   return `<div class="rpt-chart">
-    <div class="rc-donut">
-      <svg viewBox="0 0 42 42" width="150" height="150"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#EEF5F5" stroke-width="6.5"/>${arcs}
-        <text x="21" y="21.2" text-anchor="middle" class="d-big">${short(total).replace(" đ", "")}</text><text x="21" y="26" text-anchor="middle" class="d-sm">${useDT ? "doanh thu" : "doanh số"}</text></svg>
-      <div class="rc-legend">${slices.filter(x => x[key] > 0).map(x => `<span><i style="background:${x.color}"></i><em>${esc(x.name)}</em><b>${pct(x[key], total)}%</b></span>`).join("")}</div>
-    </div>
+    ${rcDonutHTML(list, key, total, useDT ? "doanh thu" : "doanh số")}
     <div class="rc-bars">
       <div class="rc-cap">${esc(what)} <span><i class="l"></i>Doanh số <i class="d"></i>Doanh thu</span></div>
       ${bars.map(x => `<div class="rc-row">
@@ -7734,15 +7764,29 @@ function rptChartHTML(items, tot, what) {
     </div>
   </div>`;
 }
-/** Dòng tiền: cột theo từng ngày thu */
-function cashChartHTML(rows) {
+const PAY_COLORS = { "Tiền mặt": "#10B981", "Chuyển khoản": "#2563EB", "Quẹt thẻ": "#7C3AED" };
+/** Biểu đồ Theo ngày thu: vòng tròn theo hình thức thu + cột Thực nhận từng ngày */
+function cashChartHTML(rows, pays) {
+  if (!rows.length) return "";
+  const byM = new Map();
+  pays.filter(p => p.amount > 0).forEach(p => { const m = p.method || "Khác"; byM.set(m, (byM.get(m) || 0) + p.amount); });
+  const mList = [...byM].map(([name, v]) => ({ name, dt: v, color: PAY_COLORS[name] || "#94A3B8" }));
+  const inSum = mList.reduce((a, x) => a + x.dt, 0);
   const asc = [...rows].sort((a, b) => a.date.localeCompare(b.date));
-  if (asc.length < 2) return "";
-  const max = Math.max(...asc.map(d => d.inn + d.out), 1);
-  return `<div class="cash-chart">${asc.map(d => {
-    const v = d.inn + d.out;
-    return `<div class="cc-col" title="${esc(fmtDate(d.date))}: ${money(v)}"><span class="cc-bar" style="--h:${Math.max(2, v / max * 100).toFixed(1)}%"></span><small>${esc(fmtShortDate(d.date))}</small></div>`;
-  }).join("")}</div>`;
+  const max = Math.max(...asc.map(d => Math.max(d.inn, 0)), 1);
+  return `<div class="rpt-chart">
+    ${inSum ? rcDonutHTML(mList, "dt", inSum, "đã thu") : `<div></div>`}
+    <div class="rc-bars">
+      <div class="rc-cap">Tiền thu theo ngày <span><i class="d"></i>Thực nhận (đã trừ hoàn tiền)</span></div>
+      <div class="cash-chart">${asc.map(d => {
+        const v = d.inn + d.out;
+        return `<div class="cc-col" title="${esc(fmtDate(d.date))}: thu ${money(d.inn)}${d.out ? " · hoàn " + money(-d.out) : ""}">
+          <span class="cc-track"><b class="cc-v">${rcShort(Math.max(v, 0))}</b>
+          <span class="cc-bar" style="--h:${Math.max(2, Math.max(v, 0) / max * 85).toFixed(1)}%"></span></span>
+          <small>${esc(fmtShortDate(d.date))}</small></div>`;
+      }).join("")}</div>
+    </div>
+  </div>`;
 }
 
 /** Trạng thái tiền của 1 khách trong danh sách chi tiết */
@@ -7797,18 +7841,22 @@ function reportCashTable() {
   const rows = [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
   return `
     <div class="panel rep-section">
-      <h3>💵 Theo ngày thu <small>· tiền thực vào quầy từng ngày (khác “Doanh thu” ở trên – tính theo ngày lập bill)</small></h3>
-      ${cashChartHTML(rows)}
-      ${rows.length ? `<div class="table-wrap"><table class="rep-table">
+      <div class="rpt-head"><h3>💵 Doanh thu theo Ngày thu <small>· tiền thực vào quầy từng ngày, bấm từng dòng để xem khách</small></h3></div>
+      ${cashChartHTML(rows, pays)}
+      ${rows.length ? `<div class="table-wrap"><table class="rep-table rpt">
         <thead><tr><th>Ngày thu</th><th class="num">Số lần thu</th><th class="num">Thu vào</th><th class="num">Hoàn tiền</th><th class="num">Thực nhận</th></tr></thead>
         <tbody>${rows.map(d => {
           const k = `cash:${d.date}`, open = openSources.has(k);
-          return `<tr class="clickable" data-src="${esc(k)}"><td>${open ? "▾" : "▸"} <b>${esc(fmtDate(d.date))}</b></td>
-            <td class="num">${d.list.filter(p => p.amount > 0).length}</td><td class="num">${money(d.inn)}</td>
-            <td class="num">${d.out ? money(-d.out) : "—"}</td><td class="num"><b>${money(d.inn + d.out)}</b></td></tr>
+          const n = d.list.filter(p => p.amount > 0).length;
+          return `<tr class="clickable rpt-row ${open ? "open" : ""}" data-src="${esc(k)}">
+            <td><span class="rpt-caret">${open ? "▾" : "▸"}</span><span class="dot-inline" style="background:var(--primary-2)"></span><b>${esc(fmtDate(d.date))}</b><small>${n} lần thu</small></td>
+            <td class="num" data-l="Số lần thu"><b>${n}</b></td>
+            <td class="num" data-l="Thu vào"><b>${money(d.inn)}</b><small>${pct(d.inn, inSum)}% tổng thu</small></td>
+            <td class="num rpt-wait" data-l="Hoàn tiền">${d.out ? money(-d.out) : "—"}</td>
+            <td class="num rpt-dt" data-l="Thực nhận"><b>${money(d.inn + d.out)}</b></td></tr>
             ${open ? `<tr class="sub"><td colspan="5">${cashDayDetail(d, k)}</td></tr>` : ""}`;
         }).join("")}</tbody>
-        <tfoot><tr><td>Tổng</td><td class="num">${pays.filter(p => p.amount > 0).length}</td><td class="num">${money(inSum)}</td><td class="num">${money(-outSum)}</td><td class="num">${money(net)}</td></tr></tfoot>
+        <tfoot><tr><td>Tổng</td><td class="num">${pays.filter(p => p.amount > 0).length}</td><td class="num">${money(inSum)}</td><td class="num">${outSum ? money(-outSum) : "—"}</td><td class="num">${money(net)}</td></tr></tfoot>
       </table></div>` : `<p class="hint-center">Chưa có khoản thu nào trong kỳ.</p>`}
     </div>`;
 }
@@ -9427,7 +9475,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.19";
+const APP_VERSION = "2026-12-09.20";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
