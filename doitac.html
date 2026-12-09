@@ -734,6 +734,15 @@
   .lx-more{margin-left:10px;font-size:13px;font-weight:800;color:var(--primary);text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
   .lx-dots+.lx-more{margin-left:10px}
   .lx-rev-f>.lx-more:only-of-type{margin-left:auto}
+  /* Thẻ đánh giá Google ở chân trang */
+  .lx-revfoot{margin:22px 0 8px}
+  .lx-revfoot .lx-rev-h{gap:8px}
+  .lx-revfoot .lx-rev-h b{font-size:15px;color:var(--ink-2);font-weight:800;white-space:nowrap}
+  .lx-revfoot .gg{width:28px;height:28px;font-size:14px}
+  .lx-revq{display:block;color:inherit;text-decoration:none}
+  .lx-revfoot blockquote{margin:12px 0 4px;-webkit-line-clamp:3;font-size:15px}
+  .lx-revq small{display:block;padding-left:14px;color:var(--muted);font-size:13px;font-weight:700}
+  .lx-revall{display:flex;justify-content:flex-end;margin:6px 0 -6px}
   .lx-fine{margin:10px 2px 0;font-size:12.5px;color:var(--muted);text-align:center}
   .lx-fine b{color:var(--gold-d)}
   .lx-tags:empty{display:none}
@@ -1097,6 +1106,7 @@
   </div>
   <div class="ref-main">
     <div id="refForm"></div>
+    <div id="refRev"></div>
   </div>
 </section>
 
@@ -1617,7 +1627,32 @@ function setRefHero(code, name, gift) {
 }
 /** Dòng mẫu chưa điền (VD "ĐIỀN ĐỊA CHỈ…", "VD: …") thì không hiện cho khách */
 function isPlaceholder(x) { return /^(điền|vd\s*:|dán link)/i.test(String(x.desc || "").trim()); }
+/** Thẻ đánh giá Google ở chân trang (chép tay trong tab NoiDung):
+ *  dòng "Phòng khám / Đánh giá Google" (C = "4,9★ · 224 đánh giá", D = link trang phòng khám)
+ *  + các dòng Loại "Đánh giá" (B = tên rút gọn, C = nội dung, D = link bài đánh giá gốc). Mỗi lần mở trang chọn ngẫu nhiên 1 câu. */
+const REV_SEED = Math.random();
+function revCardHTML(list) {
+  const revs = (list || []).filter(x => x.type === "Đánh giá" && x.title && x.desc);
+  const rating = (list || []).find(x => x.type === "Phòng khám" && /đánh giá|review/i.test(x.title) && !isPlaceholder(x));
+  if (!revs.length && !rating) return "";
+  const rm = rating ? /(\d+[.,]\d)/.exec(rating.desc) : null;
+  const score = rm ? rm[1].replace(".", ",") : "";
+  const cm = rating ? /(\d[\d.]*)\s*(khách|đánh giá|lượt|review)/i.exec(rating.desc) : null;
+  const all = rating && /^https:\/\//i.test(rating.link || "") ? rating.link : "";
+  const r = revs.length ? revs[Math.floor(REV_SEED * revs.length)] : null;
+  const txt = r ? (r.desc.length > 170 ? r.desc.slice(0, 165).replace(/\s+\S*$/, "") + "…" : r.desc) : "";
+  const own = r && /^https:\/\//i.test(r.link || "") ? r.link : "";
+  const head = [score, cm ? `${cm[1]} đánh giá` : ""].filter(Boolean).join(" · ");
+  return `<div class="lx-card lx-rev lx-revfoot">
+    <div class="lx-rev-h"><span class="st">★★★★★</span>${head ? `<b>${esc(head)}</b>` : ""}<span class="gg" title="Đánh giá trên Google" aria-label="Google">G</span></div>
+    ${r ? `${own ? `<a class="lx-revq" href="${esc(own)}" target="_blank" rel="noopener">` : `<div class="lx-revq">`}
+      <blockquote>“${esc(txt)}”</blockquote><small>– ${esc(r.title)}</small>${own ? "</a>" : "</div>"}` : ""}
+    ${all ? `<a class="lx-more lx-revall" href="${esc(all)}" target="_blank" rel="noopener">Xem tất cả →</a>` : ""}
+  </div>`;
+}
+
 function renderRefForm() {
+  $("#refRev").innerHTML = revCardHTML(state.ref && state.ref.trust);
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
@@ -1805,6 +1840,7 @@ function homeHTML() {
     ${policyCardHTML(p)}
     ${secHTML("03", "Đồng hành cùng Đối tác")}
     ${companionHTML()}
+    ${revCardHTML(state.me && state.me.content)}
   </div>`;
 }
 
@@ -2481,7 +2517,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-07.6";
+const APP_VERSION = "2026-12-09.1";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
