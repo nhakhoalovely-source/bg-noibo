@@ -2274,6 +2274,12 @@ const state = {
    GIAO DIỆN: ICON LUCIDE, SKELETON, LỜI CHÀO, PHIẾU TẠM TÍNH
    ===================================================================== */
 /** Thẻ icon Lucide nét mảnh */
+/** Ghi chú để hiển thị: bỏ "Khách chưa chọn ngày/giờ" (và "Hẹn …, đến …" đi kèm – ngày đó chỉ là ngày tạm) */
+function noteShow(n) {
+  const parts = String(n || "").split(" · ").map(x => x.trim()).filter(Boolean);
+  if (!parts.some(x => /chưa chọn ngày/i.test(x))) return parts.join(" · ");
+  return parts.filter(x => !/chưa chọn ngày/i.test(x) && !/^Hẹn [\d/]+, đến [\d/]+$/.test(x)).join(" · ");
+}
 function ic(name, cls = "") { return `<i data-lucide="${name}" class="ic ${cls}"></i>`; }
 
 /** Emoji còn sót trong văn bản -> icon Lucide tương ứng (để giao diện đồng nhất, không còn emoji) */
@@ -3990,7 +3996,11 @@ function applyLocalTo(list, p, pending, includesToday) {
       if (src) { r = { ...src }; list.unshift(r); }
     }
     if (!r) return;
-    if (r.date !== todayVN()) r.note = (r.note ? r.note + " · " : "") + `Hẹn ${fmtShortDate(r.date)}, đến ${fmtShortDate(todayVN())}`;
+    if (r.date !== todayVN()) {
+      const noDate = /chưa chọn ngày/i.test(r.note || "");
+      r.note = noteShow(r.note);
+      if (!noDate) r.note = (r.note ? r.note + " · " : "") + `Hẹn ${fmtShortDate(r.date)}, đến ${fmtShortDate(todayVN())}`;
+    }
     Object.assign(r, { status: STATUS.WAITING, date: todayVN(), time: nowHM() });
     if (p.doctor) r.doctor = p.doctor;
     if (pending) r._pending = true;
@@ -4511,7 +4521,7 @@ function customerCardHTML(r) {
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
       ${r.phone && !isDoctorRole() ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
-      ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
+      ${noteShow(r.note) ? `<div class="cust-line note-line">📝 ${esc(noteShow(r.note))}</div>` : ""}
       ${hasBill(r) ? billMiniHTML(r) : ""}
       ${installmentLineHTML(r)}
       ${progressHTML(r)}
@@ -5351,7 +5361,7 @@ function apptCardHTML(r) {
       <div class="cust-tags">${doctorTag(r.doctor)}${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}${refExpiryTag(r)}</div>
       ${r.interest ? `<div class="cust-line">${r.status === STATUS.RECALL ? "🩺 Chỉ định" : "💬 Quan tâm"}: <b>${esc(r.interest)}</b>${r.forecast ? ` · dự kiến ${money(r.forecast)}` : ""}</div>` : ""}
       ${r.phone && !isDoctorRole() ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
-      ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
+      ${noteShow(r.note) ? `<div class="cust-line note-line">📝 ${esc(noteShow(r.note))}</div>` : ""}
       <div class="card-actions">
         <button class="btn-success" data-act="checkin-booking" data-id="${esc(r.id)}">✓ Check-in vào sảnh</button>
         <button class="btn-outline" data-act="appt-edit" data-id="${esc(r.id)}">✏️ Xếp lịch / Đổi giờ</button>
@@ -5440,7 +5450,7 @@ function jrVisitHTML(v) {
     <div class="jr-meta">${v.doctor ? `<span class="jr-doc"><i style="background:${doctorColor(v.doctor)}"></i>${esc(v.doctor)}</span>` : `<span class="muted">Chưa chọn Bác sĩ</span>`}
       <span class="chip ${statusClass(v.status)}">${esc(v.status || "—")}</span></div>
     ${items}
-    ${v.note ? `<div class="jr-note">📝 ${esc(v.note)}</div>` : ""}
+    ${noteShow(v.note) ? `<div class="jr-note">📝 ${esc(noteShow(v.note))}</div>` : ""}
     ${v.progress !== null && v.progress !== undefined ? `<div class="jr-note">🦷 Tiến độ điều trị ${v.progress}%</div><div class="jr-prog"><i style="width:${Math.max(0, Math.min(100, v.progress))}%"></i></div>` : ""}
     ${billLine}${pays}
     ${v.next ? `<div class="jr-next">➡️ Chỉ định tiếp: <b>${esc(v.next.service)}</b>${v.next.date ? " · hẹn " + esc(fmtDate(v.next.date)) : ""}${v.next.note ? `<br>${esc(v.next.note)}` : ""}</div>` : ""}
@@ -8645,7 +8655,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.6";
+const APP_VERSION = "2026-12-09.7";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
