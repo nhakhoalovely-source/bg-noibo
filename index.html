@@ -1408,7 +1408,9 @@
   .pt-empty-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:8px 2px}
   .pt-empty-note svg{width:18px;height:18px;color:#16A34A}
   .pt-last-v h4{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:14px;color:var(--ink-2)}
-  .pt-x{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--mint-2,#EEF7F6);color:var(--muted)}
+  .pt-x{width:50px;height:50px;flex:none;border-radius:14px;display:grid;place-items:center;background:#E2EFEF;color:var(--ink-2);margin:-4px -6px -4px 0;touch-action:manipulation}
+  .pt-x svg{width:24px;height:24px;pointer-events:none}
+  .pt-panel .pt-d-head{position:sticky;top:-18px;z-index:3;background:#fff;margin:-18px -18px 0;padding:14px 18px 10px;border-radius:22px 22px 0 0}
   .pt-d-info{margin:12px 0;display:flex;flex-direction:column;gap:6px}
   .pt-d-info .call-line{gap:8px}
   .pt-zalo{margin-left:0!important;background:#E0F2FE!important;color:#0369A1!important}
@@ -4781,9 +4783,10 @@ function ptWide() { return window.matchMedia("(min-width: 1000px)").matches; }
 /** Mở 1 hồ sơ: bảng bên phải (iPad ngang / máy tính) hoặc toàn màn hình (iPad dọc) */
 async function openPatientProfile(code) {
   const S = ptState();
-  S.open = code; S.book = false; S.pv = "ov"; S.hLimit = 10;
+  S.open = code; S.book = false; S.pv = "ov"; S.hLimit = 10; S.lastHtml = "";
   renderPatientsPage();
   renderPatientPanel();
+  $("#ptPanel").scrollTop = 0;
   const c = S.jr[code];
   if (c && Date.now() - c.at < 60000) return;
   let res;
@@ -4794,7 +4797,7 @@ async function openPatientProfile(code) {
 }
 function closePatientProfile() {
   const S = ptState();
-  S.open = "";
+  S.open = ""; S.lastHtml = "";
   $("#ptPanel").classList.add("hidden");
   if (state.modalOpen && $("#modalBody .pt-detail")) closeModal();
   renderPatientsPage();
@@ -4894,7 +4897,11 @@ function renderPatientPanel() {
   const html = patientDetailHTML(p);
   if (ptWide()) {
     panel.classList.remove("hidden");
+    if (S.lastHtml === html && panel.innerHTML) { fitPtPanel(); return; }   // không đổi gì -> không vẽ lại (tránh mất cú bấm)
+    S.lastHtml = html;
+    const top = panel.scrollTop;
     panel.innerHTML = html;
+    panel.scrollTop = top;
     $("#tab-patients").classList.add("pt-has-panel");
     fitPtPanel();
   } else {
@@ -4986,6 +4993,7 @@ function bindPatientsPage() {
     if (b) ptAction(b);
   });
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ptState().open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return closePatientProfile();
     if (e.key !== "Enter" || e.isComposing) return;
     if (e.target.id === "ptNoteIn") { e.preventDefault(); const b = document.querySelector("[data-ptnote-save]"); if (b) b.click(); }
     else if (e.target.id === "ptPanelNote") { e.preventDefault(); const b = document.querySelector('.pt-detail [data-act="pt-note-save"]'); if (b) ptAction(b); }
@@ -8655,7 +8663,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.7";
+const APP_VERSION = "2026-12-09.8";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
