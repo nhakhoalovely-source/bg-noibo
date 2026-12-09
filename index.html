@@ -6412,9 +6412,9 @@ function forecastHTML() {
     <div class="fc-kpis">${k("Tuần tới", f.week, f.weekCount)}${k("Tháng tới", f.month, f.monthCount)}${k("Quý tới", f.quarter, f.quarterCount)}</div>
     ${total ? rptChartHTML(docs, { ds: total, dt: total }, "Dự phóng theo Bác sĩ", "dự phóng") : ""}
     ${items.length ? `<div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Ngày hẹn</th><th>Khách</th><th>Bác sĩ</th><th>Dịch vụ chỉ định</th><th class="num">Dự phóng</th></tr></thead>
-      <tbody>${items.slice(0, 60).map(x => `<tr><td><b>${esc(fmtShortDate(x.date))}</b></td><td>${esc(x.name)}</td>
+      <tbody>${items.slice(0, openSources.has("fc:all") ? items.length : RPT_LIMIT).map(x => `<tr><td><b>${esc(fmtShortDate(x.date))}</b></td><td>${esc(x.name)}</td>
         <td><span class="dot-inline" style="background:${x.doctor ? doctorColor(x.doctor) : "#94a3b8"}"></span>${esc(x.doctor || "—")}</td>
-        <td class="wrap">${esc(x.service)}</td><td class="num rpt-dt"><b>${money(x.value)}</b></td></tr>`).join("")}</tbody>
+        <td class="wrap">${esc(x.service)}</td><td class="num rpt-dt"><b>${money(x.value)}</b></td></tr>`).join("")}${rptMore("fc:all", items.length, "lượt")}</tbody>
       <tfoot><tr><td>Tổng</td><td>${items.length} lượt</td><td></td><td></td><td class="num">${money(total)}</td></tr></tfoot></table></div>`
       : `<p class="hint-center">Chưa có chỉ định điều trị tiếp theo nào trong 90 ngày tới.</p>`}
   </div>`;
@@ -7746,6 +7746,13 @@ function rptChartHTML(items, tot, what, single) {
     </div>
   </div>`;
 }
+const RPT_LIMIT = 10;
+/** Bảng dài: chỉ hiện 10 dòng đầu + nút Xem thêm / Thu gọn (bấm lại để thu gọn) */
+function rptMore(key, total, unit) {
+  if (total <= RPT_LIMIT) return "";
+  const all = openSources.has(key);
+  return `<tr class="cust-more"><td colspan="5"><button class="gd-more" data-src="${esc(key)}">${all ? "Thu gọn ▴" : `Xem thêm ${total - RPT_LIMIT} ${unit} ▾`}</button></td></tr>`;
+}
 /** Biểu đồ Theo ngày thu: cột Thực nhận từng ngày */
 function cashChartHTML(rows) {
   if (!rows.length) return "";
@@ -7821,7 +7828,7 @@ function reportCashTable() {
       ${cashChartHTML(rows)}
       ${rows.length ? `<div class="table-wrap"><table class="rep-table rpt">
         <thead><tr><th>Ngày thu</th><th class="num">Số lần thu</th><th class="num">Thu vào</th><th class="num">Hoàn tiền</th><th class="num">Thực nhận</th></tr></thead>
-        <tbody>${rows.map(d => {
+        <tbody>${rows.slice(0, openSources.has("cash:all") ? rows.length : RPT_LIMIT).map(d => {
           const k = `cash:${d.date}`, open = openSources.has(k);
           const n = d.list.filter(p => p.amount > 0).length;
           return `<tr class="clickable rpt-row ${open ? "open" : ""}" data-src="${esc(k)}">
@@ -7831,7 +7838,7 @@ function reportCashTable() {
             <td class="num rpt-wait" data-l="Hoàn tiền">${d.out ? money(-d.out) : "—"}</td>
             <td class="num rpt-dt" data-l="Thực nhận"><b>${money(d.inn + d.out)}</b></td></tr>
             ${open ? `<tr class="sub"><td colspan="5">${cashDayDetail(d, k)}</td></tr>` : ""}`;
-        }).join("")}</tbody>
+        }).join("")}${rptMore("cash:all", rows.length, "ngày")}</tbody>
         <tfoot><tr><td>Tổng</td><td class="num">${pays.filter(p => p.amount > 0).length}</td><td class="num">${money(inSum)}</td><td class="num">${outSum ? money(-outSum) : "—"}</td><td class="num">${money(net)}</td></tr></tfoot>
       </table></div>` : `<p class="hint-center">Chưa có khoản thu nào trong kỳ.</p>`}
     </div>`;
@@ -9451,7 +9458,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.21";
+const APP_VERSION = "2026-12-09.22";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
