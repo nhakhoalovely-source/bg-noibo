@@ -3264,13 +3264,13 @@ async function submitVipBooking() {
 const TL_SLOT = 30, TL_ROWH = 64;
 /** 4 buổi: [khung hiển thị bắt đầu, kết thúc, giờ bắt đầu buổi sau (để xếp lịch vào buổi)] */
 const TL_PARTS = {
-  am:  { label: "Buổi sáng",  hint: "8h–11h30",    icon: "sunrise", from: 8 * 60,      to: 11 * 60 + 30, next: 12 * 60 },
-  noon:{ label: "Buổi trưa",  hint: "12h–13h",     icon: "sun",     from: 12 * 60,     to: 13 * 60,      next: 13 * 60 + 30 },
+  am:  { label: "Buổi sáng",  hint: "8h–12h",      icon: "sunrise", from: 8 * 60,      to: 12 * 60,      next: 12 * 60 },
+  noon:{ label: "Buổi trưa",  hint: "12h–13h30",   icon: "sun",     from: 12 * 60,     to: 13 * 60 + 30, next: 13 * 60 + 30 },
   pm:  { label: "Buổi chiều", hint: "13h30–17h30", icon: "sunset",  from: 13 * 60 + 30, to: 17 * 60 + 30, next: 17 * 60 + 30 },
   eve: { label: "Buổi tối",   hint: "17h30–20h",   icon: "moon",    from: 17 * 60 + 30, to: 20 * 60,      next: 24 * 60 }
 };
 const TL_PART_KEYS = ["am", "noon", "pm", "eve"];
-/** Phút trong ngày -> buổi (giờ lẻ giữa 2 buổi tính vào buổi trước, VD 11h45 -> sáng, 13h15 -> trưa) */
+/** Phút trong ngày -> buổi (VD 11h45 -> sáng, 13h15 -> trưa, 17h30 -> tối) */
 function tlPartOf(m) { return TL_PART_KEYS.find(k => m < TL_PARTS[k].next) || "eve"; }
 const DUR_BY_GROUP = {
   "Implant & ghép xương": 120, "Răng sứ – Chụp & Cầu": 90, "Hàm giả tháo lắp": 90,
@@ -9459,7 +9459,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.17";
+const APP_VERSION = "2026-12-09.18";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
