@@ -742,6 +742,78 @@
   .lx-revq{display:block;color:inherit;text-decoration:none}
   .lx-revfoot blockquote{margin:12px 0 4px;-webkit-line-clamp:3;font-size:15px}
   .lx-revfoot.top{margin:0 0 14px}
+  /* Đồng hành bấm được */
+  a.lx-pk,button.lx-pk{display:block;width:100%;padding:0;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s ease}
+  a.lx-pk:active,button.lx-pk:active{transform:scale(.98)}
+  .lx-pk small{padding-bottom:4px}
+  .lx-pk .pk-go{display:flex;align-items:center;gap:4px;padding:2px 10px 10px;font-size:12.5px;font-weight:800;color:var(--primary)}
+  .lx-pk .pk-go svg{width:14px;height:14px}
+  /* Chân trang Về Nha khoa Lovely */
+  .lx-card.lx-foot{margin:22px 0 8px;padding:18px 16px 14px;overflow:hidden;color:#fff;border:1px solid rgba(232,211,162,.4);background:var(--deep);box-shadow:var(--shadow-lg)}
+  .lx-card.lx-foot.ref{margin-top:18px}
+  .lx-foot::before{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.12;mix-blend-mode:overlay;pointer-events:none}
+  .lx-foot>*{position:relative}
+  .lf-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(232,211,162,.35)}
+  .lf-head>div:first-child{flex:1;min-width:0}
+  .lf-head .lx-eyebrow{margin:0 0 2px;color:var(--gold-l)}
+  .lf-head b{display:block;font-family:var(--font-head);font-size:20px;line-height:1.2;color:#fff;white-space:nowrap}
+  .lf-soc{display:flex;gap:6px;flex:none}
+  .lf-soc a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.85);transition:transform .15s ease}
+  .lf-soc a:active{transform:scale(.92)}
+  .lf-soc a svg{width:15px;height:15px}
+  .lf-soc .zl{font-size:10px;font-weight:800;letter-spacing:-.02em}
+  .lf-box3{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0}
+  .lf-box3>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 6px}
+  .lf-box3>div+div{border-left:1px solid rgba(232,211,162,.35)}
+  .lf-box3 .bx-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--primary-dk);background:var(--foil);box-shadow:0 6px 12px -6px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.35)}
+  .lf-box3 .bx-ic svg{stroke-width:2.1}
+  .lf-box3 .bx-ic svg{width:17px;height:17px}
+  .lf-box3 b{display:block;margin-top:8px;font-size:13px;line-height:1.25;color:#fff}
+  .lf-box3 p{margin:4px 0 0;font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.72)}
+  .lx-foot .lx-revin{margin:16px 0 0;padding:12px 14px;border-radius:16px;background:#fff;color:var(--ink);display:grid;grid-template-columns:1fr auto;align-items:center}
+  .lx-foot .lx-revin>.lx-rev-h,.lx-foot .lx-revin>.lx-revbox{grid-column:1/-1}
+  .lx-foot .lx-revin blockquote{margin:10px 0 4px}
+  .lx-foot .lx-revin .lx-revbox{min-height:92px}
+  .lx-foot .lx-revin .lx-revdots{margin:6px 0 0;justify-content:flex-start}
+  .lx-foot .lx-revin .lx-revall{margin:6px 0 0;grid-column:2}
+  .lf-mapbox{margin:12px 0 0;box-shadow:0 14px 24px -16px rgba(0,0,0,.45);border-radius:16px;overflow:hidden;background:#fff}
+  .lf-map{position:relative;height:160px;background:var(--mint)}
+  .lf-map iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+  .lf-map .lf-go{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px;text-decoration:none}
+  .lf-map .lf-go span{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--primary-2),var(--primary-dk));box-shadow:0 0 0 1px var(--gold-l),0 6px 14px -6px rgba(0,0,0,.45)}
+  .lf-map .lf-go svg{width:14px;height:14px}
+  .lf-where{display:grid}
+  .lf-where>div{display:flex;align-items:center;gap:9px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+  .lf-where>div+div{border-top:1px solid var(--hair2)}
+  .lf-where>div>svg{width:24px;height:24px;padding:5px;flex:none;border-radius:50%;color:#fff;background:var(--primary);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--mint-2);stroke-width:2.2}
+  .lf-copy{margin:14px 0 0;text-align:center;font-size:11.5px;color:rgba(255,255,255,.55)}
+  /* iPad / máy tính: chữ & biểu tượng lớn hơn, đánh giá và bản đồ nằm cạnh nhau */
+  @media (min-width:640px){
+    .lx-card.lx-foot{padding:24px 26px 18px}
+    .lf-head{padding-bottom:18px}
+    .lf-head .lx-eyebrow{font-size:11.5px}
+    .lf-head b{font-size:26px}
+    .lf-soc{gap:10px}
+    .lf-soc a{width:42px;height:42px}
+    .lf-soc a svg{width:19px;height:19px}
+    .lf-soc .zl{font-size:12px}
+    .lf-box3{margin-top:22px}
+    .lf-box3>div{padding:4px 18px}
+    .lf-box3 .bx-ic{width:48px;height:48px}
+    .lf-box3 .bx-ic svg{width:23px;height:23px}
+    .lf-box3 b{margin-top:10px;font-size:15.5px}
+    .lf-box3 p{font-size:13px;line-height:1.45}
+    .lf-pair>.lx-revin{margin-top:22px}
+    .lf-pair>.lf-mapbox{margin-top:16px}
+    .lf-pair>.lf-mapbox:only-child{margin-top:22px}
+    .lf-map{height:240px}
+    .lf-where{grid-template-columns:auto 1fr}
+    .lf-where>div+div{border-top:0;border-left:1px solid var(--hair2)}
+    .lx-foot .lx-revin{padding:16px 18px}
+    .lx-foot .lx-revin blockquote{font-size:16px}
+    .lf-where>div{padding:11px 14px;font-size:14px}
+    .lf-copy{margin-top:18px;font-size:12px}
+  }
   .lx-revbox{transition:opacity .3s ease;min-height:104px}
   .lx-revbox.out{opacity:0}
   .lx-revdots{margin:8px 0 0;justify-content:center}
@@ -1111,6 +1183,7 @@
   <div class="ref-main">
     <div id="refRev"></div>
     <div id="refForm"></div>
+    <div id="refFoot"></div>
   </div>
 </section>
 
@@ -1658,7 +1731,7 @@ function revCardHTML(list, top) {
   const all = rating && /^https:\/\//i.test(rating.link || "") ? rating.link : "";
   const head = [score, cm ? `${cm[1]} đánh giá` : ""].filter(Boolean).join(" · ");
   startRevTimer();
-  return `<div class="lx-card lx-rev lx-revfoot${top ? " top" : ""}">
+  return `<div class="${top === "in" ? "lx-rev lx-revfoot lx-revin" : `lx-card lx-rev lx-revfoot${top ? " top" : ""}`}">
     <div class="lx-rev-h"><span class="st">★★★★★</span>${head ? `<b>${esc(head)}</b>` : ""}<span class="gg" title="Đánh giá trên Google" aria-label="Google">G</span></div>
     ${revList.length ? `<div class="lx-revbox" data-revbox aria-live="polite">${revQuoteHTML(revList[revI % revList.length])}</div>` : ""}
     ${revList.length > 1 ? `<div class="lx-dots lx-revdots">${revList.slice(0, 8).map((_, i) => `<i class="${i === revI % Math.min(8, revList.length) ? "on" : ""}"></i>`).join("")}</div>` : ""}
@@ -1682,8 +1755,53 @@ function startRevTimer() {
   }, 5000);
 }
 
+/* ---------- Chân trang: Về Nha khoa Lovely + bản đồ (+ liên hệ cho Đối tác) ----------
+ * Lấy từ các dòng Loại "Phòng khám" trong tab NoiDung:
+ *   Tiêu đề "Nổi bật: <tên ý>" -> 1 ô nổi bật (tối đa 3 ô), C: câu mô tả ngắn
+ *   Địa chỉ / Giờ làm việc / Giấy phép… -> từng dòng thông tin (Địa chỉ cũng dùng cho bản đồ)
+ */
+const CLINIC_MAP_Q = "Nha Khoa Lovely, 145 Calmette, Quận 1, Hồ Chí Minh";
+const SOCIAL = { facebook: "https://www.facebook.com/nhakhoalovely.official/", tiktok: "https://www.tiktok.com/@nhakhoalovely_q1" };
+const BRAND_SVG = {
+  facebook: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.1 23.7v-8H6.6V12h2.5v-1.6c0-4.1 1.8-6 5.9-6 .8 0 2.1.2 2.6.3v3.3h-1.4c-1.4 0-2 .5-2 1.9V12h3.9l-.7 3.7h-3.2V24A12 12 0 1 0 9.1 23.7Z"/></svg>`,
+  tiktok: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8V10c-1.4 0-2.9-.3-4.2-1-.6-.2-1.1-.5-1.6-.9v8.8c-.1 1.4-.5 2.8-1.4 3.9a7 7 0 0 1-5.9 3.2 6.9 6.9 0 0 1-7.7-6.7c0-.5 0-1 .1-1.5A7 7 0 0 1 9.4 9.2v4.4c-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.7-.2.5-.1 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4V0Z"/></svg>`
+};
+function clinicRows(list) {
+  return (list || []).filter(x => x.type === "Phòng khám" && x.title && x.desc && !isPlaceholder(x) && !/đánh giá|review/i.test(x.title));
+}
+function clinicFootHTML(list, forPartner) {
+  const rows = clinicRows(list);
+  const BOX_RE = /^\s*nổi bật\s*[:：\-–]\s*(.+)$/i;
+  const boxes = rows.filter(x => BOX_RE.test(x.title)).slice(0, 3).map(x => ({ t: x.title.match(BOX_RE)[1].trim(), d: x.desc }));
+  const BOX_IC = ["award", "heart-pulse", "heart-handshake"];
+  const addr = rows.find(x => /địa chỉ/i.test(x.title));
+  const hourRow = rows.find(x => /giờ/i.test(x.title));
+  const where = [addr && { k: "Địa chỉ", i: "map-pin", v: addr.desc }, hourRow && { k: "Giờ mở cửa", i: "clock", v: hourRow.desc }].filter(Boolean);
+  const q = addr ? (/lovely/i.test(addr.desc) ? addr.desc : "Nha Khoa Lovely, " + addr.desc) : CLINIC_MAP_Q;
+  const dir = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
+  const tel = CONTACT.phone.replace(/\s/g, "");
+  return `<div class="lx-card lx-foot${forPartner ? "" : " ref"}">
+    <div class="lf-head"><div><div class="lx-eyebrow">Về chúng tôi</div><b>Nha khoa Lovely</b></div>
+    <div class="lf-soc">
+      <a href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener" class="zl" aria-label="Nhắn Zalo">Zalo</a>
+      <a href="tel:${esc(tel)}" aria-label="Gọi điện">${ic("phone")}</a>
+      <a href="${esc(SOCIAL.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${BRAND_SVG.facebook}</a>
+      <a href="${esc(SOCIAL.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${BRAND_SVG.tiktok}</a>
+    </div></div>
+    ${boxes.length ? `<div class="lf-box3">${boxes.map((b, i) => `<div><span class="bx-ic">${ic(BOX_IC[i])}</span><b>${esc(b.t)}</b><p>${esc(b.d)}</p></div>`).join("")}</div>` : ""}
+    <div class="lf-pair">${forPartner ? revCardHTML(list, "in") : ""}
+    <div class="lf-mapbox"><div class="lf-map"><iframe title="Bản đồ Nha khoa Lovely" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"
+      src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&hl=vi&output=embed"></iframe>
+      <a class="lf-go" href="${esc(dir)}" target="_blank" rel="noopener" aria-label="Chỉ đường đến Nha khoa Lovely"><span>${ic("navigation")} Bấm để chỉ đường</span></a></div>
+      ${where.length ? `<div class="lf-where">${where.map(w => `<div title="${w.k}">${ic(w.i)}<span>${esc(w.v)}</span></div>`).join("")}</div>` : ""}
+    </div></div>
+    <p class="lf-copy">© Nha khoa Lovely</p>
+  </div>`;
+}
+
 function renderRefForm() {
   $("#refRev").innerHTML = revCardHTML(state.ref && state.ref.trust, true);
+  $("#refFoot").innerHTML = clinicFootHTML(state.ref && state.ref.trust, false);
   $("#refForm").innerHTML = bookingFormHTML("ref");
   renderCart();
   refreshIcons();
@@ -1871,7 +1989,7 @@ function homeHTML() {
     ${policyCardHTML(p)}
     ${secHTML("03", "Đồng hành cùng Đối tác")}
     ${companionHTML()}
-    ${revCardHTML(state.me && state.me.content)}
+    ${clinicFootHTML(state.me && state.me.content, true)}
   </div>`;
 }
 
@@ -1960,11 +2078,13 @@ function companionHTML() {
   const real = contentOf("Đồng hành").filter(x => x.title);
   const list = real.length ? real : COMPANION_DEFAULT.map(x => Object.assign({ sample: true }, x));
   return `<div class="lx-card lx-comp">
-    <div class="lx-perks">${list.map((x, i) => `<div class="lx-pk">
+    <div class="lx-perks">${list.map((x, i) => `${/^https:\/\//i.test(x.link || "")
+      ? `<a class="lx-pk" href="${esc(x.link)}" target="_blank" rel="noopener">` : `<button class="lx-pk" type="button" data-act="support">`}
       <div class="ph ph${i % 4}" ${x.image ? `style="background-image:url('${esc(x.image)}')"` : ""}>
         ${x.image ? "" : `<span class="phi">${ic(x.icon || COMPANION_DEFAULT[i % 4].icon)}</span>`}
         ${x.sample ? `<em>ảnh mẫu</em>` : ""}<span class="cap">${String(i + 1).padStart(2, "0")}</span></div>
-      <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}</div>`).join("")}</div>
+      <b>${esc(x.title)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ""}
+      <span class="pk-go">${/^https:\/\//i.test(x.link || "") ? `Xem ${ic("arrow-up-right")}` : `Liên hệ ${ic("headset")}`}</span>${/^https:\/\//i.test(x.link || "") ? "</a>" : "</button>"}`).join("")}</div>
     ${libraryHTML()}
   </div>`;
 }
@@ -2548,7 +2668,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.2";
+const APP_VERSION = "2026-12-09.3";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3391,6 +3511,7 @@ function bindEvents() {
     if (!act) return;
     switch (act.dataset.act) {
       case "close-modal": return closeModal();
+      case "support": return openSupport();
       case "ref-resume": { const sr = storedRef(); return sr ? enterRef(sr) : showAuth("login"); }
       case "gift-copy": return openGiftSheet("copy");
       case "gift-share": return openGiftSheet("share");
