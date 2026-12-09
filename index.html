@@ -1260,7 +1260,56 @@
   .call-btn svg{width:16px;height:16px;color:var(--paid)!important}
   .call-line{display:flex;align-items:center;gap:8px}
   /* Lễ tân trên iPad ngang / máy tính: bảng điều phối 3 cột */
-  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .board{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  @media (min-width:900px){ .board{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .board-col.k-soon{--bc:#DB2777}
+  .board-col.k-soon .board-h svg{color:#DB2777} .board-col.k-soon .board-h b{background:#DB2777}
+  /* Thẻ gọn: thông tin + hàng nút (1 nút chính có chữ + nút ⋯ mở đầy đủ) */
+  .board .bc{padding:12px 14px 12px 18px}
+  .bc-acts{display:flex;gap:8px;margin-top:10px}
+  .bc .bc-go{position:static;transform:none;flex:1;width:auto;height:44px;padding:0 14px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14px}
+  .bc .bc-go svg{width:18px;height:18px}
+  .bc-go.ok{color:#fff;background:linear-gradient(145deg,#16A34A,#15803D);box-shadow:0 8px 16px -10px rgba(21,128,61,.8)}
+  .bc .bc-go.pay{color:#fff;background:linear-gradient(145deg,#D97706,#B45309);box-shadow:0 8px 16px -10px rgba(180,83,9,.8)}
+  .bc-more{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--muted);background:var(--mint-2,#EEF7F6);margin-left:auto}
+  .bc-more svg{width:20px;height:20px}
+  .remind-area{margin-top:18px}
+  .consult-layout.no-side{display:block}
+  /* iPad dọc trở lên: các ô mục xuống dòng (không bị khuất), nút Tiếp nhận nằm ở đầu trang */
+  @media (min-width:700px){
+    .sec-tabs{flex-wrap:wrap;overflow:visible}
+    #btnCheckin{position:static;min-height:52px;box-shadow:0 10px 22px -12px rgba(11,94,99,.7)}
+    #tab-customers{padding-bottom:0}
+  }
+  /* Báo cáo theo tháng */
+  .mrep-wrap{overflow-x:auto}
+  .mrep-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .mrep-tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:800;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .mrep-tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  .mrep-tbl td small{display:block;color:var(--muted);font-size:12px}
+  .mrep-tbl tfoot td{font-weight:800;border-bottom:0}
+  .mrep-bar{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:6px;min-width:90px}
+  .mrep-bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
+  /* Kế toán: tab con */
+  .acct-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+  .acct-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 10px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--muted)}
+  .acct-tabs button svg{width:18px;height:18px}
+  .acct-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .acct-tabs button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#F97316;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  @media (max-width:640px){ .acct-tabs{grid-template-columns:repeat(2,1fr)} }
+  /* Máy tính & iPad ngang: thanh điều hướng thành cột bên trái, không đè nội dung */
+  @media (min-width:1024px){
+    body:not(.role-vip) .tabs{left:12px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:6px;padding:8px;border-radius:26px;max-width:none}
+    body:not(.role-vip) .tabs button{flex-direction:column;gap:4px;min-height:64px;width:84px;padding:8px 4px;border-radius:18px;font-size:11.5px;white-space:normal;text-align:center;line-height:1.2}
+    body:not(.role-vip) .tabs .nav-full{display:none!important}
+    body:not(.role-vip) .tabs .nav-short{display:inline!important}
+    body:not(.role-vip) .tabs .tab-badge{position:absolute;top:4px;right:6px}
+    body:not(.role-vip) main{padding-left:120px;padding-bottom:48px;max-width:1360px}
+    body:not(.role-vip) .toast{bottom:28px}
+    /* Nút Tiếp nhận khách mới nằm ngay đầu trang thay vì nổi đè */
+    #btnCheckin{position:static;min-height:52px;box-shadow:0 10px 22px -12px rgba(11,94,99,.7)}
+    #tab-customers{padding-bottom:0}
+  }
   .board-col{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:24px;background:rgba(255,255,255,.55);border:1px solid var(--line);min-height:240px}
   .board-h{position:sticky;top:8px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-weight:800;color:var(--ink-2);font-size:14.5px}
   .board-h svg{width:18px;height:18px}
@@ -1539,7 +1588,7 @@
       <div id="omniWrap" class="omni hidden">
         <div class="omni-box">
           <i data-lucide="scan-search"></i>
-          <input id="omniInput" type="search" placeholder="Nhập SĐT hoặc Tên khách để tiếp nhận / Check-in..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <input id="omniInput" type="search" placeholder="Tìm khách hoặc tiếp nhận: nhập SĐT / tên..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
           <button id="omniClear" class="hidden" aria-label="Xóa ô tiếp nhận"><i data-lucide="x"></i></button>
         </div>
         <div id="omniResults" class="omni-results"></div>
@@ -1870,7 +1919,9 @@ const TAB_META = {
 };
 
 const SESSION_DAYS = 30;
-const AUTO_REFRESH_MS = 5000;
+const AUTO_REFRESH_MS = 1000;          // đang mở app: kiểm tra thay đổi mỗi giây (máy chủ trả "không có gì mới" rất nhanh)
+const HIDDEN_REFRESH_MS = 45000;       // app ở nền / iPad khóa màn hình: 45 giây
+const RANGE_REFRESH_MS = 30000;        // tab Báo cáo: tải lại dữ liệu theo kỳ tối đa 30 giây/lần
 const REQUEST_TIMEOUT_MS = 25000;
 const TZ = "Asia/Ho_Chi_Minh";
 const PAYMENT_METHODS = [
@@ -1963,7 +2014,7 @@ function fmtShortDate(ymd) { const [, m, d] = String(ymd).split("-"); return d ?
 /** Mã hồ sơ dạng HS-3011-140522 (ngày tháng - giờ phút giây) */
 /** Mã hồ sơ: thời gian + 2 ký tự ngẫu nhiên để 2 máy tiếp nhận cùng giây không bị trùng */
 function randTag() { return Math.random().toString(36).slice(2, 4).toUpperCase().padEnd(2, "0"); }
-function genRecordId() { const p = vnParts(); return `HS-${p.day}${p.month}-${p.hour}${p.minute}${p.second}${randTag()}`; }
+function genRecordId() { const p = vnParts(); return `HS-${String(p.year).slice(-2)}${p.month}${p.day}-${p.hour}${p.minute}${p.second}${randTag()}`; }   // có năm: HS-261209-…
 function isConfigured() { return /^https?:\/\//i.test(API_URL) && !API_URL.includes("DAN_LINK"); }
 function hexToRgba(hex, a) {
   const h = String(hex).replace("#", "");
@@ -2039,6 +2090,7 @@ const state = {
   knownDate: "",
   newIds: new Set(),
   boardOpen: new Set(),     // thẻ khách đang mở rộng ở Bảng điều phối
+  stamps: {},               // "dấu thay đổi" máy chủ gửi về theo từng khoảng ngày (để hỏi "có gì mới không")
   myCheckins: new Set(),
   myActs: {},              // mã hồ sơ máy này vừa thao tác -> không tự kêu chuông với chính mình
   knownBills: new Map(),   // mã hồ sơ -> "trạng thái|thực thu" của bill chưa thu
@@ -2062,9 +2114,15 @@ const EMOJI_ICONS = {
   "🔵": "__dot_new", "🟣": "__dot_old", "💳": "credit-card", "🧾": "receipt", "📊": "bar-chart-3", "👥": "users",
   "👤": "user-round", "🛒": "clipboard-list", "🗑": "trash-2", "🔍": "search", "👆": "pointer", "⚠": "alert-triangle",
   "📴": "wifi-off", "✅": "check-circle-2", "🔔": "bell-ring", "🌐": "wifi", "💾": "save", "🎁": "gift",
-  "🏦": "landmark", "💰": "coins", "⟳": "refresh-cw", "✕": "x", "⌫": "delete", "▸": "chevron-right", "▾": "chevron-down"
+  "🏦": "landmark", "💰": "coins", "⟳": "refresh-cw", "✕": "x", "⌫": "delete", "▸": "chevron-right", "▾": "chevron-down",
+  // Bổ sung để mọi biểu tượng đều là icon nét cùng bộ (trước đây các emoji này bị ẩn mất)
+  "📋": "clipboard-list", "⛔": "ban", "🤝": "handshake", "📝": "notebook-pen", "➕": "plus", "📣": "megaphone",
+  "🛡": "shield-check", "⏰": "alarm-clock", "👍": "thumbs-up", "🔄": "repeat", "🔁": "repeat", "📈": "trending-up",
+  "🎤": "mic", "📂": "folder-open", "📦": "package", "🗄": "archive", "✍": "pen-line", "📜": "scroll-text", "✉": "mail",
+  "🔒": "lock", "🔓": "lock-open", "🔑": "key-round", "💸": "hand-coins", "⬇": "download", "↻": "rotate-ccw",
+  "👨‍👩‍👧": "users"
 };
-const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*️?|[✓✕⌫⟳▸▾])/gu;
+const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*️?|[✓✕⌫⟳▸▾↻])/gu;
 
 function makeIconEl(name) {
   if (name === "__dot_new" || name === "__dot_old") {
@@ -2167,6 +2225,9 @@ function isWideLayout() { return window.matchMedia("(min-width: 768px)").matches
 function renderSideCart() {
   const box = $("#sideCart");
   if (!box) return;
+  // Lễ tân chỉ xem Bảng giá: ẩn phiếu tạm tính / nút Xuất Bill, trang giá dàn hết chiều ngang
+  $("#consultSide").classList.toggle("hidden", !canConsult());
+  $("#consultLayout").classList.toggle("no-side", !canConsult());
   const rec = state.activeRecordId ? findRecord(state.activeRecordId) : null;
   const who = rec ? rec.name : $("#fName").value.trim();
   $("#sideWho").innerHTML = who ? `<div class="side-who">${ic("user-round")} ${esc(who)}${rec && rec.doctor ? ` · ${esc(rec.doctor)}` : ""}</div>` : "";
@@ -2248,7 +2309,7 @@ function bookingCardHTML(r) {
         ${refExpiryTag(r)}
       </div>
       ${Array.isArray(r.details) && r.details.length ? bookingSvcsHTML(r) : r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
-      ${r.phone ? `<div class="cust-line call-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a> ${callBtnHTML(r.phone)}</div>` : ""}
+      ${r.phone && !isDoctorRole() ? `<div class="cust-line call-line">📞 <a class="tel-link" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${esc(r.phone)}</a> ${callBtnHTML(r.phone)}</div>` : ""}
       <div class="book-ctl">
         <label><span>Bác sĩ</span><select data-bk="doctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
         <label><span>Ngày</span><input type="date" data-bk="date" value="${esc(date)}"></label>
@@ -2802,7 +2863,7 @@ async function submitVipBooking() {
   const svcText = details.map(d => d.name + (d.level && d.level !== "Tiêu chuẩn" && d.level !== RANGE_MIN_LABEL ? " – " + d.level : "") + (d.qty > 1 ? " ×" + d.qty : "")).join(", ");
   const payload = {
     action: "vip_booking",
-    id: `LH-${p.day}${p.month}-${p.hour}${p.minute}${p.second}${randTag()}`,
+    id: `LH-${String(p.year).slice(-2)}${p.month}${p.day}-${p.hour}${p.minute}${p.second}${randTag()}`,
     name, phone,
     interest: [svcText, state.vipFree ? FREE_CONSULT_LABEL : "", extra].filter(Boolean).join(" · "),
     partner: $("#vPartner").value.trim(),
@@ -2954,6 +3015,13 @@ function dismissAlert(id) {
 
 /** Các phần của trang Danh sách khách hàng theo vai trò */
 function customerSections() {
+  if (canCheckin()) return [
+    { key: "board", label: "Điều phối", icon: "layout-dashboard", show: true },
+    { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: true },
+    { key: "missed", label: "Lỡ hẹn", icon: "calendar-x", show: true },
+    { key: "treating", label: "Đang điều trị", icon: "activity", show: true },
+    { key: "paid", label: "Đã thanh toán", icon: "badge-check", show: true }
+  ];
   const all = [
     { key: "booking", label: "Chờ hẹn lịch", icon: "calendar-clock", show: canCheckin() },
     { key: "missed", label: "Lỡ hẹn", icon: "calendar-x", show: canCheckin() },
@@ -3040,7 +3108,8 @@ async function cancelBooking(id, btn) {
    ===================================================================== */
 function role() { return state.session ? ROLES[state.session.roleKey] : null; }
 function canTab(tab) { const r = role(); return !!r && r.tabs.includes(tab); }
-function canConsult() { return canTab("consult"); }
+/** Chỉ Bác sĩ được khám, chốt dịch vụ và sửa bill (Lễ tân chỉ xem Bảng giá & thu tiền) */
+function canConsult() { return canTab("consult") && isDoctorRole(); }
 /** Thu tiền: chỉ Lễ tân */
 function canCashier() { return !!state.session && state.session.roleKey === "reception"; }
 /** Tiếp nhận khách / xếp lịch: chỉ Lễ tân */
@@ -3207,14 +3276,13 @@ function startApp(session) {
   $("#configWarn").classList.toggle("hidden", isConfigured());
   $("#btnCheckin").classList.toggle("hidden", !canCheckin());
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
+  $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
+  state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = "";
   state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.partnerList = null;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
   renderSoundBtn();
-  if (!isVipRole() && !isAccountantRole() && soundOn() && !audioReady()) setTimeout(() => {
-    if (!audioReady()) toast("🔔 Chạm vào màn hình 1 lần để bật chuông báo khách mới / bill mới", "warn", 6000);
-  }, 1500);
   loadCache();
   refreshSelects();
   restoreConsultForm();
@@ -3233,10 +3301,16 @@ function startApp(session) {
   startAutoRefresh();
 }
 
+/** Lễ tân không chốt bill -> tab Tư vấn chỉ còn là Bảng giá để báo giá */
+function tabLabel(t, short) {
+  if (t === "consult" && !isDoctorRole()) return short ? "Bảng giá" : "Bảng giá dịch vụ";
+  return short ? TAB_META[t].short : TAB_META[t].label;
+}
+
 function renderTabs() {
   const r = role();
   $("#tabsNav").innerHTML = r.tabs.map((t, i) =>
-    `<button data-tab="${t}" title="${i + 1}. ${TAB_META[t].label}">${ic(TAB_META[t].icon)}<span class="nav-full">${TAB_META[t].label}</span><span class="nav-short">${TAB_META[t].short}</span><span class="tab-badge hidden" data-badge="${t}"></span></button>`
+    `<button data-tab="${t}" title="${i + 1}. ${tabLabel(t)}">${ic(TAB_META[t].icon)}<span class="nav-full">${tabLabel(t)}</span><span class="nav-short">${tabLabel(t, true)}</span><span class="tab-badge hidden" data-badge="${t}"></span></button>`
   ).join("");
   // Khách VIP chỉ có 1 trang -> ẩn thanh điều hướng; nhiều tab -> dùng tên ngắn
   $("#tabsNav").classList.toggle("hidden", r.tabs.length < 2);
@@ -3363,11 +3437,15 @@ async function parseJsonResponse(resp) {
   catch (e) { throw serverError("Máy chủ trả về dữ liệu không hợp lệ. Kiểm tra quyền truy cập Web App (Anyone)."); }
 }
 
-async function apiGet(start, end) {
-  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
+/** useSince = true: gửi kèm "dấu thay đổi" đã biết -> máy chủ trả { unchanged: true } nếu chưa có gì mới */
+async function apiGet(start, end, useSince) {
+  const key = `${start}|${end}`;
+  const since = useSince && state.stamps[key] ? `&since=${encodeURIComponent(state.stamps[key])}` : "";
+  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}${since}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
   const data = await parseJsonResponse(await fetchWithTimeout(url));
   checkAuthError(data);
   if (data.status !== "success") throw serverError(data.message || "Lỗi tải dữ liệu");
+  if (data.stamp) state.stamps[key] = data.stamp;
   return data;
 }
 
@@ -3445,8 +3523,9 @@ async function loadToday(silent = false) {
       renderVip();
       return;
     }
-    const data = await apiGet(day, day);
+    const data = await apiGet(day, day, silent);
     if (mySeq !== state.seqToday) return;
+    if (data.unchanged) { state.lastSync = new Date(); return; }   // không có gì mới -> không vẽ lại
     applyBase(data);
     const recs = (Array.isArray(data.records) ? data.records : []).map(normRecord);
     const upcoming = (Array.isArray(data.upcoming) ? data.upcoming : []).map(normRecord);
@@ -3503,8 +3582,10 @@ async function loadRange(silent = false) {
   setRefreshing();
   if (!state.range.length) { renderHistory(); renderReport(); }
   try {
-    const data = await apiGet(start, end);
+    const data = await apiGet(start, end, silent);
     if (mySeq !== state.seqRange) return;
+    state.lastRangeAt = Date.now();
+    if (data.unchanged) { state.lastSync = new Date(); return; }
     applyBase(data);
     state.range = (Array.isArray(data.records) ? data.records : []).map(normRecord);
     state.rangePayments = Array.isArray(data.payments) ? data.payments : [];
@@ -3571,8 +3652,9 @@ function detectChanges(upcoming) {
     } else if (canCashier()) {
       if (bookings.length) notifyChange("booking", `${bookings.length} lịch hẹn mới chờ xác nhận: ${bookings.map(r => `${r.name} (${when(r)})`).join(", ")}`, bookings.length, { tab: "customers", section: "booking" });
       // Lễ tân: khách mới vào sảnh chỉ kêu 1 tiếng "tít" (chuông to dành cho lịch hẹn VIP và bill)
-      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "lobby" }, "beep");
-      if (bills.length) notifyChange("bill", `${bills.length} khách đang chờ thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "unpaid" });
+      if (waiting.length) notifyChange("customer", `${waiting.length} khách mới chờ tại sảnh: ${names(waiting)}`, waiting.length, { tab: "customers", section: "board" }, "beep");
+      // Bác sĩ đã xong -> chuông to ở máy Lễ tân, thẻ khách tự sang cột "Chờ thanh toán" (nháy sáng)
+      if (bills.length) notifyChange("bill", `${bills.length === 1 ? (bills[0].doctor || "Bác sĩ") + " đã xong" : bills.length + " khách Bác sĩ đã xong"} – mời thanh toán: ${bills.map(r => `${r.name} (${money(r.totalPaid)})`).join(", ")}`, bills.length, { tab: "customers", section: "board" });
     }
   }
   state.knownUp = new Map(upcoming.map(r => [r.id, r.status]));
@@ -3811,17 +3893,23 @@ function makeTicker(ms, onTick) {
   }
 }
 
+/** Nhịp làm mới: mở app = mỗi giây (chỉ hỏi "có gì mới không"), để nền / khóa màn hình = 45 giây.
+ *  Lần sau chỉ chạy khi lần trước đã xong -> không bao giờ dồn nhiều yêu cầu cùng lúc. */
 function startAutoRefresh() {
   stopAutoRefresh();
-  state.timer = makeTicker(isVipRole() ? 300000 : isAccountantRole() ? 60000 : AUTO_REFRESH_MS, async () => {
+  const base = isVipRole() ? 300000 : isAccountantRole() ? 60000 : AUTO_REFRESH_MS;
+  state.lastTickAt = 0;
+  state.timer = makeTicker(Math.min(base, 1000), async () => {
     if (!state.session || !navigator.onLine) return;
+    const now = Date.now();
+    const every = document.hidden ? Math.max(base, HIDDEN_REFRESH_MS) : base;
+    if (now - state.lastTickAt < every - 100) return;
+    if (state.loadingToday) return;
+    state.lastTickAt = now;
     if (getQueue().length) await flushQueue();
-    if (state.activeTab === "history" || state.activeTab === "report") {
-      if (!state.loadingRange && !state.modalOpen) loadRange(true);
-      if (!state.loadingToday) loadToday(true);
-    } else if (!state.loadingToday) {
-      loadToday(true);
-    }
+    if ((state.activeTab === "history" || state.activeTab === "report") && !state.loadingRange && !state.modalOpen
+        && now - (state.lastRangeAt || 0) >= RANGE_REFRESH_MS) loadRange(true);
+    loadToday(true);
   });
 }
 function stopAutoRefresh() { if (state.timer) state.timer.stop(); state.timer = null; }
@@ -3886,12 +3974,12 @@ function renderSoundBtn() {
   const on = soundOn();
   const btn = $("#btnSound");
   if (!btn) return;
-  const locked = on && !audioReady();
-  btn.innerHTML = locked
-    ? `${ic("bell-ring")}<span class="lbl">Chạm để bật chuông</span>`
-    : `${ic(on ? "bell-ring" : "bell-off")}<span class="lbl">${on ? "Chuông: Bật" : "Chuông: Tắt"}</span>`;
+  // Chuông luôn BẬT cho tới khi bấm tắt (nhớ trên máy). Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên
+  // vào trang – app tự mở khóa âm thanh ở lần chạm bất kỳ, không cần nhắc người dùng bấm riêng.
+  btn.innerHTML = `${ic(on ? "bell-ring" : "bell-off")}<span class="lbl">${on ? "Chuông: Bật" : "Chuông: Tắt"}</span>`;
+  btn.title = on ? "Chuông đang bật – bấm để tắt" : "Chuông đang tắt – bấm để bật";
   btn.classList.toggle("muted-btn", !on);
-  btn.classList.toggle("needs-unlock", locked);
+  btn.classList.remove("needs-unlock");
 }
 
 function toggleSound() {
@@ -4045,11 +4133,16 @@ function renderCustomers() {
       }).sort((a, b) => (b.date + timeOf(b)).localeCompare(a.date + timeOf(a)));
     })()
   };
-  const board = isBoardMode();
-  lists.board = [...lists.booking, ...lists.lobby, ...lists.unpaid];
+  const board = canCheckin();
+  // Sắp đến = khách đã có lịch (hoặc hẹn tái khám) trong ngày đang xem, chưa check-in
+  const oq = board ? (state.omniQ || "") : "";
+  const hit = r => !oq || omniMatch(r, oq);
+  lists.soon = board ? openAppointments().filter(r => r.status !== STATUS.BOOKING && r.date === state.custDate && matchesDocFilter(r) && hit(r))
+    .sort((a, b) => (a.apptTime || "99").localeCompare(b.apptTime || "99")) : [];
+  if (oq) { lists.lobby = lists.lobby.filter(hit); lists.unpaid = lists.unpaid.filter(hit); }
+  lists.board = [...lists.soon, ...lists.lobby, ...lists.unpaid];
   const sections = customerSections();
-  if (board) sections.unshift({ key: "board", label: "Bảng điều phối", icon: "layout-dashboard", show: true });
-  if (!sections.some(x => x.key === state.custSection)) state.custSection = board ? "board" : canCheckin() && lists.booking.length ? "booking" : "lobby";
+  if (!sections.some(x => x.key === state.custSection)) state.custSection = board ? "board" : "lobby";
   const sec = state.custSection;
   // Số trên các ô Bác sĩ = khách của MỤC ĐANG CHỌN (chưa lọc bác sĩ), để khớp với danh sách bên dưới
   const secBase = {
@@ -4065,7 +4158,8 @@ function renderCustomers() {
       });
     })()
   };
-  secBase.board = [...secBase.lobby, ...secBase.unpaid];
+  secBase.board = [...secBase.lobby, ...secBase.unpaid,
+    ...(board ? openAppointments().filter(r => r.status !== STATUS.BOOKING && r.date === state.custDate) : [])];
   renderDocFilter(base, secBase[sec] || base);
 
   $("#custDate").textContent = custDayLabel();
@@ -4098,7 +4192,7 @@ function renderCustomers() {
   }[sec];
   const card = sec === "booking" || sec === "missed" ? bookingCardHTML : customerCardHTML;
   const anyCard = r => r.status === STATUS.BOOKING ? bookingCardHTML(r) : customerCardHTML(r);
-  const qRaw = ($("#custSearch")?.value || "").trim();
+  const qRaw = board ? "" : ($("#custSearch")?.value || "").trim();
   $("#custSearchClear")?.classList.toggle("hidden", !qRaw);
   if (qRaw) {
     // Đang tìm khách: hiện kết quả thay cho phần đang chọn
@@ -4108,23 +4202,20 @@ function renderCustomers() {
       ${found.length ? `<div class="cust-list">${found.map(anyCard).join("")}</div>` : `<div class="sec-empty">Không tìm thấy khách. Thử gõ 3–4 số cuối điện thoại.</div>`}`;
     found.filter(r => r.status === STATUS.BOOKING).forEach(r => updateBookingHint(r.id));
   } else if (sec === "board") {
-    // Bảng điều phối 3 cột cho Lễ tân trên iPad ngang / máy tính
-    const cols = [["booking", "Chờ hẹn lịch", "calendar-clock", bookingCardHTML], ["lobby", "Tại sảnh", "armchair", boardCardHTML], ["unpaid", "Chờ thanh toán", "wallet", boardCardHTML]];
-    $("#bookingSection").innerHTML = `<p class="sec-hint">Nhìn một lần thấy hết: lịch hẹn cần gọi · khách đang chờ Bác sĩ · khách chờ thu tiền. Bấm vào thẻ để xem đầy đủ.</p>
+    // Bảng điều phối 3 khu theo luồng thực tế: Sắp đến → Tại sảnh → Chờ thanh toán
+    const isToday = state.custDate === todayVN();
+    empty.soon = isToday ? "Không còn lịch hẹn nào chờ khách đến." : `Không có lịch hẹn ngày ${esc(fmtDate(state.custDate))}.`;
+    if (oq) Object.keys(empty).forEach(k => { empty[k] = "Không có khách khớp."; });
+    const soonCard = r => state.apptEdit.has(r.id) ? bookingCardHTML(r) : boardCardHTML(r, "soon");
+    const cols = [["soon", "Sắp đến", "calendar-clock", soonCard], ["lobby", "Tại sảnh", "armchair", r => boardCardHTML(r)], ["unpaid", "Chờ thanh toán", "wallet", r => boardCardHTML(r)]];
+    $("#bookingSection").innerHTML = `${oq ? `<p class="sec-hint">🔍 Đang lọc theo “${esc(oq)}” · xóa ô tìm để xem tất cả</p>` : ""}
       <div class="board">${cols.map(([k, label, icon, fn]) => `
         <div class="board-col k-${k}">
           <div class="board-h">${ic(icon)} ${label}<b>${lists[k].length}</b></div>
-          ${loading && k !== "booking" ? skeletonCards(1) : lists[k].length ? lists[k].map(fn).join("") : `<div class="sec-empty">${empty[k]}</div>`}
-        </div>`).join("")}</div>`;
-    lists.booking.forEach(r => updateBookingHint(r.id));
-  } else if (sec === "lobby" && canCheckin()) {
-    // Lễ tân: Khu vực 1 = sảnh chờ (Đang chờ / Đang khám / Chờ thanh toán, màu theo Bác sĩ) · Khu vực 2 = Lịch hẹn theo ngày
-    const area1 = [...lists.lobby, ...lists.unpaid];
-    $("#bookingSection").innerHTML = `<h3 class="area-title">${ic("armchair")} Khu vực sảnh chờ <small class="muted">· ${area1.length} khách</small></h3>
-      ${loading ? skeletonCards(2) : area1.length ? `<div class="cust-list">${area1.map(customerCardHTML).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}
-      ${reminderAreaHTML()}
-      ${appointmentAreaHTML()}`;
-    apptList().filter(r => state.apptEdit.has(r.id)).forEach(r => updateBookingHint(r.id));
+          ${loading && k !== "soon" ? skeletonCards(1) : lists[k].length ? lists[k].map(fn).join("") : `<div class="sec-empty">${empty[k]}</div>`}
+        </div>`).join("")}</div>
+      ${oq ? "" : reminderAreaHTML()}`;
+    lists.soon.filter(r => state.apptEdit.has(r.id)).forEach(r => updateBookingHint(r.id));
   } else {
     $("#bookingSection").innerHTML = `<p class="sec-hint">${esc(hint)}</p>
       ${loading ? skeletonCards(2) : list.length ? `<div class="cust-list">${list.map(card).join("")}</div>` : `<div class="sec-empty">${emptyText}</div>`}`;
@@ -4190,24 +4281,27 @@ async function remindPartner(id, btn) {
   loadToday(true);
 }
 
-function boardCardHTML(r) {
-  if (state.boardOpen.has(r.id)) return `<div class="bc-open">${customerCardHTML(r)}
+function boardCardHTML(r, kind) {
+  const soon = kind === "soon";
+  if (state.boardOpen.has(r.id)) return `<div class="bc-open">${soon ? apptCardHTML(r) : customerCardHTML(r)}
     <button class="bc-less" data-bexp="${esc(r.id)}">Thu gọn ▴</button></div>`;
   const time = r.apptTime || r.time || "--:--";
   let act = "";
-  if (r.status !== STATUS.PAID) {
-    if (canCashier() && (isUnpaidBill(r) || r.status === STATUS.INSTALLMENT)) act = `<button class="bc-go pay" data-act="pay" data-id="${esc(r.id)}" aria-label="Thanh toán">${ic("banknote")}</button>`;
-    else if (canConsult() && !hasBill(r)) act = `<button class="bc-go" data-act="consult" data-id="${esc(r.id)}" aria-label="Khám & tư vấn">${ic("stethoscope")}</button>`;
-    else if (canConsult()) act = `<button class="bc-go" data-act="edit-bill" data-id="${esc(r.id)}" aria-label="Chỉnh sửa dịch vụ">${ic("pencil")}</button>`;
+  if (soon) act = `<button class="bc-go ok" data-act="checkin-booking" data-id="${esc(r.id)}">${ic("log-in")} Check-in</button>`;
+  else if (r.status !== STATUS.PAID) {
+    if (canCashier() && isUnpaidBill(r)) act = `<button class="bc-go pay" data-act="pay" data-id="${esc(r.id)}">${ic("banknote")} Thu tiền</button>`;
+    else if (canCashier() && r.status === STATUS.INSTALLMENT) act = `<button class="bc-go pay" data-act="pay" data-id="${esc(r.id)}">${ic("banknote")} Thu đợt tiếp</button>`;
+    else if (canConsult() && !hasBill(r)) act = `<button class="bc-go" data-act="consult" data-id="${esc(r.id)}">${ic("stethoscope")} Khám</button>`;
   }
-  return `<article class="bc ${state.newIds.has(r.id) ? "is-new" : ""}" data-bexp="${esc(r.id)}" role="button" tabindex="0">
-    <div class="bc-l1"><b class="bc-time">${esc(time)}</b>${r.apptTime ? `<small>hẹn</small>` : `<small>đến</small>`}</div>
+  const more = `<button class="bc-more" data-bexp="${esc(r.id)}" aria-label="Xem đầy đủ và thao tác khác">${ic("more-horizontal")}</button>`;
+  return `<article class="bc ${state.newIds.has(r.id) ? "is-new" : ""}${act ? "" : " no-act"}" data-bexp="${esc(r.id)}" role="button" tabindex="0" style="--bc:${soon && r.status === STATUS.RECALL ? "#9D174D" : doctorColor(r.doctor)}">
+    <div class="bc-l1"><b class="bc-time">${esc(time)}</b>${soon ? `<small>${r.status === STATUS.RECALL ? "tái khám" : "hẹn"}</small>` : r.apptTime ? `<small>hẹn</small>` : `<small>đến</small>`}</div>
     <div class="bc-name">${esc(r.name)}</div>
     <div class="bc-l3"><span class="chip ${statusClass(r.status)}">${esc(r.status || STATUS.WAITING)}</span>
       ${r.doctor ? `<span class="bc-doc"><i style="background:${doctorColor(r.doctor)}"></i>${esc(r.doctor)}</span>` : ""}
       ${r.bookingExpired ? `<span class="tag ref-exp">⛔ Quá hạn HH</span>` : ""}
       ${hasBill(r) ? `<span class="bc-amt">${money(r.totalPaid)}</span>` : ""}</div>
-    ${act}
+    <div class="bc-acts">${act}${more}</div>
   </article>`;
 }
 
@@ -4246,7 +4340,7 @@ function customerCardHTML(r) {
         ${refExpiryTag(r)}
       </div>
       ${r.interest ? `<div class="cust-line">💬 Quan tâm: <b>${esc(r.interest)}</b></div>` : ""}
-      ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
+      ${r.phone && !isDoctorRole() ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
       ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
       ${hasBill(r) ? billMiniHTML(r) : ""}
       ${installmentLineHTML(r)}
@@ -4299,10 +4393,13 @@ async function loadPatients(force) {
   if (state.patientsLoading) return;
   state.patientsLoading = true;
   try {
-    const url = `${API_URL}?mode=patients&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
+    const since = state.patients && state.patientsStamp ? `&since=${encodeURIComponent(state.patientsStamp)}` : "";
+    const url = `${API_URL}?mode=patients${since}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
     const data = await parseJsonResponse(await fetchWithTimeout(url));
     checkAuthError(data);
+    if (data.status === "success" && state.session && data.unchanged) { state.patientsAt = Date.now(); return; }   // không đổi: giữ danh sách đang có
     if (data.status === "success" && state.session) {
+      state.patientsStamp = data.stamp || "";
       state.patients = Array.isArray(data.patients) ? data.patients : [];
       state.patientsAt = Date.now();
       if (($("#omniInput").value || "").trim()) renderOmni();
@@ -4338,6 +4435,7 @@ function affPillHTML(p) {
 function renderOmni() {
   const q = ($("#omniInput").value || "").trim();
   $("#omniClear").classList.toggle("hidden", !q);
+  if (canCheckin() && q !== (state.omniQ || "")) { state.omniQ = q; renderCustomers(); }   // lọc luôn bảng điều phối
   const box = $("#omniResults");
   if (!q) { box.innerHTML = ""; return; }
   const appts = openAppointments().filter(r => omniMatch(r, q))
@@ -4392,6 +4490,9 @@ function renderOmni() {
 /** Lịch hẹn dự kiến hôm nay – danh sách nhanh dưới ô tiếp nhận */
 function renderOmniToday() {
   const el = $("#omniToday");
+  if (el) el.classList.add("hidden");   // đã gộp vào cột "Sắp đến" của Bảng điều phối
+  return;
+  // eslint-disable-next-line no-unreachable
   if (!el || !canCheckin()) return;
   const t = todayVN();
   const list = openAppointments().filter(r => r.date === t && r.status !== STATUS.BOOKING)
@@ -4539,7 +4640,7 @@ function apptCardHTML(r) {
       </div>
       <div class="cust-tags">${doctorTag(r.doctor)}${r.partner ? `<span class="tag src">${ic("handshake")} ${esc(r.partner)}</span>` : ""}${refExpiryTag(r)}</div>
       ${r.interest ? `<div class="cust-line">${r.status === STATUS.RECALL ? "🩺 Chỉ định" : "💬 Quan tâm"}: <b>${esc(r.interest)}</b>${r.forecast ? ` · dự kiến ${money(r.forecast)}` : ""}</div>` : ""}
-      ${r.phone ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
+      ${r.phone && !isDoctorRole() ? `<div class="cust-line call-line">📞 ${esc(r.phone)} ${callBtnHTML(r.phone)}</div>` : ""}
       ${r.note ? `<div class="cust-line note-line">📝 ${esc(r.note)}</div>` : ""}
       <div class="card-actions">
         <button class="btn-success" data-act="checkin-booking" data-id="${esc(r.id)}">✓ Check-in vào sảnh</button>
@@ -4655,7 +4756,7 @@ function renderJourney() {
   });
   $("#modalBody").innerHTML = `
     <div class="jr-head"><h3>📋 ${esc(p.name || "(chưa có tên)")}</h3>
-      <div class="oc-meta">Mã ${esc(p.code)} · 📞 ${esc(p.phone)}${first ? " · khách từ " + esc(fmtDate(first)) : ""}${p.source ? " · " + esc(p.source) : ""}</div>
+      <div class="oc-meta">${[isDoctorRole() ? "" : `Mã ${esc(p.code)} · 📞 ${esc(p.phone)}`, first ? "khách từ " + esc(fmtDate(first)) : "", p.source ? esc(p.source) : ""].filter(Boolean).join(" · ")}</div>
       <div class="jr-stats"><span>🦷 ${visits.length + (d.more || 0)} lần khám</span>
         ${visits[0] ? `<span>🕒 Lần gần nhất ${esc(jrAgo(visits[0].date))}</span>` : ""}
         ${canCheckin() ? `<span>💰 Tổng chi tiêu ${money(p.spent || 0)}</span>` : ""}
@@ -5290,10 +5391,10 @@ function renderDetail() {
         <input id="noteInput" type="text" placeholder="VD: R16, R26" value="${esc(sel.note)}" autocomplete="off">
       </label>
       <div class="confirm-row total"><span>Thành tiền</span><b id="lineTotal">${lineTotalHTML()}</b></div>
-      <div class="confirm-actions">
+      ${canConsult() ? `<div class="confirm-actions">
         <button class="btn-outline btn-lg" data-act="save-continue">+ Lưu &amp; Tư vấn tiếp</button>
         <button class="btn-primary btn-lg" data-act="save-checkout">Xuất Bill / Chốt đơn →</button>
-      </div>
+      </div>` : `<p class="hint-center">${ic("lock")} Chỉ Bác sĩ chốt dịch vụ &amp; xuất bill. Lễ tân dùng trang này để báo giá cho khách.</p>`}
     </div>` : `<p class="hint-center">${ic("pointer")} Chọn một cấp độ / gói để tiếp tục</p>`}
   `;
 }
@@ -5944,7 +6045,7 @@ function billCardHTML(r) {
         </div>
         <span class="chip ${cls}">${esc(r.status)}</span>
       </div>
-      <div class="bill-patient"><b>${esc(r.name)}</b>${r.phone ? ` · 📞 ${esc(r.phone)}` : ""}</div>
+      <div class="bill-patient"><b>${esc(r.name)}</b>${r.phone && !isDoctorRole() ? ` · 📞 ${esc(r.phone)}` : ""}</div>
       <div class="cust-tags">${typeTag(r)}${doctorTag(r.doctor)}${r.source ? `<span class="tag src">📍 ${esc(r.source)}</span>` : ""}</div>
       ${items.length ? `<ul class="bill-items">${items.map(it => `
         <li><span>${esc(it.name)}${it.level ? " – " + esc(it.level) : ""} × ${it.qty}${it.discountPct ? ` <small class="disc-tag">−${it.discountPct}%</small>` : ""}${it.note ? ` <small>(${esc(it.note)})</small>` : ""}</span><span>${money(it.subtotal)}</span></li>`).join("")}
@@ -6025,9 +6126,62 @@ function serviceLines(records) {
 }
 
 let lastReportHTML = "";
+const REPORT_TABS = [
+  { key: "doc", label: "Theo Bác sĩ", icon: "stethoscope" },
+  { key: "svc", label: "Theo nhóm dịch vụ", icon: "layers" },
+  { key: "src", label: "Theo nguồn khách", icon: "map-pin" },
+  { key: "cash", label: "Dòng tiền theo ngày thu", icon: "banknote" },
+  { key: "month", label: "Theo tháng", icon: "calendar-range" }
+];
+function reportTabsHTML() {
+  return `<div class="seg rep-switch">${REPORT_TABS.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`;
+}
+
+/** Báo cáo theo tháng: máy chủ tính sẵn mỗi đêm (tab BaoCaoThang) -> mở ngay, không phải tải cả năm dữ liệu */
+async function loadMonthly(force) {
+  if (state.monthlyLoading || (!force && state.monthly && Date.now() - (state.monthlyAt || 0) < 600000)) return;
+  state.monthlyLoading = true;
+  try {
+    const data = await parseJsonResponse(await fetchWithTimeout(`${API_URL}?mode=monthly&token=${encodeURIComponent(authToken())}&_=${Date.now()}`));
+    checkAuthError(data);
+    if (data.status !== "success") throw serverError(data.message || "Lỗi tải báo cáo tháng");
+    state.monthly = data; state.monthlyAt = Date.now(); state.monthlyErr = "";
+  } catch (e) { state.monthlyErr = e.isServer ? e.message : "Không kết nối được máy chủ"; }
+  finally { state.monthlyLoading = false; if (state.reportTab === "month") renderReport(); }
+}
+function monthlyReportHTML() {
+  const d = state.monthly;
+  if (!d) { loadMonthly(); return state.monthlyErr ? `<p class="sec-empty">${esc(state.monthlyErr)}</p>` : skeletonCards(3, "kpi"); }
+  const ms = (d.months || []).slice(0, 12);
+  if (!ms.length) return `<p class="sec-empty">Chưa có số liệu theo tháng.</p>`;
+  const max = Math.max(1, ...ms.map(m => m.dt));
+  const sum = k => ms.reduce((a, m) => a + (Number(m[k]) || 0), 0);
+  const lbl = m => { const [y, mo] = m.split("-"); return `Tháng ${Number(mo)}/${y}`; };
+  return `<div class="panel rep-section mrep">
+    <h3>${ic("calendar-range")} Tổng quan ${ms.length} tháng gần nhất</h3>
+    <p class="sec-hint">Máy chủ tính sẵn mỗi đêm${d.builtAt ? " · lần gần nhất " + esc(d.builtAt) : ""}. Số liệu trong ngày hôm nay xem ở các mục bên cạnh.</p>
+    <div class="mrep-wrap"><table class="mrep-tbl">
+      <thead><tr><th>Tháng</th><th>Lượt khách</th><th>Chốt bill</th><th>Doanh số</th><th>Tiền thu</th><th>Tiền mặt · CK · Thẻ</th><th>Hoàn tiền</th></tr></thead>
+      <tbody>${ms.map(m => `<tr>
+        <td><b>${lbl(m.month)}</b></td>
+        <td>${m.visits}<small>${m.fresh} mới · ${m.old} cũ</small></td>
+        <td>${m.closed}<small>${pct(m.closed, m.visits)}%</small></td>
+        <td>${money(m.ds)}</td>
+        <td><b>${money(m.dt)}</b><i class="mrep-bar"><i style="width:${Math.round(m.dt / max * 100)}%"></i></i></td>
+        <td><small>${money(m.cash)} · ${money(m.bank)} · ${money(m.card)}</small></td>
+        <td>${m.refund ? money(m.refund) : "–"}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Cộng</td><td>${sum("visits")}</td><td>${sum("closed")}</td><td>${money(sum("ds"))}</td><td><b>${money(sum("dt"))}</b></td><td></td><td>${money(sum("refund"))}</td></tr></tfoot>
+    </table></div></div>`;
+}
+
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
+  if (state.reportTab === "month") {
+    const html = reportTabsHTML() + monthlyReportHTML();
+    if (html !== lastReportHTML) { lastReportHTML = html; body.innerHTML = html; }
+    return;
+  }
   // Lịch hẹn chưa đến / đã hủy không tính là lượt khách
   const recs = state.range.filter(r => ![STATUS.BOOKING, STATUS.SCHEDULED, STATUS.CANCELED].includes(r.status));
   if (!recs.length && (state.rangePayments || []).length && !state.loadingRange) {
@@ -6041,12 +6195,7 @@ function renderReport() {
     body.innerHTML = state.loadingRange ? skeletonCards(4, "kpi") : `<div class="empty">${ic("bar-chart-3")}${rangeEmptyText(false)}</div>`;
     return;
   }
-  const tabs = [
-    { key: "doc", label: "Theo Bác sĩ", icon: "stethoscope" },
-    { key: "svc", label: "Theo nhóm dịch vụ", icon: "layers" },
-    { key: "src", label: "Theo nguồn khách", icon: "map-pin" },
-    { key: "cash", label: "Dòng tiền theo ngày thu", icon: "banknote" }
-  ];
+  const tabs = REPORT_TABS;
   if (!tabs.some(t => t.key === state.reportTab)) state.reportTab = "doc";
   const detail = state.reportTab === "cash" ? reportCashTable()
     : state.reportTab === "svc" ? reportServiceTable(recs)
@@ -6054,7 +6203,7 @@ function renderReport() {
     : recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
         k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs);
   const html = reportSummary(recs) + forecastHTML()
-    + `<div class="seg rep-switch">${tabs.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`
+    + reportTabsHTML()
     + detail;
   // Tự làm mới 5 giây/lần: số liệu không đổi thì giữ nguyên (biểu đồ không chạy lại hiệu ứng)
   if (html === lastReportHTML && body.firstElementChild) return;
@@ -6615,10 +6764,10 @@ function scheduleAlertCollapse() {
    MỤC 3 – BỐ CỤC & ĐIỂM CHẠM
    ===================================================================== */
 /** Lễ tân trên iPad ngang / máy tính: hiện bảng điều phối 3 cột */
-function isBoardMode() { return canCheckin() && window.matchMedia("(min-width: 1100px)").matches; }
 
 /** Nút gọi nhanh cho số điện thoại khách */
 function callBtnHTML(phone) {
+  if (isDoctorRole()) return "";
   const tel = String(phone || "").replace(/[^\d+]/g, "");
   return tel ? `<a class="call-btn" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${ic("phone-call")} Gọi</a>` : "";
 }
@@ -7035,8 +7184,7 @@ function reconPanelHTML() {
   const locked = sums.filter(x => x.lock && !x.changed).length;
   return `<div class="panel rep-section">
     <div class="rc-head"><h3 style="margin:0">🧾 Đối soát hoa hồng</h3>
-      <select id="rcMonth" aria-label="Tháng đối soát">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
-      <button class="prog-btn" style="margin-left:auto" data-act="rc-reload">⟳ Tải lại</button></div>
+      <select id="rcMonth" aria-label="Tháng đối soát">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select></div>
     <p class="sec-hint">Từng đợt khách thanh toán kèm % gốc, % đối tác tặng khách, % thực nhận và lý do (luật 40/60 ngày, TMJ / Niềng răng, quá hạn, khách cũ…). Máy tự tính lại và tô vàng dòng lệch. Đối chiếu xong bấm <b>Chốt đối soát</b>.</p>
     ${state.reconLoading && !data ? skeletonCards(2) : !data ? `<p class="sec-empty">${esc(state.reconError || "Chưa tải dữ liệu đối soát.")}</p>`
       : !sums.length ? `<p class="sec-empty">Tháng ${esc(month.split("-").reverse().join("/"))} chưa có phát sinh hoa hồng nào.</p>`
@@ -7168,8 +7316,7 @@ function backupPanelHTML() {
       </details>`;
   }
   return `<div class="panel rep-section">
-    <div class="rc-head"><h3 style="margin:0">🗄️ Sao lưu dữ liệu</h3>
-      <button class="prog-btn" style="margin-left:auto" data-act="bk-reload">⟳ Tải lại</button></div>
+    <div class="rc-head"><h3 style="margin:0">🗄️ Sao lưu dữ liệu</h3></div>
     ${body}
   </div>`;
 }
@@ -7227,8 +7374,7 @@ function auditPanelHTML() {
     : `<div class="aud-integrity bad">⛔<div><b>Phát hiện nhật ký bị can thiệp</b>${ig.badCount ? `${ig.badCount} dòng bị sửa / xóa (tô đỏ${ig.bad && ig.bad[0] ? ", đầu tiên lúc " + esc(ig.bad[0].time) : ""}). ` : ""}${ig.missingTail ? `${ig.missingTail} dòng cuối đã bị xóa. ` : ""}${ig.lastMismatch ? "Dòng cuối không khớp bản lưu của máy chủ. " : ""}Kiểm tra lại lịch sử phiên bản của Google Sheet (Tệp → Nhật ký phiên bản).</div></div>`;
   return `<div class="panel rep-section">
     <div class="rc-head"><h3 style="margin:0">📜 Nhật ký thay đổi hoa hồng</h3>
-      <select id="alMonth" aria-label="Tháng nhật ký">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
-      <button class="prog-btn" style="margin-left:auto" data-act="al-reload">⟳ Tải lại</button></div>
+      <select id="alMonth" aria-label="Tháng nhật ký">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select></div>
     <p class="sec-hint">Ai làm gì, lúc nào: chốt / sửa bill có Đối tác, thu tiền, hoàn tiền, gắn khách, yêu cầu rút, duyệt chi, chốt đối soát và mọi lần <b>sửa tay trực tiếp trên Google Sheet</b> ở các cột liên quan hoa hồng.</p>
     ${state.auditLoading && !data ? skeletonCards(1) : !data ? `<p class="sec-empty">${esc(state.auditError || "Chưa tải nhật ký.")}</p>` : `
       ${integrityHTML}
@@ -7292,6 +7438,13 @@ function renderPartnerAdmin(err = "") {
       <div class="pw-out" data-pw-for="${esc(p.phone)}"></div>
     </div>`;
   const fbtn = (k, label) => `<button data-acct-filter="${k}" class="${flt === k ? "active" : ""}">${label}</button>`;
+  // Tab con: Đối soát · Rút tiền · Đối tác · Nhật ký & Sao lưu (mặc định mở Rút tiền nếu có yêu cầu chờ duyệt)
+  if (!state.acctTab) state.acctTab = pending.length ? "wd" : "recon";
+  const at = state.acctTab;
+  const tabs = [["recon", "scale", "Đối soát", ""], ["wd", "wallet", "Rút tiền", pending.length || ""],
+    ["partners", "users", "Đối tác", count("Chờ duyệt") || ""], ["log", "shield-check", "Nhật ký & Sao lưu", ""]];
+  const tabBar = `<div class="acct-tabs">${tabs.map(([k, icon, label, n]) =>
+    `<button data-acct-tab="${k}" class="${at === k ? "active" : ""}">${ic(icon)}<span>${label}</span>${n ? `<b>${n}</b>` : ""}</button>`).join("")}</div>`;
   box.innerHTML = `
     ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
     <div class="kpi-grid">
@@ -7300,27 +7453,26 @@ function renderPartnerAdmin(err = "") {
       <div class="kpi k-paid"><small>Tổng hoa hồng phát sinh</small><b>${money(sum(p => p.sums.total))}</b><span>doanh thu mang về ${money(sum(p => p.sums.sales))}</span></div>
       <div class="kpi k-rate"><small>Đã chi hoa hồng</small><b>${money(sum(p => p.sums.received))}</b><span>còn nợ đối tác ${money(sum(p => p.sums.pending + p.sums.available + p.sums.requested))}</span></div>
     </div>
-    <div class="panel rep-section">
-      <h3>💸 Yêu cầu rút hoa hồng ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}
-        <button class="prog-btn" style="margin-left:auto" data-act="wd-reload">⟳ Tải lại</button></h3>
+    ${tabBar}
+    ${at === "wd" ? `<div class="panel rep-section">
+      <h3>💸 Yêu cầu rút hoa hồng ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}</h3>
       ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
       ${done.length ? `<details class="wd-done"><summary>Đã xử lý gần đây (${done.length})</summary>${done.map(reqCard).join("")}</details>` : ""}
-    </div>
-    ${reconPanelHTML()}
-    ${auditPanelHTML()}
-    ${backupPanelHTML()}
-    <div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
+    </div>` : ""}
+    ${at === "recon" ? reconPanelHTML() : ""}
+    ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
+    ${at === "recon" ? `<div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
       <span>📊 Excel hoa hồng</span>
       <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
       <button data-act="xl-export">⬇ Tải</button>
-    </div>
-    <div class="panel rep-section">
+    </div>` : ""}
+    ${at === "partners" ? `<div class="panel rep-section">
       <h3>🤝 Danh sách Đối tác <small>· ${partners.length} tài khoản</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
       <div class="seg acct-seg">${fbtn("all", "Tất cả")}${fbtn("Chờ duyệt", `Chờ duyệt (${count("Chờ duyệt")})`)}${fbtn("Hoạt động", "Hoạt động")}${fbtn("Khóa", "Đã khóa")}</div>
       ${shown.length ? shown.map(pCard).join("") : `<p class="sec-empty">Không có đối tác phù hợp.</p>`}
       <p class="sec-hint" style="margin-top:12px">Đối tác quên mật khẩu tự lấy lại ở màn hình đăng nhập (mã gửi về email). “Cấp mật khẩu tạm” chỉ dành cho đối tác chưa đăng ký email – lần đăng nhập tới họ bắt buộc đặt mật khẩu mới.</p>
-    </div>`;
+    </div>` : ""}`;
 }
 
 async function decideWithdraw(id, decision, btn) {
@@ -7375,6 +7527,8 @@ function bindPartnerAdminEvents() {
   document.addEventListener("click", e => {
     const f = e.target.closest("[data-acct-filter]");
     if (f) { state.acctFilter = f.dataset.acctFilter; return renderPartnerAdmin(); }
+    const tb = e.target.closest("[data-acct-tab]");
+    if (tb) { state.acctTab = tb.dataset.acctTab; return renderPartnerAdmin(); }
     const g = e.target.closest("[data-al-group]");
     if (g) { state.auditGroup = g.dataset.alGroup; state.auditLimit = 30; return renderPartnerAdmin(); }
     const b = e.target.closest("[data-act]");
@@ -7781,7 +7935,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-08.2";
+const APP_VERSION = "2026-12-09.1";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
