@@ -2488,7 +2488,9 @@ function renderBadge() {
 
 const EVENT_ICON = { arrive: ["door-open", "#0369A1"], pay: ["badge-dollar-sign", "#A87F3D"], refund: ["undo-2", "#DC2626"],
                      payout: ["banknote", "#059669"], reject: ["circle-x", "#DC2626"],
-                     expired: ["calendar-x", "#B91C1C"], next: ["calendar-heart", "#7C3AED"] };
+                     expired: ["calendar-x", "#B91C1C"], next: ["calendar-heart", "#7C3AED"],
+                     book: ["calendar-plus", "#0369A1"], confirm: ["calendar-check", "#059669"],
+                     move: ["calendar-clock", "#B45309"], cancel: ["calendar-x", "#DC2626"] };
 /** Chuông thông báo: khách đến khám, thanh toán, hoàn tiền, hoa hồng đã chuyển… */
 function openNotifications() {
   state.notiOpen = true;
@@ -2502,7 +2504,7 @@ function renderNotifications() {
   const ev = ((state.me && state.me.events) || []).slice(0, 40);
   openModal(`<h3>${ic("bell")} Thông báo</h3>
     ${!state.me ? `<div class="spinner"></div>` : ev.length ? `<div class="noti-list">${eventsHTML(ev, state.notiSeenBefore)}</div>`
-      : `<div class="empty" style="box-shadow:none">${ic("bell-off")}Chưa có thông báo nào.<br>Khi khách bạn giới thiệu đến khám hoặc thanh toán, tin sẽ hiện ở đây.</div>`}
+      : `<div class="empty" style="box-shadow:none">${ic("bell-off")}Chưa có thông báo nào.<br>Khi khách bạn giới thiệu đặt lịch, được xác nhận lịch, đến khám hoặc thanh toán, tin sẽ hiện ở đây.</div>`}
     <button class="btn btn-ghost btn-block" data-act="see-clients" style="margin-top:8px">${ic("users-round")} Xem khách của tôi</button>
     <button class="btn btn-primary btn-block btn-lg" style="margin-top:8px" data-act="close-modal">Đóng</button>`);
 }
@@ -2679,7 +2681,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.9";
+const APP_VERSION = "2026-12-09.10";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
