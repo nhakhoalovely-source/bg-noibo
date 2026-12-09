@@ -4849,7 +4849,12 @@ function patientDetailHTML(p) {
         <label class="field"><span>Bác sĩ</span><select id="pbDoctor"><option value="">— Chọn bác sĩ —</option>${docOpts}</select></label>
         <label class="field"><span>Ngày</span><input id="pbDate" type="date" min="${today}" value="${esc(addDaysVN(today, 1))}"></label>
         <label class="field"><span>Giờ</span><input id="pbTime" type="time" value="09:00"></label>
-        <label class="field"><span>Dịch vụ</span><input id="pbSvc" list="svcNames" placeholder="VD: ${esc(p.next || "Tái khám")}" value="${esc(p.next || "")}"></label>
+        <label class="field"><span>Nhóm dịch vụ</span><select id="pbSvc">${(() => {
+          const groups = groupedServices().map(([g]) => g);
+          const nx = p.next ? groupOf(state.services.find(x => norm(x.name) === norm(p.next)) || { name: p.next }) : "";
+          const pick = groups.includes(nx) ? nx : "Tái khám";
+          return ["Tái khám", "Khám tổng quát", ...groups].map(g => `<option value="${esc(g)}" ${g === pick ? "selected" : ""}>${esc(g)}</option>`).join("");
+        })()}</select></label>
       </div>
       <label class="field"><span>Ghi chú</span><input id="pbNote" maxlength="300" placeholder="VD: khách muốn buổi chiều"></label>
       <div class="pt-book-acts"><button class="btn-ghost" data-act="pt-book-cancel">Hủy</button>
@@ -8640,7 +8645,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.5";
+const APP_VERSION = "2026-12-09.6";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
