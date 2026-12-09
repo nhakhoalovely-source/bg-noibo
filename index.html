@@ -442,7 +442,9 @@
   .svc-group svg{width:13px;height:13px}
   .svc-name{font-weight:600;font-size:16px;line-height:1.35;color:var(--ink-2)}
   .svc-sub{color:var(--muted);font-size:12.5px;font-weight:500}
-  .svc-price{margin-top:auto;font-weight:800;font-size:17px;color:var(--primary)!important}
+  .svc-price{margin-top:auto;font-weight:800;font-size:17px;color:var(--primary)!important;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px}
+  .svc-price .pv{white-space:nowrap}
+  .svc-price .unit{white-space:nowrap}
 
   /* ---------- Cấp độ & phiếu dịch vụ ---------- */
   .level-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -6562,7 +6564,11 @@ function priceSpan(levels) {
   const prices = (levels || []).map(l => Number(l.price) || 0).filter(p => p > 0);
   if (!prices.length) return "";
   const min = Math.min(...prices), max = Math.max(...prices);
-  return min === max ? money(min) : `${money(min)} – ${money(max)}`;
+  if (min === max) return `<span class="pv">${money(min)}</span>`;
+  // Khoảng giá viết gọn để không rớt dòng: 15.800.000 – 25.200.000 -> "15,8 – 25,2 triệu"
+  const big = max >= 1e6, unit = big ? 1e6 : 1e3;
+  const f = n => (Math.round(n / unit * 10) / 10).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+  return `<span class="pv">${f(min)} – ${f(max)} ${big ? "triệu" : "nghìn"}</span>`;
 }
 
 /* ---------- Tìm kiếm nhanh: gõ vài chữ / chữ viết tắt là ra ---------- */
@@ -9453,7 +9459,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.16";
+const APP_VERSION = "2026-12-09.17";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
