@@ -6402,6 +6402,10 @@ function forecastHTML() {
       <tbody>${items.slice(0, 60).map(x => `<tr><td>${esc(fmtShortDate(x.date))}</td><td>${esc(x.name)}</td><td>${esc(x.doctor || "—")}</td><td>${esc(x.service)}</td><td class="num">${money(x.value)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sec-hint">Chưa có chỉ định điều trị tiếp theo nào trong 90 ngày tới.</p>`}`;
 }
 
+function forecastPanelHTML() {
+  return forecastHTML() || `<p class="sec-hint">${state.loadingToday ? "Đang tải doanh số dự phóng…" : "Chưa có số liệu dự phóng."}</p>`;
+}
+
 /* ---------- Tiếp nhận khách mới (Lễ tân / Quản lý) ---------- */
 function openCheckinModal(prefill) {
   if (!canCheckin()) return;
@@ -7593,62 +7597,25 @@ function serviceLines(records) {
 let lastReportHTML = "";
 const REPORT_TABS = [
   { key: "doc", label: "Theo Bác sĩ", icon: "stethoscope" },
+  { key: "fc", label: "Theo dự phóng", icon: "trending-up" },
   { key: "svc", label: "Theo nhóm dịch vụ", icon: "layers" },
   { key: "src", label: "Theo nguồn khách", icon: "map-pin" },
-  { key: "cash", label: "Dòng tiền theo ngày thu", icon: "banknote" },
-  { key: "month", label: "Theo tháng", icon: "calendar-range" }
+  { key: "cash", label: "Theo ngày thu", icon: "banknote" }
 ];
 function reportTabsHTML() {
   return `<div class="seg rep-switch">${REPORT_TABS.map(t => `<button data-rtab="${t.key}" class="${t.key === state.reportTab ? "active" : ""}">${ic(t.icon)} ${t.label}</button>`).join("")}</div>`;
 }
 
-/** Báo cáo theo tháng: máy chủ tính sẵn mỗi đêm (tab BaoCaoThang) -> mở ngay, không phải tải cả năm dữ liệu */
-async function loadMonthly(force) {
-  if (state.monthlyLoading || (!force && state.monthly && Date.now() - (state.monthlyAt || 0) < 600000)) return;
-  state.monthlyLoading = true;
-  try {
-    const data = await parseJsonResponse(await fetchWithTimeout(`${API_URL}?mode=monthly&token=${encodeURIComponent(authToken())}&_=${Date.now()}`));
-    checkAuthError(data);
-    if (data.status !== "success") throw serverError(data.message || "Lỗi tải báo cáo tháng");
-    state.monthly = data; state.monthlyAt = Date.now(); state.monthlyErr = "";
-  } catch (e) { state.monthlyErr = e.isServer ? e.message : "Không kết nối được máy chủ"; }
-  finally { state.monthlyLoading = false; if (state.reportTab === "month") renderReport(); }
-}
-function monthlyReportHTML() {
-  const d = state.monthly;
-  if (!d) { loadMonthly(); return state.monthlyErr ? `<p class="sec-empty">${esc(state.monthlyErr)}</p>` : skeletonCards(3, "kpi"); }
-  const ms = (d.months || []).slice(0, 12);
-  if (!ms.length) return `<p class="sec-empty">Chưa có số liệu theo tháng.</p>`;
-  const max = Math.max(1, ...ms.map(m => m.dt));
-  const sum = k => ms.reduce((a, m) => a + (Number(m[k]) || 0), 0);
-  const lbl = m => { const [y, mo] = m.split("-"); return `Tháng ${Number(mo)}/${y}`; };
-  return `<div class="panel rep-section mrep">
-    <h3>${ic("calendar-range")} Tổng quan ${ms.length} tháng gần nhất</h3>
-    <p class="sec-hint">Máy chủ tính sẵn mỗi đêm${d.builtAt ? " · lần gần nhất " + esc(d.builtAt) : ""}. Số liệu trong ngày hôm nay xem ở các mục bên cạnh.</p>
-    <div class="mrep-wrap"><table class="mrep-tbl">
-      <thead><tr><th>Tháng</th><th>Lượt khách</th><th>Chốt bill</th><th>Doanh số</th><th>Tiền thu</th><th>Tiền mặt · CK · Thẻ</th><th>Hoàn tiền</th></tr></thead>
-      <tbody>${ms.map(m => `<tr>
-        <td><b>${lbl(m.month)}</b></td>
-        <td>${m.visits}<small>${m.fresh} mới · ${m.old} cũ</small></td>
-        <td>${m.closed}<small>${pct(m.closed, m.visits)}%</small></td>
-        <td>${money(m.ds)}</td>
-        <td><b>${money(m.dt)}</b><i class="mrep-bar"><i style="width:${Math.round(m.dt / max * 100)}%"></i></i></td>
-        <td><small>${money(m.cash)} · ${money(m.bank)} · ${money(m.card)}</small></td>
-        <td>${m.refund ? money(m.refund) : "–"}</td></tr>`).join("")}</tbody>
-      <tfoot><tr><td>Cộng</td><td>${sum("visits")}</td><td>${sum("closed")}</td><td>${money(sum("ds"))}</td><td><b>${money(sum("dt"))}</b></td><td></td><td>${money(sum("refund"))}</td></tr></tfoot>
-    </table></div></div>`;
-}
-
 function renderReport() {
   if (!state.session || !canTab("report")) return;
   const body = $("#reportBody");
-  if (state.reportTab === "month") {
-    const html = reportTabsHTML() + monthlyReportHTML();
-    if (html !== lastReportHTML) { lastReportHTML = html; body.innerHTML = html; }
-    return;
-  }
   // Lịch hẹn chưa đến / đã hủy không tính là lượt khách
   const recs = state.range.filter(r => ![STATUS.BOOKING, STATUS.SCHEDULED, STATUS.CANCELED].includes(r.status));
+  if (state.reportTab === "fc" && !recs.length) {   // Dự phóng không phụ thuộc kỳ đang chọn
+    lastReportHTML = "";
+    body.innerHTML = reportTabsHTML() + forecastPanelHTML();
+    return;
+  }
   if (!recs.length && (state.rangePayments || []).length && !state.loadingRange) {
     state.reportTab = "cash";
     lastReportHTML = "";
@@ -7662,12 +7629,13 @@ function renderReport() {
   }
   const tabs = REPORT_TABS;
   if (!tabs.some(t => t.key === state.reportTab)) state.reportTab = "doc";
-  const detail = state.reportTab === "cash" ? reportCashTable()
+  const detail = state.reportTab === "fc" ? forecastPanelHTML()
+    : state.reportTab === "cash" ? reportCashTable()
     : state.reportTab === "svc" ? reportServiceTable(recs)
     : state.reportTab === "src" ? recordGroupTable("src", "📍 Doanh thu theo Nguồn khách", "Nguồn khách", sourceOf, sourceColor, "người", recs)
     : recordGroupTable("doc", "👨‍⚕️ Doanh thu theo Bác sĩ", "Bác sĩ", r => r.doctor || NO_DOCTOR_LABEL,
         k => k === NO_DOCTOR_LABEL ? "#94a3b8" : doctorColor(k), "khách", recs);
-  const html = reportSummary(recs) + forecastHTML()
+  const html = reportSummary(recs)
     + reportTabsHTML()
     + detail;
   // Tự làm mới 5 giây/lần: số liệu không đổi thì giữ nguyên (biểu đồ không chạy lại hiệu ứng)
@@ -7829,7 +7797,7 @@ function reportCashTable() {
   const rows = [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
   return `
     <div class="panel rep-section">
-      <h3>💵 Dòng tiền theo ngày thu <small>· tiền thực vào quầy từng ngày (khác “Doanh thu” ở trên – tính theo ngày lập bill)</small></h3>
+      <h3>💵 Theo ngày thu <small>· tiền thực vào quầy từng ngày (khác “Doanh thu” ở trên – tính theo ngày lập bill)</small></h3>
       ${cashChartHTML(rows)}
       ${rows.length ? `<div class="table-wrap"><table class="rep-table">
         <thead><tr><th>Ngày thu</th><th class="num">Số lần thu</th><th class="num">Thu vào</th><th class="num">Hoàn tiền</th><th class="num">Thực nhận</th></tr></thead>
@@ -9459,7 +9427,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.18";
+const APP_VERSION = "2026-12-09.19";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
