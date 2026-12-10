@@ -4868,6 +4868,8 @@ function checkAuthError(data) {
  */
 async function submitAction(payload) {
   if (!isConfigured()) return { ok: false, message: "Chưa cấu hình API_URL trong file index.html" };
+  // Mã thao tác cố định: gửi lại từ hàng đợi (rớt mạng / quá 25 giây) -> máy chủ nhận ra và không ghi trùng
+  if (!payload.opId) payload.opId = "Q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   if (!navigator.onLine) { enqueue(payload); return { ok: true, queued: true }; }
   try {
     const res = await postAPI(payload);
@@ -10253,7 +10255,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-10.5";
+const APP_VERSION = "2026-12-10.6";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
