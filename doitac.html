@@ -1952,7 +1952,7 @@ function commissionCardHTML(w) {
       <div class="t">${pct}%<small>đã nhận</small></div></div>
     <div class="m-main"><small>Có thể rút ngay</small>
       <div class="big" data-count="${Math.round(Number(w.available) || 0)}">${money(0)}</div>
-      <div class="m-row"><span>Đã nhận <b>${money(got)}</b></span><span>Chờ 7 ngày <b class="w">${money(w.pending)}</b></span></div></div>
+      <div class="m-row"><span>Đã chuyển <b>${money(got)}</b></span><span>Chờ 7 ngày <b class="w">${money(w.pending)}</b></span></div></div>
     ${w.available > 0
       ? `<button class="m-cta" data-withdraw="">${ic("wallet")} Gửi yêu cầu rút ${money(w.available)}</button>`
       : `<button class="m-cta ghost" data-act="see-clients">${ic("users-round")} Xem hoa hồng từng khách</button>`}
@@ -2061,7 +2061,7 @@ function openPolicyDetail() {
       <li>Nhận <b>${r}%</b> trên doanh thu khách được giới thiệu đã thanh toán – tính cả <b>dịch vụ phát sinh</b> trong hành trình điều trị và từng đợt trả góp.</li>
       <li>Khách cần đặt qua <b>link / mã QR</b> của bạn, hoặc báo <b>mã ${esc(p.ref)}</b> với Lễ tân khi đến khám.</li>
       <li>Bạn tự đi khám: <b>không tính</b> hoa hồng. Khách đã có hồ sơ tại phòng khám trước đó: <b>không tính</b>.</li>
-      <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được (phòng trường hợp khách hủy / hoàn tiền).</li>
+      <li>Mỗi đợt thanh toán chờ <b>7 ngày</b> rồi mới rút được – thời gian để phòng khám đối soát và phòng trường hợp khách hủy / hoàn tiền.</li>
       <li><b>Kích hoạt:</b> khách cần <b>thanh toán lần đầu trong 30 ngày</b> kể từ lúc bạn đặt hộ / khách mở link, quét QR. Quá hạn: bấm <b>“Đặt lại”</b> hoặc gửi lại link để kích hoạt lại.</li>
       <li><b>Dịch vụ thường:</b> khách quay lại thanh toán trong <b>40 ngày</b> kể từ lần trước → giữ ${r}%; 41–60 ngày → 5% rồi kết thúc; quá 60 ngày → kết thúc.</li>
       <li><b>TMJ / Niềng răng:</b> ${r}% trên mọi đợt thanh toán của liệu trình, đến khi khách trả xong liệu trình đó.</li>
@@ -2230,9 +2230,10 @@ function detailHTML(s) {
 /* ---------- Khách của tôi: nhật ký khách giới thiệu & hoa hồng ---------- */
 const COM_STATE = {
   "Đang chờ": ["wait", "hourglass", "Đang chờ 7 ngày"],
+  "Đang kiểm tra": ["wait", "hourglass", "Đang đối soát"],
   "Có thể rút": ["ok", "wallet", "Có thể rút"],
-  "Đang chờ duyệt chi": ["req", "send", "Đang chờ duyệt chi"],
-  "Đã nhận": ["done", "badge-check", "Đã nhận"]
+  "Đang chờ duyệt chi": ["req", "send", "Chờ chuyển"],
+  "Đã nhận": ["done", "badge-check", "Đã chuyển"]
 };
 
 function clientsHTML() {
@@ -2251,8 +2252,8 @@ function clientsHTML() {
       <div class="w-grid">
         <div><small>${ic("hourglass")} Đang chờ 7 ngày</small><b>${money(w.pending)}</b></div>
         <div><small>${ic("wallet")} Có thể rút</small><b>${money(w.available)}</b></div>
-        <div><small>${ic("send")} Chờ duyệt chi</small><b>${money(w.requested)}</b></div>
-        <div><small>${ic("badge-check")} Đã nhận</small><b>${money(w.received)}</b></div>
+        <div><small>${ic("send")} Chờ chuyển</small><b>${money(w.requested)}</b></div>
+        <div><small>${ic("badge-check")} Đã chuyển</small><b>${money(w.received)}</b></div>
       </div>
       <button class="w-btn" data-withdraw="" ${w.available > 0 ? "" : "disabled"}>${ic("banknote")} ${w.available > 0 ? `Gửi yêu cầu nhận ${money(w.available)}` : "Chưa có hoa hồng đủ điều kiện rút"}</button>
       <p>Mỗi đợt thanh toán của khách cần qua 7 ngày mới rút được. Gửi yêu cầu xong, Kế toán sẽ liên hệ bạn để chuyển tiền.</p>
@@ -2285,15 +2286,15 @@ function clientCardHTML(c, i) {
   const sm = c.sums || {};
   const status = sm.available > 0
     ? `<button class="cl-req" data-withdraw="${esc(c.key)}">Gửi yêu cầu ${money(sm.available)}</button>`
-    : sm.requested > 0 ? `<span class="cl-pill req">Đang chờ duyệt chi</span>`
-    : sm.received > 0 && !sm.pending ? `<span class="cl-pill done">✓ Đã nhận</span>` : "";
+    : sm.requested > 0 ? `<span class="cl-pill req">Chờ chuyển</span>`
+    : sm.received > 0 && !sm.pending ? `<span class="cl-pill done">✓ Đã chuyển</span>` : "";
   return `<div class="client" role="button" tabindex="0" data-client="${i}">
     <div class="cl-top"><div class="cl-name">${esc(c.name)}</div><span class="cl-state">${esc(c.state)}</span></div>
     ${bookingBadgeHTML(c, i)}
     ${progressHTML(pp)}
     <div class="lx-m2">
       <div><small>Hoa hồng</small><b>${money(c.commission)}</b></div>
-      <div><small>Đã nhận</small><b class="g">${money(sm.received)}</b></div>
+      <div><small>Đã chuyển</small><b class="g">${money(sm.received)}</b></div>
     </div>
     <div class="cl-foot">${hasMoney ? `${ic("list")} Xem ${c.installments.length} đợt` : `${ic("info")} Chưa thanh toán`}${status || ic("chevron-right")}</div>
   </div>`;
@@ -2398,7 +2399,7 @@ function openClient(i) {
     <button class="btn btn-primary btn-block btn-lg" data-act="close-modal">Đóng</button>`);
 }
 
-const REQ_STATE = { "Chờ duyệt chi": ["req", "Chờ duyệt chi"], "Đã chi": ["done", "✓ Đã nhận"], "Từ chối": ["no", "Bị từ chối"] };
+const REQ_STATE = { "Chờ duyệt chi": ["req", "Chờ chuyển"], "Đã chi": ["done", "✓ Đã chuyển"], "Từ chối": ["no", "Bị từ chối"] };
 function reqRowHTML(r) {
   const st = REQ_STATE[r.status] || ["req", r.status];
   return `<div class="req"><div><b>${money(r.amount)}</b><small>${esc(r.id)} · gửi ${esc(fmtDateTime(r.created))}${r.doneAt ? " · xử lý " + esc(fmtDateTime(r.doneAt)) : ""}</small>
@@ -2451,7 +2452,7 @@ async function doWithdraw(key, btn) {
     return toast(r.message || "Gửi yêu cầu không thành công", "error", 4500);
   }
   openModal(`<div class="success"><div class="big">${ic("send")}</div><div class="lx-eyebrow c">Nha khoa Lovely</div><h3 class="lx-sh">Đã gửi yêu cầu!</h3>
-    <p>${esc(r.message)}</p><p class="muted">Mã yêu cầu: <b>${esc(r.id)}</b>. Trạng thái chuyển thành <b>“Đang chờ duyệt chi”</b>.</p>
+    <p>${esc(r.message)}</p><p class="muted">Mã yêu cầu: <b>${esc(r.id)}</b>. Trạng thái chuyển thành <b>“Chờ chuyển”</b>.</p>
     <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">Đã hiểu</button></div>`, true);
   confettiBurst();
   loadMe(true);
@@ -2681,7 +2682,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-10.1";
+const APP_VERSION = "2026-12-10.2";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -2926,8 +2927,8 @@ function openTerms() {
     <p><small>Thông tin khách hàng hiển thị theo quy định bảo mật và sự đồng ý của khách hàng (tên được che một phần, không hiển thị số điện thoại, chẩn đoán).</small></p>
     <h4>VIII. Thanh toán hoa hồng</h4>
     <ul><li>Mỗi lần khách được giới thiệu thanh toán (kể cả trả góp nhiều đợt), hoa hồng của đợt đó được ghi nhận ngay trên app.</li>
-      <li>Sau <b>7 ngày</b> (để đối soát trường hợp khách hủy / hoàn tiền), hoa hồng chuyển sang <b>“Có thể rút”</b>. Khoản hoàn tiền được trừ vào hoa hồng tương ứng.</li>
-      <li>Đối tác gửi yêu cầu rút trong app; Nha khoa Lovely kiểm tra, xác nhận và <b>chuyển khoản trong vòng 07 ngày làm việc</b> vào tài khoản đúng tên đối tác đã khai báo (hoặc phương thức khác theo thỏa thuận).</li>
+      <li>Sau <b>7 ngày</b> (để phòng khám đối soát và xử lý trường hợp khách hủy / hoàn tiền), hoa hồng chuyển sang <b>“Có thể rút”</b>. Khoản hoàn tiền được trừ vào hoa hồng tương ứng.</li>
+      <li>Đối tác gửi yêu cầu rút trong app; Kế toán Nha khoa Lovely liên hệ trực tiếp với đối tác để thống nhất cách nhận tiền và <b>chuyển khoản trong vòng 07 ngày làm việc</b>. App không lưu số tài khoản ngân hàng của đối tác.</li>
       <li>Hoa hồng là thu nhập của đối tác; Nha khoa Lovely khấu trừ / kê khai thuế thu nhập cá nhân theo quy định pháp luật khi thuộc diện phải khấu trừ.</li></ul>
     <h4>IX. Chương trình hỗ trợ & đồng hành cùng đối tác</h4>
     <ul><li><b>Chia sẻ & hỏi đáp chuyên môn:</b> tham gia các buổi Zoom về ngành nha khoa, kiến thức chăm sóc răng miệng, giải đáp thắc mắc thường gặp khi tư vấn khách.</li>

@@ -142,6 +142,11 @@
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(254,202,202,.7)}50%{box-shadow:0 0 0 7px rgba(254,202,202,0)}}
   .btn-top{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:13.5px}
   .btn-top .spin{display:inline-flex}
+  .bell-round{position:relative;width:44px;padding:0!important;border-radius:50%!important}
+  .bell-round svg{width:20px;height:20px}
+  .bell-round b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#D97706;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #0B5E63}
+  .bell-round b.hidden{display:none}
+  .notif-sheet .rep-section{box-shadow:none;padding:0;margin:0;background:none}
   .btn-top.muted-btn{opacity:.75}
   .btn-top.needs-unlock{background:#FEF3C7!important;color:#B45309!important;border-color:#FDE68A;animation:pulse 1.6s infinite}
   .btn-top.loading .spin svg{animation:spin 1s linear infinite}
@@ -218,7 +223,7 @@
   .rc-card{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
   .rc-card.is-flag{border-color:#F59E0B;background:#FFFBEB}
   .rc-card.is-locked{border-color:#86EFAC}
-  .rc-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+  .rc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
   .rc-stats div{background:#F4F8F7;border-radius:12px;padding:8px 10px}
   .rc-stats small{display:block;color:var(--muted);font-size:12px}
   .rc-stats b{font-size:15px}
@@ -234,8 +239,107 @@
   .rc-table tr.flag td{background:#FEF3C7}
   .rc-table tr.zero td{color:#64748B}
   .rc-table .rc-why{display:block;font-size:12px;color:#475569;margin-top:2px}
+  .wd-tbl summary{cursor:pointer}
+  .pd-fix{margin:10px 0 4px}
+  .pd-opt{display:flex!important;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px;cursor:pointer;font-weight:500}
+  .pd-form .pd-opt input{flex:none;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:3px 0 0!important;border:0;box-shadow:none;accent-color:var(--primary)}
+  .pd-opt span{flex:1;text-align:left}
+  .pd-opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .pd-opt:has(input:checked){border-color:var(--primary);background:var(--mint)}
+  .wd-tbl .rc-table tr.adj td{background:#F0FDFA}
+  .wd-tbl .rc-table tr.sub.adjh td{color:var(--primary)}
+  .wd-tbl .rc-table tr.late td{background:#FEF2F2}
+  .wd-tbl .rc-table tr.sub td{font-size:12px;font-weight:700;color:#B91C1C;padding-top:10px}
+  .wd-tbl .rc-table tfoot td{padding:7px 6px;border-top:1px solid var(--line);font-weight:600;color:var(--ink-2)}
+  .wd-tbl .rc-table tfoot tr.total td{font-size:14px;border-top:2px solid var(--ink-2)}
+  .wd-tbl .rc-table tfoot tr.total b{color:#A87F3D}
   .rc-table .rc-flag{display:block;font-size:12px;color:#B45309;font-weight:700;margin-top:2px}
   .rc-scroll{overflow-x:auto}
+  .ac-row.rc-prow{display:grid;grid-template-columns:minmax(0,1fr) 105px 105px 115px 105px 115px 120px 18px;gap:10px;flex-wrap:nowrap}
+  .rc-prow .ac-amt{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px} .rc-prow .ac-amt.gold{color:#A87F3D;font-weight:700} .rc-prow .ac-amt.neg{color:#B91C1C}
+  .rc-phead,.rc-pfoot{cursor:default;background:#F6F9F9!important;font-size:12px;color:var(--muted);font-weight:600}
+  .rc-phead span:not(:first-child){text-align:right} .rc-phead span:nth-child(7){text-align:center}
+  .rc-pfoot{font-size:13.5px;color:var(--ink-2);border-top:2px solid var(--ink-2)}
+  @media (max-width:760px){ .rc-phead{display:none!important} .rc-prow .ac-amt::before{display:block;font-size:11px;color:var(--muted);font-weight:500}
+    .rc-prow .ac-amt:nth-child(2)::before{content:"Đầu kỳ"} .rc-prow .ac-amt:nth-child(3)::before{content:"Phát sinh"} .rc-prow .ac-amt:nth-child(4)::before{content:"Hoàn / đ.chỉnh"}
+    .rc-prow .ac-amt:nth-child(5)::before{content:"Đã chuyển"} .rc-prow .ac-amt:nth-child(6)::before{content:"Cuối kỳ"} }
+  .rc-prow .ac-main,.rc-prow .ac-amt{min-width:0} .rc-prow .ac-lock{display:flex;justify-content:center}
+  .rc-prow.on{background:var(--mint)}
+  .rc-subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 2px;font-size:12.5px;color:var(--muted)}
+  .rc-contact{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:600}
+  .rc-contact .call-btn{padding:4px 10px;font-size:12.5px;min-height:0}
+  .rc-sub{padding:4px 12px 12px;border-bottom:1px solid var(--line)}
+  @media (max-width:760px){ .ac-row.rc-prow{grid-template-columns:repeat(2,minmax(0,1fr)) 18px} .rc-prow .ac-main{grid-column:1/-2} .rc-prow .ac-amt{text-align:left} .rc-prow .ac-lock{grid-column:1/-2;justify-content:flex-start} }
+  .rc-head .rc-lockall{margin-left:auto;min-height:38px;padding:0 16px}
+  .rc-head .rc-lockall:disabled{opacity:.55}
+  .locked.rej{background:#F1F5F9!important;color:#64748B!important;border-color:#E2E8F0!important}
+  .ac-phead{cursor:default;background:#F6F9F9!important;font-size:12px;color:var(--muted);font-weight:600;padding-top:8px!important;padding-bottom:8px!important}
+  .ac-phead .ac-sort{background:none;border:0;font:inherit;font-weight:600;color:var(--muted);text-align:right;cursor:pointer;padding:0}
+  .ac-phead .ac-sort.on{color:var(--primary)} .ac-phead span:nth-last-child(2){text-align:center}
+  @media (max-width:760px){ .ac-phead{display:flex!important;gap:12px;flex-wrap:wrap} .ac-phead span{display:none} }
+  .ac-prow .ac-amt small.hold{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .ac-dmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px} .ac-dmeta small{color:var(--muted)}
+  .ac-dcall{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .ac-danger{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:18px;padding-top:12px;border-top:1px dashed var(--line)}
+  .ac-danger .btn-link{color:#B91C1C;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+  .ac-danger small{color:var(--muted);font-size:12px}
+  .ac-book tr.flag td{background:#FEF3C7}
+  .wd-c1{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center}
+  .wd-cw b{font-size:15.5px;margin-right:6px} .wd-cw small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+  .wd-ca{text-align:right} .wd-ca>b{display:block;font-size:19px;color:#A87F3D;font-variant-numeric:tabular-nums} .wd-ca>small{display:block;font-size:12px;margin-top:2px} .wd-ca>small b{font-size:12px}
+  .wd-cb{display:flex;flex-direction:column;align-items:stretch;gap:2px} .wd-cb .btn-success{white-space:nowrap;padding:10px 16px}
+  .wd-cb .wd-rej{font-size:12.5px;color:var(--muted);align-self:center}
+  .wd-c .wd-tbl{margin-top:8px}
+  @media (max-width:640px){ .wd-c1{grid-template-columns:minmax(0,1fr) auto} .wd-cb{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center} .wd-cb .btn-success{flex:1} }
+  .wd-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#F6F9F9;font-size:14.5px;margin-bottom:4px}
+  .wd-chg{color:var(--muted);font-weight:600}
+  .wd-amt.rej{color:var(--muted)!important;text-decoration:line-through}
+  .wd-done{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+  .wd-dh,.wd-dr{display:grid;grid-template-columns:100px minmax(0,1fr) 130px 150px 120px 18px;gap:10px;align-items:center;padding:10px 14px}
+  .wd-dh{font-size:12px;color:var(--muted);font-weight:600;background:#F6F9F9;border-bottom:1px solid var(--line)}
+  .wd-dr{width:100%;background:#fff;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;color:var(--ink-2)}
+  .wd-dr:hover,.wd-dr.on{background:var(--mint)}
+  .wd-dr.rej{color:var(--muted)} .wd-dr.rej b{color:var(--muted)}
+  .wd-dh .r,.wd-dr .r{text-align:right} .wd-dr .mono{font-variant-numeric:tabular-nums;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+  .wd-dr .ac-main{min-width:0} .wd-dr .ac-main small{display:block;color:var(--muted);font-size:11.5px}
+  .wd-done .wd{margin:8px 12px 12px}
+  @media (max-width:640px){
+    .wd-dh{display:none}
+    .wd-dr{grid-template-columns:minmax(0,1fr) auto 16px;row-gap:2px}
+    .wd-dr>span:nth-child(1){grid-column:1;grid-row:2;font-size:12px;color:var(--muted)}
+    .wd-dr>.ac-main{grid-column:1;grid-row:1} .wd-dr>.r{grid-column:2;grid-row:1}
+    .wd-dr>.mono{display:none} .wd-dr>span:nth-child(5){grid-column:2;grid-row:2;justify-self:end}
+    .wd-dr>svg,.wd-dr>i{grid-column:3;grid-row:1/3}
+    /* Bảng chi tiết yêu cầu rút: mỗi đợt 2 dòng */
+    .wd-tbl .rc-table{min-width:0}
+    .wd-tbl .rc-table thead{display:none}
+    .wd-tbl .rc-table tbody tr:not(.sub){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:8px 4px;border-bottom:1px dashed #E2E8F0}
+    .wd-tbl .rc-table tbody tr:not(.sub) td{border:0;padding:1px 0;text-align:left}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(2){grid-column:1;grid-row:1}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(1){grid-column:2;grid-row:1;text-align:right;color:var(--muted);font-size:12px}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(3){grid-column:1;grid-row:2;font-size:12px;color:var(--muted)}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(3)::before{content:"Bill "}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(4){grid-column:1;grid-row:3;white-space:normal}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(4) .rc-why{display:inline;margin-left:6px}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(5){grid-column:1;grid-row:4;font-size:12px}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(6){grid-column:2;grid-row:2/5;text-align:right;align-self:center}
+    .wd-tbl .rc-table tbody tr:not(.sub) td:nth-child(7){grid-column:1/-1;grid-row:5;font-size:12px;color:var(--muted)}
+    .wd-tbl .rc-table tfoot tr{display:grid;grid-template-columns:minmax(0,1fr) auto}
+    .wd-tbl .rc-table tfoot td:nth-child(3){grid-column:1/-1}
+    .wd-tbl .rc-table tfoot td:nth-child(3):empty{display:none}
+  }
+  .wd-due{font-size:13px;margin:6px 0 2px;color:var(--ink-2)} .wd-due small{color:var(--muted)}
+  .due{font-weight:700;color:var(--ink-2)} .due.bad{color:#B91C1C}
+  .rc-inst{display:block;font-size:11.5px;font-weight:700;color:var(--primary);margin-top:2px}
+  .rc-st{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .rc-st.bad{color:#B91C1C} .rc-st.warn{color:#B45309}
+  .rc-queue td{vertical-align:top}
+  .ac-day.sm{font-size:11.5px;opacity:.8}
+  .rc-fix{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+  .rc-fix small{font-size:12px;color:var(--muted)}
+  .rc-fix .btn-mini{min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .rc-fix .btn-mini.ok{background:var(--primary);border-color:var(--primary);color:#fff}
+  .rc-fix .btn-mini:disabled{opacity:.6}
   @media (max-width:560px){.rc-stats{grid-template-columns:1fr 1fr}}
   .aud-integrity{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:14px;line-height:1.45}
   .aud-integrity.ok{background:#DCFCE7;color:#14532D}
@@ -1612,12 +1716,110 @@
   .mrep-bar{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:6px;min-width:90px}
   .mrep-bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
   /* Kế toán: tab con */
-  .acct-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+  .acct-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 14px}
   .acct-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 10px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--muted)}
   .acct-tabs button svg{width:18px;height:18px}
   .acct-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
-  .acct-tabs button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#F97316;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
-  @media (max-width:640px){ .acct-tabs{grid-template-columns:repeat(2,1fr)} .acct-tabs button:first-child{grid-column:span 2} }
+  .acct-tabs button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D97706;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  @media (max-width:900px){ .acct-tabs{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:520px){ .acct-tabs{grid-template-columns:repeat(2,1fr)} }
+  /* Kế toán – 1 hệ màu: thẻ trắng · xanh ngọc (nút / đang chọn / xong) · cam (cần xử lý) · đỏ (lệch / nghi spam) · vàng đồng (tiền hoa hồng) */
+  #tab-partners .gold{color:#A87F3D}
+  #tab-partners .kpi b{color:var(--ink-2)}
+  .ac-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ac-h svg{width:20px;height:20px;color:var(--primary)}
+  .ac-h small{font-weight:500;color:var(--muted);font-size:13px}
+  .ac-chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#EEF2F4;color:#475569}
+  .ac-chip.ok{background:var(--mint);color:var(--primary)}
+  .ac-chip.warn{background:#FEF3C7;color:#92400E}
+  .ac-chip.bad{background:#FEE2E2;color:#991B1B}
+  .ac-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .ac-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);min-height:132px;cursor:pointer}
+  .ac-tile small{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:13px}
+  .ac-tile small svg{width:16px;height:16px}
+  .ac-tile b{font-size:30px;font-weight:800;color:var(--ink-2);line-height:1.15;margin-top:6px}
+  .ac-tile em{font-style:normal;color:var(--muted);font-size:13px}
+  .ac-tile .ac-go{margin-top:auto;padding-top:8px;color:var(--primary);font-weight:700;font-size:13px}
+  .ac-tile.todo{border-color:#F5C77E}
+  .ac-tile.todo small svg,.ac-tile.todo b{color:#B45309}
+  .ac-tile.on{outline:2px solid var(--primary);outline-offset:1px}
+  .ac-newline{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);text-align:left;font-size:14px;color:var(--body)}
+  .ac-newline svg{width:18px;height:18px;color:var(--primary);flex:none}
+  .ac-newline span{flex:1}
+  .ac-newline em{font-style:normal;color:#B91C1C;font-weight:700}
+  .ac-open{margin-top:12px}
+  .ac-x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+  .ac-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+  .ac-sum div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .ac-sum small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+  .ac-sum b{display:block;font-size:18px;font-weight:800;color:var(--ink-2);margin-top:2px;font-variant-numeric:tabular-nums}
+  .ac-sum span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .ac-list{display:flex;flex-direction:column}
+  .ac-row,.ac-li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit}
+  .ac-list>:first-child,.ac-open .ac-li:first-of-type{border-top:0}
+  button.ac-row{cursor:pointer} button.ac-row:hover{background:var(--mint)}
+  .ac-row>svg{width:18px;height:18px;color:var(--muted-2);flex:none}
+  .ac-main{flex:1;min-width:180px}
+  .ac-main b{font-weight:700}
+  .ac-main small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .ac-amt{text-align:right;min-width:110px}
+  .ac-amt small{display:block;color:var(--muted);font-size:12px}
+  .ac-amt b{font-size:15px;font-variant-numeric:tabular-nums}
+  .ac-li .gold{font-weight:800}
+  .ac-btns{display:flex;gap:8px}
+  .ac-li .pw-out{flex-basis:100%}
+  .ac-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:700;color:var(--primary)}
+  .ac-back svg{width:16px;height:16px}
+  .ac-dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .ac-dhead h3{margin:0}
+  .ac-dhead small{color:var(--muted);font-size:13px}
+  .ac-acts{margin-top:12px}
+  .ac-sub{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-size:15px;color:var(--ink-2)}
+  .ac-sub svg{width:18px;height:18px;color:var(--primary)}
+  .ac-month.on{background:var(--mint)}
+  /* Hàng tháng: cột Hoa hồng · Đã chi · Chốt luôn thẳng hàng giữa các tháng */
+  .ac-row.ac-month{display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 150px 20px;gap:12px;flex-wrap:nowrap}
+  .ac-month .ac-main{min-width:0}
+  /* Danh sách đối tác: Doanh thu · Hoa hồng · Còn nợ · Trạng thái thẳng cột */
+  .ac-row.ac-prow{display:grid;grid-template-columns:minmax(0,1fr) 140px 130px 150px 120px 18px;gap:12px;flex-wrap:nowrap}
+  .ac-prow .ac-main,.ac-prow .ac-amt{min-width:0}
+  .ac-prow .ac-chip{justify-self:center}
+  @media (max-width:760px){ .ac-row.ac-prow{grid-template-columns:repeat(3,minmax(0,1fr)) 18px} .ac-prow .ac-main{grid-column:1/-2} .ac-prow .ac-chip{grid-column:1/-2;justify-self:start;order:6} .ac-prow .ac-amt{text-align:left} }
+  .ac-month .ac-amt{min-width:0}
+  .ac-month .ac-lock{display:flex;flex-direction:column;align-items:center;gap:4px}
+  @media (max-width:640px){ .ac-row.ac-month{grid-template-columns:repeat(3,minmax(0,1fr)) 18px} .ac-month>.ac-main{grid-column:1/-2} .ac-month>svg,.ac-month>i{grid-column:4;grid-row:1} .ac-month .ac-lock{grid-column:1/-1;justify-content:flex-start;order:5} }
+  .ac-jump{min-height:36px!important;padding:0 14px!important;font-size:13px!important;white-space:nowrap}
+  #tab-partners .ac-hl{border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(13,148,136,.35),var(--shadow)!important;transition:box-shadow .3s}
+  .ac-jumpbar{display:flex;justify-content:flex-end;padding:8px 0 12px}
+  .ac-k{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:4px;background:var(--mint);color:var(--primary)}
+  .ac-book{table-layout:fixed;min-width:860px}   /* cột cố định: mọi tháng thẳng hàng như nhau */
+  .ac-book td{overflow-wrap:anywhere}
+  .ac-book th:nth-child(2),.ac-book td:nth-child(2){white-space:nowrap}
+  .ac-name{font-weight:700;color:var(--ink-2);padding:0;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+  .ac-k.wait{background:#FEF3C7;color:#92400E}
+  .ac-book tr.wait td{background:#FFFBEB}
+  .ac-jl{display:block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--primary);padding:0}
+  .ac-k.neg{background:#FEE2E2;color:#B91C1C} .ac-k.adj{background:#FEF3C7;color:#92400E} .ac-k.pay{background:#E0E7FF;color:#3730A3}
+  .ac-book tr.pay td{background:#F5F7FF}
+  .ac-book tfoot td{padding:8px 6px;border-top:2px solid var(--ink-2);font-weight:700;color:var(--ink-2)}
+  .rc-table tr.neg td{color:#B91C1C}
+  .ac-day{margin:14px 0 2px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .ac-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:#EEF2F4;color:#475569}
+  .ac-ic svg{width:18px;height:18px}
+  .ac-ic.ok{background:var(--mint);color:var(--primary)} .ac-ic.warn{background:#FEF3C7;color:#B45309} .ac-ic.bad{background:#FEE2E2;color:#B91C1C}
+  .ac-ev.new{background:#FFFBEB}
+  .ac-ev.new .ac-main b::after{content:"Mới";margin-left:8px;font-size:11px;font-weight:800;color:#fff;background:#D97706;border-radius:999px;padding:1px 7px;vertical-align:2px}
+  @media (max-width:900px){ .ac-tiles,.ac-sum{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  /* Đối soát / Rút tiền: cùng 1 kiểu ô, chỉ dùng màu khi có ý nghĩa */
+  #tab-partners .rc-card{border:1px solid var(--line);background:#fff}
+  #tab-partners .rc-card.is-flag{border-color:#F5C77E;background:#fff}
+  #tab-partners .rc-card.is-locked{border-color:var(--line)}
+  #tab-partners .rc-stats div{background:#F6F9F9;border:1px solid var(--line)}
+  #tab-partners .rc-stats b{color:var(--ink-2)}
+  #tab-partners .rc-badge.ok{background:var(--mint);color:var(--primary)}
+  #tab-partners .wd{border:1px solid var(--line);background:#fff}
+  #tab-partners .wd.is-pending{border-color:#F5C77E}
+  #tab-partners .wd-amt{color:#A87F3D}
   /* Kế toán: trang điều khiển */
   .dash-sec{border-left:5px solid var(--dc,#0B5E63)}
   .dash-sec h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1892,6 +2094,7 @@
       <div class="top-actions">
         <button id="queueBadge" class="queue-badge hidden" title="Bấm để đồng bộ ngay"><i data-lucide="cloud-off"></i> <span id="queueCount">0</span> chưa đồng bộ</button>
         <span id="netStatus" class="net glass"><i></i><span>Online</span></span>
+        <button id="btnBell" class="btn-top glass bell-round hidden" data-act="bell-open" title="Thông báo" aria-label="Thông báo"><i data-lucide="bell"></i><b id="bellBadge" class="hidden"></b></button>
         <button id="btnSound" class="btn-top glass" title="Bật/tắt chuông báo (bấm để nghe thử)"></button>
         <button id="btnRefresh" class="btn-top glass" title="Làm mới dữ liệu"><span class="spin"><i data-lucide="refresh-cw"></i></span><span class="lbl">Làm mới</span></button>
         <button id="btnLogout" class="btn-top glass" title="Thoát / Đổi vai trò"><i data-lucide="log-out"></i><span class="lbl">Thoát / Đổi vai trò</span></button>
@@ -2268,7 +2471,7 @@ const ROLES = {
   doctor:    { label: "Bác sĩ",         icon: "stethoscope",    pinLen: 6, tabs: ["customers", "timeline", "consult"] },
   reception: { label: "Lễ tân",         icon: "concierge-bell", pinLen: 6, tabs: ["customers", "timeline", "patients", "consult", "report"] },
   vip:       { label: "Khách hàng VIP", icon: "gem",            pinLen: 4, tabs: ["vip"] },
-  accountant:{ label: "Kế toán",        icon: "calculator",     pinLen: 6, tabs: ["partners", "report"] }
+  accountant:{ label: "Kế toán",        icon: "calculator",     pinLen: 6, tabs: ["partners", "patients", "report"] }
 };
 
 /** Liên hệ nhanh hiển thị cho Khách hàng VIP (để trống / "DAN_..." thì nút sẽ ẩn) */
@@ -3935,12 +4138,12 @@ function openAlert(id) {
   if (a.target.section) state.custSection = a.target.section;
   closeModal();
   closeCartDrawer();
-  if (a.target.acct) {   // Kế toán: mở trang Tổng quan và cuộn tới đúng nhóm việc
-    state.acctTab = a.target.acct;
+  if (a.target.acct) {   // Kế toán: mở đúng mục (Rút tiền / danh sách ở Tổng quan)
+    state.acctTab = a.target.acct; state.ptDetail = "";
+    if (a.target.filter) state.acctFilter = a.target.filter;
     switchTab("partners");
     renderPartnerAdmin();
-    const sec = a.target.sec && document.querySelector(".dash-sec." + a.target.sec);
-    if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("dash-flash"); setTimeout(() => sec.classList.remove("dash-flash"), 2400); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
   switchTab(a.target.tab);
@@ -4192,7 +4395,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4210,6 +4413,7 @@ function startApp(session) {
   $("#loginScreen").classList.add("hidden");
   $("#app").classList.remove("hidden");
   document.body.classList.toggle("role-vip", isVipRole());
+  if ($("#btnBell")) $("#btnBell").classList.toggle("hidden", !isAccountantRole());   // chuông thông báo: chỉ Kế toán
   $("#roleLabel").innerHTML = `${ic(r.icon)} ${r.label}`;
   renderGreeting();
   $("#configWarn").classList.toggle("hidden", isConfigured());
@@ -4217,7 +4421,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4612,7 +4816,7 @@ function detectChanges(upcoming) {
 function notifyChange(kind, message, count, target, sound = "bell") {
   if (sound === "beep") playSingleBeep(); else if (sound !== "none") playBillBell();
   state.unseen += count;
-  const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới", wd: "Yêu cầu rút mới", partner: "Đối tác mới chờ duyệt", pw: "Đối tác xin cấp mật khẩu" }[kind] || "Khách mới";
+  const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới", wd: "Yêu cầu rút mới", partner: "Đối tác mới", pw: "Đối tác xin cấp mật khẩu" }[kind] || "Khách mới";
   document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
   state.alerts.unshift({ id: Date.now() + Math.random(), kind, label, message, target: target || { tab: "customers" }, at: nowHM() });
   state.alerts = state.alerts.slice(0, 4);
@@ -4646,7 +4850,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -5348,7 +5552,7 @@ function digitsOf(s) { return String(s || "").replace(/\D/g, ""); }
 
 /** Tải hồ sơ bệnh nhân cho ô tiếp nhận (chỉ khi Lễ tân bấm vào ô; giữ 60 giây; xóa khi thoát) */
 async function loadPatients(force) {
-  if (!canCheckin() || !isConfigured() || !navigator.onLine) return;
+  if (!(canCheckin() || isAccountantRole()) || !isConfigured() || !navigator.onLine) return;   // Kế toán: chỉ xem
   if (!force && state.patients && Date.now() - (state.patientsAt || 0) < 60000) return;
   if (state.patientsLoading) return;
   state.patientsLoading = true;
@@ -5471,8 +5675,9 @@ function renderPatientsPage() {
   const all = state.patients || [];
   const C = careState();
   $("#ptClear").classList.toggle("hidden", !S.q);
-  const care = S.f !== "all" && CARE_GROUPS.some(x => x[0] === S.f);
-  if (!care) S.f = "all";
+  const ro = isAccountantRole();   // Kế toán: hồ sơ chỉ xem, không có mục chăm sóc khách
+  const care = !ro && S.f !== "all" && CARE_GROUPS.some(x => x[0] === S.f);
+  if (!care && !(ro && S.f === "aff")) S.f = "all";
   const todoN = {};
   CARE_GROUPS.forEach(([k]) => { todoN[k] = careItems(k).filter(x => !x.done).length; });
   const sCur = PT_SORTS.find(x => x[0] === S.sort) || PT_SORTS[0];
@@ -5481,8 +5686,9 @@ function renderPatientsPage() {
       ${S.menu === key ? `<div class="pt-dd-list">${items}</div>` : ""}
     </div>`;
   $("#ptFilters").innerHTML = `<div class="pt-chips">
-      <button data-ptc="all" class="${!care ? "active" : ""}">${ic("users")}<span>Tất cả</span><i>${all.length}</i></button>
-      ${CARE_GROUPS.map(([k, label, icon]) => `<button data-ptc="${k}" class="${S.f === k ? "active" : ""}" title="${label}">${ic(icon)}<span>${CARE_SHORT[k]}</span>${todoN[k] ? `<b>${todoN[k]}</b>` : ""}</button>`).join("")}
+      <button data-ptc="all" class="${S.f === "all" ? "active" : ""}">${ic("users")}<span>Tất cả</span><i>${all.length}</i></button>
+      ${ro ? `<button data-ptc="aff" class="${S.f === "aff" ? "active" : ""}">${ic("handshake")}<span>Khách của Đối tác</span><i>${all.filter(p => p.partnerId).length}</i></button>` : ""}
+      ${ro ? "" : CARE_GROUPS.map(([k, label, icon]) => `<button data-ptc="${k}" class="${S.f === k ? "active" : ""}" title="${label}">${ic(icon)}<span>${CARE_SHORT[k]}</span>${todoN[k] ? `<b>${todoN[k]}</b>` : ""}</button>`).join("")}
     </div>
     <div class="pt-tools">
     ${menu("s", "arrow-up-down", "Sắp xếp", esc(sCur[1]), PT_SORTS.map(([k, l]) =>
@@ -5532,7 +5738,7 @@ function renderPatientsPage() {
     $("#tab-patients").classList.toggle("pt-has-panel", !!S.open && ptWide());
     return;
   }
-  const list = all.filter(p => ptMatch(p, S.q) && ptDateMatch(S, p));
+  const list = all.filter(p => ptMatch(p, S.q) && ptDateMatch(S, p) && (S.f !== "aff" || p.partnerId));
   const so = sortFn(p => p, p => p.name);
   if (so) list.sort(so); else list.sort((a, b) => ptLastDate(b).localeCompare(ptLastDate(a)));
   $("#ptCount").textContent = state.patients ? `${all.length} hồ sơ · đang hiện ${Math.min(list.length, S.limit)}/${list.length}` : "";
@@ -5633,7 +5839,7 @@ function patientDetailHTML(p) {
       <button data-act="pt-tab" data-v="ov" class="${hist ? "" : "on"}">Tổng quan</button>
       <button data-act="pt-tab" data-v="hist" class="${hist ? "on" : ""}">Lịch sử khám${d ? ` (${nVisits})` : ""}</button>
     </div>
-    <div class="pt-tabbody">${hist ? histBody : overview + notesHTML + lastVisit}</div>
+    <div class="pt-tabbody">${hist ? histBody : isAccountantRole() ? (upcoming.length ? overview : "") + lastVisit : overview + notesHTML + lastVisit}</div>
     ${S.book ? `<div class="pt-book">
       <h4>${ic("calendar-plus")} Đặt lịch hẹn cho ${esc(p.name)}</h4>
       <div class="pt-book-grid">
@@ -5651,11 +5857,11 @@ function patientDetailHTML(p) {
       <div class="pt-book-acts"><button class="btn-ghost" data-act="pt-book-cancel">Hủy</button>
         <button class="btn-success btn-lg" data-act="pt-book-save" data-code="${esc(p.code)}">✓ Lưu lịch hẹn</button></div>
     </div>` : ""}
-    <div class="pt-d-acts">
+    ${isAccountantRole() ? `<p class="pm-hint">Kế toán chỉ xem hồ sơ. Cần sửa / gộp / đặt lịch, nhờ Lễ tân.</p>` : `<div class="pt-d-acts">
       <button class="btn-primary" data-act="pt-lobby" data-code="${esc(p.code)}" title="Đưa vào sảnh hôm nay">${ic("armchair")} Vào sảnh</button>
       <button class="btn-outline ${S.book ? "on" : ""}" data-act="pt-book" data-code="${esc(p.code)}" title="Đặt lịch hẹn">${ic("calendar-plus")} Đặt lịch</button>
       <button class="btn-outline" data-act="pt-manage" data-code="${esc(p.code)}" title="Sửa / Gộp / Tách hồ sơ">${ic("user-cog")} Sửa hồ sơ</button>
-    </div>
+    </div>`}
   </div>`;
 }
 /** Bảng hồ sơ bên phải: chiều cao vừa phần màn hình còn lại -> 3 nút dưới cùng luôn thấy */
@@ -5932,7 +6138,7 @@ const CARE_GROUPS = [
 function careState() { return state.care || (state.care = { g: "appt", showDone: false, limit: CARE_PAGE, data: null, at: 0, loading: false }); }
 async function loadCareData(force) {
   const C = careState();
-  if (!canTab("patients") || C.loading || !navigator.onLine) return;
+  if (!canTab("patients") || isAccountantRole() || C.loading || !navigator.onLine) return;   // Kế toán không dùng mục chăm sóc khách
   if (!force && C.data && Date.now() - C.at < 300000) return;
   if (!force && !C.data && Date.now() - (C.tried || 0) < 60000) return;   // lỗi mạng: thử lại sau 1 phút
   C.loading = true; C.tried = Date.now();
@@ -8568,7 +8774,10 @@ async function loadPartnerAdmin(silent = false) {
   // Tự làm mới: chỉ vẽ lại khi không đang gõ tìm kiếm
   if (silent && document.activeElement && document.activeElement.id === "acctSearch") return;
   renderPartnerAdmin(err);
+  loadAcctFeed();
+  if (state.ptDetail && silent) { postAPI({ action: "partner_history", partnerId: state.ptDetail }).then(r => { if (r.status === "success") { state.ptHist[state.ptDetail] = r; if (state.acctTab === "partners") renderPartnerAdmin(); } }).catch(() => {}); }
   if (!silent || !(state.recon || {})[reconMonthValue()]) loadRecon(reconMonthValue(), silent);
+  if (!silent || Date.now() - (state.rcFlagsAt || 0) > 30000) loadReconFlags();
   // Trang điều khiển cần thêm đối soát tháng trước (để nhắc chốt sổ) – tải ngầm, không đổi tháng đang xem
   const prevM = monthChoices()[1];
   if (prevM !== reconMonthValue() && (!silent || !(state.recon || {})[prevM])) loadReconQuiet(prevM);
@@ -8580,7 +8789,7 @@ async function loadPartnerAdmin(silent = false) {
 function acctNotifyNew() {
   const pend = (state.wdList || []).filter(w => w.status === "Chờ duyệt chi");
   const parts = state.partnerList || [];
-  const newP = parts.filter(p => p.status === "Chờ duyệt"), pw = parts.filter(p => p.pwHelp);
+  const newP = parts, pw = parts.filter(p => p.pwHelp);
   const keys = { wd: pend.map(w => w.id), partner: newP.map(p => p.id), pw: pw.map(p => p.phone + "|" + p.pwHelp) };
   const seen = state.acctSeen;
   state.acctSeen = keys;
@@ -8588,11 +8797,11 @@ function acctNotifyNew() {
   const fresh = k => keys[k].filter(x => seen[k].indexOf(x) < 0);
   const w = fresh("wd"), np = fresh("partner"), pp = fresh("pw");
   if (w.length) { const L = pend.filter(x => w.indexOf(x.id) >= 0);
-    notifyChange("wd", L.map(x => `${x.name} xin rút ${money(x.current != null ? x.current : x.amount)}`).join(", "), L.length, { acct: "home", sec: "d-pay" }); }
+    notifyChange("wd", L.map(x => `${x.name} xin rút ${money(x.current != null ? x.current : x.amount)}`).join(", "), L.length, { acct: "wd" }); }
   if (np.length) { const L = newP.filter(x => np.indexOf(x.id) >= 0);
-    notifyChange("partner", L.map(x => `${x.name} (${x.phone})`).join(", ") + " vừa đăng ký", L.length, { acct: "home", sec: "d-new" }); }
+    notifyChange("partner", L.map(x => `${x.name} (${x.phone})${x.status === "Chờ duyệt" ? " – nghi spam, cần kiểm tra" : " – tự kích hoạt"}`).join(", ") + " vừa đăng ký làm đối tác", L.length, { acct: "partners", filter: "Chờ duyệt" }); }
   if (pp.length) { const L = pw.filter(x => pp.indexOf(x.phone + "|" + x.pwHelp) >= 0);
-    notifyChange("pw", L.map(x => `${x.name} (${x.phone})`).join(", ") + " quên mật khẩu, chưa có email – cần cấp mật khẩu tạm", L.length, { acct: "home", sec: "d-pw" }); }
+    notifyChange("pw", L.map(x => `${x.name} (${x.phone})`).join(", ") + " quên mật khẩu, chưa có email – cần cấp mật khẩu tạm", L.length, { acct: "partners", filter: "pw" }); }
 }
 
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
@@ -8620,13 +8829,14 @@ async function exportCommission(btn) {
     const mm = month.split("-").reverse().join("/");
     const wb = XLSX.utils.book_new();
     const sheet = (rows, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = widths.map(w => ({ wch: w })); return ws; };
-    const sum = res.summary || [];
+    const sum = rc && rc.status === "success" && rc.summary ? rc.summary : res.summary || [];   // sổ công nợ lấy từ đối soát (có đầu kỳ / cuối kỳ)
     XLSX.utils.book_append_sheet(wb, sheet([
       [`TỔNG HỢP HOA HỒNG ĐỐI TÁC THÁNG ${mm} – NHA KHOA LOVELY`], [],
-      ["Mã đối tác", "Họ tên", "SĐT", "Khách thanh toán", "Hoa hồng phát sinh", "Đã chi trong tháng"],
-      ...sum.map(x => [x.partnerId, x.name, x.phone, x.sales, x.commission, x.paidOut]),
-      [], ["", "TỔNG", "", sum.reduce((a, x) => a + x.sales, 0), sum.reduce((a, x) => a + x.commission, 0), sum.reduce((a, x) => a + x.paidOut, 0)]
-    ], [12, 26, 14, 18, 18, 18]), "Tổng hợp");
+      ["Mã đối tác", "Họ tên", "SĐT", "Khách thanh toán", "Đầu kỳ (còn nợ)", "Hoa hồng phát sinh", "Hoàn tiền / điều chỉnh", "Đã chuyển trong tháng", "Cuối kỳ (còn nợ)"],
+      ...sum.map(x => [x.partnerId, x.name, x.phone, x.sales, x.opening || 0, x.accrued || 0, x.refundAdj || 0, x.paidOut, x.closing || 0]),
+      [], ["", "TỔNG", "", ...["sales", "opening", "accrued", "refundAdj", "paidOut", "closing"].map(k => sum.reduce((a, x) => a + (x[k] || 0), 0))],
+      [], ["Công thức: Đầu kỳ + Hoa hồng phát sinh + Hoàn tiền / điều chỉnh − Đã chuyển = Cuối kỳ. Cuối kỳ tháng này là đầu kỳ tháng sau."]
+    ], [12, 26, 14, 18, 18, 18, 20, 20, 18]), "Tổng hợp");
     XLSX.utils.book_append_sheet(wb, sheet([
       ["Ngày thu", "Giờ", "Mã đối tác", "Đối tác", "Khách hàng", "Dịch vụ", "Khách thanh toán", "% HH", "Hoa hồng", "Trạng thái HH", "Mã yêu cầu rút", "Mã thanh toán"],
       ...(res.commissions || []).map(c => [c.date, c.time, c.partnerId, c.partnerName, c.customer, c.service, c.amount, c.rate, c.commission, c.state, c.withdrawId, c.payId])
@@ -8656,7 +8866,8 @@ async function exportCommission(btn) {
  * Mỗi Đối tác: doanh số khách trả, ưu đãi đã tặng khách, hoa hồng, đã chi, còn nợ.
  * Bấm vào thẻ: từng đợt thu với % gốc / % tặng / % thực nhận và LÝ DO; dòng lệch tô vàng.
  * Chốt đối soát -> lưu tab DoiSoat; số liệu đổi sau khi chốt -> cảnh báo đỏ. */
-function reconMonthValue() { return state.reconMonth || monthChoices()[0]; }
+/** Mặc định mở tháng trước (tháng cần chốt sổ); tháng đang chạy chỉ xem, chưa cho chốt */
+function reconMonthValue() { return state.reconMonth || monthChoices()[1] || monthChoices()[0]; }
 async function loadRecon(month, silent = false) {
   month = month || reconMonthValue();
   state.reconMonth = month;
@@ -8671,55 +8882,94 @@ async function loadRecon(month, silent = false) {
   if (document.activeElement && document.activeElement.id === "acctSearch") return;
   renderPartnerAdmin();
 }
+/** Hàng "Cần đối soát": mọi đợt đang lệch (máy tự kiểm trong 7 ngày giữ) – tải lại mỗi 30 giây */
+function loadReconFlags() {
+  state.rcFlagsAt = Date.now();
+  return postAPI({ action: "recon_flags" }).then(r => {
+    if (r.status !== "success") return;
+    state.rcFlags = r.lines || [];
+    if (!(document.activeElement && document.activeElement.id === "acctSearch")) renderPartnerAdmin();
+  }).catch(() => {});
+}
 async function loadReconQuiet(month) {
   let res;
   try { res = await postAPI({ action: "commission_recon", month }); } catch (e) { return; }
   if (res.status !== "success") return;
   state.recon = state.recon || {};
   state.recon[month] = res;
-  if (state.acctTab === "home" && !(document.activeElement && document.activeElement.id === "acctSearch")) renderPartnerAdmin();
+  if (!(document.activeElement && document.activeElement.id === "acctSearch")) renderPartnerAdmin();
 }
 function pctText(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("vi-VN") + "%"; }
-function reconLineRowHTML(l) {
+/** Đợt trả góp: "Đợt 3 · bill 40.000.000 đ · còn 26.000.000 đ" */
+function instHTML(x) {
+  if (!x || !x.bill) return "";
+  return `<span class="rc-inst">Đợt ${x.n} · bill ${money(x.bill)} · ${x.left > 0 ? "còn " + money(x.left) : "đã trả đủ"}</span>`;
+}
+function reconLineRowHTML(l, withBill) {
   const cls = (l.flags || []).length ? "flag" : !l.commission && l.amount > 0 ? "zero" : "";
   const rates = l.amount < 0 ? `${pctText(l.net)}` : l.base || l.net ? `${pctText(l.base)}${l.gift ? " − tặng " + pctText(l.gift) : ""} → <b>${pctText(l.net)}</b>` : "0%";
   return `<tr class="${cls}">
     <td>${esc(fmtShortDate(l.date))}</td>
-    <td>${esc(l.customer)}<span class="rc-why">${esc(l.service || "")}</span></td>
+    <td>${esc(l.customer)}<span class="rc-why">${esc(l.service || "")}</span>${instHTML(l.inst)}</td>${withBill ? `
+    <td class="num">${l.bill ? money(l.bill) : "–"}</td>` : ""}
     <td class="num">${money(l.amount)}${l.giftShare ? `<span class="rc-why">tặng ${money(l.giftShare)}</span>` : ""}</td>
     <td class="num">${rates}</td>
     <td class="num"><b>${money(l.commission)}</b>${l.state ? `<span class="rc-why">${esc(l.state)}</span>` : ""}</td>
-    <td>${esc(l.reason)}${(l.flags || []).map(f => `<span class="rc-flag">⚠ ${esc(f)}</span>`).join("")}</td>
+    <td>${esc(l.reason)}${(l.flags || []).map(f => `<span class="rc-flag">⚠ ${esc(f)}</span>`).join("")}${reconFixHTML(l)}</td>
   </tr>`;
+}
+/** Nút xử lý dòng lệch ngay ở Đối soát: sửa theo số tính lại / giữ số đã ghi (đợt đang chờ chi -> sang Rút tiền) */
+function reconFixHTML(l) {
+  if (!l.delta || l.adjust) return "";
+  if (l.state === "Đang chờ duyệt chi" && l.withdrawId)
+    return `<span class="rc-fix"><small>Đợt này đang chờ chi trong ${esc(l.withdrawId)} – xử lý khi chi:</small>
+      <button class="btn-link ac-jl" data-act="jump-wd" data-id="${esc(l.withdrawId)}" data-st="Chờ duyệt chi">Mở ở Rút tiền ›</button></span>`;
+  const later = l.state === "Đã chi" || l.state === "Đã nhận" ? (l.delta < 0 ? " · đã chuyển rồi, trừ vào lần rút sau" : " · đã chuyển rồi, cộng vào lần rút sau") : "";
+  return `<span class="rc-fix">
+    <button class="btn-mini ok" data-act="rc-fix" data-id="${esc(l.payId)}" data-mode="expected">Sửa về ${money(l.expected)}</button>
+    <button class="btn-mini" data-act="rc-fix" data-id="${esc(l.payId)}" data-mode="keep">Giữ số đã ghi</button>
+    <small>${l.delta < 0 ? "trừ " : "cộng "}${money(Math.abs(l.delta))}${later}</small></span>`;
+}
+async function reconFix(payId, mode, btn) {
+  const month = reconMonthValue();
+  const l = (state.rcFlags || []).find(x => x.payId === payId) || (((state.recon || {})[month] || {}).lines || []).find(x => x.payId === payId);
+  if (!l) return;
+  let note = "";
+  if (mode === "keep") {
+    note = (prompt(`Giữ hoa hồng đã ghi ${money(l.commission + (l.adj || 0))} cho ${l.customer} (máy tính ra ${money(l.expected)}).\n\nGhi lý do (bắt buộc):`) || "").trim();
+    if (!note) return;
+  } else if (!confirm(`Sửa hoa hồng đợt của ${l.customer} về ${money(l.expected)}?\n\nApp ghi 1 dòng điều chỉnh ${l.delta < 0 ? "TRỪ" : "CỘNG"} ${money(Math.abs(l.delta))} – tự tính vào lần rút tới của đối tác. Đối tác thấy dòng "Điều chỉnh hoa hồng" (không kèm tên dịch vụ).`)) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  let res;
+  try { res = await postAPI({ action: "recon_fix", payId, mode, note }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { btn.disabled = false; toast(res.message, "error", 6000); return renderPartnerAdmin(); }
+  toast("✅ " + res.message, "success", 4500);
+  state.rcFlags = (state.rcFlags || []).filter(x => x.payId !== payId);
+  renderPartnerAdmin();
+  loadReconFlags();
+  loadRecon(month, true);
 }
 function reconCardHTML(s, lines, month) {
   const open = state.reconOpen && state.reconOpen.has(s.partnerId);
   const mine = lines.filter(l => l.partnerId === s.partnerId);
-  const lockTag = s.lock
-    ? s.changed ? `<span class="rc-badge bad">⚠ Số liệu đã đổi sau khi chốt (chốt HH ${money(s.lock.commission)} · ${esc(s.lock.at)})</span>`
-                : `<span class="rc-badge ok">✓ Đã chốt ${esc(s.lock.at)} · ${esc(s.lock.by)}</span>`
-    : `<span class="rc-badge">Chưa chốt</span>`;
-  return `<div class="rc-card ${s.flags ? "is-flag" : s.lock && !s.changed ? "is-locked" : ""}">
-    <div class="wd-top"><div><b>${esc(s.name || s.partnerId)}</b>${s.phone ? " · " + esc(s.phone) + callBtnHTML(s.phone) : ""}
-      <small>${esc(s.partnerId)}${s.ref ? " · mã " + esc(s.ref) : ""} · ${s.payments} đợt thu trong tháng</small></div></div>
-    <div class="rc-stats">
-      <div><small>Khách thanh toán</small><b>${money(s.sales)}</b></div>
-      <div><small>Ưu đãi tặng khách</small><b>${money(s.gift)}</b></div>
-      <div><small>Hoa hồng tháng</small><b class="gold">${money(s.commission)}</b></div>
-      <div><small>Đã chi trong tháng</small><b>${money(s.paidOut)}</b></div>
-      <div><small>Còn nợ (đến nay)</small><b>${money(s.owed)}</b></div>
-    </div>
-    <div class="rc-badges">${lockTag}
-      ${s.flags ? `<span class="rc-badge warn">⚠ ${s.flags} dòng lệch</span>` : `<span class="rc-badge ok">Khớp số liệu</span>`}
-      ${s.zeroLines ? `<span class="rc-badge">${s.zeroLines} đợt không tính hoa hồng</span>` : ""}</div>
-    ${open ? `<div class="rc-scroll"><table class="rc-table">
-        <thead><tr><th>Ngày</th><th>Khách · dịch vụ</th><th style="text-align:right">Khách trả</th><th style="text-align:right">% hoa hồng</th><th style="text-align:right">Hoa hồng</th><th>Lý do</th></tr></thead>
-        <tbody>${mine.length ? mine.map(reconLineRowHTML).join("") : `<tr><td colspan="6" class="muted">Không có đợt thu nào trong tháng (chỉ có khoản đã chi).</td></tr>`}</tbody></table></div>` : ""}
-    <div class="card-actions">
-      <button class="btn-outline" data-act="rc-open" data-id="${esc(s.partnerId)}">${open ? "Thu gọn ▴" : `Xem ${mine.length} đợt chi tiết ▾`}</button>
-      <button class="btn-success" data-act="rc-lock" data-id="${esc(s.partnerId)}">${s.lock ? "↻ Chốt lại" : "✓ Chốt đối soát"}</button>
-    </div>
-  </div>`;
+  const chip = s.lock && s.changed ? `<span class="ac-chip bad" title="Chốt HH ${esc(money(s.lock.commission))} · ${esc(s.lock.at)}">Đổi sau khi chốt</span>`
+    : s.flags ? `<span class="ac-chip warn">${s.flags} dòng lệch</span>`
+    : s.lock ? `<span class="ac-chip ok" title="${esc(s.lock.at)} · ${esc(s.lock.by)}">Đã chốt</span>` : `<span class="ac-chip mute">Chưa chốt</span>`;
+  const sales = Number(s.sales) || 0;
+  return `<button class="ac-row rc-prow ${open ? "on" : ""}${state.flashKey === "rc:" + s.partnerId ? " ac-hl" : ""}" data-act="rc-open" data-id="${esc(s.partnerId)}" data-rc-pid="${esc(s.partnerId)}">
+      <span class="ac-main"><b>${esc(s.name || s.partnerId)}</b><small>${s.payments ? `${sales < 0 ? "hoàn tiền " + money(-sales) : "khách trả " + money(sales)}${s.gift ? " · tặng khách " + money(s.gift) : ""}` : "không có phát sinh trong tháng"}${s.zeroLines ? ` · ${s.zeroLines} không tính HH` : ""}</small></span>
+      <span class="ac-amt">${money(s.opening || 0)}</span>
+      <span class="ac-amt gold">${s.accrued ? money(s.accrued) : "–"}</span>
+      <span class="ac-amt ${s.refundAdj < 0 ? "neg" : ""}">${s.refundAdj ? money(s.refundAdj) : "–"}</span>
+      <span class="ac-amt">${s.paidOut ? money(s.paidOut) : "–"}</span>
+      <span class="ac-amt"><b>${money(s.closing || 0)}</b></span>
+      <span class="ac-lock">${chip}</span>${ic(open ? "chevron-up" : "chevron-down")}
+    </button>
+    ${open ? `<div class="rc-sub"><div class="rc-subhead"><span>${mine.length} đợt thu trong tháng${s.ref ? ` · mã ${esc(s.ref)}` : ""}</span>${s.phone ? `<span class="rc-contact">${ic("phone")} ${esc(s.phone)}${callBtnHTML(s.phone)}</span>` : ""}</div>
+      <div class="rc-scroll"><table class="rc-table">
+        <thead><tr><th>Ngày</th><th>Khách · dịch vụ</th><th style="text-align:right">Bill</th><th style="text-align:right">Khách trả</th><th style="text-align:right">% hoa hồng</th><th style="text-align:right">Hoa hồng</th><th>Lý do</th></tr></thead>
+        <tbody>${mine.length ? mine.map(l => reconLineRowHTML(l, true)).join("") : `<tr><td colspan="7" class="muted">Không có đợt thu nào trong tháng (chỉ có khoản đã chuyển).</td></tr>`}</tbody></table></div></div>` : ""}`;
 }
 function reconPanelHTML() {
   const month = reconMonthValue();
@@ -8728,19 +8978,25 @@ function reconPanelHTML() {
   const total = f => sums.reduce((a, x) => a + (Number(x[f]) || 0), 0);
   const flagged = sums.filter(x => x.flags).length;
   const locked = sums.filter(x => x.lock && !x.changed).length;
-  return `<div class="panel rep-section">
-    <div class="rc-head"><h3 style="margin:0">🧾 Đối soát hoa hồng</h3>
-      <select id="rcMonth" aria-label="Tháng đối soát">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select></div>
-    <p class="sec-hint">Từng đợt khách thanh toán kèm % gốc, % đối tác tặng khách, % thực nhận và lý do (luật 40/60 ngày, TMJ / Niềng răng, quá hạn, khách cũ…). Máy tự tính lại và tô vàng dòng lệch. Đối chiếu xong bấm <b>Chốt đối soát</b>.</p>
+  const mm = month.split("-").reverse().join("/");
+  const toLock = sums.filter(x => !x.flags && (!x.lock || x.changed)).length;
+  return `${reconQueueHTML()}<div class="panel rep-section">
+    <div class="rc-head"><h3 class="ac-h" style="margin:0">${ic("book-check")} Sổ hoa hồng theo tháng</h3>
+      <select id="rcMonth" aria-label="Tháng đối soát">${monthChoices().map(m => `<option value="${m}" ${m === month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+      ${data && sums.length ? month >= todayVN().slice(0, 7) ? `<button class="btn-success rc-lockall" disabled>Tháng chưa kết thúc – chốt từ 01/${esc(fmtDMY(monthAfter(month)))}</button>`
+        : `<button class="btn-success rc-lockall" data-act="rc-lock-month" ${toLock ? "" : "disabled"}>${toLock ? `✓ Chốt tháng ${esc(mm)}${toLock < sums.length ? ` (${toLock} đối tác)` : ""}` : flagged ? `Còn ${flagged} đối tác lệch – chưa chốt được` : "✓ Đã chốt cả tháng"}</button>` : ""}</div>
+    <p class="sec-hint">Từng đợt khách thanh toán kèm % gốc, % đối tác tặng khách, % thực nhận và lý do. Máy đã tự kiểm trong 7 ngày giữ; cuối tháng chỉ cần bấm <b>Chốt tháng</b> để khóa sổ. Đối tác còn dòng lệch phải xử lý ở <b>Cần đối soát</b> trước.</p>
     ${state.reconLoading && !data ? skeletonCards(2) : !data ? `<p class="sec-empty">${esc(state.reconError || "Chưa tải dữ liệu đối soát.")}</p>`
       : !sums.length ? `<p class="sec-empty">Tháng ${esc(month.split("-").reverse().join("/"))} chưa có phát sinh hoa hồng nào.</p>`
       : `<div class="kpi-grid" style="margin-top:6px">
-          <div class="kpi k-paid"><small>Hoa hồng tháng</small><b>${money(total("commission"))}</b><span>khách trả ${money(total("sales"))}</span></div>
-          <div class="kpi k-visit"><small>Ưu đãi tặng khách</small><b>${money(total("gift"))}</b><span>do đối tác chia từ % của mình</span></div>
-          <div class="kpi k-rate"><small>Đã chi trong tháng</small><b>${money(total("paidOut"))}</b><span>còn nợ đến nay ${money(total("owed"))}</span></div>
-          <div class="kpi ${flagged ? "k-pending" : "k-paid"}"><small>Tình trạng</small><b>${locked}/${sums.length} đã chốt</b><span>${flagged ? flagged + " đối tác có dòng lệch" : "không có dòng lệch"}</span></div>
+          <div class="kpi k-visit"><small>Đầu kỳ (còn nợ đối tác)</small><b>${money(total("opening"))}</b><span>chuyển sang từ tháng trước</span></div>
+          <div class="kpi k-paid"><small>Phát sinh trong tháng</small><b>${money(total("accrued") + total("refundAdj"))}</b><span>hoa hồng ${money(total("accrued"))}${total("refundAdj") ? ` · hoàn tiền / điều chỉnh ${money(total("refundAdj"))}` : ""}</span></div>
+          <div class="kpi k-rate"><small>Đã chuyển trong tháng</small><b>${money(total("paidOut"))}</b><span>chuyển khoản cho đối tác</span></div>
+          <div class="kpi ${flagged ? "k-pending" : "k-paid"}"><small>Cuối kỳ (còn nợ)</small><b>${money(total("closing"))}</b><span>${locked}/${sums.length} đã chốt${flagged ? " · " + flagged + " đối tác lệch" : ""}</span></div>
         </div>
-        ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}`}
+        <div class="ac-list rc-list"><div class="ac-row rc-prow rc-phead"><span>Đối tác</span><span>Đầu kỳ</span><span>Phát sinh</span><span>Hoàn / điều chỉnh</span><span>Đã chuyển</span><span>Cuối kỳ</span><span>Trạng thái</span><span></span></div>
+          ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}
+          <div class="ac-row rc-prow rc-pfoot"><span class="ac-main"><b>Cộng ${sums.length} đối tác</b><small>Đầu kỳ + Phát sinh + Hoàn / điều chỉnh − Đã chuyển = Cuối kỳ</small></span><span class="ac-amt">${money(total("opening"))}</span><span class="ac-amt gold">${money(total("accrued"))}</span><span class="ac-amt">${money(total("refundAdj"))}</span><span class="ac-amt">${money(total("paidOut"))}</span><span class="ac-amt"><b>${money(total("closing"))}</b></span><span></span><span></span></div></div>`}
   </div>`;
 }
 async function reconAction(act, pid, btn) {
@@ -8753,21 +9009,47 @@ async function reconAction(act, pid, btn) {
     if (state.reconOpen.has(pid)) state.reconOpen.delete(pid); else state.reconOpen.add(pid);
     return renderPartnerAdmin();
   }
-  if (act === "rc-lock") {
-    let acceptFlags = false, note = "";
-    if (s.flags) {
-      note = (prompt(`${s.name} còn ${s.flags} dòng lệch. Nhập ghi chú cách đã xử lý để vẫn chốt (bỏ trống = hủy):`) || "").trim();
-      if (!note) return;
-      acceptFlags = true;
-    } else if (!confirm(`Chốt đối soát tháng ${month.split("-").reverse().join("/")} cho ${s.name}: hoa hồng ${money(s.commission)}, đã chi ${money(s.paidOut)}?`)) return;
-    btn.disabled = true; btn.textContent = "⏳ Đang chốt...";
-    let res;
-    try { res = await postAPI({ action: "commission_recon_lock", month, partnerId: pid, acceptFlags, note, by: "Kế toán" }); }
-    catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
-    if (res.status !== "success") { btn.disabled = false; toast(res.message, "error", 5000); return renderPartnerAdmin(); }
-    toast("✅ " + res.message, "success", 4000);
-    loadRecon(month, true);
-  }
+}
+/** Chốt cả tháng: mọi đối tác đã khớp (đối tác còn dòng lệch để lại, xử lý ở Cần đối soát) */
+function monthAfter(m) { const [y, mo] = m.split("-").map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; }
+async function reconLockMonth(btn) {
+  const month = reconMonthValue();
+  if (month >= todayVN().slice(0, 7)) return toast("Tháng chưa kết thúc – chưa chốt được", "warn");
+  const data = (state.recon || {})[month];
+  if (!data) return;
+  const sums = data.summary || [];
+  const todo = sums.filter(x => !x.flags && (!x.lock || x.changed));
+  const skip = sums.filter(x => x.flags).length;
+  if (!todo.length) return toast(skip ? `Còn ${skip} đối tác có dòng lệch – xử lý ở Cần đối soát trước` : "Tháng này đã chốt hết", "warn", 5000);
+  if (!confirm(`Chốt sổ tháng ${month.split("-").reverse().join("/")} cho ${todo.length} đối tác: hoa hồng ${money(todo.reduce((a, x) => a + x.commission, 0))}, đã chuyển ${money(todo.reduce((a, x) => a + x.paidOut, 0))}?${skip ? `\n\n${skip} đối tác còn dòng lệch sẽ chưa được chốt.` : ""}`)) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang chốt...";
+  let res;
+  try { res = await postAPI({ action: "commission_recon_lock", month, partnerId: "*", by: "Kế toán" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { toast(res.message, "error", 5000); return renderPartnerAdmin(); }
+  toast("✅ " + res.message, "success", 4500);
+  loadRecon(month, true);
+}
+
+/** Hàng "Cần đối soát": máy tự kiểm mọi đợt trong 7 ngày giữ; chỉ dòng lệch hiện ở đây để Kế toán sửa */
+function reconQueueHTML() {
+  const L = state.rcFlags;
+  const stateTxt = l => l.state === "Đang kiểm tra" || l.state === "Đang chờ" ? `<span class="rc-st">${dueText({ due: l.releaseDate || "", left: daysUntil(l.releaseDate || "") }, "Hạn xử lý")}${l.state === "Đang kiểm tra" ? " – đối tác chưa rút được khoản này" : ""}</span>`
+    : l.state === "Đang chờ duyệt chi" ? `<span class="rc-st warn">Chờ chuyển (trong yêu cầu rút)</span>`
+    : l.state === "Đã nhận" ? `<span class="rc-st">Đã chuyển cho đối tác</span>` : `<span class="rc-st">${esc(l.state || "")}</span>`;
+  return `<div class="panel rep-section">
+    <h3 class="ac-h">${ic("shield-check")} Cần đối soát ${L && L.length ? `<span class="ac-chip warn">${L.length} dòng lệch</span>` : ""}</h3>
+    ${!L ? skeletonCards(1) : !L.length ? `<p class="sec-hint">✓ Không có dòng lệch. Máy tự kiểm mọi đợt khách thanh toán trong 7 ngày giữ – dòng khớp tự chuyển sang “Có thể rút”, Kế toán không cần làm gì.</p>`
+      : `<p class="sec-hint">Hoa hồng đã ghi khác số máy tính lại theo luật (thường do sửa tay trên Google Sheet, hoàn tiền hết rồi chốt lại bill, hoặc gộp / tách hồ sơ). Cần xử lý trong 7 ngày giữ – quá hạn thì đối tác chưa rút được khoản đó.</p>
+      <div class="rc-scroll"><table class="rc-table rc-queue">
+        <thead><tr><th>Ngày</th><th>Đối tác · khách</th><th style="text-align:right">Khách trả</th><th style="text-align:right">Đã ghi → tính lại</th><th>Tình trạng · xử lý</th></tr></thead>
+        <tbody>${L.map(l => `<tr class="flag">
+          <td>${esc(fmtShortDate(l.date))}</td>
+          <td><b>${esc(l.partnerName || l.partnerId)}</b><span class="rc-why">${esc(l.customer)}${l.service ? " · " + esc(l.service) : ""}</span></td>
+          <td class="num">${money(l.amount)}</td>
+          <td class="num">${money(l.commission + (l.adj || 0))} → <b>${money(l.expected)}</b><span class="rc-why">${esc(l.reason || "")}</span></td>
+          <td>${stateTxt(l)}${reconFixHTML(l)}</td></tr>`).join("")}</tbody></table></div>`}
+  </div>`;
 }
 
 /* ----------------------------- Nhật ký thay đổi hoa hồng -----------------------------
@@ -8923,98 +9205,381 @@ function renderPartnerAdmin(err = "") {
   if (!box) return;
   const list = state.wdList || [];
   const partners = state.partnerList || [];
-  const pending = list.filter(w => w.status === "Chờ duyệt chi");
+  const pending = list.filter(w => w.status === "Chờ duyệt chi").sort((a, b) => wdDue(a).due.localeCompare(wdDue(b).due) || String(a.created).localeCompare(String(b.created)));
   const doneAll = list.filter(w => w.status !== "Chờ duyệt chi");
   const done = doneAll.slice(0, state.wdLimit || 30);
   const changed = w => w.status === "Chờ duyệt chi" && w.current != null && Math.round(w.current) !== Math.round(w.amount);
   const sum = f => partners.reduce((a, p) => a + (Number(f(p)) || 0), 0);
   const count = st => partners.filter(p => p.status === st).length;
+  const pendCard = w => `
+    <div class="wd is-pending wd-c${state.flashKey === "wd:" + w.id ? " ac-hl" : ""}" data-wid="${esc(w.id)}">
+      <div class="wd-c1">
+        <div class="wd-cw"><b>${esc(w.name)}</b>${callBtnHTML(w.phone)}<small>${esc(w.phone)} · ${esc(w.id)}</small></div>
+        <div class="wd-ca"><b>${money(changed(w) ? w.current : w.amount)}</b><small>${dueText(wdDue(w), "Hạn")}</small></div>
+        <div class="wd-cb">${changed(w) && w.current <= 0 ? "" : `<button class="btn-success" data-act="wd-paid" data-id="${esc(w.id)}">✓ Đã chuyển khoản</button>`}
+          <button class="btn-link wd-rej" data-act="wd-reject" data-id="${esc(w.id)}">Từ chối</button></div>
+      </div>
+      ${changed(w) ? `<div class="wd-warn">⚠ Có khách hoàn tiền sau khi đối tác gửi yêu cầu: chỉ chuyển <b>${money(w.current)}</b> (đối tác xin ${money(w.amount)}).${w.current <= 0 ? " Không còn tiền cần chuyển – bấm Từ chối, ghi lý do “Khách hoàn tiền”." : ""}</div>` : ""}
+      ${wdLinesHTML(w)}
+      ${w.note ? `<div class="wd-note">📝 ${esc(w.note)}</div>` : ""}
+    </div>`;
   const reqCard = w => `
-    <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}">
+    <div class="wd ${w.status === "Chờ duyệt chi" ? "is-pending" : ""}${state.flashKey === "wd:" + w.id ? " ac-hl" : ""}" data-wid="${esc(w.id)}">
       <div class="wd-top"><div><b>${esc(w.name)}</b> · ${esc(w.phone)}${callBtnHTML(w.phone)}<small>${esc(w.id)} · gửi ${esc(w.created)}</small></div>
-        <div class="wd-amt">${money(changed(w) ? w.current : w.amount)}</div></div>
-      ${changed(w) ? `<div class="wd-warn">⚠ Có khách được hoàn tiền sau khi đối tác gửi yêu cầu: chỉ chi <b>${money(w.current)}</b> (đối tác yêu cầu ${money(w.amount)}).${w.current <= 0 ? " Không còn tiền cần chi – bấm Từ chối, ghi lý do “Khách hoàn tiền”." : ""}</div>` : ""}
-      <div class="wd-bank">📞 ${w.status === "Chờ duyệt chi" ? "Gọi / Zalo đối tác để thống nhất cách nhận tiền, chuyển xong bấm <b>✓ Đã chuyển khoản</b>" : "Đã liên hệ đối tác trực tiếp"}</div>
-      <details class="wd-detail"><summary>Chi tiết ${String(w.detail || "").split("\n").filter(Boolean).length} đợt hoa hồng</summary>
-        <ul>${String(w.detail || "").split("\n").filter(Boolean).map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
+        <div class="wd-amt ${w.status === "Từ chối" ? "rej" : ""}">${money(changed(w) ? w.current : w.amount)}</div></div>
+      ${w.status === "Chờ duyệt chi" ? `<div class="wd-due">${dueText(wdDue(w), "Hạn chuyển")}${changed(w) ? ` · <span class="wd-chg">đã trừ hoàn tiền, đối tác xin ${money(w.amount)}</span>` : ""}</div>` : ""}
+      ${changed(w) && w.current <= 0 ? `<div class="wd-warn">Không còn tiền cần chi – bấm Từ chối, ghi lý do “Khách hoàn tiền”.</div>` : ""}
+      ${wdLinesHTML(w)}
       ${w.note ? `<div class="wd-note">📝 ${esc(w.note)}</div>` : ""}
       ${w.status === "Chờ duyệt chi" ? `<div class="card-actions">
           <button class="btn-ghost" data-act="wd-reject" data-id="${esc(w.id)}">✕ Từ chối</button>
           <button class="btn-success" data-act="wd-paid" data-id="${esc(w.id)}">✓ Đã chuyển khoản</button></div>`
-        : `<div class="locked">${w.status === "Đã chi" ? `✓ Đã chi${w.paidDate ? " · chuyển ngày " + esc(w.paidDate.split("-").reverse().join("/")) : ""}${w.txRef ? " · mã GD " + esc(w.txRef) : ""}` : "✕ Đã từ chối"} · bấm lúc ${esc(w.doneAt)}${w.doneBy ? " · " + esc(w.doneBy) : ""}</div>`}
+        : `${w.status === "Đã chi" && wdFlagInfo(w).count ? `<div class="wd-warn">⚠ Đã chuyển theo số ghi lệch: ${wdFlagInfo(w).delta < 0 ? "chi dư" : "chi thiếu"} <b>${money(Math.abs(wdFlagInfo(w).delta))}</b> so với tính lại đúng luật.
+            <button class="btn-link ac-jl" data-act="todo-go" data-k="recon">Xử lý ở Đối soát ›</button></div>` : ""}<div class="locked ${w.status === "Từ chối" ? "rej" : ""}">${w.status === "Đã chi" ? `✓ Đã chuyển${w.paidDate ? " · ngày " + esc(w.paidDate.split("-").reverse().join("/")) : ""}${w.txRef ? " · mã GD " + esc(w.txRef) : ""}` : "✕ Đã từ chối"} · bấm lúc ${esc(w.doneAt)}${w.doneBy ? " · " + esc(w.doneBy) : ""}</div>`}
     </div>`;
   const q = norm($("#acctSearch")?.value || state.acctQuery || "");
   const flt = state.acctFilter || "all";
+  const todo = acctTodo(pending, partners);
+  const special = flt === "call" || flt === "pw" || flt === "Chờ duyệt";
   const shown = partners.filter(p => (flt === "all" || p.status === flt) &&
     (!q || norm(p.name).includes(q) || String(p.phone).includes(q.replace(/\D/g, "") || "@@") || norm(p.ref).includes(q) || norm(p.id).includes(q)));
+  const owedOf = p => (p.sums.pending || 0) + (p.sums.available || 0) + (p.sums.requested || 0);
+  const payNow = p => (p.sums.available || 0) + (p.sums.requested || 0);   // phải trả ngay = có thể rút + đã xin rút
+  const sortK = state.ptSort || "owed";
+  const sortVal = { owed: payNow, sales: p => p.sums.sales || 0, total: p => p.sums.total || 0 }[sortK] || owedOf;
+  shown.sort((a, b) => sortVal(b) - sortVal(a) || String(a.name).localeCompare(String(b.name), "vi"));
   const pCard = p => `
-    <div class="wd pt">
-      <div class="wd-top"><div><b>${esc(p.name)}</b> · ${esc(p.phone)}${callBtnHTML(p.phone)}
-        <small>${esc(p.id)} · mã ${esc(p.ref)} · đăng ký ${esc(p.created)}${p.email ? " · ✉️ có email" : " · chưa có email"}</small></div>
-        <span class="chip ${PARTNER_STATUS_CLS[p.status] || "pending"}">${esc(p.status)}</span></div>
-      <div class="pt-stats">
-        <div><small>Khách giới thiệu</small><b>${p.clients}</b></div>
-        <div><small>Doanh thu mang về</small><b>${money(p.sums.sales)}</b></div>
-        <div><small>Tổng hoa hồng</small><b class="gold">${money(p.sums.total)}</b></div>
-        <div><small>Đã chi</small><b>${money(p.sums.received)}</b></div>
-      </div>
-      <div class="wd-note">Đang chờ 7 ngày ${money(p.sums.pending)} · Có thể rút ${money(p.sums.available)} · Chờ duyệt chi ${money(p.sums.requested)}
-</div>
-      <div class="card-actions">
-        ${p.status === "Chờ duyệt" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">✕ Từ chối</button>
-          <button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">✓ Duyệt</button>` : ""}
-        ${p.status === "Hoạt động" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Khóa">🔒 Khóa</button>` : ""}
-        ${p.status === "Khóa" || p.status === "Từ chối" ? `<button class="btn-outline" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">🔓 Mở khóa</button>` : ""}
-        ${p.status === "Hoạt động" && !p.email ? `<button class="btn-outline" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">🔑 Cấp mật khẩu tạm</button>` : ""}
-      </div>
-      <div class="pw-out" data-pw-for="${esc(p.phone)}"></div>
-    </div>`;
+    <button class="ac-row ac-prow" data-act="pt-open" data-id="${esc(p.id)}">
+      <span class="ac-main"><b>${esc(p.name)}</b><small>${esc(p.phone)} · mã ${esc(p.ref)} · ${p.clients} khách${p.email ? "" : " · chưa có email"}</small></span>
+      <span class="ac-amt"><small>Doanh thu</small><b>${money(p.sums.sales)}</b></span>
+      <span class="ac-amt"><small>Hoa hồng</small><b class="gold">${money(p.sums.total)}</b></span>
+      <span class="ac-amt">${payNow(p) < 0 ? `<small>Đã chuyển dư – trừ lần sau</small><b style="color:#B91C1C">${money(-payNow(p))}</b>` : payNow(p) > 0 ? `<small>Phải trả ngay</small><b>${money(payNow(p))}</b>` : `<small>Phải trả ngay</small><b class="muted">0 đ</b>`}${p.sums.pending ? `<small class="hold">giữ 7 ngày ${money(p.sums.pending)}</small>` : ""}</span>
+      <span class="ac-chip ${p.status === "Hoạt động" ? "ok" : p.status === "Chờ duyệt" ? "bad" : "mute"}">${p.status === "Chờ duyệt" ? "Chờ duyệt" : esc(p.status)}</span>
+      ${ic("chevron-right")}
+    </button>`;
   const fbtn = (k, label) => `<button data-acct-filter="${k}" class="${flt === k ? "active" : ""}">${label}</button>`;
-  // Tab con: Đối soát · Rút tiền · Đối tác · Nhật ký & Sao lưu (mặc định mở Rút tiền nếu có yêu cầu chờ duyệt)
-  if (!state.acctTab) state.acctTab = "home";
+  if (!state.acctTab || state.acctTab === "home") state.acctTab = "wd";
   const at = state.acctTab;
-  const dash = at === "home" ? acctDashHTML(pending, partners, changed) : "";
-  const tabs = [["home", "layout-dashboard", "Tổng quan", acctTodoCount(pending, partners) || ""], ["recon", "scale", "Đối soát", ""], ["wd", "wallet", "Rút tiền", pending.length || ""],
-    ["partners", "users", "Đối tác", count("Chờ duyệt") || ""], ["log", "shield-check", "Nhật ký & Sao lưu", ""]];
+  const unread = acctUnread();
+  const tabs = [["wd", "wallet", "Rút tiền", todo.wd || ""], ["recon", "scale", "Đối soát", todo.recon || ""],
+    ["partners", "users", "Đối tác", todo.partners || ""], ["log", "shield-check", "Nhật ký & Sao lưu", ""]];
+  const bell = $("#btnBell"), bb = $("#bellBadge");
+  if (bell) { bell.classList.remove("hidden"); bb.textContent = unread > 99 ? "99+" : unread; bb.classList.toggle("hidden", !unread); }
+  if (state.modalOpen && $("#modalBody .notif-sheet")) $("#modalBody .notif-sheet").innerHTML = acctNotifHTML();
   const tabBar = `<div class="acct-tabs">${tabs.map(([k, icon, label, n]) =>
     `<button data-acct-tab="${k}" class="${at === k ? "active" : ""}">${ic(icon)}<span>${label}</span>${n ? `<b>${n}</b>` : ""}</button>`).join("")}</div>`;
+  const detail = at === "partners" && state.ptDetail;
   box.innerHTML = `
     ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
-    <div class="kpi-grid">
-      <div class="kpi k-visit"><small>Đối tác hoạt động</small><b>${count("Hoạt động")}</b><span>${count("Chờ duyệt")} chờ duyệt · ${count("Khóa")} đã khóa</span></div>
-      <div class="kpi k-pending"><small>Chờ duyệt chi</small><b>${money(pending.reduce((a, w) => a + (w.current != null ? w.current : w.amount), 0))}</b><span>${pending.length} yêu cầu</span></div>
-      <div class="kpi k-paid"><small>Tổng hoa hồng phát sinh</small><b>${money(sum(p => p.sums.total))}</b><span>doanh thu mang về ${money(sum(p => p.sums.sales))}</span></div>
-      <div class="kpi k-rate"><small>Đã chi hoa hồng</small><b>${money(sum(p => p.sums.received))}</b><span>còn nợ đối tác ${money(sum(p => p.sums.pending + p.sums.available + p.sums.requested))}</span></div>
-    </div>
     ${tabBar}
-    ${dash}
     ${at === "wd" ? `<div class="panel rep-section">
-      <h3>💸 Yêu cầu rút hoa hồng ${pending.length ? `<span class="wd-badge">${pending.length} chờ duyệt</span>` : ""}</h3>
-      ${pending.length ? pending.map(reqCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ duyệt chi. Khi đối tác gửi yêu cầu, Gmail phòng khám cũng nhận được email chi tiết.</p>`}
+      <h3 class="ac-h">${ic("wallet")} Yêu cầu rút đang chờ</h3>
+      ${pending.length ? `<div class="wd-total"><span>Cần chuyển: <b>${pending.length} yêu cầu</b> · <b class="gold">${money(pending.reduce((a, w) => a + (changed(w) ? w.current : w.amount), 0))}</b></span>${pending.some(w => wdDue(w).left <= 1) ? `<span class="due bad">⚠ ${pending.filter(w => wdDue(w).left <= 1).length} yêu cầu sắp hết / trễ hạn</span>` : ""}</div>
+        <p class="sec-hint">Gọi / Zalo đối tác để thống nhất cách nhận tiền, chuyển xong bấm <b>Đã chuyển khoản</b>. Xếp theo hạn chuyển (07 ngày làm việc).</p>` : ""}
+      ${pending.length ? pending.map(pendCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ. Khi đối tác gửi yêu cầu, app kêu chuông và Gmail phòng khám nhận email chi tiết.</p>`}
     </div>
+    ${todo.call.length ? `<div class="panel rep-section" id="wdCall">
+      <h3 class="ac-h">${ic("phone-call")} Có tiền chưa rút <span class="ac-chip warn">${todo.call.length} đối tác · ${money(todo.call.reduce((a, p) => a + p.sums.available, 0))}</span></h3>
+      <p class="sec-hint">Đối tác đã đủ 7 ngày nhưng chưa bấm Rút hoa hồng – gọi nhắc đối tác vào app gửi yêu cầu rút.</p>
+      <div class="ac-list">${acctListHTML("call", todo)}</div></div>` : ""}
     <div class="panel rep-section">
-      <h3>📒 Đã xử lý</h3>
+      <h3 class="ac-h">${ic("history")} Đã xử lý</h3>
       ${wdRangeHTML()}
-      <p class="sec-hint">${state.wdRange ? `${doneAll.length} yêu cầu đã xử lý từ ${esc(fmtDMY(state.wdRange.from))} đến ${esc(fmtDMY(state.wdRange.to))} · đã chi tổng <b>${money(state.wdRange.sum)}</b>` : ""}${state.wdRange && state.wdRange.total > doneAll.length ? ` (hiện ${doneAll.length}/${state.wdRange.total} – thu hẹp khoảng ngày để xem hết)` : ""}</p>
-      ${done.length ? done.map(reqCard).join("") : `<p class="sec-empty">Không có yêu cầu nào đã xử lý trong khoảng ngày này.</p>`}
+      <p class="sec-hint">${state.wdRange ? `${doneAll.length} yêu cầu đã xử lý từ ${esc(fmtDMY(state.wdRange.from))} đến ${esc(fmtDMY(state.wdRange.to))} · đã chuyển tổng <b>${money(state.wdRange.sum)}</b>` : ""}${state.wdRange && state.wdRange.total > doneAll.length ? ` (hiện ${doneAll.length}/${state.wdRange.total} – thu hẹp khoảng ngày để xem hết)` : ""}</p>
+      ${done.length ? `<div class="wd-done"><div class="wd-dh"><span>Ngày chuyển</span><span>Đối tác</span><span class="r">Số tiền</span><span>Mã GD</span><span>Trạng thái</span><span></span></div>
+        ${done.map(w => { const paid = w.status === "Đã chi", open = state.wdOpenId === w.id, lech = paid && wdFlagInfo(w).count;
+          return `<button class="wd-dr ${paid ? "" : "rej"} ${open ? "on" : ""}" data-act="wd-open" data-id="${esc(w.id)}">
+            <span>${esc(fmtDMY(paid ? w.paidDate || String(w.doneAt).slice(0, 10) : String(w.doneAt).slice(0, 10)))}</span>
+            <span class="ac-main"><b>${esc(w.name)}</b><small>${esc(w.id)}</small></span>
+            <span class="r"><b>${money(w.amount)}</b></span>
+            <span class="mono">${paid ? esc(w.txRef || "—") : "—"}</span>
+            <span><span class="ac-chip ${paid ? (lech ? "warn" : "ok") : "mute"}">${paid ? (lech ? "Đã chuyển · lệch" : "Đã chuyển") : "Từ chối"}</span></span>${ic(open ? "chevron-up" : "chevron-down")}</button>
+            ${open ? reqCard(w) : ""}`; }).join("")}</div>` : `<p class="sec-empty">Không có yêu cầu nào đã xử lý trong khoảng ngày này.</p>`}
       ${doneAll.length > done.length ? `<button class="btn-outline" data-act="wd-more" style="margin-top:10px;width:100%">Xem thêm ${Math.min(30, doneAll.length - done.length)} yêu cầu ▾</button>` : ""}
     </div>` : ""}
     ${at === "recon" ? reconPanelHTML() : ""}
-    ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${at === "recon" ? `<div class="xl-bar" title="File Excel gồm 4 trang: Tổng hợp theo đối tác · Chi tiết từng đợt hoa hồng · Yêu cầu rút – dùng để đối chiếu sổ sách">
-      <span>📊 Excel hoa hồng</span>
+      <span>${ic("file-spreadsheet")} Excel hoa hồng</span>
       <select id="xlMonth" aria-label="Chọn tháng">${monthChoices().map(m => `<option value="${m}">Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>
       <button data-act="xl-export">⬇ Tải</button>
     </div>` : ""}
-    ${at === "partners" ? `<div class="panel rep-section">
-      <h3>🤝 Danh sách Đối tác <small>· ${partners.length} tài khoản</small></h3>
+    ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
+    ${detail ? partnerDetailHTML(state.ptDetail) : ""}
+    ${at === "partners" && !detail ? `<div class="panel rep-section">
+      <h3 class="ac-h">${ic("users")} Đối tác <small>· ${partners.length} tài khoản · ${count("Hoạt động")} hoạt động</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
-      <div class="seg acct-seg">${fbtn("all", "Tất cả")}${fbtn("Chờ duyệt", `Chờ duyệt (${count("Chờ duyệt")})`)}${fbtn("Hoạt động", "Hoạt động")}${fbtn("Khóa", "Đã khóa")}</div>
-      ${shown.length ? shown.map(pCard).join("") : `<p class="sec-empty">Không có đối tác phù hợp.</p>`}
-      <p class="sec-hint" style="margin-top:12px">Đối tác quên mật khẩu tự lấy lại ở màn hình đăng nhập (mã gửi về email). “Cấp mật khẩu tạm” chỉ dành cho đối tác chưa đăng ký email – lần đăng nhập tới họ bắt buộc đặt mật khẩu mới.</p>
+      <div class="seg acct-seg">${fbtn("all", "Tất cả")}${fbtn("pw", `Xin mật khẩu${todo.pw.length ? ` (${todo.pw.length})` : ""}`)}${count("Chờ duyệt") ? fbtn("Chờ duyệt", `Chờ duyệt đối tác (${count("Chờ duyệt")})`) : ""}${fbtn("Khóa", "Đã khóa")}</div>
+      ${special ? acctListHTML(flt, todo) : `<div class="ac-list">${shown.length ? `<div class="ac-row ac-prow ac-phead"><span>Đối tác</span>${[["sales", "Doanh thu"], ["total", "Hoa hồng"], ["owed", "Phải trả ngay"]].map(([k, l]) => `<button class="ac-sort ${sortK === k ? "on" : ""}" data-act="pt-sort" data-k="${k}">${l}${sortK === k ? " ↓" : ""}</button>`).join("")}<span>Trạng thái</span><span></span></div>` : ""}${shown.length ? shown.map(pCard).join("") : `<p class="sec-empty">Không có đối tác phù hợp.</p>`}</div>`}
+      <p class="sec-hint" style="margin-top:12px">Bấm vào 1 đối tác để xem toàn bộ lịch sử hoa hồng, các lần chi tiền và khóa / cấp mật khẩu. Đối tác đăng ký mới được tự kích hoạt; chỉ đối tác bị máy đánh dấu nghi spam mới cần duyệt.</p>
     </div>` : ""}`;
 }
 
+/* ---------- Việc cần làm của Kế toán (thay cho trang Tổng quan): số trên tab + phần "Cần làm" trong chuông ---------- */
+function acctTodo(pending, partners) {
+  pending = pending || (state.wdList || []).filter(w => w.status === "Chờ duyệt chi");
+  partners = partners || state.partnerList || [];
+  const call = acctCallList(pending, partners);
+  const pw = partners.filter(p => p.pwHelp).concat(partners.filter(p => p.mustChange && !p.pwHelp && p.status === "Hoạt động"));
+  const spam = partners.filter(p => p.status === "Chờ duyệt");
+  const flags = state.rcFlags || [];
+  const rc = acctReconTodo();
+  const rcN = rc.reduce((a, r) => a + (r.changed || 0) + (r.open || 0), 0);
+  const amt = w => w.current != null ? w.current : w.amount;
+  return { pending, call, pw, spam, flags, rc, wd: pending.length, wdSum: pending.reduce((a, w) => a + amt(w), 0),
+    recon: flags.length, partners: call.length + pw.length + spam.length };
+}
+/** Danh sách theo bộ lọc đặc biệt ở tab Đối tác: có tiền chưa rút / xin mật khẩu / chờ duyệt (nghi spam) */
+function acctListHTML(kind, todo) {
+  const who = p => `<b>${esc(p.name)}</b> · ${esc(p.phone)}${callBtnHTML(p.phone)}`;
+  if (kind === "call") return todo.call.length ? todo.call.map(p => `<div class="ac-li"><span class="ac-main">${who(p)}<small>${p.availSince ? `đủ điều kiện rút từ ${esc(fmtDMY(p.availSince))} · đã ${daysSince(p.availSince)} ngày` : "đủ điều kiện rút"} – gọi nhắc đối tác vào app bấm Rút hoa hồng</small></span><b class="gold">${money(p.sums.available)}</b></div>`).join("")
+    : `<p class="sec-hint">Không có đối tác nào có tiền mà chưa rút.</p>`;
+  if (kind === "pw") return todo.pw.length ? todo.pw.map(p => p.pwHelp
+      ? `<div class="ac-li"><span class="ac-main">${who(p)}<small>bấm “Quên mật khẩu” lúc ${esc(p.pwHelp)} – chưa có email nên không tự lấy lại được</small></span>
+        <button class="btn-success" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">Cấp mật khẩu tạm</button><div class="pw-out" data-pw-for="${esc(p.phone)}"></div></div>`
+      : `<div class="ac-li"><span class="ac-main">${who(p)}<small>đã cấp mật khẩu tạm nhưng đối tác chưa đăng nhập đổi – gọi hỏi đã nhận chưa</small></span>
+        <button class="btn-outline" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">Cấp lại</button><div class="pw-out" data-pw-for="${esc(p.phone)}"></div></div>`).join("")
+    : `<p class="sec-hint">Không có đối tác nào cần cấp mật khẩu.</p>`;
+  return todo.spam.length ? todo.spam.map(p => `<div class="ac-li"><span class="ac-main">${who(p)}<small><span class="ac-chip bad">Nghi spam</span> đăng ký ${esc(p.created)} – máy kiểm tra thấy thông tin đáng ngờ, chưa cho đăng nhập</small></span>
+      <span class="ac-btns"><button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">Từ chối</button><button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">Cho hoạt động</button></span></div>`).join("")
+    : `<p class="sec-hint">Không có đối tác nào chờ duyệt.</p>`;
+}
+
+/* ---------- Trang lịch sử 1 đối tác ---------- */
+async function openPartnerDetail(id) {
+  state.acctTab = "partners"; state.ptDetail = id; state.ptMonthOpen = "";
+  state.ptHist = state.ptHist || {};
+  renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" });
+  let res;
+  try { res = await postAPI({ action: "partner_history", partnerId: id }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  state.ptHist[id] = res;
+  if (state.ptDetail === id) renderPartnerAdmin();
+}
+function partnerDetailHTML(id) {
+  const p = (state.partnerList || []).find(x => x.id === id) || {};
+  const h = (state.ptHist || {})[id];
+  const d = h && h.status === "success" ? h : null;
+  const sums = d ? d.sums : p.sums || {};
+  const owed = (sums.pending || 0) + (sums.available || 0) + (sums.requested || 0);
+  const pp = d ? d.partner : p;
+  const st = pp.status || p.status || "";
+  const mOpen = state.ptMonthOpen || "";
+  const lockTag = m => !m.lock ? `<span class="ac-chip mute">Chưa chốt</span>` : m.lock.changed ? `<span class="ac-chip bad">Đổi sau khi chốt</span>` : `<span class="ac-chip ok">Đã chốt</span>`;
+  // Sổ tháng: mỗi đợt khách trả / hoàn tiền / điều chỉnh / lần chi tiền là 1 dòng, xếp theo ngày
+  const kindOf = l => l.adjust ? ["adj", "Điều chỉnh"] : l.amount < 0 ? ["neg", "Hoàn tiền"] : ["", "Khách trả"];
+  const who = l => l.bn ? `<button class="btn-link ac-name" data-journey="${esc(l.bn)}" title="Xem hồ sơ khách">${esc(l.customer)}</button>` : `<b>${esc(l.customer)}</b>`;
+  const flagOf = l => (state.rcFlags || []).find(f => f.payId && f.payId === l.payId) || (l.delta ? l : null);
+  const lineRow = l => { const [cls, label] = kindOf(l); const fl = !l.adjust && flagOf(l);
+    const zero = !l.adjust && l.amount > 0 && !l.commission;
+    return `<tr class="${cls}${fl ? " flag" : ""}"><td>${esc(fmtShortDate(l.date))}</td>
+      <td><span class="ac-k ${cls}">${label}</span></td>
+      <td>${who(l)}<span class="rc-why">${esc(l.service || "")}${l.note ? " · " + esc(l.note) : ""}</span>${instHTML(l.inst)}${zero ? `<span class="rc-why">${esc(/không tính/i.test(l.reason || "") ? l.reason : "Không tính hoa hồng" + (l.reason ? ": " + l.reason : ""))}</span>` : ""}${fl ? `<span class="rc-flag">⚠ Lệch: đã ghi ${money(l.commission + (fl.adj || 0))}, tính lại ${money(fl.expected)}</span><button class="btn-link ac-jl" data-act="todo-go" data-k="recon">Xử lý ở Đối soát ›</button>` : ""}</td>
+      <td class="num">${l.bill ? money(l.bill) : ""}</td>
+      <td class="num">${l.adjust ? "" : money(l.amount)}</td><td class="num">${l.adjust ? "" : l.rate ? pctText(l.rate) : "0%"}</td>
+      <td class="num"><b>${money(l.commission)}</b>${l.state ? `<span class="rc-why">${esc(l.state)}</span>` : ""}</td><td class="num"></td></tr>`; };
+  const jumpBtn = (w, label) => `<button class="btn-link ac-jl" data-act="jump-wd" data-id="${esc(w.id)}" data-d="${esc(String(w.paidDate || w.doneAt || w.created).slice(0, 10))}" data-st="${esc(w.status)}">${label} ›</button>`;
+  const payRow = w => `<tr class="pay"><td>${esc(fmtShortDate(w.paidDate || String(w.doneAt).slice(0, 10)))}</td>
+      <td><span class="ac-k pay">Đã chuyển</span></td>
+      <td>Chuyển khoản cho đối tác<span class="rc-why">${esc(w.id)}${w.txRef ? " · mã GD " + esc(w.txRef) : ""}${w.note ? " · " + esc(w.note) : ""}</span>${jumpBtn(w, "Xem ở Rút tiền")}</td>
+      <td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"><b>${money(w.amount)}</b></td></tr>`;
+  const waitRow = w => `<tr class="wait"><td>${esc(fmtShortDate(String(w.created).slice(0, 10)))}</td>
+      <td><span class="ac-k wait">Chờ chuyển</span></td>
+      <td>Đối tác xin rút ${money(w.amount)}<span class="rc-why">${esc(w.id)} · gửi ${esc(String(w.created).slice(11, 16))}</span>${jumpBtn(w, "Mở để chuyển tiền")}</td>
+      <td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"><span class="rc-why" style="margin:0">chưa chuyển</span></td></tr>`;
+  const waitOf = w => w.status === "Chờ duyệt chi";
+  const wMonth = w => String(waitOf(w) ? w.created : w.paidDate || w.doneAt).slice(0, 7);
+  const monthBook = (m, d) => {
+    const ls = d.lines.filter(l => String(l.date).slice(0, 7) === m.month).map(l => ({ k: l.date + " " + (l.time || ""), h: lineRow(l) }));
+    const ps = d.payouts.filter(w => w.status === "Đã chi" && wMonth(w) === m.month).map(w => ({ k: (w.paidDate || String(w.doneAt).slice(0, 10)) + " 99", h: payRow(w) }))
+      .concat(d.payouts.filter(w => waitOf(w) && wMonth(w) === m.month).map(w => ({ k: String(w.created), h: waitRow(w) })));
+    const rows = ls.concat(ps).sort((a, b) => a.k.localeCompare(b.k)).map(x => x.h).join("");
+    return `<div class="rc-scroll"><table class="rc-table ac-book"><colgroup><col style="width:7%"><col style="width:11%"><col><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:12%"><col style="width:13%"></colgroup><thead><tr><th>Ngày</th><th>Loại</th><th>Nội dung</th><th style="text-align:right">Bill</th><th style="text-align:right">Khách trả</th><th style="text-align:right">%</th><th style="text-align:right">Hoa hồng</th><th style="text-align:right">Chi cho đối tác</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="muted">Tháng này không có phát sinh.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="4">Cộng tháng ${esc(fmtDMY(m.month))}</td><td class="num">${money(m.sales)}</td><td></td><td class="num"><b class="gold">${money(m.commission)}</b></td><td class="num"><b>${money(m.paidOut)}</b></td></tr></tfoot></table></div>`;
+  };
+  const monthSub = m => [m.payments ? `${m.payments} đợt khách trả` : "", m.refunds ? `${m.refunds} lần hoàn tiền` : "", m.adjusts ? `${m.adjusts} điều chỉnh` : "",
+    m.payouts ? `${m.payouts} lần đã chuyển` : "", m.waits ? `${m.waits} yêu cầu rút` : ""].filter(Boolean).join(" · ") || "Không có phát sinh";
+  // Tháng có yêu cầu đang chờ chuyển (theo ngày đối tác gửi) – thêm tháng nếu chưa có
+  const months = d ? d.months.map(m => Object.assign({}, m, { waits: d.payouts.filter(w => waitOf(w) && wMonth(w) === m.month).length })) : [];
+  if (d) d.payouts.filter(waitOf).forEach(w => { if (!months.some(m => m.month === wMonth(w))) months.push({ month: wMonth(w), sales: 0, commission: 0, paidOut: 0, payments: 0, refunds: 0, adjusts: 0, payouts: 0, waits: 1, lock: null }); });
+  months.sort((a, b) => b.month.localeCompare(a.month));
+  const body = !h ? skeletonCards(2) : !d ? `<p class="sec-empty">${esc(h.message || "Không tải được lịch sử")}</p>` : `
+    <h4 class="ac-sub">${ic("calendar")} Theo tháng</h4>
+    ${months.length ? `<div class="ac-list">${months.map(m => `
+      <button class="ac-row ac-month ${mOpen === m.month ? "on" : ""}" data-act="pt-month" data-m="${esc(m.month)}">
+        <span class="ac-main"><b>Tháng ${esc(fmtDMY(m.month))}</b><small>${monthSub(m)}</small></span>
+        <span class="ac-amt"><small>Doanh thu</small><b>${money(m.sales || 0)}</b></span>
+        <span class="ac-amt"><small>Hoa hồng</small><b class="gold">${money(m.commission)}</b></span>
+        <span class="ac-amt"><small>Đã chuyển</small><b>${money(m.paidOut)}</b></span>
+        <span class="ac-lock">${m.waits ? `<span class="ac-chip warn">${m.waits > 1 ? m.waits + " " : ""}Chờ chuyển</span>` : ""}${m.payments || m.refunds || m.adjusts || m.payouts ? lockTag(m) : ""}</span>${ic(mOpen === m.month ? "chevron-up" : "chevron-down")}
+      </button>
+      ${mOpen === m.month ? monthBook(m, d) + (!(m.payments || m.refunds || m.adjusts || m.payouts) ? "" : `<div class="ac-jumpbar"><button class="btn-outline ac-jump" data-act="jump-recon" data-m="${esc(m.month)}" data-id="${esc(id)}">${m.lock && !m.lock.changed ? "Xem đối soát tháng " + esc(fmtDMY(m.month)) : "Mở đối soát tháng " + esc(fmtDMY(m.month)) + " để chốt"} ›</button></div>`) : ""}`).join("")}</div>`
+      : `<p class="sec-hint">Chưa có phát sinh hoa hồng.</p>`}
+`;
+  return `<div class="panel rep-section ac-detail">
+    <button class="btn-link ac-back" data-act="pt-back">${ic("arrow-left")} Danh sách đối tác</button>
+    <div class="ac-dhead"><div><h3>${esc(pp.name || id)}</h3>
+        <div class="ac-dmeta"><span class="ac-chip ${st === "Hoạt động" ? "ok" : st === "Chờ duyệt" ? "bad" : "mute"}">${st === "Chờ duyệt" ? "Nghi spam – cần kiểm tra" : esc(st)}</span><small>mã ${esc(pp.ref || "")} · từ ${esc(String(pp.created || "").slice(0, 10).split("-").reverse().join("/"))}${p.email ? " · có email" : " · chưa có email"}</small></div></div>
+      ${pp.phone ? `<div class="ac-dcall"><span>${esc(pp.phone)}</span>${callBtnHTML(pp.phone)}</div>` : ""}</div>
+    <div class="ac-sum">
+      <div><small>Tổng hoa hồng</small><b class="gold">${money(sums.total)}</b></div>
+      <div><small>Đã chuyển</small><b>${money(sums.received)}</b></div>
+      <div><small>Phải trả ngay</small><b>${money((sums.available || 0) + (sums.requested || 0))}</b><span>${[(state.rcFlags || []).filter(f => f.partnerId === id).length ? `<b style="color:#B45309;display:inline;font-size:inherit">⚠ có ${(state.rcFlags || []).filter(f => f.partnerId === id).length} dòng lệch chưa xử lý</b>` : "", sums.requested ? "đối tác đã xin rút " + money(sums.requested) : "", sums.available ? "có thể rút " + money(sums.available) : "", sums.pending ? "đang giữ 7 ngày " + money(sums.pending) : ""].filter(Boolean).join(" · ")}</span></div>
+      <div><small>Khách giới thiệu</small><b>${d ? d.clients : p.clients || 0} khách</b><span>doanh thu mang về <b class="gold" style="display:inline;font-size:inherit">${money(sums.sales != null ? sums.sales : (p.sums || {}).sales)}</b></span></div>
+    </div>
+    <div class="card-actions ac-acts">
+      ${st === "Chờ duyệt" ? `<button class="btn-ghost" data-act="pt-status" data-id="${esc(id)}" data-st="Từ chối">Từ chối</button><button class="btn-success" data-act="pt-status" data-id="${esc(id)}" data-st="Hoạt động">Cho hoạt động</button>` : ""}
+
+      ${st === "Khóa" || st === "Từ chối" ? `<button class="btn-outline" data-act="pt-status" data-id="${esc(id)}" data-st="Hoạt động">${ic("lock-open")} Mở khóa</button>` : ""}
+      ${st === "Hoạt động" && !p.email ? `<button class="btn-outline" data-act="pw-reset" data-phone="${esc(pp.phone)}" data-name="${esc(pp.name)}">${ic("key-round")} Cấp mật khẩu tạm</button>` : ""}
+    </div>
+    <div class="pw-out" data-pw-for="${esc(pp.phone)}"></div>
+    ${body}
+    ${st === "Hoạt động" ? `<div class="ac-danger"><button class="btn-link" data-act="pt-status" data-id="${esc(id)}" data-st="Khóa">${ic("lock")} Khóa tài khoản đối tác</button><small>Đối tác sẽ không đăng nhập được; hoa hồng đã ghi vẫn giữ nguyên.</small></div>` : ""}
+  </div>`;
+}
+
+/* ---------- Từ trang lịch sử đối tác nhảy tới đúng yêu cầu rút / đúng thẻ đối soát (nhấp nháy để dễ thấy) ---------- */
+/* Viền sáng giữ qua các lần làm mới tự động (vẽ theo state.flashKey), tự tắt sau 4 giây */
+function flashEl(sel, key) {
+  state.flashKey = key;
+  clearTimeout(state.flashT);
+  state.flashT = setTimeout(() => { state.flashKey = ""; document.querySelectorAll(".ac-hl").forEach(e => e.classList.remove("ac-hl")); }, 4000);
+  let tries = 0;
+  const go = () => {
+    const el = document.querySelector(sel);
+    if (!el) { if (++tries < 40) setTimeout(go, 150); return; }
+    el.classList.add("ac-hl");
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  go();
+}
+async function jumpToWithdraw(id, day, st) {
+  state.acctTab = "wd"; state.ptDetail = "";
+  if (st !== "Chờ duyệt chi" && day && !(state.wdList || []).some(x => x.id === id)) {   // yêu cầu cũ nằm ngoài khoảng ngày đang lọc -> mở rộng khoảng ngày
+    state.wdFrom = day; state.wdTo = ""; state.wdPreset = "";
+    renderPartnerAdmin();
+    await loadPartnerAdmin(true);
+  } else renderPartnerAdmin();
+  const card = () => document.querySelector(`#acctBody .wd[data-wid="${CSS.escape(id)}"]`);
+  const c = card(); if (c) { const dt = c.querySelector("details"); if (dt) dt.open = true; }
+  flashEl(`#acctBody .wd[data-wid="${CSS.escape(id)}"]`, "wd:" + id);
+}
+async function jumpToRecon(month, pid) {
+  state.acctTab = "recon"; state.ptDetail = ""; state.reconMonth = month;
+  state.reconOpen = state.reconOpen || new Set(); state.reconOpen.add(pid);
+  renderPartnerAdmin();
+  if (!(state.recon || {})[month]) await loadRecon(month);
+  flashEl(`#acctBody .rc-card[data-rc-pid="${CSS.escape(pid)}"]`, "rc:" + pid);
+}
+
+/* ---------- Mục Thông báo: lấy từ máy chủ (máy nào đăng nhập Kế toán cũng thấy giống nhau) ---------- */
+const ACCT_SEEN_KEY = "lovely_acct_seen";
+function acctSeen() { try { return localStorage.getItem(ACCT_SEEN_KEY) || ""; } catch (e) { return ""; } }
+function acctUnread() {
+  const ev = state.acctFeed || [];
+  const seen = acctSeen();
+  if (!seen) return 0;
+  return ev.filter(e => e.t > seen).length;
+}
+async function loadAcctFeed() {
+  let res;
+  try { res = await postAPI({ action: "acct_feed" }); } catch (e) { return; }
+  if (res.status !== "success") return;
+  state.acctFeed = res.events || [];
+  if (!acctSeen() && state.acctFeed[0]) { try { localStorage.setItem(ACCT_SEEN_KEY, state.acctFeed[0].t); } catch (e) {} }
+  if (state.modalOpen && $("#modalBody .notif-sheet") && state.acctFeed[0]) { try { localStorage.setItem(ACCT_SEEN_KEY, state.acctFeed[0].t); } catch (e) {} }
+  if (!(document.activeElement && document.activeElement.id === "acctSearch")) renderPartnerAdmin();
+}
+function markAcctSeen() {
+  const top = (state.acctFeed || [])[0];
+  state.acctSeenShown = acctSeen();
+  if (top) try { localStorage.setItem(ACCT_SEEN_KEY, top.t); } catch (e) {}
+}
+const FEED_KIND = { wd: ["wallet", "warn", "Yêu cầu rút"], pw: ["key-round", "warn", "Cấp mật khẩu"], spam: ["shield-alert", "bad", "Nghi spam"],
+  refund: ["undo-2", "bad", "Hoàn tiền"], partner: ["user-plus", "ok", "Đối tác mới"], paid: ["check", "ok", "Đã chuyển"], reject: ["x", "mute", "Từ chối"] };
+function acctNotifHTML() {
+  const ev = state.acctFeed;
+  if (!ev) return `<div class="panel rep-section">${skeletonCards(3)}</div>`;
+  const seen = state.acctSeenShown || "";
+  const t = todayVN(), y = addDaysVN(t, -1);
+  const dayLabel = d => d === t ? "Hôm nay" : d === y ? "Hôm qua" : fmtDMY(d);
+  const td = acctTodo();
+  const held = td.flags.filter(l => (l.state === "Đang kiểm tra" || l.state === "Đang chờ") && daysUntil(l.releaseDate || "") <= 1).length;
+  const wdLate = td.pending.filter(w => wdDue(w).left <= 1).length;
+  const todoRow = (k, icon, cls, title, sub, extra = "") => `<button class="ac-row ac-ev" data-act="todo-go" data-k="${k}"${extra}><span class="ac-ic ${cls}">${ic(icon)}</span><span class="ac-main"><b>${title}</b><small>${sub}</small></span>${ic("chevron-right")}</button>`;
+  const todoHTML = [
+    td.wd ? todoRow("wd", "wallet", wdLate ? "bad" : "warn", `${td.wd} yêu cầu rút chờ chuyển tiền`, `tổng ${money(td.wdSum)}${wdLate ? ` · <b class="due bad">${wdLate} yêu cầu sắp hết / trễ hạn 07 ngày làm việc</b>` : ""} · Rút tiền`) : "",
+    td.flags.length ? todoRow("recon", "triangle-alert", held ? "bad" : "warn", `${td.flags.length} đợt hoa hồng bị lệch`, `${held ? `<b class="due bad">${held} đợt sắp hết / trễ hạn xử lý 7 ngày</b> · ` : "cần xử lý trong 7 ngày giữ · "}Đối soát`) : "",
+    ...td.rc.filter(r => r.changed || r.open).map(r => todoRow("recon", "scale", r.changed ? "bad" : "warn",
+      r.changed ? `Tháng ${esc(fmtDMY(r.month))}: ${r.changed} đối tác có số đổi sau khi chốt` : `Tháng ${esc(fmtDMY(r.month))} chưa chốt sổ (${r.open} đối tác)`, "Đối soát · bấm Chốt tháng", ` data-month="${esc(r.month)}"`)),
+    td.call.length ? todoRow("call", "phone-call", "warn", `${td.call.length} đối tác có tiền chưa rút`, `${money(td.call.reduce((a, p) => a + p.sums.available, 0))} · gọi nhắc vào app bấm Rút`) : "",
+    td.pw.length ? todoRow("pw", "key-round", "warn", `${td.pw.length} đối tác cần cấp mật khẩu`, "Đối tác · Xin mật khẩu") : "",
+    td.spam.length ? todoRow("Chờ duyệt", "shield-alert", "bad", `${td.spam.length} đối tác mới nghi spam`, "Đối tác · Chờ duyệt đối tác") : ""
+  ].join("");
+  let last = "", html = "";
+  ev.slice(0, state.notifLimit || 60).forEach(e => {
+    const d = e.t.slice(0, 10);
+    if (d !== last) { html += `<div class="ac-day">${esc(dayLabel(d))}</div>`; last = d; }
+    const [icon, cls, label] = FEED_KIND[e.kind] || ["bell", "mute", ""];
+    html += `<button class="ac-row ac-ev ${seen && e.t > seen ? "new" : ""}" data-act="ev-open" data-kind="${esc(e.kind)}" data-ref="${esc(e.ref)}">
+      <span class="ac-ic ${cls}">${ic(icon)}</span><span class="ac-main"><b>${esc(e.text)}</b><small>${esc(label)} · ${esc(e.t.slice(11, 16) || "")}</small></span>${ic("chevron-right")}</button>`;
+  });
+  return `<div class="panel rep-section">
+    <h3 class="ac-h">${ic("bell")} Thông báo <small>· 60 ngày gần nhất</small><button class="ac-x" data-act="close-modal" aria-label="Đóng">${ic("x")}</button></h3>
+    <div class="ac-day">Cần làm</div>
+    ${todoHTML || `<p class="sec-hint">✓ Không còn việc gì cần làm.</p>`}
+    <div class="ac-day">Mới xảy ra</div>
+    ${html.replace(/<div class="ac-day">/g, '<div class="ac-day sm">') || `<p class="sec-hint">Chưa có thông báo nào.</p>`}
+    ${ev.length > (state.notifLimit || 60) ? `<button class="btn-outline" data-act="notif-more" style="margin-top:10px;width:100%">Xem thêm ▾</button>` : ""}
+  </div>`;
+}
+
+/** Bảng từng đợt hoa hồng của 1 yêu cầu rút – cùng cột với Đối soát để Kế toán kiểm từng dòng */
+function wdLinesHTML(w) {
+  const L = w.lines;
+  if (!L || !L.length) {   // yêu cầu cũ (trước khi máy chủ trả bảng): hiện chi tiết dạng chữ
+    const t = String(w.detail || "").split("\n").filter(Boolean);
+    return `<details class="wd-detail"><summary>Chi tiết ${t.length} đợt hoa hồng</summary><ul>${t.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>`;
+  }
+  const pend = w.status === "Chờ duyệt chi";
+  const base = L.filter(l => !l.late && !l.adjust), late = L.filter(l => l.late), adj = L.filter(l => l.adjust && !l.late);
+  const sum = a => a.reduce((x, l) => x + (Number(l.commission) || 0), 0);
+  const flags = L.filter(l => (l.flags || []).length).length;
+  const row = l => reconLineRowHTML(pend ? Object.assign({}, l, { state: "" }) : l, true).replace("<tr class=\"", `<tr class="${l.late ? "late " : ""}${l.adjust ? "adj " : ""}`);
+  const pay = pend && w.current != null ? w.current : w.amount;
+  return `<details class="wd-detail wd-tbl" ${pend && (flags || late.length) ? "open" : ""}><summary>Chi tiết ${L.length} đợt hoa hồng · khách trả ${money(base.reduce((x, l) => x + (Number(l.amount) || 0), 0))}${flags ? ` · <span class="rc-flag" style="display:inline">⚠ ${flags} dòng lệch</span>` : ""}</summary>
+    <div class="rc-scroll"><table class="rc-table">
+      <thead><tr><th>Ngày</th><th>Khách · dịch vụ</th><th style="text-align:right">Bill</th><th style="text-align:right">Khách trả</th><th style="text-align:right">% hoa hồng</th><th style="text-align:right">Hoa hồng</th><th>Lý do</th></tr></thead>
+      <tbody>${base.map(row).join("")}
+        ${adj.length ? `<tr class="sub adjh"><td colspan="7">Điều chỉnh hoa hồng khi đối soát</td></tr>${adj.map(row).join("")}` : ""}
+        ${late.length ? `<tr class="sub"><td colspan="7">Hoàn tiền phát sinh SAU khi đối tác gửi yêu cầu – trừ vào lần chi này</td></tr>${late.map(row).join("")}` : ""}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="5">Đối tác yêu cầu rút</td><td class="num"><b>${money(sum(base))}</b></td><td>= tổng các đợt hoa hồng</td></tr>
+        ${adj.length ? `<tr><td colspan="5">Điều chỉnh khi đối soát</td><td class="num"><b>${money(sum(adj))}</b></td><td></td></tr>` : ""}
+        ${late.length ? `<tr><td colspan="5">Trừ hoàn tiền phát sinh sau</td><td class="num"><b>${money(sum(late))}</b></td><td></td></tr>` : ""}
+        <tr class="total"><td colspan="5">${pend ? "Số tiền cần chuyển" : w.status === "Đã chi" ? "Đã chuyển" : "Không chi (đã từ chối)"}</td><td class="num"><b>${money(pay)}</b></td><td>${w.status !== "Từ chối" && Math.abs(sum(L) - pay) > 1 ? `<span class="rc-flag">⚠ Tổng các dòng là ${money(sum(L))}</span>` : ""}</td></tr>
+      </tfoot></table></div></details>`;
+}
+
+/** Cộng N ngày làm việc (bỏ Thứ 7, Chủ nhật) */
+function addWorkdays(ymd, n) {
+  const d = new Date(String(ymd).slice(0, 10) + "T12:00:00");
+  if (isNaN(d)) return "";
+  let k = 0;
+  while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; }
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+/** Số ngày từ hôm nay tới ymd (âm = đã qua) */
+function daysUntil(ymd) { const t = Date.parse(String(ymd).slice(0, 10) + "T12:00:00"), n = Date.parse(todayVN() + "T12:00:00"); return isNaN(t) ? 0 : Math.round((t - n) / 86400000); }
+/** Hạn chuyển tiền cho 1 yêu cầu rút: 07 ngày làm việc kể từ ngày đối tác gửi (theo chính sách) */
+function wdDue(w) { const due = addWorkdays(w.created, 7); return { due, left: daysUntil(due) }; }
+function dueText(x, what) {
+  return x.left < 0 ? `<b class="due bad">⚠ Trễ hạn ${-x.left} ngày</b> · ${what} ${esc(fmtDMY(x.due))}`
+    : x.left <= 1 ? `<b class="due bad">⚠ ${x.left === 0 ? "Hết hạn hôm nay" : "Còn 1 ngày"}</b> · ${what} ${esc(fmtDMY(x.due))}`
+    : `<b class="due">${what} ${esc(fmtDMY(x.due))}</b> · còn ${x.left} ngày`;
+}
 function fmtDMY(ymd) { return String(ymd || "").split("-").reverse().join("/"); }
 function daysSince(ymd) { const t = Date.parse(String(ymd).slice(0, 10) + "T12:00:00"), n = Date.parse(todayVN() + "T12:00:00"); return isNaN(t) ? 0 : Math.max(0, Math.round((n - t) / 86400000)); }
 
@@ -9038,7 +9603,7 @@ function setWdRange(from, to, preset) {
   loadPartnerAdmin(true).then(() => renderPartnerAdmin());
 }
 
-/** Đếm việc cần làm (hiện trên nút Tổng quan) */
+/** Đối tác có hoa hồng rút được nhưng chưa gửi yêu cầu (để Kế toán gọi nhắc) */
 function acctCallList(pending, partners) {
   const hasReq = new Set(pending.map(w => w.partnerId));
   return partners.filter(p => p.status === "Hoạt động" && Math.round(p.sums.available) > 0 && !hasReq.has(p.id))
@@ -9057,63 +9622,37 @@ function acctReconTodo() {
   });
   return out;
 }
-function acctTodoCount(pending, partners) {
-  return pending.length + acctCallList(pending, partners).length + partners.filter(p => p.pwHelp).length +
-    partners.filter(p => p.status === "Chờ duyệt").length + acctReconTodo().length;
-}
-
-/** Trang điều khiển Kế toán: gom mọi việc cần làm ngay */
-function acctDashHTML(pending, partners, changed) {
-  const callList = acctCallList(pending, partners);
-  const pwList = partners.filter(p => p.pwHelp).sort((a, b) => String(a.pwHelp).localeCompare(String(b.pwHelp)));
-  const tempList = partners.filter(p => p.mustChange && !p.pwHelp && p.status === "Hoạt động");
-  const newList = partners.filter(p => p.status === "Chờ duyệt");
-  const rc = acctReconTodo();
-  const sec = (cls, icon, title, n, hint, rows) => `<div class="panel rep-section dash-sec ${cls}">
-    <h3>${icon} ${title}<span class="dash-n">${n}</span></h3>${hint ? `<p class="sec-hint">${hint}</p>` : ""}${rows}</div>`;
-  const who = p => `<b>${esc(p.name)}</b> · ${esc(p.phone)}${callBtnHTML(p.phone)}`;
-  let html = "";
-  if (pending.length) html += sec("d-pay", "💸", "Yêu cầu rút chờ chuyển tiền", pending.length,
-    "Gọi đối tác thống nhất cách nhận tiền, chuyển khoản ở ngoài rồi bấm <b>Đã chuyển khoản</b> và ghi ngày chuyển, mã giao dịch.",
-    pending.map(w => `<div class="dash-row"><div class="dr-main">${who(w)}<small>gửi ${esc(w.created)} · chờ ${daysSince(w.created)} ngày${changed(w) ? ` · <b style="color:#B45309">⚠ có khách hoàn tiền, chỉ chi ${money(w.current)}</b>` : ""}</small></div>
-      <div class="dr-amt">${money(changed(w) ? w.current : w.amount)}</div>
-      <div class="dr-act"><button class="btn-ghost" data-act="wd-reject" data-id="${esc(w.id)}">✕ Từ chối</button><button class="btn-success" data-act="wd-paid" data-id="${esc(w.id)}">✓ Đã chuyển khoản</button></div></div>`).join(""));
-  if (callList.length) html += sec("d-call", "📞", "Có hoa hồng nhưng chưa bấm yêu cầu rút", callList.length,
-    "Các đối tác này đã có tiền đủ điều kiện rút (qua 7 ngày) mà chưa gửi yêu cầu. Gọi nhắc đối tác vào app bấm <b>Rút hoa hồng</b> để phòng khám chuyển tiền.",
-    callList.map(p => `<div class="dash-row"><div class="dr-main">${who(p)}<small>${p.availSince ? `đủ điều kiện rút từ ${esc(fmtDMY(p.availSince))} · đã ${daysSince(p.availSince)} ngày` : "đủ điều kiện rút"}${p.email ? "" : " · chưa có email"}</small></div>
-      <div class="dr-amt">${money(p.sums.available)}</div></div>`).join(""));
-  if (pwList.length || tempList.length) html += sec("d-pw", "🔑", "Đối tác cần cấp mật khẩu", pwList.length + tempList.length,
-    "Đối tác quên mật khẩu nhưng chưa đăng ký email nên không tự lấy lại được. Bấm <b>Cấp mật khẩu tạm</b> rồi gọi / Zalo báo mật khẩu cho đối tác.",
-    pwList.map(p => `<div class="dash-row"><div class="dr-main">${who(p)}<small>bấm “Quên mật khẩu” lúc ${esc(p.pwHelp)}</small></div>
-      <div class="dr-act"><button class="btn-success" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">🔑 Cấp mật khẩu tạm</button></div>
-      <div class="pw-out" data-pw-for="${esc(p.phone)}"></div></div>`).join("") +
-    tempList.map(p => `<div class="dash-row"><div class="dr-main">${who(p)}<small>Đã cấp mật khẩu tạm nhưng đối tác chưa đăng nhập để đổi – gọi hỏi đối tác đã nhận được chưa</small></div>
-      <div class="dr-act"><button class="btn-outline" data-act="pw-reset" data-phone="${esc(p.phone)}" data-name="${esc(p.name)}">🔑 Cấp lại</button></div>
-      <div class="pw-out" data-pw-for="${esc(p.phone)}"></div></div>`).join(""));
-  if (newList.length) html += sec("d-new", "🆕", "Đối tác mới chờ duyệt", newList.length, "",
-    newList.map(p => `<div class="dash-row"><div class="dr-main">${who(p)}<small>đăng ký ${esc(p.created)}${p.email ? " · có email" : " · chưa có email"}</small></div>
-      <div class="dr-act"><button class="btn-ghost" data-act="pt-status" data-id="${esc(p.id)}" data-st="Từ chối">✕ Từ chối</button><button class="btn-success" data-act="pt-status" data-id="${esc(p.id)}" data-st="Hoạt động">✓ Duyệt</button></div></div>`).join(""));
-  if (rc.length) html += sec("d-rc", "🧾", "Đối soát cần xử lý", rc.length, "",
-    rc.map(r => `<div class="dash-row"><div class="dr-main"><b>Tháng ${esc(fmtDMY(r.month))}</b><small>${[r.open ? r.open + "/" + r.total + " đối tác chưa chốt sổ" : "", r.flags ? r.flags + " đối tác có dòng lệch" : "", r.changed ? r.changed + " đối tác số liệu đổi sau khi chốt" : ""].filter(Boolean).join(" · ")}</small></div>
-      <div class="dr-act"><button class="btn-outline" data-act="go-recon" data-month="${esc(r.month)}">Mở đối soát ›</button></div></div>`).join(""));
-  return html || `<div class="panel rep-section"><p class="dash-ok">🎉 Không có việc nào cần làm. Mọi yêu cầu đã xử lý, đối soát đã chốt.</p></div>`;
-}
-
 /** Xác nhận đã chuyển khoản: ghi ngày chuyển thật + mã giao dịch; máy chủ kiểm tra lại số tiền */
+/** Đợt lệch trong 1 yêu cầu rút (bill sửa sau khi ghi hoa hồng): { count, delta } – delta < 0 là ghi dư */
+function wdFlagInfo(w) {
+  if (w.flagFix) return { count: w.flagFix.count || 1, delta: w.flagFix.fixed - w.flagFix.recorded };
+  const L = (w.lines || []).filter(l => l.delta && !l.adjust);
+  return { count: L.length, delta: Math.round(L.reduce((a, l) => a + l.delta, 0)) };
+}
 function openPaidModal(w) {
   const amt = w.current != null ? w.current : w.amount;
   const diff = Math.round(amt) !== Math.round(w.amount);
+  const fl = wdFlagInfo(w);
+  const fixed = amt + fl.delta;
+  const fix = w.fixChoice || "expected";
+  const pay = fl.count && fix === "expected" ? fixed : amt;
   openModal(`<div class="pd-form">
     <h3 style="margin:0 0 4px">✓ Xác nhận đã chuyển khoản</h3>
     <p class="sec-hint" style="margin:0">${esc(w.name)} · ${esc(w.phone)} · ${esc(w.id)}</p>
-    <div class="pd-amt">${money(amt)}</div>
-    ${diff ? `<div class="wd-warn">⚠ Số tiền đã giảm từ ${money(w.amount)} xuống <b>${money(amt)}</b> do có khách được hoàn tiền sau khi đối tác gửi yêu cầu. Chỉ chuyển ${money(amt)}.</div>` : ""}
+    <div class="pd-amt">${money(pay)}</div>
+    ${diff ? `<div class="wd-warn">⚠ Số tiền đã giảm từ ${money(w.amount)} xuống <b>${money(amt)}</b> do có khách được hoàn tiền sau khi đối tác gửi yêu cầu.</div>` : ""}
+    ${fl.count ? `<div class="pd-fix">
+      <div class="wd-warn" style="margin:0 0 8px">⚠ Có ${fl.count} đợt bị lệch: hoa hồng đã ghi khác số tính lại theo luật. Số đã ghi <b>${money(amt)}</b>, tính lại đúng luật <b>${money(fixed)}</b> (${fl.delta < 0 ? "dư" : "thiếu"} ${money(Math.abs(fl.delta))}).</div>
+      <label class="pd-opt"><input type="radio" name="pdFix" value="expected" ${fix === "expected" ? "checked" : ""}> <span><b>Chi theo số tính lại: ${money(fixed)}</b><small>Máy tự ghi dòng điều chỉnh ${fl.delta > 0 ? "+" : "−"}${money(Math.abs(fl.delta))} – sổ hoa hồng và đối soát khớp lại</small></span></label>
+      <label class="pd-opt"><input type="radio" name="pdFix" value="recorded" ${fix === "recorded" ? "checked" : ""}> <span><b>Chi theo số đã ghi: ${money(amt)}</b><small>Chỉ chọn khi đã hỏi Bác sĩ và số cũ mới đúng</small></span></label>
+      ${fix === "recorded" ? `<input type="text" id="pdFixNote" maxlength="160" placeholder="Lý do giữ số đã ghi (bắt buộc), VD: BS. An xác nhận bill cũ đúng" value="${esc(w.fixNote || "")}" autocomplete="off">` : ""}
+    </div>` : ""}
     <label>Ngày chuyển tiền thật <input type="date" id="pdDate" value="${esc(todayVN())}" min="${esc(String(w.created).slice(0, 10))}" max="${esc(todayVN())}"></label>
     <label>Mã giao dịch ngân hàng <small style="font-weight:500;color:var(--muted)">(trên biên lai / sao kê, không bắt buộc)</small>
       <input type="text" id="pdRef" maxlength="40" placeholder="VD: FT25344123456" autocomplete="off"></label>
     <div class="card-actions" style="margin-top:16px">
       <button class="btn-ghost" data-act="pd-cancel">Hủy</button>
-      <button class="btn-success" data-act="pd-ok" data-id="${esc(w.id)}" data-amount="${Math.round(amt)}">✓ Đã chuyển ${money(amt)}</button></div>
+      <button class="btn-success" data-act="pd-ok" data-id="${esc(w.id)}" data-amount="${Math.round(amt)}" data-fixed="${fl.count ? Math.round(fixed) : ""}">✓ Đã chuyển ${money(pay)}</button></div>
   </div>`);
 }
 async function submitPaid(btn) {
@@ -9121,10 +9660,22 @@ async function submitPaid(btn) {
   if (!w) return closeModal();
   const paidDate = ($("#pdDate") || {}).value || todayVN(), txRef = (($("#pdRef") || {}).value || "").trim();
   if (paidDate > todayVN()) return toast("Ngày chuyển không được sau hôm nay", "warn");
+  const extra = {};
+  if (btn.dataset.fixed) {
+    extra.fix = w.fixChoice || "expected";
+    if (extra.fix === "expected") extra.fixedAmount = Number(btn.dataset.fixed);
+    else { extra.fixNote = (($("#pdFixNote") || {}).value || "").trim(); if (!extra.fixNote) { $("#pdFixNote") && $("#pdFixNote").focus(); return toast("Ghi lý do giữ số đã ghi", "warn"); } }
+  }
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   let res;
-  try { res = await postAPI({ action: "withdraw_decide", id, decision: "paid", note: "", by: "Kế toán", amount: Number(btn.dataset.amount), paidDate, txRef }); }
+  try { res = await postAPI(Object.assign({ action: "withdraw_decide", id, decision: "paid", note: "", by: "Kế toán", amount: Number(btn.dataset.amount), paidDate, txRef }, extra)); }
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.code === "HAS_FLAGS") {   // máy chủ thấy đợt lệch mà app chưa biết (hoặc số tính lại vừa đổi)
+    w.flagFix = { recorded: res.recorded, fixed: res.fixed, count: res.count };
+    openPaidModal(w);
+    const d = $("#pdDate"), r = $("#pdRef"); if (d) d.value = paidDate; if (r) r.value = txRef;
+    return toast(res.message, "warn", 7000);
+  }
   if (res.code === "AMOUNT_CHANGED") {
     w.current = res.current;
     if (res.current <= 0) { closeModal(); toast(res.message, "error", 7000); return renderPartnerAdmin(); }
@@ -9134,7 +9685,24 @@ async function submitPaid(btn) {
   }
   if (res.status !== "success") { btn.disabled = false; btn.textContent = "Thử lại"; return toast(res.message, "error", 5000); }
   closeModal();
+  delete w.fixChoice; delete w.fixNote; delete w.flagFix;
   toast("✅ " + res.message, "success", 4000);
+  loadPartnerAdmin();
+}
+/** Yêu cầu đã chi nhưng có đợt lệch: ghi khoản chi dư / chi thiếu để trừ / cộng vào lần rút sau */
+async function adjustPaidWithdraw(id, btn) {
+  const w = (state.wdList || []).find(x => x.id === id);
+  if (!w) return;
+  const fl = wdFlagInfo(w);
+  if (!confirm(fl.delta < 0
+    ? `Yêu cầu ${w.id} đã chi dư ${money(-fl.delta)} cho ${w.name}.\n\nGhi khoản này để TỰ TRỪ vào lần rút sau của đối tác?`
+    : `Yêu cầu ${w.id} đã chi thiếu ${money(fl.delta)} cho ${w.name}.\n\nGhi khoản này để đối tác RÚT THÊM ở lần sau?`)) return;
+  btn.disabled = true;
+  let res;
+  try { res = await postAPI({ action: "withdraw_adjust_paid", id, note: "" }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { btn.disabled = false; return toast(res.message, "error", 5000); }
+  toast("✅ " + res.message, "success", 5000);
   loadPartnerAdmin();
 }
 
@@ -9158,6 +9726,7 @@ async function setPartnerStatus(id, st, btn) {
   const p = (state.partnerList || []).find(x => x.id === id);
   if (!p) return;
   let note = "";
+  if (st === "Khóa" && !confirm(`Khóa tài khoản đối tác ${p.name} (${p.phone})?\n\nĐối tác sẽ không đăng nhập được app cho tới khi mở khóa.`)) return;
   if (st === "Khóa" || st === "Từ chối") {
     note = (prompt(`Lý do ${st === "Khóa" ? "khóa" : "từ chối"} tài khoản ${p.name}?`) || "").trim();
     if (!note) return toast("Cần nhập lý do", "warn");
@@ -9168,7 +9737,8 @@ async function setPartnerStatus(id, st, btn) {
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   if (res.status !== "success") { btn.disabled = false; return toast(res.message, "error", 4500); }
   toast("✅ " + res.message, "success", 3500);
-  loadPartnerAdmin();
+  await loadPartnerAdmin();
+  if (state.ptDetail === id) openPartnerDetail(id);
 }
 
 async function resetPartnerPassword(btn) {
@@ -9190,7 +9760,7 @@ function bindPartnerAdminEvents() {
     const f = e.target.closest("[data-acct-filter]");
     if (f) { state.acctFilter = f.dataset.acctFilter; return renderPartnerAdmin(); }
     const tb = e.target.closest("[data-acct-tab]");
-    if (tb) { state.acctTab = tb.dataset.acctTab; return renderPartnerAdmin(); }
+    if (tb) { state.acctTab = tb.dataset.acctTab; state.ptDetail = ""; return renderPartnerAdmin(); }
     const g = e.target.closest("[data-al-group]");
     if (g) { state.auditGroup = g.dataset.alGroup; state.auditLimit = 30; return renderPartnerAdmin(); }
     const b = e.target.closest("[data-act]");
@@ -9200,17 +9770,41 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-reject") decideWithdraw(b.dataset.id, "reject", b);
     else if (act === "wd-reload") loadPartnerAdmin();
     else if (act === "pd-ok") submitPaid(b);
+    else if (act === "wd-adjust") adjustPaidWithdraw(b.dataset.id, b);
+    else if (act === "jump-wd") jumpToWithdraw(b.dataset.id, b.dataset.d, b.dataset.st);
+    else if (act === "jump-recon") jumpToRecon(b.dataset.m, b.dataset.id);
+    else if (act === "bell-open") { markAcctSeen(); openModal(`<div class="notif-sheet">${acctNotifHTML()}</div>`); renderPartnerAdmin(); if (!state.acctFeed) loadAcctFeed(); }
+    else if (act === "todo-go") { const k = b.dataset.k; closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.ptDetail = "";
+      if (k === "wd") state.acctTab = "wd";
+      else if (k === "call") { state.acctTab = "wd"; renderPartnerAdmin(); return setTimeout(() => $("#wdCall")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+      else if (k === "recon") { state.acctTab = "recon"; const m = b.dataset.month; if (m) { state.reconMonth = m; if (!(state.recon || {})[m]) loadRecon(m); } }
+      else { state.acctTab = "partners"; state.acctFilter = k; }
+      renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (act === "pt-open") openPartnerDetail(b.dataset.id);
+    else if (act === "pt-back") { state.ptDetail = ""; renderPartnerAdmin(); }
+    else if (act === "pt-month") { state.ptMonthOpen = state.ptMonthOpen === b.dataset.m ? "" : b.dataset.m; renderPartnerAdmin(); }
+    else if (act === "notif-more") { state.notifLimit = (state.notifLimit || 60) + 60; renderPartnerAdmin(); }
+    else if (act === "ev-open") { const k = b.dataset.kind, ref = b.dataset.ref; closeModal(); if (state.activeTab !== "partners") switchTab("partners");
+      if (k === "wd") { state.acctTab = "wd"; renderPartnerAdmin(); }
+      else if (k === "pw") { state.acctTab = "partners"; state.ptDetail = ""; state.acctFilter = "pw"; renderPartnerAdmin(); }
+      else if (k === "spam") { state.acctTab = "partners"; state.ptDetail = ""; state.acctFilter = "Chờ duyệt"; renderPartnerAdmin(); }
+      else if (ref) openPartnerDetail(ref);
+      window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "pd-cancel") closeModal();
+    else if (act === "pt-sort") { state.ptSort = b.dataset.k; renderPartnerAdmin(); }
+    else if (act === "wd-open") { state.wdOpenId = state.wdOpenId === b.dataset.id ? "" : b.dataset.id; renderPartnerAdmin(); }
     else if (act === "wd-more") { state.wdLimit = (state.wdLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "wd-preset") setWdRange(b.dataset.from, b.dataset.to, b.dataset.k);
-    else if (act === "go-recon") { state.acctTab = "recon"; state.reconMonth = b.dataset.month; if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (act === "go-recon") { closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.acctTab = "recon"; state.reconMonth = b.dataset.month; if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "xl-export") exportCommission(b);
     else if (act === "rc-reload") loadRecon(reconMonthValue());
     else if (act === "al-reload") loadAuditLog(state.auditMonth);
     else if (act === "bk-reload") loadBackupStatus();
     else if (act === "bk-now") backupNow(b);
     else if (act === "al-more") { state.auditLimit = (state.auditLimit || 30) + 30; renderPartnerAdmin(); }
-    else if (act === "rc-open" || act === "rc-lock") reconAction(act, b.dataset.id, b);
+    else if (act === "rc-open") reconAction(act, b.dataset.id, b);
+    else if (act === "rc-lock-month") reconLockMonth(b);
+    else if (act === "rc-fix") reconFix(b.dataset.id, b.dataset.mode, b);
     else if (act === "pw-reset") resetPartnerPassword(b);
     else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
   });
@@ -9309,6 +9903,15 @@ function bindEvents() {
   });
   $("#modalBody").addEventListener("change", e => {
     if (e.target.id === "tlxDur") tlSetDur(e.target.dataset.id, Number(e.target.value));
+    if (e.target.name === "pdFix") {   // Kế toán đổi lựa chọn chi theo số tính lại / số đã ghi: vẽ lại khung, giữ ngày + mã GD đã nhập
+      const id = ($('[data-act="pd-ok"]') || {}).dataset?.id, w = (state.wdList || []).find(x => x.id === id);
+      if (!w) return;
+      const d = ($("#pdDate") || {}).value, r = ($("#pdRef") || {}).value;
+      w.fixChoice = e.target.value;
+      openPaidModal(w);
+      if (d) $("#pdDate").value = d; if (r) $("#pdRef").value = r;
+      if (w.fixChoice === "recorded") $("#pdFixNote").focus();
+    }
   });
   $("#tlPart").addEventListener("click", e => {
     const b = e.target.closest("[data-part]");
@@ -9650,7 +10253,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-10.4";
+const APP_VERSION = "2026-12-10.5";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
