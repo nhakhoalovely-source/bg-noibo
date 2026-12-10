@@ -2681,7 +2681,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-09.10";
+const APP_VERSION = "2026-12-10.1";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -2966,7 +2966,7 @@ function openPrivacy() {
     <p><small>Phiên bản ${LEGAL_VERSION} · Theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</small></p>
     <h4>1. Thông tin chúng tôi thu thập</h4>
     <ul><li><b>Khách đặt lịch:</b> họ tên, số điện thoại, dịch vụ quan tâm, thời gian mong muốn, ghi chú.</li>
-      <li><b>Đối tác:</b> họ tên, số điện thoại, email (nếu có), thông tin tài khoản ngân hàng nhận hoa hồng.</li></ul>
+      <li><b>Đối tác:</b> họ tên, số điện thoại, email (nếu có). App <b>không</b> thu số tài khoản ngân hàng – Kế toán gọi / Zalo để thống nhất cách nhận tiền.</li></ul>
     <h4>2. Mục đích sử dụng</h4>
     <ul><li>Liên hệ xác nhận lịch hẹn, tư vấn và chăm sóc khách hàng.</li>
       <li>Tính và chi trả hoa hồng, gửi thông báo / sao kê cho Đối tác.</li>
@@ -2976,7 +2976,7 @@ function openPrivacy() {
       <li>Đối tác <b>chỉ thấy tên đã che</b> (VD: Nguyễn T** L**) và trạng thái của khách mình giới thiệu – không thấy số điện thoại, chẩn đoán hay ghi chú khám.</li></ul>
     <h4>4. Lưu trữ & bảo vệ</h4>
     <ul><li>Dữ liệu lưu trên hệ thống Google của Nha khoa Lovely, có sao lưu tự động hằng ngày.</li>
-      <li>Mật khẩu Đối tác được mã hóa một chiều; số tài khoản chỉ hiện 4 số cuối trong app.</li>
+      <li>Mật khẩu Đối tác được mã hóa một chiều.</li>
       <li>Thông tin được lưu trong thời gian cần thiết cho việc khám, chăm sóc khách hàng và nghĩa vụ kế toán theo quy định.</li></ul>
     <h4>5. Quyền của bạn</h4>
     <p>Bạn có quyền yêu cầu xem, sửa, xóa thông tin, hoặc rút lại sự đồng ý bất cứ lúc nào bằng cách gọi / Zalo <b>${esc(CONTACT.phone)}</b>. Nha khoa Lovely phản hồi trong vòng 72 giờ làm việc.</p>

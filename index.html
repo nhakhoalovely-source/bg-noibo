@@ -8654,7 +8654,6 @@ function reconCardHTML(s, lines, month) {
         <tbody>${mine.length ? mine.map(reconLineRowHTML).join("") : `<tr><td colspan="6" class="muted">Không có đợt thu nào trong tháng (chỉ có khoản đã chi).</td></tr>`}</tbody></table></div>` : ""}
     <div class="card-actions">
       <button class="btn-outline" data-act="rc-open" data-id="${esc(s.partnerId)}">${open ? "Thu gọn ▴" : `Xem ${mine.length} đợt chi tiết ▾`}</button>
-      <button class="btn-outline" data-act="rc-copy" data-id="${esc(s.partnerId)}">📋 Chép tin gửi đối tác</button>
       <button class="btn-success" data-act="rc-lock" data-id="${esc(s.partnerId)}">${s.lock ? "↻ Chốt lại" : "✓ Chốt đối soát"}</button>
     </div>
   </div>`;
@@ -8681,19 +8680,6 @@ function reconPanelHTML() {
         ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}`}
   </div>`;
 }
-function reconMessage(s, lines, month) {
-  const mm = month.split("-").reverse().join("/");
-  const mine = lines.filter(l => l.partnerId === s.partnerId);
-  // Cùng kiểu che tên với app Đối tác: "Nguyễn Văn An" -> "Nguyễn V. A."
-  const maskName = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean);
-    return w.length <= 1 ? (w[0] ? w[0].charAt(0) + "." : "") : w[0] + " " + w.slice(1).map(x => x.charAt(0).toUpperCase() + ".").join(" "); };
-  const rows = mine.map(l => `- ${fmtShortDate(l.date)} · ${maskName(l.customer)} · khách trả ${money(l.amount)} · ` +
-    (l.commission ? `hoa hồng ${money(l.commission)} (${pctText(l.net)})` : "không tính hoa hồng") + ` · ${l.reason}`);
-  return `Nha khoa Lovely gửi ${s.name || "anh/chị"} bảng đối soát hoa hồng tháng ${mm}:\n` +
-    `• Khách thanh toán: ${money(s.sales)}${s.gift ? ` (anh/chị đã tặng khách ${money(s.gift)})` : ""}\n` +
-    `• Hoa hồng tháng: ${money(s.commission)}\n• Đã chi trong tháng: ${money(s.paidOut)}\n• Còn lại chưa chi (đến hôm nay): ${money(s.owed)}\n` +
-    (rows.length ? `Chi tiết:\n${rows.join("\n")}\n` : "") + `Anh/chị cần giải thích thêm, vui lòng nhắn lại cho phòng khám. Cảm ơn anh/chị!`;
-}
 async function reconAction(act, pid, btn) {
   const month = reconMonthValue();
   const data = (state.recon || {})[month];
@@ -8703,10 +8689,6 @@ async function reconAction(act, pid, btn) {
     state.reconOpen = state.reconOpen || new Set();
     if (state.reconOpen.has(pid)) state.reconOpen.delete(pid); else state.reconOpen.add(pid);
     return renderPartnerAdmin();
-  }
-  if (act === "rc-copy") {
-    const ok = await copyText(reconMessage(s, data.lines || [], month));
-    return toast(ok ? "📋 Đã chép bảng đối soát – dán vào Zalo gửi đối tác (tên khách đã được che)" : "Không chép được – thử lại", ok ? "success" : "error", 5000);
   }
   if (act === "rc-lock") {
     let acceptFlags = false, note = "";
@@ -9027,7 +9009,7 @@ function bindPartnerAdminEvents() {
     else if (act === "bk-reload") loadBackupStatus();
     else if (act === "bk-now") backupNow(b);
     else if (act === "al-more") { state.auditLimit = (state.auditLimit || 30) + 30; renderPartnerAdmin(); }
-    else if (act === "rc-open" || act === "rc-copy" || act === "rc-lock") reconAction(act, b.dataset.id, b);
+    else if (act === "rc-open" || act === "rc-lock") reconAction(act, b.dataset.id, b);
     else if (act === "pw-reset") resetPartnerPassword(b);
     else if (act === "pt-status") setPartnerStatus(b.dataset.id, b.dataset.st, b);
   });
@@ -9466,7 +9448,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-09.28";
+const APP_VERSION = "2026-12-10.1";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
