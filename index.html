@@ -8982,7 +8982,7 @@ function renderPartnerAdmin(err = "") {
     ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
     <div class="kpi-grid">
       <div class="kpi k-visit"><small>Đối tác hoạt động</small><b>${count("Hoạt động")}</b><span>${count("Chờ duyệt")} chờ duyệt · ${count("Khóa")} đã khóa</span></div>
-      <div class="kpi k-pending"><small>Chờ duyệt chi</small><b>${money(pending.reduce((a, w) => a + w.amount, 0))}</b><span>${pending.length} yêu cầu</span></div>
+      <div class="kpi k-pending"><small>Chờ duyệt chi</small><b>${money(pending.reduce((a, w) => a + (w.current != null ? w.current : w.amount), 0))}</b><span>${pending.length} yêu cầu</span></div>
       <div class="kpi k-paid"><small>Tổng hoa hồng phát sinh</small><b>${money(sum(p => p.sums.total))}</b><span>doanh thu mang về ${money(sum(p => p.sums.sales))}</span></div>
       <div class="kpi k-rate"><small>Đã chi hoa hồng</small><b>${money(sum(p => p.sums.received))}</b><span>còn nợ đối tác ${money(sum(p => p.sums.pending + p.sums.available + p.sums.requested))}</span></div>
     </div>
@@ -9650,7 +9650,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-10.3";
+const APP_VERSION = "2026-12-10.4";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
