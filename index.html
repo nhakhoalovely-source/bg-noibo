@@ -1632,6 +1632,8 @@
   .dash-row .dr-act button{min-height:42px;padding:0 14px}
   .dash-row .pw-out{flex-basis:100%}
   .dash-ok{text-align:center;padding:28px 16px;color:var(--muted);font-weight:700}
+  .dash-flash{animation:dashFlash 2.4s ease}
+  @keyframes dashFlash{0%,60%{box-shadow:0 0 0 4px var(--dc,#0B5E63)}100%{box-shadow:var(--shadow)}}
   .wd-warn{margin-top:10px;background:#FEF3C7;color:#92400E;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600}
   .wd-range{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
   .wd-range input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font-size:15px}
@@ -3912,7 +3914,7 @@ function openRecordSheet(id) {
 function renderAlerts() {
   const bar = $("#alertBar");
   if (!bar) return;
-  const icons = { bill: "💵", booking: "📅", schedule: "🩺", customer: "🔔" };
+  const icons = { bill: "💵", booking: "📅", schedule: "🩺", customer: "🔔", wd: "💸", partner: "🆕", pw: "🔑" };
   bar.innerHTML = state.alerts.map(a => `
     <div class="alert-item k-${a.kind}" data-alert="${a.id}">
       <span class="al-ico">${icons[a.kind] || "🔔"}</span>
@@ -3933,6 +3935,14 @@ function openAlert(id) {
   if (a.target.section) state.custSection = a.target.section;
   closeModal();
   closeCartDrawer();
+  if (a.target.acct) {   // Kế toán: mở trang Tổng quan và cuộn tới đúng nhóm việc
+    state.acctTab = a.target.acct;
+    switchTab("partners");
+    renderPartnerAdmin();
+    const sec = a.target.sec && document.querySelector(".dash-sec." + a.target.sec);
+    if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("dash-flash"); setTimeout(() => sec.classList.remove("dash-flash"), 2400); }
+    return;
+  }
   switchTab(a.target.tab);
   if (a.target.id && state.activeTab === "timeline") tlGoTo(a.target.id);
 }
@@ -4182,7 +4192,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4207,7 +4217,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.audit = null; state.backup = null; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4602,7 +4612,7 @@ function detectChanges(upcoming) {
 function notifyChange(kind, message, count, target, sound = "bell") {
   if (sound === "beep") playSingleBeep(); else if (sound !== "none") playBillBell();
   state.unseen += count;
-  const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới" }[kind] || "Khách mới";
+  const label = { bill: "Chờ thanh toán", booking: "Lịch hẹn mới", schedule: "Lịch khám mới", wd: "Yêu cầu rút mới", partner: "Đối tác mới chờ duyệt", pw: "Đối tác xin cấp mật khẩu" }[kind] || "Khách mới";
   document.title = `(${state.unseen}) ${label} · Nha khoa Lovely`;
   state.alerts.unshift({ id: Date.now() + Math.random(), kind, label, message, target: target || { tab: "customers" }, at: nowHM() });
   state.alerts = state.alerts.slice(0, 4);
@@ -4636,7 +4646,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -8551,6 +8561,7 @@ async function loadPartnerAdmin(silent = false) {
   }
   if (wd.status === "success") { state.wdList = wd.requests || []; state.wdRange = { from: wd.from, to: wd.to, total: wd.doneTotal || 0, sum: wd.doneSum || 0 }; }
   if (pl.status === "success") state.partnerList = pl.partners || [];
+  if (wd.status === "success" && pl.status === "success") acctNotifyNew();
   state.lastSync = new Date();
   renderSyncInfo();
   const err = wd.status !== "success" ? wd.message : pl.status !== "success" ? pl.message : "";
@@ -8563,6 +8574,25 @@ async function loadPartnerAdmin(silent = false) {
   if (prevM !== reconMonthValue() && (!silent || !(state.recon || {})[prevM])) loadReconQuiet(prevM);
   if (!silent || !(state.audit || {})[state.auditMonth || monthChoices()[0]]) loadAuditLog(state.auditMonth, silent);
   if (!silent || !state.backup) loadBackupStatus(silent);
+}
+
+/** Kế toán: so với lần tải trước, có yêu cầu rút / đối tác chờ duyệt / xin cấp mật khẩu MỚI -> chuông + thông báo */
+function acctNotifyNew() {
+  const pend = (state.wdList || []).filter(w => w.status === "Chờ duyệt chi");
+  const parts = state.partnerList || [];
+  const newP = parts.filter(p => p.status === "Chờ duyệt"), pw = parts.filter(p => p.pwHelp);
+  const keys = { wd: pend.map(w => w.id), partner: newP.map(p => p.id), pw: pw.map(p => p.phone + "|" + p.pwHelp) };
+  const seen = state.acctSeen;
+  state.acctSeen = keys;
+  if (!seen) return;   // lần tải đầu sau khi đăng nhập: chỉ ghi nhận, không kêu
+  const fresh = k => keys[k].filter(x => seen[k].indexOf(x) < 0);
+  const w = fresh("wd"), np = fresh("partner"), pp = fresh("pw");
+  if (w.length) { const L = pend.filter(x => w.indexOf(x.id) >= 0);
+    notifyChange("wd", L.map(x => `${x.name} xin rút ${money(x.current != null ? x.current : x.amount)}`).join(", "), L.length, { acct: "home", sec: "d-pay" }); }
+  if (np.length) { const L = newP.filter(x => np.indexOf(x.id) >= 0);
+    notifyChange("partner", L.map(x => `${x.name} (${x.phone})`).join(", ") + " vừa đăng ký", L.length, { acct: "home", sec: "d-new" }); }
+  if (pp.length) { const L = pw.filter(x => pp.indexOf(x.phone + "|" + x.pwHelp) >= 0);
+    notifyChange("pw", L.map(x => `${x.name} (${x.phone})`).join(", ") + " quên mật khẩu, chưa có email – cần cấp mật khẩu tạm", L.length, { acct: "home", sec: "d-pw" }); }
 }
 
 /** Xuất Excel hoa hồng theo tháng (3 trang: Tổng hợp · Chi tiết hoa hồng · Yêu cầu rút) */
@@ -9620,7 +9650,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-10.2";
+const APP_VERSION = "2026-12-10.3";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
