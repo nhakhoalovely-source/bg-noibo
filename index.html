@@ -3068,12 +3068,16 @@ function setCustDay(preset, value) {
   state.custPicking = false;
   const date = preset === "today" ? t : preset === "tomorrow" ? addDays(t, 1) : value;
   if (!date || date === state.custDate) { setCustDayButtons(); return; }
+  // Lưu bản của ngày đang rời (kể cả Hôm nay) -> quay lại là thấy ngay
+  if (state.loadedDay === state.custDate) state.dayCache[state.custDate] = { records: state.today.filter(r => !r._pending).map(r => ({ ...r })), at: Date.now() };
   state.custDate = date;
   // Hiện ngay: ngày đã xem / đã tải trước -> dùng bản trong máy; ngày tương lai chưa tải -> lịch hẹn đã có sẵn; rồi tải bổ sung phía sau
-  const cached = date !== todayVN() && state.dayCache[date];
+  const cached = state.dayCache[date];
   state.today = cached ? cached.records.map(r => ({ ...r }))
     : date > todayVN() ? (state.upcoming || []).filter(r => r.date === date).map(r => ({ ...r })) : [];
   state.dayPartial = !cached && date !== todayVN();
+  // Ngày tương lai: lịch hẹn đã có đủ trong danh sách sắp tới -> hiện luôn, không hiện khung chờ
+  state.dayKnown = !!cached || (date > todayVN() && daysBetweenVN(todayVN(), date) <= 31);
   if (state.today.length) mergeLocalPending();
   renderCustomers();
   loadToday(!!cached);
@@ -3724,7 +3728,7 @@ function renderTimeline() {
   $("#tlCount").textContent = `${active} lượt khám${list.length > active ? ` · ${list.length - active} đã hủy` : ""}`;
   const el = $("#custList");
   el.classList.toggle("placing", !!state.tlPlace);
-  if (state.loadingToday && !state.today.length) { el.innerHTML = skeletonCards(3); return; }
+  if (state.loadingToday && !state.today.length && !state.dayKnown) { el.innerHTML = skeletonCards(3); return; }
   // Cột Bác sĩ theo bộ lọc; thêm cột "Chưa chọn BS" khi có khách chưa gán
   const sel = docSel();
   let docs = (state.config.doctors || []).filter(d => !sel || sel.includes(d));
@@ -4482,7 +4486,7 @@ async function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4508,7 +4512,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4789,6 +4793,7 @@ async function loadToday(silent = false) {
       const dd = await apiGet(day, day, silent, "days");
       if (mySeq !== state.seqToday) return;
       state.dayPartial = false;
+      state.loadedDay = day;
       if (dd.unchanged) { state.lastSync = new Date(); return; }
       const recs = (Array.isArray(dd.records) ? dd.records : []).map(normRecord);
       state.dayCache[day] = { records: recs, at: Date.now() };
@@ -4802,6 +4807,7 @@ async function loadToday(silent = false) {
     }
     const data = await apiGet(day, day, silent);
     if (mySeq !== state.seqToday) return;
+    state.loadedDay = day;
     if (data.unchanged) { state.lastSync = new Date(); return; }   // không có gì mới -> không vẽ lại
     applyBase(data);
     const recs = (Array.isArray(data.records) ? data.records : []).map(normRecord);
@@ -4816,7 +4822,13 @@ async function loadToday(silent = false) {
     state.lastSync = new Date();
     saveCache();
     renderAfterToday(silent);
-    if (day === todayVN()) prefetchDays();
+    if (day === todayVN()) {
+      prefetchDays();
+      if (!state.warmed) {   // lần đầu: tải ngầm Hồ sơ + Báo cáo sau vài giây -> bấm sang là thấy ngay
+        state.warmed = true;
+        setTimeout(() => { if (state.session) { loadPatients(false); prefetchRange(); } }, 2500);
+      }
+    }
   } catch (err) {
     if (mySeq !== state.seqToday) return;
     if (!silent) toast(err.isServer ? err.message : "Không kết nối được máy chủ – đang dùng dữ liệu lưu offline", err.overload ? "warn" : err.isServer ? "error" : "warn", 3800);
@@ -4881,7 +4893,7 @@ async function loadRange(silent = false) {
   const { start, end } = state.filter;
   state.loadingRange = true;
   setRefreshing();
-  if (!state.range.length) { renderHistory(); renderReport(); }
+  if (!state.range.length && !silent) { renderHistory(); renderReport(); }
   try {
     const data = await apiGet(start, end, silent);
     if (mySeq !== state.seqRange) return;
@@ -4892,6 +4904,8 @@ async function loadRange(silent = false) {
     state.rangePayments = Array.isArray(data.payments) ? data.payments : [];
     if (data.forecast) state.forecast = data.forecast;
     state.rangeKey = `${start}|${end}`;
+    state.rangeCache = state.rangeCache || {};
+    state.rangeCache[state.rangeKey] = { range: state.range.map(r => ({ ...r })), payments: state.rangePayments };
     mergeLocalPending();
     state.lastSync = new Date();
     renderHistory();
@@ -4912,8 +4926,27 @@ async function loadRange(silent = false) {
 
 function ensureRangeLoaded() {
   const key = `${state.filter.start}|${state.filter.end}`;
-  if (state.rangeKey !== key) loadRange(false);
-  else { renderHistory(); renderReport(); }
+  if (state.rangeKey !== key) {
+    const hit = restoreRange();
+    renderHistory(); renderReport();
+    loadRange(hit);
+  } else { renderHistory(); renderReport(); }
+}
+
+/** Tải trước kỳ đang chọn ở Lịch sử Bill / Báo cáo (sau lần tải đầu, chạy ngầm) -> mở tab là thấy ngay */
+async function prefetchRange() {
+  if (!state.session || !(canTab("history") || canTab("report")) || !navigator.onLine) return;
+  const key = `${state.filter.start}|${state.filter.end}`;
+  if (state.loadingRange || state.rangeKey === key || (state.rangeCache || {})[key]) return;
+  if (Date.now() - (state.rangePrefetchAt || 0) < 5 * 60000) return;
+  state.rangePrefetchAt = Date.now();
+  try {
+    const data = await apiGet(state.filter.start, state.filter.end, false);
+    if (!state.session || data.unchanged) return;
+    state.rangeCache = state.rangeCache || {};
+    state.rangeCache[key] = { range: (Array.isArray(data.records) ? data.records : []).map(normRecord),
+                              payments: Array.isArray(data.payments) ? data.payments : [] };
+  } catch (e) { /* tải trước lỗi: mở tab vẫn tải bình thường */ }
 }
 
 async function refreshNow(silent = false) {
@@ -5025,7 +5058,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -5510,7 +5543,7 @@ function renderCustomers() {
   // Bộ lọc Bác sĩ không áp dụng cho phần Chờ hẹn lịch (chưa có bác sĩ)
   $("#docFilter").classList.toggle("hidden", sec === "booking" || sec === "missed");
 
-  const loading = state.loadingToday && !state.today.length && sec !== "booking" && sec !== "missed";
+  const loading = state.loadingToday && !state.today.length && !state.dayKnown && sec !== "booking" && sec !== "missed";
   const list = lists[sec];
   const empty = {
     booking: "Chưa có lịch hẹn nào chờ duyệt.",
@@ -7874,12 +7907,23 @@ function applyCustomRange() {
 }
 
 function applyRange() {
-  state.range = [];
-  state.rangeKey = "";
+  const hit = restoreRange();
+  if (!hit) { state.range = []; state.rangeKey = ""; }
   renderRangeLabel();
   renderHistory();
   renderReport();
-  loadRange(false);
+  loadRange(hit);
+}
+/** Kỳ đã xem / đã tải trước -> hiện ngay từ bộ nhớ, rồi hỏi máy chủ "có gì mới" phía sau */
+function restoreRange() {
+  const key = `${state.filter.start}|${state.filter.end}`;
+  const c = (state.rangeCache || {})[key];
+  if (!c) return false;
+  state.range = c.range.map(r => ({ ...r }));
+  state.rangePayments = c.payments;
+  state.rangeKey = key;
+  mergeLocalPending();
+  return true;
 }
 
 function renderRangeLabel() {
@@ -10601,7 +10645,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.4";
+const APP_VERSION = "2026-12-14.5";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
