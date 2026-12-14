@@ -5130,7 +5130,8 @@ function detectChanges(upcoming) {
       if (mine(r.id)) return;
       const before = prev.get(r.id);
       if (r.status === STATUS.BOOKING && before === undefined) bookings.push(r);
-      else if (r.status === STATUS.WAITING && before === undefined) waiting.push(r);
+      // Vào sảnh: khách mới tiếp nhận tại quầy HOẶC khách đã có lịch hẹn vừa được Lễ tân bấm "Đến rồi"
+      else if (r.status === STATUS.WAITING && before !== STATUS.WAITING && before !== STATUS.CONSULTING) waiting.push(r);
       else if (r.status === STATUS.SCHEDULED && (before === undefined || before === STATUS.BOOKING)) scheduled.push(r);
       else if (isUnpaidBill(r) && state.knownBills.get(r.id) !== billSig(r)) bills.push(r);
     });
@@ -11117,7 +11118,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.30";
+const APP_VERSION = "2026-12-14.31";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
