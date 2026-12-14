@@ -1720,11 +1720,16 @@ async function enterRef(code, fromInput = false) {
   show("refView");
   state.ref = { code, name: "" };
   state.cart = []; state.free = false; state.groups = [];
-  setRefHero(code, "", 0);
-  $("#refForm").innerHTML = `<div class="card"><div class="spinner"></div></div>`;
+  // Hiện ưu đãi + phiếu đặt lịch NGAY (link đã mang sẵn % kèm chữ ký) – máy chủ kiểm tra phía sau, ~2 giây
+  const sg = storedGift();
+  const g0 = sg.gs && sg.gift > 0 && sg.gift <= 15 ? sg.gift : 0;
+  state.ref.gift = g0; state.ref.gs = sg.gs; state.ref.trust = [];
+  setRefHero(code, "", g0);
+  const cachedSvc = lsGet(LS.services, null);
+  if (Array.isArray(cachedSvc) && cachedSvc.length) state.services = cachedSvc;
+  renderRefForm();
   renderContacts($("#refContacts"));
   refreshIcons();
-  const sg = storedGift();
   const r = await apiGet({ mode: "ref", ref: code, prices: 1, gift: sg.gift, gs: sg.gs });
   if (r.status !== "success") {
     if (r.code === "BAD_REF") {
@@ -1744,7 +1749,10 @@ async function enterRef(code, fromInput = false) {
   state.ref.gift = Number(r.gift) || 0;           // máy chủ đã kiểm tra chữ ký – sai thì 0%
   state.ref.gs = sg.gs;
   setRefHero(code, state.ref.name, state.ref.gift);
-  renderRefForm();
+  // Khách đã bắt đầu gõ -> không vẽ lại phiếu (tránh mất chữ), chỉ cập nhật đánh giá / chân trang
+  const typed = [...$("#refForm").querySelectorAll("input,textarea")].some(el => el.value && el.type !== "hidden");
+  if (typed) { $("#refRev").innerHTML = revCardHTML(state.ref.trust, true); $("#refFoot").innerHTML = clinicFootHTML(state.ref.trust, false); refreshIcons(); }
+  else renderRefForm();
   if (fromInput) toast("✓ Mã giới thiệu hợp lệ", "success");
 }
 
@@ -2734,7 +2742,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-14.2";
+const APP_VERSION = "2026-12-14.3";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {

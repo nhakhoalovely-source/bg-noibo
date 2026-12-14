@@ -4488,8 +4488,9 @@ async function logout() {
   if (wasVip) { closeVipSheet(); restoreVipContact(); $("#vipBar").classList.add("hidden"); }
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
+  wipeLocalCustomers();
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4515,7 +4516,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4626,6 +4627,13 @@ function saveCache() {
   });
 }
 
+/** Xóa danh sách khách của hôm nay lưu trong máy (giữ bảng giá / cấu hình). Hàng đợi chưa gửi vẫn giữ để không mất tiền thu. */
+function wipeLocalCustomers() {
+  const c = lsGet(LS.cache, null);
+  if (c && c.today) { c.today = null; lsSet(LS.cache, c); }
+  state.today = []; state.upcoming = []; state.missed = []; state.range = [];
+  state.failMsgs = []; const fb = document.getElementById("failBanner"); if (fb) fb.remove();
+}
 function loadCache() {
   const c = lsGet(LS.cache, null);
   if (!c) return;
@@ -5060,8 +5068,9 @@ function checkAuthError(data) {
   lsRemove(LS.session);
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
+  wipeLocalCustomers();
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -5127,7 +5136,7 @@ async function sendInBackground(item) {
   if (res.code === "UNAUTHORIZED") { enqueue(p, item.role); return; }   // hết phiên: giữ lại, gửi sau khi nhập PIN
   if (res.status !== "success") {
     const nm = (findRecord(p.id) || {}).name || p.name || "";
-    toast(`⚠️ CHƯA LƯU ĐƯỢC ${(FAST_LABEL[p.action] || "thao tác").toUpperCase()}${nm ? " – " + nm : ""}: ${res.message || "lỗi không xác định"}. App đã tải lại dữ liệu đúng.`, "error", 9000);
+    showFailBanner(`CHƯA LƯU ĐƯỢC ${(FAST_LABEL[p.action] || "thao tác").toUpperCase()}${nm ? " – " + nm : ""}: ${res.message || "lỗi không xác định"}. App đã tải lại dữ liệu đúng, vui lòng làm lại.`);
     try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
     resyncAfterFail();
     return;
@@ -5135,6 +5144,22 @@ async function sendInBackground(item) {
   fastResult(p, res.duplicate ? {} : res);
   loadToday(true);
   if (state.rangeKey) loadRange(true);
+}
+/** Khung đỏ cố định đầu màn hình: chỉ tắt khi nhân viên bấm "Đã xem" (không tự biến mất như thông báo thường) */
+function showFailBanner(text) {
+  state.failMsgs = (state.failMsgs || []).concat([{ text, at: nowHM() }]).slice(-5);
+  let el = document.getElementById("failBanner");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "failBanner";
+    el.setAttribute("role", "alert");
+    el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;width:min(680px,calc(100vw - 20px));background:#B91C1C;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:15px;line-height:1.45";
+    el.addEventListener("click", e => { if (e.target.closest("[data-fail-ok]")) { state.failMsgs = []; el.remove(); } });
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div style="font-weight:800;margin-bottom:4px">⚠️ Có thao tác CHƯA được lưu</div>
+    ${state.failMsgs.map(m => `<div style="margin:4px 0">• <b>${esc(m.at)}</b> ${esc(m.text)}</div>`).join("")}
+    <button data-fail-ok style="margin-top:8px;background:#fff;color:#B91C1C;border:0;border-radius:999px;padding:8px 18px;font-weight:800;font-size:15px;min-height:40px">Đã xem</button>`;
 }
 /** Máy chủ từ chối: bỏ dấu thay đổi đã biết -> tải lại đầy đủ, màn hình về đúng dữ liệu thật */
 function resyncAfterFail() {
@@ -7030,6 +7055,9 @@ function setCkType(t) {
   $$("#ckTypeSeg button").forEach(b => b.classList.toggle("active", b.dataset.type === state.ckType));
 }
 
+/** SĐT về dạng 0xxxxxxxxx (bỏ khoảng trắng, dấu chấm, +84) */
+function normVnPhone(v) { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("84") && d.length >= 11) d = "0" + d.slice(2); return d; }
+function normName(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim(); }
 async function submitCheckin() {
   const name = $("#ckName").value.trim();
   if (!name) {
@@ -7038,11 +7066,20 @@ async function submitCheckin() {
     toast("Vui lòng nhập tên khách hàng", "error");
     return;
   }
+  const phoneRaw = $("#ckPhone").value.trim();
+  if (phoneRaw) {
+    const dg = normVnPhone(phoneRaw);
+    if (!/^0(3|5|7|8|9)\d{8}$/.test(dg) && !/^02\d{9}$/.test(dg)
+        && !confirm(`Số điện thoại "${phoneRaw}" không giống số Việt Nam (10 số, bắt đầu 03/05/07/08/09).\n\nBấm OK nếu vẫn muốn lưu, Hủy để sửa lại.`)) { $("#ckPhone").focus(); return; }
+    const same = (state.patients || []).find(x => normVnPhone(x.phone || x.code) === dg);
+    if (same && normName(same.name) !== normName(name)
+        && !confirm(`SĐT ${phoneRaw} đã có hồ sơ: ${same.name}${same.code ? " (" + same.code + ")" : ""}.\n\nNếu là khách cũ, bấm Hủy rồi chọn khách trong ô tìm kiếm.\nBấm OK nếu đây là người khác dùng chung SĐT (VD người nhà).`)) return;
+  }
   const payload = {
     action: "checkin",
     id: genRecordId(),
     name,
-    phone: $("#ckPhone").value.trim(),
+    phone: phoneRaw,
     interest: [...(state.ckInterest || [])].join(", "),
     doctor: $("#ckDoctor").value,
     source: $("#ckSource").value,
@@ -10160,10 +10197,28 @@ function openPaidModal(w) {
     <label>Ngày chuyển tiền thật <input type="date" id="pdDate" value="${esc(todayVN())}" min="${esc(String(w.created).slice(0, 10))}" max="${esc(todayVN())}"></label>
     <label>Mã giao dịch ngân hàng <small style="font-weight:500;color:var(--muted)">(trên biên lai / sao kê, không bắt buộc)</small>
       <input type="text" id="pdRef" maxlength="40" placeholder="VD: FT25344123456" autocomplete="off"></label>
+    ${Date.now() < (state.otpOkUntil || 0) ? `<p class="sec-hint">🔐 Đã xác nhận mã – không cần nhập lại tới ${esc(new Date(state.otpOkUntil).toTimeString().slice(0, 5))}.</p>` : `
+    <div class="otp-row" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
+      <label style="flex:1">🔐 Mã xác nhận (gửi về Gmail phòng khám)
+        <input type="text" id="pdOtp" inputmode="numeric" maxlength="6" placeholder="6 số" autocomplete="one-time-code" style="letter-spacing:4px;font-weight:700"></label>
+      <button type="button" class="btn-ghost" data-act="otp-send" style="min-height:44px;white-space:nowrap">Gửi mã</button>
+    </div>`}
     <div class="card-actions" style="margin-top:16px">
       <button class="btn-ghost" data-act="pd-cancel">Hủy</button>
       <button class="btn-success" data-act="pd-ok" data-id="${esc(w.id)}" data-amount="${Math.round(amt)}" data-fixed="${fl.count ? Math.round(fixed) : ""}">✓ Đã chuyển ${money(pay)}</button></div>
   </div>`);
+}
+/** Kế toán: xin mã 6 số gửi về Gmail phòng khám trước khi bấm "Đã chuyển" */
+async function sendPayoutOtp(btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "⏳ Đang gửi…";
+  let r;
+  try { r = await postAPI({ action: "payout_otp" }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  btn.disabled = false; btn.textContent = r.status === "success" ? "Gửi lại" : old;
+  if (r.status !== "success") return toast(r.message, "error", 5000);
+  if (r.ok) { state.otpOkUntil = Date.now() + 25 * 60000; const row = btn.closest(".otp-row"); if (row) row.remove(); return toast(r.message, "success"); }
+  toast("📧 " + r.message, "success", 5000);
+  const o = $("#pdOtp"); if (o) o.focus();
 }
 async function submitPaid(btn) {
   const id = btn.dataset.id, w = (state.wdList || []).find(x => x.id === id);
@@ -10178,8 +10233,17 @@ async function submitPaid(btn) {
   }
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   let res;
-  try { res = await postAPI(Object.assign({ action: "withdraw_decide", id, decision: "paid", note: "", by: "Kế toán", amount: Number(btn.dataset.amount), paidDate, txRef }, extra)); }
+  const otp = (($("#pdOtp") || {}).value || "").replace(/\D/g, "");
+  try { res = await postAPI(Object.assign({ action: "withdraw_decide", id, decision: "paid", note: "", by: "Kế toán", amount: Number(btn.dataset.amount), paidDate, txRef, otp }, extra)); }
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.code === "NEED_OTP") {
+    state.otpOkUntil = 0;
+    btn.disabled = false; btn.textContent = `✓ Đã chuyển`;
+    if (!$("#pdOtp")) openPaidModal(w);
+    const o = $("#pdOtp"); if (o) { o.focus(); o.select(); }
+    return toast(res.message, "warn", 6000);
+  }
+  if (otp && res.code !== "NEED_OTP" && (res.status === "success" || res.code)) state.otpOkUntil = Date.now() + 29 * 60000;   // máy chủ đã nhận mã
   if (res.code === "HAS_FLAGS") {   // máy chủ thấy đợt lệch mà app chưa biết (hoặc số tính lại vừa đổi)
     w.flagFix = { recorded: res.recorded, fixed: res.fixed, count: res.count };
     openPaidModal(w);
@@ -10296,6 +10360,7 @@ function bindPartnerAdminEvents() {
     else if (act === "hol-open") openHolidayModal();
     else if (act === "sess-open") openRevokeModal();
     else if (act === "tc-open") openTestCleanup();
+    else if (act === "otp-send") sendPayoutOtp(b);
     else if (act === "tc-go") runTestCleanup(b);
     else if (act === "sess-go") revokeSessions(b);
     else if (act === "hol-save") saveHolidays(b);
@@ -10790,7 +10855,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.7";
+const APP_VERSION = "2026-12-14.8";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
