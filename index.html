@@ -4804,12 +4804,16 @@ async function loadToday(silent = false) {
     }
     // Ngày khác hôm nay (đã có bảng giá / cấu hình từ lần tải đầu): chỉ tải lịch của ngày đó -> nhanh hơn nhiều
     if (day !== todayVN() && state.services && state.services.length) {
-      const dd = await apiGet(day, day, silent, "days");
+      // Tải luôn 3 ngày trước + 3 ngày sau trong CÙNG 1 lần gọi -> bấm sang ngày bên cạnh là thấy ngay
+      const wFrom = addDays(day, -3), wTo = addDays(day, 3);
+      const dd = await apiGet(wFrom, wTo, silent, "days");
       if (mySeq !== state.seqToday) return;
       state.dayPartial = false;
       state.loadedDay = day;
       if (dd.unchanged) { state.lastSync = new Date(); return; }
-      const recs = (Array.isArray(dd.records) ? dd.records : []).map(normRecord);
+      const all = (Array.isArray(dd.records) ? dd.records : []).map(normRecord);
+      fillDayCache(wFrom, wTo, all);
+      const recs = all.filter(r => r.date === day);
       state.dayCache[day] = { records: recs, at: Date.now() };
       state.today = recs.map(r => ({ ...r }));
       if (Array.isArray(dd.upcoming)) { const up = dd.upcoming.map(normRecord); detectChanges(up); state.upcoming = up; }
@@ -4878,22 +4882,23 @@ function renderAfterToday(silent) {
   }
 }
 
-/** Tải trước lịch 7 ngày tới (1 lần gọi) -> Lễ tân chuyển ngày là thấy ngay. Làm mới tối đa 5 phút / lần. */
+/** Ghi bản trong máy cho từng ngày của 1 khoảng (trừ Hôm nay – Hôm nay luôn tải đầy đủ riêng) */
+function fillDayCache(from, to, recs) {
+  const t = todayVN(), byDay = {};
+  for (let d = from; d <= to; d = addDays(d, 1)) if (d !== t) byDay[d] = [];
+  recs.forEach(r => { if (byDay[r.date]) byDay[r.date].push(r); });
+  Object.keys(byDay).forEach(d => { state.dayCache[d] = { records: byDay[d], at: Date.now() }; });
+}
+/** Tải trước lịch 7 ngày trước + 7 ngày tới (1 lần gọi) -> Lễ tân chuyển ngày là thấy ngay. Làm mới tối đa 5 phút / lần. */
 async function prefetchDays() {
-  if (!state.session || !canCheckin() || state.prefetching || !navigator.onLine) return;
+  if (!state.session || !(canCheckin() || isDoctorRole()) || state.prefetching || !navigator.onLine) return;
   if (Date.now() - (state.prefetchAt || 0) < 5 * 60000) return;
   state.prefetching = true;
   try {
-    const t = todayVN(), from = addDays(t, 1), to = addDays(t, 7);
+    const t = todayVN(), from = addDays(t, -7), to = addDays(t, 7);
     const data = await apiGet(from, to, false, "days");
     if (!state.session) return;
-    const byDay = {};
-    for (let d = from; d <= to; d = addDays(d, 1)) byDay[d] = [];
-    (Array.isArray(data.records) ? data.records : []).map(normRecord).forEach(r => { if (byDay[r.date]) byDay[r.date].push(r); });
-    Object.keys(byDay).forEach(d => {
-      state.dayCache[d] = { records: byDay[d], at: Date.now() };
-      if (data.stamp) state.stamps[`days|${d}|${d}`] = data.stamp;   // dấu thay đổi dùng chung -> lần mở ngày đó chỉ hỏi "có gì mới"
-    });
+    fillDayCache(from, to, (Array.isArray(data.records) ? data.records : []).map(normRecord));
     if (data.durations && typeof data.durations === "object") state.durations = Object.assign({}, data.durations, state.durations || {});
     state.prefetchAt = Date.now();
   } catch (e) { /* tải trước lỗi: bỏ qua, mở ngày vẫn tải bình thường */ }
@@ -10954,7 +10959,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.9";
+const APP_VERSION = "2026-12-14.10";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
