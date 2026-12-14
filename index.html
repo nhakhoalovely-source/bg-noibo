@@ -5296,7 +5296,7 @@ function applyLocalTo(list, p, pending, includesToday) {
       id: p.id, date: todayVN(), time: nowHM(), name: p.name, phone: p.phone, source: p.source, bnCode: p.bnCode || "",
       customerType: p.customerType, interest: p.interest, doctor: p.doctor, details: [],
       totalOriginal: 0, discount: "", gift: "", totalPaid: 0, status: STATUS.WAITING, paymentMethod: "",
-      cashier: "", partner: "", apptTime: "", note: "", _pending: !!pending
+      cashier: "", partner: "", apptTime: "", note: p.followOf ? "↻ Tái khám theo bill " + p.followOf : "", _pending: !!pending
     });
     return;
   }
@@ -5534,6 +5534,41 @@ function collectedAmt(r) {
 function remainingAmt(r) {
   if (!isUnpaidBill(r) && r.status !== STATUS.INSTALLMENT) return 0;
   return Math.max(0, (Number(r.totalPaid) || 0) - (Number(r.collected) || 0));
+}
+/* ---------- Tái khám theo bill cũ (Niềng, TMJ… 1 bill cả liệu trình) ---------- */
+const FOLLOW_RE = /↻ Tái khám theo bill (\S+)/;
+function followBillId(r) { const m = String(r.note || "").match(FOLLOW_RE); return m ? m[1] : ""; }
+function isFreeDone(r) { return r.status === STATUS.PAID && !(Number(r.totalPaid) > 0) && /không phát sinh phí/.test(r.note || ""); }
+/** Bill đang điều trị / trả góp của 1 khách (theo mã BN hoặc SĐT) */
+function openBillsOf(p) {
+  const d = digitsOf(p.phone || "").slice(-9), seen = new Set();
+  return [...(state.upcoming || []), ...(state.today || [])].filter(x => {
+    if (seen.has(x.id) || !isTreating(x) || !(x.details || []).length) return false;
+    seen.add(x.id);
+    return (p.code && x.bnCode === p.code) || (d && digitsOf(x.phone || "").slice(-9) === d);
+  });
+}
+function billShortName(x) { return (x.details || []).map(z => z.name).join(", ").slice(0, 60) || "bill " + x.id; }
+function openFreeDone(id) {
+  const r = findRecord(id); if (!r) return;
+  const bid = followBillId(r), bill = bid ? findRecord(bid) : null;
+  openModal(`<div class="pd-form"><h3 style="margin:0 0 4px">✓ Khám xong · không phát sinh phí</h3>
+    <p class="sec-hint"><b>${esc(r.name)}</b>${bid ? ` · tái khám theo bill <b>${esc(bill ? billShortName(bill) : bid)}</b>` : ""}. Lượt khám đóng với <b>0 đ</b>: không tính doanh thu, không hoa hồng.${bill && remainingAmt(bill) ? ` Bill cũ còn <b>${money(remainingAmt(bill))}</b> – Lễ tân thu đợt tiếp ở mục <b>Đang điều trị</b> nếu đến hạn.` : ""}</p>
+    ${bid ? `<label class="field">Tiến độ điều trị bill cũ (%)<input type="number" id="fdProg" min="0" max="100" step="5" inputmode="numeric" value="${bill ? Number(bill.progress) || 0 : ""}"></label>` : ""}
+    <label class="field">Ghi chú buổi này (không bắt buộc)<input type="text" id="fdNote" maxlength="200" placeholder="VD: thay thun, siết dây cung"></label>
+    <p class="sec-hint">Buổi này làm thêm dịch vụ <b>ngoài</b> bill cũ? Bấm Hủy rồi <b>Khám &amp; Tư vấn</b> để chốt bill riêng.</p>
+    <div class="card-actions"><button class="btn-ghost" data-act="pd-cancel">Hủy</button><button class="btn-success" data-act="fd-go" data-id="${esc(id)}">✓ Khám xong</button></div></div>`);
+}
+async function runFreeDone(btn) {
+  const id = btn.dataset.id, prog = $("#fdProg");
+  const payload = { action: "finish_free", id, note: ($("#fdNote").value || "").trim() };
+  if (prog && prog.value !== "") payload.progress = Number(prog.value);
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  let r;
+  try { r = await postAPI(payload); } catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (r.status !== "success") { btn.disabled = false; btn.textContent = "✓ Khám xong"; return toast(r.message, "error", 6000); }
+  closeModal(); toast("✅ " + r.message, "success", 4000);
+  state.stamps = {}; loadToday(false);
 }
 /** Đang điều trị: còn trả góp, hoặc Bác sĩ đã ghi tiến độ 1–99% */
 function isTreating(r) {
@@ -5817,7 +5852,10 @@ function customerCardHTML(r) {
   } else {
     if (canConsult()) {
       if (hasBill(r)) actions.push(`<button class="btn-outline" data-act="edit-bill" data-id="${esc(r.id)}">✏️ Chỉnh sửa dịch vụ</button>`);
-      else actions.push(`<button class="btn-primary" data-act="consult" data-id="${esc(r.id)}">🩺 Khám &amp; Tư vấn →</button>`);
+      else {
+        if ([STATUS.WAITING, STATUS.CONSULTING].includes(r.status)) actions.push(`<button class="${followBillId(r) ? "btn-primary" : "btn-outline"}" data-act="free-done" data-id="${esc(r.id)}">✓ Khám xong · không phí</button>`);
+        actions.push(`<button class="${followBillId(r) ? "btn-outline" : "btn-primary"}" data-act="consult" data-id="${esc(r.id)}">🩺 Khám &amp; Tư vấn →</button>`);
+      }
     }
     if (canCashier() && isUnpaidBill(r)) actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thanh toán</button>`);
     if (canCashier() && r.status === STATUS.INSTALLMENT) actions.push(`<button class="btn-success" data-act="pay" data-id="${esc(r.id)}">💵 Thu đợt tiếp</button>`);
@@ -6394,7 +6432,8 @@ function renderOmni() {
         <label>Bác sĩ<select data-of="doctor"><option value="">— Chưa chọn —</option>${docOpts(p.lastDoctor)}</select></label>
         <label>Dịch vụ hôm nay<input data-of="interest" list="svcNames" placeholder="VD: ${esc(p.next || "Khám tổng quát")}" value="${esc(p.next || "")}"></label>
       </div>
-      <div class="oc-actions"><button class="btn-primary btn-lg" data-oact="returning" data-code="${esc(p.code)}">+ Đưa vào sảnh chờ</button></div>`}
+      ${openBillsOf(p).map(x => `<div class="oc-actions"><button class="btn-primary btn-lg" data-oact="follow" data-code="${esc(p.code)}" data-bill="${esc(x.id)}">↻ Tái khám theo bill: ${esc(billShortName(x))}${remainingAmt(x) ? ` · còn ${money(remainingAmt(x))}` : ""}</button></div>`).join("")}
+      <div class="oc-actions"><button class="${openBillsOf(p).length ? "btn-outline" : "btn-primary"} btn-lg" data-oact="returning" data-code="${esc(p.code)}">+ Đưa vào sảnh chờ${openBillsOf(p).length ? " (dịch vụ mới)" : ""}</button></div>`}
     </div>`;
   }).join("");
   const loadingNote = !state.patients && navigator.onLine;
@@ -6722,19 +6761,22 @@ async function checkinBooking(id, btn) {
 }
 
 /** Trường hợp B: khách cũ quay lại -> lượt khám mới kế thừa SĐT, tên, nguồn, Đối tác đang gắn */
-async function checkinReturning(code, btn) {
+async function checkinReturning(code, btn, billId) {
   const p = (state.patients || []).find(x => x.code === code);
   if (!p) return;
   const card = btn.closest(".omni-card");
   const doctor = card.querySelector('[data-of="doctor"]').value;
-  const interest = card.querySelector('[data-of="interest"]').value.trim();
+  const bill = billId ? findRecord(billId) : null;
+  const interest = bill ? "Tái khám: " + billShortName(bill) : card.querySelector('[data-of="interest"]').value.trim();
+  const btnLabel = btn.textContent;
   btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
   const payload = { action: "checkin", id: genRecordId(), bnCode: p.code, name: p.name, phone: p.phone, source: p.source,
                     customerType: CUSTOMER_TYPES[1], doctor, interest };
+  if (billId) payload.followOf = billId;
   state.myCheckins.add(payload.id);
   state.myActs[payload.id] = Date.now();
   const r = await submitAction(payload);
-  if (!r.ok) { toast(r.message, "error", 4500); btn.disabled = false; btn.textContent = "+ Đưa vào sảnh chờ"; return; }
+  if (!r.ok) { toast(r.message, "error", 4500); btn.disabled = false; btn.textContent = btnLabel; return; }
   applyLocal(payload, r.queued);
   $("#omniInput").value = ""; renderOmni();
   playSingleBeep();
@@ -7386,6 +7428,7 @@ function toggleCkInterest(btn) {
 }
 
 function paidLabel(r) {
+  if (isFreeDone(r)) return `✓ Khám xong · không phát sinh phí`;
   return `✓ Đã thanh toán${r.paymentMethod ? " · " + esc(r.paymentMethod) : ""}${r.cashier ? " · Thu: " + esc(r.cashier) : ""}`;
 }
 
@@ -10308,13 +10351,14 @@ function openPaidModal(w) {
   </div>`);
 }
 /* ---------- Hướng dẫn nhanh theo vai trò: tự hiện lần đầu trên mỗi máy, bấm (?) để xem lại, in được ---------- */
-const GUIDE_VER = "1";
+const GUIDE_VER = "2";
 const GUIDES = {
   reception: { title: "Lễ tân", steps: [
     ["user-plus", "Tiếp nhận khách", "Gõ tên hoặc SĐT vào ô trên cùng. Khách cũ hiện ra thì bấm chọn; khách mới bấm <b>Tiếp nhận khách mới</b>. App báo nếu SĐT sai hoặc trùng hồ sơ người khác."],
     ["calendar-check", "Lịch khám", "Tab <b>Lịch khám</b>: duyệt lịch đối tác gửi, xếp giờ, nhắc khách, báo khách hủy. Đổi ngày hiện ngay, không phải chờ."],
     ["banknote", "Thu tiền", "Khi Bác sĩ chốt bill, khách chuyển sang <b>Chờ thanh toán</b>. Bấm <b>Thu tiền</b>, nhập số tiền khách đưa (trả góp thì nhập đợt này)."],
     ["alert-triangle", "Khung đỏ", "Bấm xong là hiện ngay, máy gửi ngầm. Nếu hiện <b>khung đỏ “CHƯA được lưu”</b> thì làm lại thao tác đó rồi bấm <b>Đã xem</b>."],
+    ["repeat", "Khách niềng tái khám", "Tìm khách ở ô trên cùng, bấm <b>↻ Tái khám theo bill: …</b> (không tạo bill mới). Đến hạn đóng đợt thì thu ở mục <b>Đang điều trị</b>."],
     ["wifi-off", "Rớt mạng", "Vẫn bấm bình thường: thao tác vào hàng đợi (nút <b>“… chưa đồng bộ”</b> ở trên) và tự gửi khi có mạng. <b>Đừng xóa dữ liệu trình duyệt</b> khi hàng đợi còn số."],
     ["log-out", "Hết ca", "Bấm <b>Thoát / Đổi vai trò</b>. Danh sách khách trên máy được xóa để người sau không thấy."]] },
   doctor: { title: "Bác sĩ", steps: [
@@ -10322,6 +10366,7 @@ const GUIDES = {
     ["clipboard-list", "Chốt bill", "Chọn dịch vụ, số lượng, giảm giá rồi bấm <b>Xuất Bill / Chốt đơn</b>. Niềng / TMJ: chốt <b>1 bill cả liệu trình</b>, Lễ tân thu từng đợt."],
     ["pencil", "Sửa bill", "Chỉ Bác sĩ sửa bill. Sửa xong, Lễ tân thu theo số mới."],
     ["activity", "Tiến độ", "Ghi tiến độ điều trị và hẹn tái khám để Lễ tân nhắc khách."],
+    ["repeat", "Tái khám theo bill cũ", "Khách niềng / TMJ đến tái khám (thẻ ghi <b>↻ Tái khám theo bill</b>): bấm <b>Khám xong · không phí</b> và nhập tiến độ. Không chốt bill mới."],
     ["log-out", "Hết ca", "Bấm <b>Thoát / Đổi vai trò</b> khi rời máy."]] },
   accountant: { title: "Kế toán", steps: [
     ["scale", "Đối soát & Chi trả", "Thanh kỳ ở trên chọn tháng / khoảng ngày. Yêu cầu rút xếp theo hạn chuyển (7 ngày làm việc)."],
@@ -10510,6 +10555,8 @@ function bindPartnerAdminEvents() {
     else if (act === "sess-open") openRevokeModal();
     else if (act === "tc-open") openTestCleanup();
     else if (act === "otp-send") sendPayoutOtp(b);
+    else if (act === "free-done") openFreeDone(b.dataset.id);
+    else if (act === "fd-go") runFreeDone(b);
     else if (act === "dr-open") openDataReset();
     else if (act === "dr-go") runDataReset(b);
     else if (act === "guide-open") openGuide(false);
@@ -10784,6 +10831,7 @@ function bindEvents() {
     const act = b.dataset.oact;
     if (act === "checkin-booking") checkinBooking(b.dataset.id, b);
     else if (act === "returning") checkinReturning(b.dataset.code, b);
+    else if (act === "follow") checkinReturning(b.dataset.code, b, b.dataset.bill);
     else if (act === "new") openCheckinModal(b.dataset.prefill || "");
     else if (act === "pt-manage") openPatientManager(b.dataset.code);
   }));
@@ -11012,7 +11060,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.11";
+const APP_VERSION = "2026-12-14.12";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
