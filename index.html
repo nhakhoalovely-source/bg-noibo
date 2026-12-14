@@ -2154,6 +2154,16 @@
 @keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes spRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){#splash .sp-disc,#splash .sp-disc::after{animation:none}}
+
+/* Kế toán: bỏ nét gạch đứt và vệt màu cong ở mép khung – nền nhạt, viền liền, dễ nhìn */
+#acctBody .panel.rep-section{background:#fff}
+#acctBody .panel.rep-section>h3:first-child,#acctBody .panel.rep-section>.panel-head:first-child{padding-left:12px;border-left:4px solid var(--gold);border-radius:2px}
+#acctBody .empty,#acctBody .sec-empty{border:0;background:#F4F9F9;border-radius:14px;box-shadow:inset 0 0 0 1px #E3EFEF}
+#acctBody .ds-card,#acctBody .ds-card.warn,#acctBody .ds-card.ok{background:#fff;border-left:4px solid var(--primary-2)}
+#acctBody .ds-card.warn{background:#FFF7ED;border-left-color:#D97706}
+#acctBody .ds-card.ok{border-left-color:#059669}
+#acctBody .rc-table td,#acctBody .wd-tbl .rc-table tbody tr:not(.sub),#acctBody .bar-row{border-bottom-style:solid;border-bottom-color:#EEF3F3}
+#acctBody .aud-item,#acctBody .ot-row,#acctBody .ac-danger,#acctBody .dash-row{border-top-style:solid;border-top-color:#EEF3F3}
 </style>
 </head>
 <body>
@@ -11107,7 +11117,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.27";
+const APP_VERSION = "2026-12-14.28";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
