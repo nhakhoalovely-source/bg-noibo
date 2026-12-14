@@ -11087,7 +11087,20 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.23";
+
+/* ---------- Chặn bấm đúp: cùng 1 nút bấm lại trong 0,6 giây -> bỏ lần sau (trừ bàn phím số PIN, nút + / −, đổi ngày) ---------- */
+(function () {
+  const SKIP = '[data-key],[data-act$="-minus"],[data-act$="-plus"],[data-act="per-step"],[data-ci],.keypad button,.stepper button,input,select,textarea,label';
+  document.addEventListener("click", e => {
+    const b = e.target && e.target.closest ? e.target.closest('button,a[href],[data-act],[data-oact],[role="button"]') : null;
+    if (!b || b.matches(SKIP)) return;
+    const now = Date.now();
+    if (b.__tap && now - b.__tap < 600) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    b.__tap = now;
+  }, true);
+})();
+
+const APP_VERSION = "2026-12-14.24";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;

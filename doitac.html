@@ -1154,8 +1154,7 @@
         <label class="field"><span>Họ và tên <em>*</em></span>
           <input id="rName" type="text" autocomplete="name" placeholder="VD: Nguyễn Thị Lan"></label>
         <label class="field"><span>Số điện thoại <em>*</em></span>
-          <input id="rPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
-          <small>Dùng để đăng nhập. Mã giới thiệu được tạo ngẫu nhiên, không chứa số điện thoại của bạn.</small></label>
+          <input id="rPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
         <label class="field"><span>Email <em>*</em></span>
           <input id="rEmail" type="email" inputmode="email" autocomplete="email" placeholder="VD: lan@gmail.com">
           <small>Bắt buộc – dùng để <b>nhận thông báo hoa hồng, chi trả, sao kê</b> và tự lấy lại mật khẩu khi quên. Vui lòng kiểm tra kỹ, gõ sai sẽ không nhận được thư.</small></label>
@@ -1409,6 +1408,15 @@ function confettiBurst() {
   setTimeout(() => box.remove(), 3400);
 }
 
+/** Chạy 1 việc chậm (gửi máy chủ, tạo ảnh, chia sẻ) – đang chạy thì bấm lại không làm gì; nút (nếu có) mờ đi trong lúc chờ */
+const runningOnce = new Set();
+async function onlyOnce(key, fn, btn) {
+  if (runningOnce.has(key)) return;
+  runningOnce.add(key);
+  if (btn && btn.tagName === "BUTTON") btn.disabled = true;
+  try { return await fn(); }
+  finally { runningOnce.delete(key); if (btn && btn.tagName === "BUTTON") btn.disabled = false; }
+}
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
   try {
@@ -2767,7 +2775,20 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-14.4";
+
+/* ---------- Chặn bấm đúp: cùng 1 nút bấm lại trong 0,6 giây -> bỏ lần sau (trừ bàn phím số PIN, nút + / −, đổi ngày) ---------- */
+(function () {
+  const SKIP = '[data-key],[data-act$="-minus"],[data-act$="-plus"],[data-act="per-step"],[data-ci],.keypad button,.stepper button,input,select,textarea,label';
+  document.addEventListener("click", e => {
+    const b = e.target && e.target.closest ? e.target.closest('button,a[href],[data-act],[data-oact],[role="button"]') : null;
+    if (!b || b.matches(SKIP)) return;
+    const now = Date.now();
+    if (b.__tap && now - b.__tap < 600) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    b.__tap = now;
+  }, true);
+})();
+
+const APP_VERSION = "2026-12-14.5";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3626,34 +3647,34 @@ function bindEvents() {
       case "guest-off": state.guestView = false; document.body.classList.remove("guest-view"); render(false); return;
       case "open-sheet": return openSheet();
       case "copy-link": return copyLink();
-      case "share-link": return shareLink();
+      case "share-link": return onlyOnce("share-link", shareLink);
       case "qr": return openQR();
       case "terms": e.preventDefault(); return openTerms();
       case "policy-seen": lsSet("lovely_dt_policy_seen", LEGAL_VERSION); state.policyNow = false; openTerms(); return render(false);
       case "privacy": e.preventDefault(); return openPrivacy();
-      case "card-save": return saveCard();
-      case "card-share": return shareCard();
+      case "card-save": return onlyOnce("card", saveCard);
+      case "card-share": return onlyOnce("card", shareCard);
       case "qr-download": return downloadQR();
-      case "qr-share": return shareQR();
+      case "qr-share": return onlyOnce("qr-share", shareQR);
       case "pick": return openGroupPicker();
       case "free": state.free = !state.free; return renderCart();
       case "submit-booking": return submitBooking(act.dataset.kind);
       case "groups": state.group = null; state.search = ""; return render();
       case "back-list": state.service = null; return render();
       case "reload-me": state.me = null; render(); return loadMe();
-      case "change-pass": return changePass();
+      case "change-pass": return onlyOnce("change-pass", changePass, act);
       case "logout": return logout();
       case "retry-ref": return enterRef(state.ref.code);
       case "withdraw-go": return doWithdraw(act.dataset.key, act);
       case "see-clients": closeModal(); return switchTab("clients");
       case "go-prices": return switchTab("prices");
       case "go-companion": { const el = $("#compBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      case "save-email": return saveEmail();
+      case "save-email": return onlyOnce("save-email", saveEmail, act);
       case "open-noti": return openNotifications();
       case "acc-statement": return openAccStatement();
       case "acc-email": return openAccEmail();
       case "acc-pass": return openAccPass();
-      case "statement": return downloadStatement(act);
+      case "statement": return onlyOnce("statement", () => downloadStatement(act));
       case "go-account": closeModal(); return switchTab("account");
     }
   });
@@ -3687,7 +3708,7 @@ function bindEvents() {
   $("#btnRefGo").addEventListener("click", () => {
     const code = cleanRef($("#refInput").value);
     if (!code) return toast("Vui lòng nhập mã giới thiệu (VD: LV7K3Q)", "error");
-    enterRef(rememberRef(code, true), true);
+    onlyOnce("enter-ref", () => enterRef(rememberRef(code, true), true));
   });
 
   $("#fab").addEventListener("click", () => openSheet());
