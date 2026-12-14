@@ -2814,7 +2814,7 @@ function liveTick(force = false) {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.6";
+const APP_VERSION = "2026-12-14.7";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3789,7 +3789,7 @@ async function openInstall() {
 function installCardHTML() {
   if (isInstalled() || lsGet("lovely_dt_install_hide", 0)) return "";
   return `<div class="inst-card"><img src="icons/lovely-192.png" alt="">
-    <div><b>Cài app Lovely Đối tác</b><small>Thêm biểu tượng vào màn hình để mở nhanh</small></div>
+    <div><b>Cài app về máy</b><small>Thêm biểu tượng Lovely Đối tác ra màn hình</small></div>
     <button class="inst-go" data-act="install-app">Cài app</button>
     <button class="inst-x" data-act="install-hide" aria-label="Ẩn">${ic("x")}</button></div>`;
 }
