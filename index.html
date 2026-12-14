@@ -1772,13 +1772,13 @@
   .mrep-bar{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:6px;min-width:90px}
   .mrep-bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
   /* Kế toán: tab con */
-  .acct-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+  .acct-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px}
   .acct-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 10px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--muted)}
   .acct-tabs button svg{width:18px;height:18px}
   .acct-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
   .acct-tabs button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D97706;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
-  @media (max-width:900px){ .acct-tabs{grid-template-columns:repeat(3,1fr)} }
-  @media (max-width:520px){ .acct-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .acct-tabs button{flex-wrap:wrap;gap:4px;min-height:50px;padding:4px 6px;font-size:12.5px;line-height:1.2;text-align:center} .acct-tabs button svg{display:none} .acct-tabs button b{min-width:18px;height:18px;font-size:11px} }
+  @media (max-width:900px){ .acct-tabs{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  @media (max-width:520px){ .acct-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px} .acct-tabs button{flex-wrap:wrap;gap:4px;min-height:50px;padding:4px 6px;font-size:12.5px;line-height:1.2;text-align:center} .acct-tabs button svg{display:none} .acct-tabs button b{min-width:18px;height:18px;font-size:11px} }
   /* Kế toán – 1 hệ màu: thẻ trắng · xanh ngọc (nút / đang chọn / xong) · cam (cần xử lý) · đỏ (lệch / nghi spam) · vàng đồng (tiền hoa hồng) */
   #tab-partners .gold{color:#A87F3D}
   #tab-partners .kpi b{color:var(--ink-2)}
@@ -9194,7 +9194,7 @@ async function loadFunnel() {
   if (!state.session || !isAccountantRole()) return;
   state.funnel = state.funnel || {};
   state.funnel[key] = r;
-  if (state.acctTab === "partners" && !state.ptDetail) renderPartnerAdmin();
+  if (state.acctTab === "ds") renderPartnerAdmin();
 }
 function funnelPanelHTML() {
   const key = funnelKey(), f = (state.funnel || {})[key];
@@ -9808,12 +9808,14 @@ function renderPartnerAdmin(err = "") {
     </button>`;
   const fbtn = (k, label) => `<button data-acct-filter="${k}" class="${flt === k ? "active" : ""}">${label}</button>`;
   // 3 tab: Đối tác (cần đối soát · hiệu quả · sổ hoa hồng · danh sách) | Hoa hồng (chờ chuyển · chưa rút · đã xử lý) | Sao kê
-  if (!state.acctTab || state.acctTab === "home") state.acctTab = "partners";
+  if (!state.acctTab || state.acctTab === "home") state.acctTab = "recon";
   if (state.acctTab === "wd") state.acctTab = "recon";
   const at = state.acctTab;
   const unread = acctUnread();
-  const tabs = [["partners", "users", "Đối tác", (todo.recon + todo.pw.length + todo.spam.length) || ""],
-    ["recon", "wallet", "Hoa hồng", (todo.wd + todo.call.length) || ""], ["log", "file-text", "Sao kê", ""]];
+  // 4 tab: Hoa hồng (chi trả) · Đối soát (cần đối soát · hiệu quả · sổ hoa hồng) · Đối tác (danh sách) · Sao kê
+  const tabs = [["recon", "wallet", "Hoa hồng", (todo.wd + todo.call.length) || ""],
+    ["ds", "scale", "Đối soát", todo.recon || ""],
+    ["partners", "users", "Đối tác", (todo.pw.length + todo.spam.length) || ""], ["log", "file-text", "Sao kê", ""]];
   const bell = $("#btnBell"), bb = $("#bellBadge");
   if (bell) { bell.classList.remove("hidden"); bb.textContent = unread > 99 ? "99+" : unread; bb.classList.toggle("hidden", !unread); }
   if (state.modalOpen && $("#modalBody .notif-sheet")) $("#modalBody .notif-sheet").innerHTML = acctNotifHTML();
@@ -9823,7 +9825,7 @@ function renderPartnerAdmin(err = "") {
   box.innerHTML = `
     ${err ? `<p class="sec-empty">${esc(err)}</p>` : ""}
     ${tabBar}
-    ${at === "recon" || (at === "partners" && !detail) || at === "log" ? perBarHTML() : ""}
+    ${at === "recon" || at === "ds" || (at === "partners" && !detail) || at === "log" ? perBarHTML() : ""}
     ${at === "recon" ? `<div class="panel rep-section" id="wdPending">
       <h3 class="ac-h">${ic("wallet")} Yêu cầu rút chờ chuyển</h3>
       ${pending.length ? `<div class="wd-total"><span>Cần chuyển: <b>${pending.length} yêu cầu</b> · <b class="gold">${money(pending.reduce((a, w) => a + (changed(w) ? w.current : w.amount), 0))}</b></span>${pending.some(w => wdDue(w).left <= 1) ? `<span class="due bad">⚠ ${pending.filter(w => wdDue(w).left <= 1).length} yêu cầu sắp hết / trễ hạn</span>` : ""}</div>
@@ -9851,7 +9853,7 @@ function renderPartnerAdmin(err = "") {
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${detail ? partnerDetailHTML(state.ptDetail) : ""}
-    ${at === "partners" && !detail ? reconQueueHTML() + funnelPanelHTML() + reconPanelHTML() : ""}
+    ${at === "ds" ? reconQueueHTML() + funnelPanelHTML() + reconPanelHTML() : ""}
     ${at === "partners" && !detail ? `<div class="panel rep-section">
       <h3 class="ac-h">${ic("users")} Đối tác <small>· ${partners.length} tài khoản · ${count("Hoạt động")} hoạt động</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
@@ -10014,7 +10016,7 @@ async function jumpToWithdraw(id, day, st) {
   flashEl(`#acctBody .wd[data-wid="${CSS.escape(id)}"]`, "wd:" + id);
 }
 async function jumpToRecon(month, pid) {
-  state.acctTab = "partners"; state.ptDetail = ""; setPerMonth(month);
+  state.acctTab = "ds"; state.ptDetail = ""; setPerMonth(month);
   state.reconOpen = state.reconOpen || new Set(); state.reconOpen.add(pid);
   renderPartnerAdmin();
   if (!(state.recon || {})[month]) await loadRecon(month);
@@ -10505,7 +10507,7 @@ function bindPartnerAdminEvents() {
       const go = sel => { renderPartnerAdmin(); setTimeout(() => { const el = $(sel); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" }); }, 60); };
       if (k === "wd") { state.acctTab = "recon"; return go("#wdPending"); }
       if (k === "call") { state.acctTab = "recon"; return go("#wdCall"); }
-      if (k === "recon") { state.acctTab = "partners"; const m = b.dataset.month;
+      if (k === "recon") { state.acctTab = "ds"; const m = b.dataset.month;
         if (m) { setPerMonth(m); if (!(state.recon || {})[m]) loadRecon(m); loadAuditPeriod(true); return go("#rcLedger"); }
         return go("#rcQueue"); }
       state.acctTab = "partners"; state.acctFilter = k;
@@ -10552,7 +10554,7 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-open") { state.wdOpenId = state.wdOpenId === b.dataset.id ? "" : b.dataset.id; renderPartnerAdmin(); }
     else if (act === "wd-more") { state.wdLimit = (state.wdLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "wd-preset") setWdRange(b.dataset.from, b.dataset.to, b.dataset.k);
-    else if (act === "go-recon") { closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.acctTab = "partners"; state.ptDetail = ""; setPerMonth(b.dataset.month); if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (act === "go-recon") { closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.acctTab = "ds"; state.ptDetail = ""; setPerMonth(b.dataset.month); if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "xl-export") exportCommission(b);
     else if (act === "rc-reload") loadRecon(reconMonthValue());
     else if (act === "al-reload") loadAuditPeriod();
@@ -11016,7 +11018,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.15";
+const APP_VERSION = "2026-12-14.16";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
