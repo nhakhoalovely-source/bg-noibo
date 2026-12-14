@@ -260,7 +260,7 @@
   .rc-phead,.rc-pfoot{cursor:default;background:#F6F9F9!important;font-size:12px;color:var(--muted);font-weight:600}
   .rc-phead span:not(:first-child){text-align:right} .rc-phead span:nth-child(7){text-align:center}
   .rc-pfoot{font-size:13.5px;color:var(--ink-2);border-top:2px solid var(--ink-2)}
-  @media (max-width:760px){ .rc-phead{display:none!important} .rc-prow .ac-amt::before{display:block;font-size:11px;color:var(--muted);font-weight:500}
+  @media (max-width:980px){ .rc-phead{display:none!important} .rc-prow .ac-amt::before{display:block;font-size:11px;color:var(--muted);font-weight:500}
     .rc-prow .ac-amt:nth-child(2)::before{content:"Đầu kỳ"} .rc-prow .ac-amt:nth-child(3)::before{content:"Phát sinh"} .rc-prow .ac-amt:nth-child(4)::before{content:"Hoàn / đ.chỉnh"}
     .rc-prow .ac-amt:nth-child(5)::before{content:"Đã chuyển"} .rc-prow .ac-amt:nth-child(6)::before{content:"Cuối kỳ"} }
   .rc-prow .ac-main,.rc-prow .ac-amt{min-width:0} .rc-prow .ac-lock{display:flex;justify-content:center}
@@ -269,14 +269,20 @@
   .rc-contact{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:600}
   .rc-contact .call-btn{padding:4px 10px;font-size:12.5px;min-height:0}
   .rc-sub{padding:4px 12px 12px;border-bottom:1px solid var(--line)}
-  @media (max-width:760px){ .ac-row.rc-prow{grid-template-columns:repeat(2,minmax(0,1fr)) 18px} .rc-prow .ac-main{grid-column:1/-2} .rc-prow .ac-amt{text-align:left} .rc-prow .ac-lock{grid-column:1/-2;justify-content:flex-start} }
+  @media (max-width:980px){ .ac-row.rc-prow{grid-template-columns:repeat(3,minmax(0,1fr)) 18px;row-gap:8px;align-items:start}
+    .rc-prow>.ac-main{grid-column:1/4;grid-row:1} .rc-prow>svg,.rc-prow>i{grid-column:4;grid-row:1}
+    .rc-prow .ac-amt{text-align:left}
+    .rc-prow>.ac-amt:nth-child(2){grid-column:1;grid-row:2} .rc-prow>.ac-amt:nth-child(3){grid-column:2;grid-row:2} .rc-prow>.ac-amt:nth-child(4){grid-column:3;grid-row:2}
+    .rc-prow>.ac-amt:nth-child(5){grid-column:1;grid-row:3} .rc-prow>.ac-amt:nth-child(6){grid-column:2;grid-row:3}
+    .rc-prow>.ac-lock{grid-column:3;grid-row:3;justify-content:flex-start;align-self:end}
+    .rc-pfoot>.ac-amt:nth-child(2),.rc-pfoot>.ac-amt:nth-child(3),.rc-pfoot>.ac-amt:nth-child(4),.rc-pfoot>.ac-amt:nth-child(5),.rc-pfoot>.ac-amt:nth-child(6){grid-row:auto} }
   .rc-head .rc-lockall{margin-left:auto;min-height:38px;padding:0 16px}
   .rc-head .rc-lockall:disabled{opacity:.55}
   .locked.rej{background:#F1F5F9!important;color:#64748B!important;border-color:#E2E8F0!important}
   .ac-phead{cursor:default;background:#F6F9F9!important;font-size:12px;color:var(--muted);font-weight:600;padding-top:8px!important;padding-bottom:8px!important}
   .ac-phead .ac-sort{background:none;border:0;font:inherit;font-weight:600;color:var(--muted);text-align:right;cursor:pointer;padding:0}
   .ac-phead .ac-sort.on{color:var(--primary)} .ac-phead span:nth-last-child(2){text-align:center}
-  @media (max-width:760px){ .ac-phead{display:flex!important;gap:12px;flex-wrap:wrap} .ac-phead span{display:none} }
+
   .ac-prow .ac-amt small.hold{display:block;font-size:11px;color:var(--muted);margin-top:1px}
   .ac-dmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px} .ac-dmeta small{color:var(--muted)}
   .ac-dcall{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -296,6 +302,13 @@
   .hol-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;max-height:220px;overflow:auto}
   .hol-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 10px;border-radius:999px;background:var(--mint);font-size:13px;font-variant-numeric:tabular-nums}
   .hol-chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:12px}
+  .rc-head .rc-xl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;font-size:13px}
+  .rc-head .rc-xl svg{width:16px;height:16px}
+  .aud-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+  .aud-sum>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+  .aud-sum small{display:block;font-size:11.5px;color:var(--muted)} .aud-sum b{font-size:16px;font-variant-numeric:tabular-nums}
+  .aud-sum b.up{color:#15803D} .aud-sum b.down{color:#B91C1C} .aud-sum .warn{background:#FFF7ED;border-color:#FED7AA}
+  @media (max-width:760px){ .aud-sum{grid-template-columns:repeat(2,minmax(0,1fr))} .aud-sum>div:first-child{grid-column:1/-1} }
   .per-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(15,42,42,.06)}
   .per-bar .seg{margin:0} .per-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .per-ctl input,.per-ctl select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
@@ -322,6 +335,13 @@
     .wd-dr>.ac-main{grid-column:1;grid-row:1} .wd-dr>.r{grid-column:2;grid-row:1}
     .wd-dr>.mono{display:none} .wd-dr>span:nth-child(5){grid-column:2;grid-row:2;justify-self:end}
     .wd-dr>svg,.wd-dr>i{grid-column:3;grid-row:1/3}
+  }
+  .wd-due{font-size:13px;margin:6px 0 2px;color:var(--ink-2)} .wd-due small{color:var(--muted)}
+  .due{font-weight:700;color:var(--ink-2)} .due.bad{color:#B91C1C}
+  .rc-inst{display:block;font-size:11.5px;font-weight:700;color:var(--primary);margin-top:2px}
+  .rc-st{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .rc-st.bad{color:#B91C1C} .rc-st.warn{color:#B45309}
+  @media (max-width:820px){
     /* Bảng chi tiết yêu cầu rút: mỗi đợt 2 dòng */
     .wd-tbl .rc-table{min-width:0}
     .wd-tbl .rc-table thead{display:none}
@@ -339,12 +359,19 @@
     .wd-tbl .rc-table tfoot tr{display:grid;grid-template-columns:minmax(0,1fr) auto}
     .wd-tbl .rc-table tfoot td:nth-child(3){grid-column:1/-1}
     .wd-tbl .rc-table tfoot td:nth-child(3):empty{display:none}
+    .rc-queue thead{display:none}
+    .rc-queue tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 6px;border-bottom:8px solid #fff}
+    .rc-queue tbody tr td,.rc-queue tbody tr td.num{border:0;padding:1px 0;text-align:left;white-space:normal;background:none}
+    .rc-queue tbody tr.flag{background:#FEF3C7;border-radius:12px;padding:10px 10px}
+    .rc-queue tbody tr td:nth-child(2){grid-column:1;grid-row:1}
+    .rc-queue tbody tr td:nth-child(1){grid-column:2;grid-row:1;text-align:right;color:var(--muted);font-size:12px}
+    .rc-queue tbody tr td:nth-child(3){grid-column:1/-1;grid-row:2;font-size:12.5px;color:var(--muted)}
+    .rc-queue tbody tr td:nth-child(3)::before{content:"Khách trả "}
+    .rc-queue tbody tr td:nth-child(4){grid-column:1/-1;grid-row:3;text-align:left;font-size:13.5px}
+    .rc-queue tbody tr td:nth-child(4)::before{content:"Đã ghi → tính lại: ";color:var(--muted);font-size:12.5px}
+    .rc-queue tbody tr td:nth-child(5){grid-column:1/-1;grid-row:4;padding-top:6px}
+    .rc-queue .rc-fix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
   }
-  .wd-due{font-size:13px;margin:6px 0 2px;color:var(--ink-2)} .wd-due small{color:var(--muted)}
-  .due{font-weight:700;color:var(--ink-2)} .due.bad{color:#B91C1C}
-  .rc-inst{display:block;font-size:11.5px;font-weight:700;color:var(--primary);margin-top:2px}
-  .rc-st{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
-  .rc-st.bad{color:#B91C1C} .rc-st.warn{color:#B45309}
   .rc-queue td{vertical-align:top}
   .ac-day.sm{font-size:11.5px;opacity:.8}
   .rc-fix{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
@@ -1734,7 +1761,7 @@
   .acct-tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
   .acct-tabs button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D97706;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
   @media (max-width:900px){ .acct-tabs{grid-template-columns:repeat(3,1fr)} }
-  @media (max-width:520px){ .acct-tabs{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .acct-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .acct-tabs button{flex-wrap:wrap;gap:4px;min-height:50px;padding:4px 6px;font-size:12.5px;line-height:1.2;text-align:center} .acct-tabs button svg{display:none} .acct-tabs button b{min-width:18px;height:18px;font-size:11px} }
   /* Kế toán – 1 hệ màu: thẻ trắng · xanh ngọc (nút / đang chọn / xong) · cam (cần xử lý) · đỏ (lệch / nghi spam) · vàng đồng (tiền hoa hồng) */
   #tab-partners .gold{color:#A87F3D}
   #tab-partners .kpi b{color:var(--ink-2)}
@@ -1796,7 +1823,13 @@
   .ac-row.ac-prow{display:grid;grid-template-columns:minmax(0,1fr) 140px 130px 150px 120px 18px;gap:12px;flex-wrap:nowrap}
   .ac-prow .ac-main,.ac-prow .ac-amt{min-width:0}
   .ac-prow .ac-chip{justify-self:center}
-  @media (max-width:760px){ .ac-row.ac-prow{grid-template-columns:repeat(3,minmax(0,1fr)) 18px} .ac-prow .ac-main{grid-column:1/-2} .ac-prow .ac-chip{grid-column:1/-2;justify-self:start;order:6} .ac-prow .ac-amt{text-align:left} }
+  .ac-prow .ac-amt small.lbl{display:none} .ac-prow .ac-amt b.zero{color:#CBD5E1;font-weight:600}
+  @media (max-width:980px){ .ac-row.ac-prow{grid-template-columns:repeat(3,minmax(0,1fr)) 18px;row-gap:6px}
+    .ac-prow>.ac-main{grid-column:1/3;grid-row:1} .ac-prow>.ac-chip{grid-column:3;grid-row:1;justify-self:end;align-self:start}
+    .ac-prow>svg,.ac-prow>i{grid-column:4;grid-row:1}
+    .ac-prow>.ac-amt{grid-row:2;text-align:left} .ac-prow .ac-amt small.lbl{display:block}
+    .ac-prow .ac-amt b{white-space:nowrap} @media (max-width:420px){ .ac-prow .ac-amt b{font-size:13.5px} }
+    .ac-phead{display:flex!important;gap:12px;flex-wrap:wrap} .ac-phead span{display:none} }
   .ac-month .ac-amt{min-width:0}
   .ac-month .ac-lock{display:flex;flex-direction:column;align-items:center;gap:4px}
   @media (max-width:640px){ .ac-row.ac-month{grid-template-columns:repeat(3,minmax(0,1fr)) 18px} .ac-month>.ac-main{grid-column:1/-2} .ac-month>svg,.ac-month>i{grid-column:4;grid-row:1} .ac-month .ac-lock{grid-column:1/-1;justify-content:flex-start;order:5} }
@@ -9019,7 +9052,7 @@ function reconCardHTML(s, lines, month) {
       <span class="ac-lock">${chip}</span>${ic(open ? "chevron-up" : "chevron-down")}
     </button>
     ${open ? `<div class="rc-sub"><div class="rc-subhead"><span>${mine.length} đợt thu trong kỳ${s.ref ? ` · mã ${esc(s.ref)}` : ""}</span>${s.phone ? `<span class="rc-contact">${ic("phone")} ${esc(s.phone)}${callBtnHTML(s.phone)}</span>` : ""}</div>
-      <div class="rc-scroll"><table class="rc-table">
+      <div class="rc-scroll wd-tbl"><table class="rc-table">
         <thead><tr><th>Ngày</th><th>Khách · dịch vụ</th><th style="text-align:right">Bill</th><th style="text-align:right">Khách trả</th><th style="text-align:right">% hoa hồng</th><th style="text-align:right">Hoa hồng</th><th>Lý do</th></tr></thead>
         <tbody>${mine.length ? mine.map(l => reconLineRowHTML(l, true)).join("") : `<tr><td colspan="7" class="muted">Không có đợt thu nào trong kỳ (chỉ có khoản đã chuyển).</td></tr>`}</tbody></table></div></div>` : ""}`;
 }
@@ -9037,6 +9070,7 @@ function reconPanelHTML() {
   const prevOpen = prevD && prevM !== per.month ? (prevD.summary || []).filter(x => !x.lock || x.changed).length : 0;
   return `<div class="panel rep-section" id="rcLedger">
     <div class="rc-head"><h3 class="ac-h" style="margin:0">${ic("book-check")} Sổ hoa hồng · ${esc(per.label)}</h3>
+      <button class="btn-outline rc-xl" data-act="xl-export" title="File Excel: Tổng hợp (sổ công nợ) · Chi tiết từng đợt hoa hồng · Yêu cầu rút · Đối soát">${ic("file-spreadsheet")} Tải Excel</button>
       ${!per.month ? `<span class="sec-hint" style="margin:0">Chốt sổ: chọn xem theo <b>Tháng</b></span>` : data && sums.length ? month >= todayVN().slice(0, 7) ? `<button class="btn-success rc-lockall" disabled>Tháng chưa kết thúc – chốt từ 01/${esc(fmtDMY(monthAfter(month)))}</button>`
         : `<button class="btn-success rc-lockall" data-act="rc-lock-month" ${toLock ? "" : "disabled"}>${toLock ? `✓ Chốt tháng ${esc(mm)}${toLock < sums.length ? ` (${toLock} đối tác)` : ""}` : flagged ? `Còn ${flagged} đối tác lệch – chưa chốt được` : "✓ Đã chốt cả tháng"}</button>` : ""}</div>
     ${prevOpen ? `<div class="wd-warn">⚠ Tháng ${esc(prevM.split("-").reverse().join("/"))} còn ${prevOpen} đối tác chưa chốt sổ. <button class="btn-link ac-jl" data-act="per-month-go" data-m="${prevM}">Xem tháng ${esc(prevM.split("-").reverse().join("/"))} để chốt ›</button></div>` : ""}
@@ -9253,6 +9287,13 @@ function auditPanelHTML() {
     <p class="sec-hint">Ai làm gì, lúc nào: chốt / sửa bill có Đối tác, thu tiền, hoàn tiền, gắn khách, yêu cầu rút, duyệt chi, chốt đối soát và mọi lần <b>sửa tay trực tiếp trên Google Sheet</b> ở các cột liên quan hoa hồng.</p>
     ${state.auditLoading && !data ? skeletonCards(1) : !data ? `<p class="sec-empty">${esc(state.auditError || "Chưa tải nhật ký.")}</p>` : `
       ${integrityHTML}
+      ${(() => { const up = all.reduce((a, e) => a + Math.max(0, Number(e.delta) || 0), 0), dn = all.reduce((a, e) => a + Math.min(0, Number(e.delta) || 0), 0);
+        const pay = all.filter(AUDIT_GROUPS.payout.test).length;
+        return `<div class="aud-sum"><div><small>Thay đổi trong kỳ</small><b>${all.length}</b></div>
+          <div><small>Hoa hồng cộng thêm</small><b class="up">${up ? "+" + money(up) : "—"}</b></div>
+          <div><small>Hoa hồng trừ đi</small><b class="down">${dn ? "−" + money(-dn) : "—"}</b></div>
+          <div><small>Chi trả & đối soát</small><b>${pay}</b></div>
+          <div class="${manualCount ? "warn" : ""}"><small>Sửa tay trên Sheet</small><b>${manualCount}</b></div></div>`; })()}
       <div class="aud-filters">
         <div class="seg acct-seg">${Object.keys(AUDIT_GROUPS).map(k => `<button data-al-group="${k}" class="${grp === k ? "active" : ""}">${AUDIT_GROUPS[k].label}${k === "manual" && manualCount ? ` (${manualCount})` : ""}</button>`).join("")}</div>
         ${pids.length ? `<select id="alPartner" aria-label="Lọc theo đối tác"><option value="">Mọi đối tác</option>${pids.map(x => `<option value="${esc(x)}" ${x === pid ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
@@ -9321,9 +9362,9 @@ function renderPartnerAdmin(err = "") {
   const pCard = p => `
     <button class="ac-row ac-prow" data-act="pt-open" data-id="${esc(p.id)}">
       <span class="ac-main"><b>${esc(p.name)}</b><small>${esc(p.phone)} · mã ${esc(p.ref)} · ${p.clients} khách${p.email ? "" : " · chưa có email"}</small></span>
-      <span class="ac-amt"><small>Doanh thu kỳ</small><b>${perSales(p) === null ? "…" : money(perSales(p))}</b></span>
-      <span class="ac-amt"><small>Hoa hồng kỳ</small><b class="gold">${perCom(p) === null ? "…" : money(perCom(p))}</b></span>
-      <span class="ac-amt">${payNow(p) < 0 ? `<small>Đã chuyển dư – trừ lần sau</small><b style="color:#B91C1C">${money(-payNow(p))}</b>` : payNow(p) > 0 ? `<small>Phải trả ngay</small><b>${money(payNow(p))}</b>` : `<small>Phải trả ngay</small><b class="muted">0 đ</b>`}${p.sums.pending ? `<small class="hold">giữ 7 ngày ${money(p.sums.pending)}</small>` : ""}</span>
+      <span class="ac-amt"><small class="lbl">Doanh thu kỳ</small>${perSales(p) === null ? "<b>…</b>" : perSales(p) ? `<b>${money(perSales(p))}</b>` : `<b class="zero">—</b>`}</span>
+      <span class="ac-amt"><small class="lbl">Hoa hồng kỳ</small>${perCom(p) === null ? "<b>…</b>" : perCom(p) ? `<b class="gold">${money(perCom(p))}</b>` : `<b class="zero">—</b>`}</span>
+      <span class="ac-amt">${payNow(p) < 0 ? `<small>Đã chuyển dư – trừ lần sau</small><b style="color:#B91C1C">${money(-payNow(p))}</b>` : payNow(p) > 0 ? `<small class="lbl">Phải trả ngay</small><b>${money(payNow(p))}</b>` : `<small class="lbl">Phải trả ngay</small><b class="zero">—</b>`}${p.sums.pending ? `<small class="hold">giữ 7 ngày ${money(p.sums.pending)}</small>` : ""}</span>
       <span class="ac-chip ${p.status === "Hoạt động" ? "ok" : p.status === "Chờ duyệt" ? "bad" : "mute"}">${p.status === "Chờ duyệt" ? "Chờ duyệt" : esc(p.status)}</span>
       ${ic("chevron-right")}
     </button>`;
@@ -9346,7 +9387,7 @@ function renderPartnerAdmin(err = "") {
     ${at === "recon" ? `<div class="panel rep-section" id="wdPending">
       <h3 class="ac-h">${ic("wallet")} Yêu cầu rút chờ chuyển</h3>
       ${pending.length ? `<div class="wd-total"><span>Cần chuyển: <b>${pending.length} yêu cầu</b> · <b class="gold">${money(pending.reduce((a, w) => a + (changed(w) ? w.current : w.amount), 0))}</b></span>${pending.some(w => wdDue(w).left <= 1) ? `<span class="due bad">⚠ ${pending.filter(w => wdDue(w).left <= 1).length} yêu cầu sắp hết / trễ hạn</span>` : ""}</div>
-        <p class="sec-hint">Gọi / Zalo đối tác để thống nhất cách nhận tiền, chuyển xong bấm <b>Đã chuyển khoản</b>. Xếp theo hạn chuyển (07 ngày làm việc, đã trừ ngày lễ). <button class="btn-link ac-jl" data-act="hol-open">Ngày nghỉ lễ ›</button></p>` : ""}
+        <p class="sec-hint">Gọi / Zalo đối tác để thống nhất cách nhận tiền, chuyển xong bấm <b>Đã chuyển khoản</b>. Xếp theo hạn chuyển (07 ngày làm việc, đã trừ ngày lễ).${holidayWarnHTML() ? "" : ` <button class="btn-link ac-jl" data-act="hol-open">Ngày nghỉ lễ ›</button>`}</p>` : ""}
       ${holidayWarnHTML()}
       ${pending.length ? pending.map(pendCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ chuyển. Khi đối tác gửi yêu cầu, app kêu chuông và Gmail phòng khám nhận email chi tiết.</p>`}
     </div>
@@ -9369,10 +9410,6 @@ function renderPartnerAdmin(err = "") {
             <span><span class="ac-chip ${paid ? (lech ? "warn" : "ok") : "mute"}">${paid ? (lech ? "Đã chuyển · lệch" : "Đã chuyển") : "Từ chối"}</span></span>${ic(open ? "chevron-up" : "chevron-down")}</button>
             ${open ? reqCard(w) : ""}`; }).join("")}</div>` : `<p class="sec-empty">Không có yêu cầu nào đã chuyển / từ chối trong kỳ này.</p>`}
       ${doneAll.length > done.length ? `<button class="btn-outline" data-act="wd-more" style="margin-top:10px;width:100%">Xem thêm ${Math.min(30, doneAll.length - done.length)} yêu cầu ▾</button>` : ""}
-    </div>` : ""}
-    ${at === "recon" ? `<div class="xl-bar" title="File Excel gồm các trang: Tổng hợp (sổ công nợ) · Chi tiết từng đợt hoa hồng · Yêu cầu rút · Đối soát – dùng để đối chiếu sổ sách">
-      <span>${ic("file-spreadsheet")} Excel hoa hồng · ${esc(perNow().label)}</span>
-      <button data-act="xl-export">⬇ Tải</button>
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${detail ? partnerDetailHTML(state.ptDetail) : ""}
@@ -10382,7 +10419,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-10.7";
+const APP_VERSION = "2026-12-14.1";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
