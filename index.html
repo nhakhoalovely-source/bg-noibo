@@ -4043,11 +4043,11 @@ function openTlBooking(doc, time) {
     <section class="tlb-sec">
       <h4>${ic("user-round")} Khách hàng</h4>
       <div class="seg tlb-sw" id="tbMode">
-        <button data-m="old" class="active">${ic("search")} Khách cũ</button>
-        <button data-m="new">${ic("user-plus")} Khách mới</button>
+        <button data-m="old" class="active">${ic("search")} Đã có trên app</button>
+        <button data-m="new">${ic("user-plus")} Chưa có trên app</button>
       </div>
       <div id="tbOld">
-        <label class="field"><input id="tbFind" placeholder="Nhập tên hoặc SĐT khách cũ..." autocomplete="off"></label>
+        <label class="field"><input id="tbFind" placeholder="Nhập tên hoặc SĐT khách đã có trên app..." autocomplete="off"></label>
         <div id="tbHits" class="tlb-hits"></div>
       </div>
       <div id="tbNew" class="hidden">
@@ -4056,6 +4056,11 @@ function openTlBooking(doc, time) {
           <label class="field"><span>Số điện thoại <em>*</em></span><input id="tbPhone" type="tel" inputmode="tel" maxlength="15" placeholder="09xx xxx xxx"></label>
         </div>
         <label class="field" style="margin-top:10px"><span>Nguồn khách <em>*</em></span><select id="tbSource"><option value="">— Chọn nguồn —</option>${(state.config.sources || []).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select></label>
+        <div class="field" style="margin-top:10px"><span>Khách đã từng khám ở nha khoa chưa? <small>(kể cả trước khi có app)</small></span>
+          <div class="seg-toggle" id="tbTypeSeg">
+            <button type="button" data-type="Khách mới" class="active">Lần đầu đến · Khách mới</button>
+            <button type="button" data-type="Khách cũ">Đã từng khám · Khách cũ</button>
+          </div></div>
       </div>
     </section>
 
@@ -4113,7 +4118,7 @@ function openTlBooking(doc, time) {
     if (q.length < 2) { $("#tbHits").innerHTML = ""; return; }
     const found = (state.patients || []).filter(p => ptMatch(p, q)).slice(0, 5);
     $("#tbHits").innerHTML = found.map(p => `<button class="tlb-hit" data-tb="${esc(p.code)}">${ic("user-round")}<span><b>${esc(p.name)}</b><br><small>${esc(p.phone || "")} · ${p.visits || 0} lượt khám</small></span></button>`).join("")
-      || `<div class="sec-hint">Không thấy khách cũ khớp “${esc(q)}”. <button class="btn-link" data-tb="new">Chuyển sang Khách mới →</button></div>`;
+      || `<div class="sec-hint">Chưa có khách nào trên app khớp “${esc(q)}”. <button class="btn-link" data-tb="new">Nhập khách chưa có trên app →</button></div>`;
   };
   $("#tbFind").addEventListener("input", hits);
   $("#tbHits").addEventListener("click", e => {
@@ -4133,11 +4138,12 @@ async function saveTlBooking() {
   const data = { action: "patient_booking", doctor: $("#tbDoc").value, date: $("#tbDate").value, time: $("#tbTime").value,
     interest: B.svc, note: $("#tbNote").value.trim(), duration: Number($("#tbDur").value) || 30 };
   if (B.mode === "old") {
-    if (!B.code) { $("#tbFind").focus(); return toast("Vui lòng tìm và chọn khách cũ", "warn"); }
+    if (!B.code) { $("#tbFind").focus(); return toast("Vui lòng tìm và chọn khách đã có trên app", "warn"); }
     data.code = B.code;
   } else {
     data.name = $("#tbName").value.trim(); data.phone = $("#tbPhone").value.trim();
-    if (!data.name) return toast("Vui lòng chọn khách cũ hoặc nhập tên khách mới", "warn");
+    if (!data.name) return toast("Vui lòng nhập tên khách", "warn");
+    data.customerType = (($("#tbTypeSeg .active") || {}).dataset || {}).type || "Khách mới";
     if (digitsOf(data.phone).length < 9) return toast("Vui lòng nhập số điện thoại khách", "warn");
     data.source = $("#tbSource").value;
     if (!data.source) { $("#tbSource").focus(); return toast("Vui lòng chọn nguồn khách", "warn"); }
@@ -7046,9 +7052,9 @@ function openCheckinModal(prefill) {
     <label class="field"><span>Mã giới thiệu Đối tác (nếu khách báo mã)</span>
       <input id="ckRef" type="text" maxlength="12" placeholder="VD: LV7K3Q" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
     </label>
-    <div class="field"><span>Phân loại</span>
+    <div class="field"><span>Khách đã từng khám ở nha khoa chưa? <small>(kể cả trước khi có app)</small></span>
       <div class="seg-toggle" id="ckTypeSeg">
-        ${CUSTOMER_TYPES.map(t => `<button type="button" data-type="${t}" class="${t === state.ckType ? "active" : ""}">${t}</button>`).join("")}
+        ${CUSTOMER_TYPES.map(t => `<button type="button" data-type="${t}" class="${t === state.ckType ? "active" : ""}">${t === "Khách cũ" ? "Đã từng khám · Khách cũ" : "Lần đầu đến · Khách mới"}</button>`).join("")}
       </div>
     </div>
     <div class="modal-actions">
@@ -9579,6 +9585,7 @@ function backupPanelHTML() {
         <a class="prog-btn" href="${esc(b.folderUrl)}" target="_blank" rel="noopener">📂 Mở thư mục sao lưu</a>
         <button class="prog-btn" data-act="sess-open" title="Dùng khi mất / thất lạc iPad, điện thoại">🔒 Đăng xuất mọi máy</button>
         <button class="prog-btn" data-act="tc-open" title="Xóa khách / đối tác thử có tên bắt đầu bằng TEST">🧹 Dọn dữ liệu TEST</button>
+        <button class="prog-btn" data-act="dr-open" style="color:#B91C1C" title="Xóa toàn bộ khách, đối tác, thanh toán đã nhập thử – dùng 1 lần trước khi dùng thật">⚠️ Xóa toàn bộ dữ liệu thử</button>
       </div>
       <p class="sec-hint" style="margin:4px 0 0">Bấm <b>Sao lưu ngay</b> trước khi sửa hay xóa nhiều dữ liệu trên Google Sheet (tối đa 1 lần mỗi giờ). Thư mục chỉ mở được bằng tài khoản Google của phòng khám.</p>
       <details class="bkp-guide"><summary>Các bản gần nhất${b.archives.length ? " và bản lưu trữ tháng" : ""}</summary>
@@ -10141,6 +10148,48 @@ async function runTestCleanup(btn) {
   loadBackupStatus(true);
   loadAuditPeriod(true);
 }
+/* ---------- Xóa TOÀN BỘ dữ liệu thử để bắt đầu dùng thật (Kế toán, dùng 1 lần) ---------- */
+async function openDataReset() {
+  const H = `<h3 style="margin:0 0 4px;color:#B91C1C">⚠️ Xóa toàn bộ dữ liệu thử</h3>`;
+  openModal(`<div class="pd-form">${H}${skeletonCards(1)}</div>`);
+  let r;
+  try { r = await postAPI({ action: "data_reset" }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (!state.modalOpen) return;
+  if (r.status !== "success") return openModal(`<div class="pd-form">${H}<p class="sec-empty">${esc(r.message || "Lỗi")}</p><div class="card-actions"><button class="btn-ghost" data-act="pd-cancel">Đóng</button></div></div>`);
+  state.drCode = r.code; state.drPhrase = r.phrase;
+  openModal(`<div class="pd-form">${H}
+    <p class="sec-hint">Dùng <b>1 lần</b> khi chuyển từ thử sang dùng thật. Xóa <b>toàn bộ</b> khách, lịch hẹn, bill, tiền đã thu, đối tác, yêu cầu rút, đối soát – kể cả dữ liệu không có chữ TEST.</p>
+    <table style="width:100%;border-collapse:collapse;margin:6px 0">${r.tabs.map(t => `<tr><td>${esc(t.label)}</td><td style="text-align:right"><b>${t.count}</b> dòng</td></tr>`).join("")}
+      <tr><td><b>Tổng</b></td><td style="text-align:right"><b>${r.total}</b> dòng</td></tr></table>
+    <p class="sec-hint">✓ <b>Giữ nguyên:</b> Bảng giá, Cấu hình (Bác sĩ, nguồn khách…), Nội dung, Tỷ giá, ngày nghỉ lễ, Nhật ký.<br>✓ Máy chủ <b>tự sao lưu cả file</b> vào thư mục sao lưu trước khi xóa – lỗi sao lưu thì không xóa gì.<br>⚠️ Đối tác đã đăng ký thử phải đăng ký lại. Mọi máy đang mở app sẽ tự tải lại danh sách trống.</p>
+    <label class="field">Gõ đúng câu: <b>${esc(r.phrase)}</b><input type="text" id="drPhrase" autocomplete="off" autocapitalize="characters" placeholder="${esc(r.phrase)}"></label>
+    <div class="otp-row" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
+      <label style="flex:1">🔐 Mã xác nhận (gửi về Gmail phòng khám)
+        <input type="text" id="pdOtp" inputmode="numeric" maxlength="6" placeholder="6 số" autocomplete="one-time-code" style="letter-spacing:4px;font-weight:700"></label>
+      <button type="button" class="btn-ghost" data-act="otp-send" style="min-height:44px;white-space:nowrap">Gửi mã</button>
+    </div>
+    <div class="card-actions" style="margin-top:14px"><button class="btn-ghost" data-act="pd-cancel">Hủy</button>
+      ${r.total ? `<button class="btn-success" style="background:#B91C1C;border-color:#B91C1C" data-act="dr-go">Xóa ${r.total} dòng</button>` : ""}</div></div>`);
+}
+async function runDataReset(btn) {
+  const phrase = (($("#drPhrase") || {}).value || "").trim();
+  const otp = (($("#pdOtp") || {}).value || "").replace(/\D/g, "");
+  if (phrase.toUpperCase() !== state.drPhrase) return toast("Gõ đúng câu xác nhận: " + state.drPhrase, "warn", 5000);
+  if (!confirm("XÓA VĨNH VIỄN toàn bộ dữ liệu thử?\n\nMáy chủ sao lưu cả file trước khi xóa.")) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang sao lưu rồi xóa...";
+  let r;
+  try { r = await postAPI({ action: "data_reset", confirm: true, code: state.drCode, phrase, otp }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (r.status !== "success") { btn.disabled = false; btn.textContent = "Thử lại"; return toast(r.message, "error", 7000); }
+  state.drCode = "";
+  closeModal();
+  toast("✅ " + r.message, "success", 10000);
+  state.funnel = null; state.wdCache = {}; state.partnerList = null; state.patients = null;
+  acctReloadAfterWrite();
+  loadBackupStatus(true);
+  loadAuditPeriod(true);
+}
 function openHolidayModal() {
   const list = (state.holidays || []).slice().sort();
   openModal(`<div class="pd-form">
@@ -10461,6 +10510,8 @@ function bindPartnerAdminEvents() {
     else if (act === "sess-open") openRevokeModal();
     else if (act === "tc-open") openTestCleanup();
     else if (act === "otp-send") sendPayoutOtp(b);
+    else if (act === "dr-open") openDataReset();
+    else if (act === "dr-go") runDataReset(b);
     else if (act === "guide-open") openGuide(false);
     else if (act === "guide-close") closeModal();
     else if (act === "guide-print") printGuide();
@@ -10905,6 +10956,8 @@ function bindEvents() {
     if (e.target.id === "modal") { closeModal(); return; }
     const m = e.target.closest("[data-method]");
     if (m) { choosePayMethod(m.dataset.method); return; }
+    const tb = e.target.closest("#tbTypeSeg [data-type]");
+    if (tb) { $$("#tbTypeSeg button").forEach(x => x.classList.toggle("active", x === tb)); return; }
     const t = e.target.closest("#ckTypeSeg [data-type]");
     if (t) { setCkType(t.dataset.type); return; }
     const it = e.target.closest("[data-interest]");
@@ -10959,7 +11012,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.10";
+const APP_VERSION = "2026-12-14.11";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
