@@ -9601,7 +9601,7 @@ function reconPanelHTML() {
         </div>
         <div class="ac-list rc-list"><div class="ac-row rc-prow rc-phead"><span>Đối tác</span><span>Đầu kỳ</span><span>Phát sinh</span><span>Hoàn / điều chỉnh</span><span>Đã chuyển</span><span>Cuối kỳ</span><span>Trạng thái</span><span></span></div>
           ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}
-          <div class="ac-row rc-prow rc-pfoot"><span class="ac-main"><b>Cộng ${sums.length} đối tác</b><small>Đầu kỳ + Phát sinh + Hoàn / điều chỉnh − Đã chuyển = Cuối kỳ</small></span><span class="ac-amt">${money(total("opening"))}</span><span class="ac-amt gold">${money(total("accrued"))}</span><span class="ac-amt">${money(total("refundAdj"))}</span><span class="ac-amt">${money(total("paidOut"))}</span><span class="ac-amt"><b>${money(total("closing"))}</b></span><span></span><span></span></div></div>`}
+          </div>`}
     ${lockBtn ? `<div class="rc-lockbar">${lockBtn}</div>` : ""}
   </div>`;
 }
@@ -11117,7 +11117,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.28";
+const APP_VERSION = "2026-12-14.29";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
