@@ -9345,7 +9345,7 @@ async function exportCommission(btn) {
  * Mỗi Đối tác: doanh số khách trả, ưu đãi đã tặng khách, hoa hồng, đã chi, còn nợ.
  * Bấm vào thẻ: từng đợt thu với % gốc / % tặng / % thực nhận và LÝ DO; dòng lệch tô vàng.
  * Chốt đối soát -> lưu tab DoiSoat; số liệu đổi sau khi chốt -> cảnh báo đỏ. */
-/* ---------- Kỳ xem dùng chung cho Đối soát & Chi trả · Đối tác · Sao kê: Ngày | Tháng | Tùy chỉnh ---------- */
+/* ---------- Kỳ xem dùng chung cho Đối tác · Hoa hồng · Sao kê: Ngày | Tháng | Tùy chỉnh ---------- */
 function monthEnd(m) { return m + "-" + String(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate()).padStart(2, "0"); }
 function perNow() {
   const t = todayVN(), p = state.per || (state.per = { mode: "month", month: t.slice(0, 7) });
@@ -9810,11 +9810,13 @@ function renderPartnerAdmin(err = "") {
       ${ic("chevron-right")}
     </button>`;
   const fbtn = (k, label) => `<button data-acct-filter="${k}" class="${flt === k ? "active" : ""}">${label}</button>`;
-  if (!state.acctTab || state.acctTab === "home" || state.acctTab === "wd") state.acctTab = "recon";
+  // 3 tab: Đối tác (cần đối soát · hiệu quả · sổ hoa hồng · danh sách) | Hoa hồng (chờ chuyển · chưa rút · đã xử lý) | Sao kê
+  if (!state.acctTab || state.acctTab === "home") state.acctTab = "partners";
+  if (state.acctTab === "wd") state.acctTab = "recon";
   const at = state.acctTab;
   const unread = acctUnread();
-  const tabs = [["recon", "scale", "Đối soát & Chi trả", (todo.wd + todo.recon) || ""],
-    ["partners", "users", "Đối tác", todo.partners || ""], ["log", "file-text", "Sao kê", ""]];
+  const tabs = [["partners", "users", "Đối tác", (todo.recon + todo.pw.length + todo.spam.length) || ""],
+    ["recon", "wallet", "Hoa hồng", (todo.wd + todo.call.length) || ""], ["log", "file-text", "Sao kê", ""]];
   const bell = $("#btnBell"), bb = $("#bellBadge");
   if (bell) { bell.classList.remove("hidden"); bb.textContent = unread > 99 ? "99+" : unread; bb.classList.toggle("hidden", !unread); }
   if (state.modalOpen && $("#modalBody .notif-sheet")) $("#modalBody .notif-sheet").innerHTML = acctNotifHTML();
@@ -9832,12 +9834,10 @@ function renderPartnerAdmin(err = "") {
       ${holidayWarnHTML()}
       ${pending.length ? pending.map(pendCard).join("") : `<p class="sec-hint">Không có yêu cầu nào đang chờ chuyển. Khi đối tác gửi yêu cầu, app kêu chuông và Gmail phòng khám nhận email chi tiết.</p>`}
     </div>
-    ${reconQueueHTML()}
     ${todo.call.length ? `<div class="panel rep-section" id="wdCall">
       <h3 class="ac-h">${ic("phone-call")} Có tiền chưa rút <span class="ac-chip warn">${todo.call.length} đối tác · ${money(todo.call.reduce((a, p) => a + p.sums.available, 0))}</span></h3>
       <p class="sec-hint">Đối tác đã đủ 7 ngày nhưng chưa bấm Rút hoa hồng – gọi nhắc đối tác vào app gửi yêu cầu rút.</p>
       <div class="ac-list">${acctListHTML("call", todo)}</div></div>` : ""}
-    ${reconPanelHTML()}
     <div class="panel rep-section">
       <h3 class="ac-h">${ic("history")} Đã chuyển / từ chối · ${esc(perNow().label)}</h3>
       <p class="sec-hint">${state.wdRange ? `${doneAll.length} yêu cầu đã xử lý từ ${esc(fmtDMY(state.wdRange.from))} đến ${esc(fmtDMY(state.wdRange.to))} · đã chuyển tổng <b>${money(state.wdRange.sum)}</b>` : ""}${state.wdRange && state.wdRange.total > doneAll.length ? ` (hiện ${doneAll.length}/${state.wdRange.total} – thu hẹp khoảng ngày để xem hết)` : ""}</p>
@@ -9854,7 +9854,7 @@ function renderPartnerAdmin(err = "") {
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${detail ? partnerDetailHTML(state.ptDetail) : ""}
-    ${at === "partners" && !detail ? funnelPanelHTML() : ""}
+    ${at === "partners" && !detail ? reconQueueHTML() + funnelPanelHTML() + reconPanelHTML() : ""}
     ${at === "partners" && !detail ? `<div class="panel rep-section">
       <h3 class="ac-h">${ic("users")} Đối tác <small>· ${partners.length} tài khoản · ${count("Hoạt động")} hoạt động</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
@@ -10017,7 +10017,7 @@ async function jumpToWithdraw(id, day, st) {
   flashEl(`#acctBody .wd[data-wid="${CSS.escape(id)}"]`, "wd:" + id);
 }
 async function jumpToRecon(month, pid) {
-  state.acctTab = "recon"; state.ptDetail = ""; setPerMonth(month);
+  state.acctTab = "partners"; state.ptDetail = ""; setPerMonth(month);
   state.reconOpen = state.reconOpen || new Set(); state.reconOpen.add(pid);
   renderPartnerAdmin();
   if (!(state.recon || {})[month]) await loadRecon(month);
@@ -10365,7 +10365,7 @@ function openPaidModal(w) {
   </div>`);
 }
 /* ---------- Hướng dẫn nhanh theo vai trò: tự hiện lần đầu trên mỗi máy, bấm (?) để xem lại, in được ---------- */
-const GUIDE_VER = "2";
+const GUIDE_VER = "3";
 const GUIDES = {
   reception: { title: "Lễ tân", steps: [
     ["user-plus", "Tiếp nhận khách", "Gõ tên hoặc SĐT vào ô trên cùng. Khách cũ hiện ra thì bấm chọn; khách mới bấm <b>Tiếp nhận khách mới</b>. App báo nếu SĐT sai hoặc trùng hồ sơ người khác."],
@@ -10383,10 +10383,10 @@ const GUIDES = {
     ["repeat", "Tái khám theo bill cũ", "Khách niềng / TMJ đến tái khám (thẻ ghi <b>↻ Tái khám theo bill</b>): bấm <b>Khám xong · không phí</b> và nhập tiến độ. Không chốt bill mới."],
     ["log-out", "Hết ca", "Bấm <b>Thoát / Đổi vai trò</b> khi rời máy."]] },
   accountant: { title: "Kế toán", steps: [
-    ["scale", "Đối soát & Chi trả", "Thanh kỳ ở trên chọn tháng / khoảng ngày. Yêu cầu rút xếp theo hạn chuyển (7 ngày làm việc)."],
+    ["users", "Tab Đối tác", "<b>Cần đối soát</b>, <b>Hiệu quả đối tác</b>, <b>Sổ hoa hồng</b> và danh sách đối tác. Thanh kỳ ở trên chọn tháng / khoảng ngày."],
+    ["wallet", "Tab Hoa hồng", "<b>Yêu cầu rút chờ chuyển</b> (xếp theo hạn 7 ngày làm việc), <b>Có tiền chưa rút</b>, <b>Đã chuyển / từ chối</b>."],
     ["phone-call", "Chi tiền", "Gọi / Zalo đối tác thống nhất cách nhận tiền, chuyển ở ngoài app. App <b>không lưu số tài khoản</b>."],
     ["shield-check", "Mã xác nhận", "Bấm <b>Đã chuyển</b> → <b>Gửi mã</b> → mở Gmail phòng khám lấy mã 6 số. Nhập đúng 1 lần thì 30 phút sau không cần mã."],
-    ["bar-chart-3", "Hiệu quả đối tác", "Tab <b>Đối tác</b>: bảng đặt lịch → đến khám → đã trả của từng đối tác; <b>Xem đủ</b> có thêm lỡ hẹn theo Bác sĩ."],
     ["file-text", "Sao kê & sao lưu", "Tab <b>Sao kê</b>: nhật ký mọi thay đổi tiền, sao lưu, <b>🧹 Dọn dữ liệu TEST</b>."],
     ["lock", "Mất máy", "Bấm <b>🔒 Đăng xuất mọi máy</b> rồi đổi PIN với chủ phòng khám."]] }
 };
@@ -10560,7 +10560,7 @@ function bindPartnerAdminEvents() {
       const go = sel => { renderPartnerAdmin(); setTimeout(() => { const el = $(sel); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" }); }, 60); };
       if (k === "wd") { state.acctTab = "recon"; return go("#wdPending"); }
       if (k === "call") { state.acctTab = "recon"; return go("#wdCall"); }
-      if (k === "recon") { state.acctTab = "recon"; const m = b.dataset.month;
+      if (k === "recon") { state.acctTab = "partners"; const m = b.dataset.month;
         if (m) { setPerMonth(m); if (!(state.recon || {})[m]) loadRecon(m); loadAuditPeriod(true); return go("#rcLedger"); }
         return go("#rcQueue"); }
       state.acctTab = "partners"; state.acctFilter = k;
@@ -10610,7 +10610,7 @@ function bindPartnerAdminEvents() {
     else if (act === "wd-open") { state.wdOpenId = state.wdOpenId === b.dataset.id ? "" : b.dataset.id; renderPartnerAdmin(); }
     else if (act === "wd-more") { state.wdLimit = (state.wdLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "wd-preset") setWdRange(b.dataset.from, b.dataset.to, b.dataset.k);
-    else if (act === "go-recon") { closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.acctTab = "recon"; setPerMonth(b.dataset.month); if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (act === "go-recon") { closeModal(); if (state.activeTab !== "partners") switchTab("partners"); state.acctTab = "partners"; state.ptDetail = ""; setPerMonth(b.dataset.month); if (!(state.recon || {})[b.dataset.month]) loadRecon(b.dataset.month); else renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "xl-export") exportCommission(b);
     else if (act === "rc-reload") loadRecon(reconMonthValue());
     else if (act === "al-reload") loadAuditPeriod();
@@ -11074,7 +11074,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.13";
+const APP_VERSION = "2026-12-14.14";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
