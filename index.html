@@ -309,6 +309,10 @@
   .aud-sum small{display:block;font-size:11.5px;color:var(--muted)} .aud-sum b{font-size:16px;font-variant-numeric:tabular-nums}
   .aud-sum b.up{color:#15803D} .aud-sum b.down{color:#B91C1C} .aud-sum .warn{background:#FFF7ED;border-color:#FED7AA}
   @media (max-width:760px){ .aud-sum{grid-template-columns:repeat(2,minmax(0,1fr))} .aud-sum>div:first-child{grid-column:1/-1} }
+  .wd-reopen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1px solid #FED7AA;font-size:13.5px}
+  .wd-reopen small{flex-basis:100%;color:var(--muted);font-size:12px}
+  .pm-undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1px solid #FED7AA;font-size:13.5px}
+  .pm-undo span{flex:1;min-width:200px} .pm-undo small{flex-basis:100%;color:var(--muted);font-size:12px}
   .per-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(15,42,42,.06)}
   .per-bar .seg{margin:0} .per-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .per-ctl input,.per-ctl select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
@@ -4434,6 +4438,7 @@ async function checkPin() {
 
 function logout() {
   if (!confirm("Thoát và đổi vai trò?")) return;
+  state.keepForm = null;
   const wasVip = isVipRole();
   lsRemove(LS.session);
   if (wasVip) { closeVipSheet(); restoreVipContact(); $("#vipBar").classList.add("hidden"); }
@@ -4487,6 +4492,7 @@ function startApp(session) {
 
   flushQueue().finally(() => loadToday(false));
   startAutoRefresh();
+  if (state.keepForm) setTimeout(restoreModal, 350);
 }
 
 /** Lễ tân không chốt bill -> tab Tư vấn chỉ còn là Bảng giá để báo giá */
@@ -4626,18 +4632,40 @@ async function fetchWithTimeout(url, options = {}) {
 
 function serverError(msg) { const e = new Error(msg); e.isServer = true; return e; }
 
+/* Google giới hạn số yêu cầu chạy cùng lúc. Khi Google báo quá tải: app giãn nhịp làm mới 3 → 8 → 20 → 30 giây,
+   trở lại bình thường ngay khi có 1 lần thành công, và báo số lần quá tải cho máy chủ (hiện trong email 21h). */
+const OVERLOAD_RE = /too many|simultaneous|Service invoked|rate ?limit|Bandwidth quota|try again later|quá nhiều yêu cầu/i;
+const BACKOFF_STEPS = [3000, 8000, 20000, 30000];
+function noteOverload() {
+  state.ovCount = (state.ovCount || 0) + 1;
+  const lv = Math.min(BACKOFF_STEPS.length - 1, state.backoffLevel || 0);
+  state.backoffUntil = Date.now() + BACKOFF_STEPS[lv];
+  state.backoffLevel = lv + 1;
+}
+function noteServerOk() { state.backoffLevel = 0; state.backoffUntil = 0; }
+function overloadError() { const e = serverError("Máy chủ Google đang bận – app tự thử lại sau ít giây"); e.overload = true; return e; }
 async function parseJsonResponse(resp) {
   const text = await resp.text();
-  try { return JSON.parse(text); }
-  catch (e) { throw serverError("Máy chủ trả về dữ liệu không hợp lệ. Kiểm tra quyền truy cập Web App (Anyone)."); }
+  if (resp.status === 429 || resp.status === 503) { noteOverload(); throw overloadError(); }
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) {
+    if (OVERLOAD_RE.test(text)) { noteOverload(); throw overloadError(); }
+    throw serverError("Máy chủ trả về dữ liệu không hợp lệ. Kiểm tra quyền truy cập Web App (Anyone).");
+  }
+  if (data && data.status === "error" && OVERLOAD_RE.test(String(data.message || ""))) { noteOverload(); throw overloadError(); }
+  noteServerOk();
+  return data;
 }
 
 /** useSince = true: gửi kèm "dấu thay đổi" đã biết -> máy chủ trả { unchanged: true } nếu chưa có gì mới */
 async function apiGet(start, end, useSince) {
   const key = `${start}|${end}`;
   const since = useSince && state.stamps[key] ? `&since=${encodeURIComponent(state.stamps[key])}` : "";
-  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}${since}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
+  const ov = state.ovCount ? `&ov=${state.ovCount}` : "";
+  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}${since}${ov}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
   const data = await parseJsonResponse(await fetchWithTimeout(url));
+  if (ov) state.ovCount = 0;   // đã báo cho máy chủ
   checkAuthError(data);
   if (data.status !== "success") throw serverError(data.message || "Lỗi tải dữ liệu");
   if (data.stamp) state.stamps[key] = data.stamp;
@@ -4736,7 +4764,7 @@ async function loadToday(silent = false) {
     renderAfterToday(silent);
   } catch (err) {
     if (mySeq !== state.seqToday) return;
-    if (!silent) toast(err.isServer ? err.message : "Không kết nối được máy chủ – đang dùng dữ liệu lưu offline", err.isServer ? "error" : "warn", 3800);
+    if (!silent) toast(err.isServer ? err.message : "Không kết nối được máy chủ – đang dùng dữ liệu lưu offline", err.overload ? "warn" : err.isServer ? "error" : "warn", 3800);
   } finally {
     if (mySeq === state.seqToday) {
       state.loadingToday = false;
@@ -4888,9 +4916,34 @@ async function postAPI(payload) {
 }
 
 /** Server báo hết phiên / sai phiên -> về màn hình nhập PIN (hàng đợi offline vẫn giữ, gửi tiếp sau khi đăng nhập) */
+/** Hết phiên giữa chừng: chụp lại cửa sổ đang mở + các ô đang nhập (chỉ trong bộ nhớ, không lưu máy),
+ *  đăng nhập lại ĐÚNG vai trò trong 30 phút thì mở lại đúng chỗ. Khách VIP không giữ. */
+function snapshotModal(role) {
+  state.keepForm = null;
+  if (!state.modalOpen || role === "vip") return;
+  const body = $("#modalBody");
+  if (!body || !body.querySelector("input,textarea,select")) return;
+  const values = {};
+  body.querySelectorAll("input[id],textarea[id],select[id]").forEach(el => { values[el.id] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value; });
+  const checks = [...body.querySelectorAll("input[type=checkbox]:not([id])")].map(el => el.checked);
+  state.keepForm = { role, at: Date.now(), html: body.innerHTML, center: $("#modal").classList.contains("center"), values, checks, pm: state.pm };
+}
+function restoreModal() {
+  const k = state.keepForm;
+  state.keepForm = null;
+  if (!k || !state.session || state.session.roleKey !== k.role || Date.now() - k.at > 30 * 60000) return;
+  if (k.pm) state.pm = k.pm;
+  openModal(k.html, k.center);
+  const body = $("#modalBody");
+  Object.keys(k.values).forEach(id => { const el = body.querySelector("#" + CSS.escape(id)); if (!el) return; if (el.type === "checkbox" || el.type === "radio") el.checked = k.values[id]; else el.value = k.values[id]; });
+  body.querySelectorAll("input[type=checkbox]:not([id])").forEach((el, i) => { if (i < k.checks.length) el.checked = k.checks[i]; });
+  body.querySelectorAll("button").forEach(b => { if (/Đang lưu|⏳/.test(b.textContent)) b.disabled = false; });
+  toast("Đã giữ lại nội dung bạn đang nhập – kiểm tra rồi bấm lưu lại nhé", "success", 4500);
+}
 function checkAuthError(data) {
   if (!data || data.code !== "UNAUTHORIZED" || !state.session) return;
   const role = state.session.roleKey;
+  snapshotModal(role);
   lsRemove(LS.session);
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
@@ -5104,6 +5157,7 @@ function startAutoRefresh() {
   state.timer = makeTicker(Math.min(base, 1000), async () => {
     if (!state.session || !navigator.onLine) return;
     const now = Date.now();
+    if (now < (state.backoffUntil || 0)) return;   // Google đang báo quá tải -> chờ rồi mới hỏi tiếp
     const every = document.hidden ? Math.max(base, HIDDEN_REFRESH_MS) : base;
     if (now - state.lastTickAt < every - 100) return;
     if (state.loadingToday) return;
@@ -6564,6 +6618,8 @@ function renderPatientManager() {
       <div class="oc-meta">Mã ${esc(p.code)} · 📞 ${esc(p.phone)} · ${main.length} lượt khám · Tổng chi tiêu <b>${money(p.spent || 0)}</b></div>
       <div class="oc-kv" style="margin-top:6px">${affPillHTML({ ...p, partner: p.partnerId })}</div>
       ${pm.notice ? `<div class="pm-warn" style="background:#DCFCE7;color:#14532D">✅ ${esc(pm.notice)}</div>` : ""}
+      ${pm.unmerge ? `<div class="pm-undo">↩️ <span>Hồ sơ <b>${esc(pm.unmerge.source)}</b> vừa được gộp vào đây lúc ${esc(pm.unmerge.at)}. Gộp nhầm?</span>
+        <button class="btn-outline" data-act="pm-unmerge">Hoàn tác gộp</button><small>Chỉ làm được trong hôm nay. Hồ sơ ${esc(pm.unmerge.source)} được tạo lại, các lượt khám trả về đúng chỗ.</small></div>` : ""}
     </div>
 
     <div class="pm-sec"><h4>1. Sửa tên</h4>
@@ -6626,6 +6682,9 @@ async function patientManagerAction(act, btn) {
   } else if (act === "pm-merge") {
     if (!confirm(`Gộp hồ sơ "${btn.dataset.name}" (${btn.dataset.src}) vào hồ sơ "${p.name}" (${p.code})?\n\nChỉ làm khi đây là CÙNG MỘT NGƯỜI. Hồ sơ ${btn.dataset.src} sẽ bị xóa sau khi chuyển hết lượt khám.`)) return;
     payload = { action: "patient_merge", target: p.code, source: btn.dataset.src };
+  } else if (act === "pm-unmerge") {
+    if (!pm.unmerge || !confirm(`Hoàn tác gộp: tạo lại hồ sơ ${pm.unmerge.source} và trả các lượt khám của hồ sơ đó về đúng chỗ?`)) return;
+    payload = { action: "patient_unmerge", code: p.code };
   } else if (act === "pm-split") {
     const ids = $$("[data-pm-visit]").filter(c => c.checked).map(c => c.dataset.pmVisit);
     const name = $("#pmSplitName").value.trim();
@@ -9197,6 +9256,8 @@ function backupPanelHTML() {
         <div>Số bản đang giữ<b>${b.count}</b></div>
         <div>Lưu trữ theo tháng<b>${b.archives.length}</b></div>
       </div>
+      ${b.health ? (() => { const h = b.health, bad = (h.problems || []).length;
+        return `<div class="bkp-state ${bad ? "bad" : "ok"}" style="margin-top:10px">🩺<div><b>Sức khỏe hệ thống</b>${h.triggers.missing.length ? `⛔ Lịch tự động bị tắt: ${esc(h.triggers.missing.join(", "))}` : `${h.triggers.total}/${h.triggers.total} lịch tự động đang chạy`} · Google Sheet dùng <b style="display:inline">${h.cellPct}%</b> dung lượng (giới hạn 10 triệu ô)${h.overload.week ? ` · Google báo quá tải ${h.overload.week} lần trong 7 ngày` : ""}${bad ? `<br>${(h.problems || []).map(esc).join("<br>")}` : ""}</div></div>`; })() : ""}
       ${b.restoreCheck ? `<div class="bkp-state ${b.restoreCheck.ok ? "ok" : "bad"}" style="margin-top:10px">${b.restoreCheck.ok ? "✅" : "⛔"}<div><b>Diễn tập khôi phục ${esc(backupWhen(b.restoreCheck.at))}</b>${b.restoreCheck.ok ? `Đã mở thử bản “${esc(b.restoreCheck.file)}”: đủ các tab, số dòng khớp dữ liệu thật.` : esc((b.restoreCheck.problems || []).join(" · "))} Tự kiểm tra ngày 5 hằng tháng.</div></div>`
         : `<p class="sec-hint" style="margin:10px 0 0">🧪 Diễn tập khôi phục tự chạy ngày 5 hằng tháng: mở thử bản sao lưu mới nhất, đối chiếu số dòng với dữ liệu thật và gửi kết quả về Gmail phòng khám.</p>`}
       <div class="bkp-actions">
@@ -9407,8 +9468,8 @@ function renderPartnerAdmin(err = "") {
             <span class="ac-main"><b>${esc(w.name)}</b><small>${esc(w.id)}</small></span>
             <span class="r"><b>${money(w.amount)}</b></span>
             <span class="mono">${paid ? esc(w.txRef || "—") : "—"}</span>
-            <span><span class="ac-chip ${paid ? (lech ? "warn" : "ok") : "mute"}">${paid ? (lech ? "Đã chuyển · lệch" : "Đã chuyển") : "Từ chối"}</span></span>${ic(open ? "chevron-up" : "chevron-down")}</button>
-            ${open ? reqCard(w) : ""}`; }).join("")}</div>` : `<p class="sec-empty">Không có yêu cầu nào đã chuyển / từ chối trong kỳ này.</p>`}
+            <span><span class="ac-chip ${paid ? (lech ? "warn" : "ok") : "mute"}">${paid ? (lech ? "Đã chuyển · lệch" : "Đã chuyển") : w.reopen ? "Từ chối · mở lại được" : "Từ chối"}</span></span>${ic(open ? "chevron-up" : "chevron-down")}</button>
+            ${open ? (w.reopen ? `<div class="wd-reopen">↩️ Từ chối nhầm? <button class="btn-outline" data-act="wd-reopen" data-id="${esc(w.id)}">Mở lại yêu cầu</button><small>Trong 24 giờ sau khi từ chối · yêu cầu quay về Chờ chuyển, đối tác nhận email báo</small></div>` : "") + reqCard(w) : ""}`; }).join("")}</div>` : `<p class="sec-empty">Không có yêu cầu nào đã chuyển / từ chối trong kỳ này.</p>`}
       ${doneAll.length > done.length ? `<button class="btn-outline" data-act="wd-more" style="margin-top:10px;width:100%">Xem thêm ${Math.min(30, doneAll.length - done.length)} yêu cầu ▾</button>` : ""}
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
@@ -9724,6 +9785,19 @@ async function saveHolidays(btn) {
     state.holidays = r.holidays || []; closeModal(); toast("✅ " + r.message, "success"); renderPartnerAdmin();
   } catch (e) { toast(e.message || "Không lưu được", "error"); btn.disabled = false; }
 }
+async function reopenWithdraw(btn) {
+  const w = (state.wdList || []).find(x => x.id === btn.dataset.id);
+  if (!w || !confirm(`Mở lại yêu cầu rút ${money(w.amount)} của ${w.name}?\n\nYêu cầu quay về "Chờ chuyển" và đối tác nhận email báo đã mở lại.`)) return;
+  btn.disabled = true;
+  let res;
+  try { res = await postAPI({ action: "withdraw_reopen", id: w.id }); }
+  catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (res.status !== "success") { btn.disabled = false; return toast(res.message || "Không mở lại được", "error", 5000); }
+  toast("✅ " + res.message, "success", 4500);
+  state.wdOpenId = "";
+  await loadPartnerAdmin(true);
+  setTimeout(() => $("#wdPending")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+}
 function fmtDMY(ymd) { return String(ymd || "").split("-").reverse().join("/"); }
 function daysSince(ymd) { const t = Date.parse(String(ymd).slice(0, 10) + "T12:00:00"), n = Date.parse(todayVN() + "T12:00:00"); return isNaN(t) ? 0 : Math.max(0, Math.round((n - t) / 86400000)); }
 
@@ -9955,6 +10029,7 @@ function bindPartnerAdminEvents() {
       window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "pd-cancel") closeModal();
     else if (act === "pt-sort") { state.ptSort = b.dataset.k; renderPartnerAdmin(); }
+    else if (act === "wd-reopen") reopenWithdraw(b);
     else if (act === "wd-open") { state.wdOpenId = state.wdOpenId === b.dataset.id ? "" : b.dataset.id; renderPartnerAdmin(); }
     else if (act === "wd-more") { state.wdLimit = (state.wdLimit || 30) + 30; renderPartnerAdmin(); }
     else if (act === "wd-preset") setWdRange(b.dataset.from, b.dataset.to, b.dataset.k);
@@ -10419,7 +10494,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.1";
+const APP_VERSION = "2026-12-14.2";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
