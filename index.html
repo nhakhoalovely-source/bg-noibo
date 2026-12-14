@@ -9492,6 +9492,7 @@ function backupPanelHTML() {
         <button class="prog-btn" data-act="bk-now">💾 Sao lưu ngay</button>
         <a class="prog-btn" href="${esc(b.folderUrl)}" target="_blank" rel="noopener">📂 Mở thư mục sao lưu</a>
         <button class="prog-btn" data-act="sess-open" title="Dùng khi mất / thất lạc iPad, điện thoại">🔒 Đăng xuất mọi máy</button>
+        <button class="prog-btn" data-act="tc-open" title="Xóa khách / đối tác thử có tên bắt đầu bằng TEST">🧹 Dọn dữ liệu TEST</button>
       </div>
       <p class="sec-hint" style="margin:4px 0 0">Bấm <b>Sao lưu ngay</b> trước khi sửa hay xóa nhiều dữ liệu trên Google Sheet (tối đa 1 lần mỗi giờ). Thư mục chỉ mở được bằng tài khoản Google của phòng khám.</p>
       <details class="bkp-guide"><summary>Các bản gần nhất${b.archives.length ? " và bản lưu trữ tháng" : ""}</summary>
@@ -10015,6 +10016,44 @@ async function revokeSessions(btn) {
     if (r.selfOut) { lsRemove(LS.session); setTimeout(() => location.reload(), 1800); }
   } catch (e) { toast(e.message || "Chưa thực hiện được", "error"); btn.disabled = false; }
 }
+/** Dọn dữ liệu thử: xem trước (không xóa gì) -> bấm xóa: máy chủ sao lưu cả file rồi mới xóa */
+async function openTestCleanup() {
+  openModal(`<div class="pd-form"><h3 style="margin:0 0 4px">🧹 Dọn dữ liệu TEST</h3>${skeletonCards(1)}</div>`);
+  let r;
+  try { r = await postAPI({ action: "test_cleanup" }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (!state.modalOpen) return;
+  if (r.status !== "success") {
+    openModal(`<div class="pd-form"><h3 style="margin:0 0 4px">🧹 Dọn dữ liệu TEST</h3><p class="sec-empty">${esc(r.message || "Lỗi")}</p>
+      <div class="card-actions"><button class="btn-ghost" data-act="pd-cancel">Đóng</button></div></div>`);
+    return;
+  }
+  state.tcCode = r.code; state.tcTotal = r.total;
+  const body = !r.total ? `<p class="sec-hint">✓ Không có khách hay đối tác nào tên bắt đầu bằng <b>TEST</b>. Không cần dọn.</p>` : `
+    <p class="sec-hint">Tìm thấy dữ liệu của khách / đối tác có tên bắt đầu bằng <b>TEST</b>. Kiểm tra kỹ danh sách tên – <b>không được có khách thật</b>.</p>
+    <div class="tc-names" style="max-height:180px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 12px;margin:8px 0">
+      ${r.names.map(n => `<div>${esc(n)}</div>`).join("")}${r.moreNames ? `<div>… và ${r.moreNames} tên khác</div>` : ""}</div>
+    <table class="tc-tabs" style="width:100%;border-collapse:collapse;margin:6px 0">${r.tabs.map(t => `<tr><td>${esc(t.label)}</td><td style="text-align:right"><b>${t.count}</b> dòng</td></tr>`).join("")}
+      <tr><td><b>Tổng</b></td><td style="text-align:right"><b>${r.total}</b> dòng</td></tr></table>
+    <p class="sec-hint">Trước khi xóa, máy chủ <b>tự sao lưu cả file</b> vào thư mục sao lưu. Xóa xong các dòng này <b>mất hẳn khỏi Sheet</b> (chỉ lấy lại được từ bản sao lưu). Nhật ký hoa hồng giữ nguyên, có thêm 1 dòng "Dọn dữ liệu TEST".</p>`;
+  openModal(`<div class="pd-form"><h3 style="margin:0 0 4px">🧹 Dọn dữ liệu TEST</h3>${body}
+    <div class="card-actions"><button class="btn-ghost" data-act="pd-cancel">Đóng</button>${r.total ? `<button class="btn-success" style="background:#B91C1C;border-color:#B91C1C" data-act="tc-go">Xóa ${r.total} dòng</button>` : ""}</div></div>`);
+}
+async function runTestCleanup(btn) {
+  if (!state.tcCode) return;
+  if (!confirm(`Xóa vĩnh viễn ${state.tcTotal} dòng dữ liệu TEST khỏi Google Sheet?\n\nMáy chủ sẽ sao lưu cả file trước khi xóa.`)) return;
+  btn.disabled = true; btn.textContent = "⏳ Đang sao lưu rồi xóa...";
+  let r;
+  try { r = await postAPI({ action: "test_cleanup", confirm: true, code: state.tcCode }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  if (r.status !== "success") { btn.disabled = false; btn.textContent = "Thử lại"; return toast(r.message, "error", 7000); }
+  state.tcCode = "";
+  closeModal();
+  toast("✅ " + r.message, "success", 8000);
+  acctReloadAfterWrite();
+  loadBackupStatus(true);
+  loadAuditPeriod(true);
+}
 function openHolidayModal() {
   const list = (state.holidays || []).slice().sort();
   openModal(`<div class="pd-form">
@@ -10256,6 +10295,8 @@ function bindPartnerAdminEvents() {
       renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "hol-open") openHolidayModal();
     else if (act === "sess-open") openRevokeModal();
+    else if (act === "tc-open") openTestCleanup();
+    else if (act === "tc-go") runTestCleanup(b);
     else if (act === "sess-go") revokeSessions(b);
     else if (act === "hol-save") saveHolidays(b);
     else if (act === "hol-del") { state.holDraft = state.holDraft.filter(d => d !== b.dataset.d); renderHolDraft(); }
@@ -10749,7 +10790,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.6";
+const APP_VERSION = "2026-12-14.7";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
