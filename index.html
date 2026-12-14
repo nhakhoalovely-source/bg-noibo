@@ -9343,6 +9343,7 @@ function backupPanelHTML() {
       <div class="bkp-actions">
         <button class="prog-btn" data-act="bk-now">💾 Sao lưu ngay</button>
         <a class="prog-btn" href="${esc(b.folderUrl)}" target="_blank" rel="noopener">📂 Mở thư mục sao lưu</a>
+        <button class="prog-btn" data-act="sess-open" title="Dùng khi mất / thất lạc iPad, điện thoại">🔒 Đăng xuất mọi máy</button>
       </div>
       <p class="sec-hint" style="margin:4px 0 0">Bấm <b>Sao lưu ngay</b> trước khi sửa hay xóa nhiều dữ liệu trên Google Sheet (tối đa 1 lần mỗi giờ). Thư mục chỉ mở được bằng tài khoản Google của phòng khám.</p>
       <details class="bkp-guide"><summary>Các bản gần nhất${b.archives.length ? " và bản lưu trữ tháng" : ""}</summary>
@@ -9842,6 +9843,30 @@ function holidayWarnHTML() {
   if ((state.holidays || []).some(d => d.startsWith(ny + "-01") || d.startsWith(ny + "-02"))) return "";
   return `<div class="wd-warn">📅 Chưa nhập ngày nghỉ <b>Tết ${ny}</b> – hạn chuyển 07 ngày làm việc sẽ tính cả ngày nghỉ Tết. <button class="btn-link ac-jl" data-act="hol-open">Nhập ngày nghỉ lễ ›</button></div>`;
 }
+/** Mất / thất lạc thiết bị: đăng xuất mọi máy của vai trò đã chọn (nhân viên nhập lại PIN) */
+function openRevokeModal() {
+  openModal(`<div class="pd-form">
+    <h3 style="margin:0 0 4px">🔒 Đăng xuất mọi máy</h3>
+    <p class="sec-hint">Dùng khi <b>mất hoặc thất lạc iPad / điện thoại</b> đang đăng nhập. Mọi máy của vai trò được chọn sẽ phải nhập lại mã PIN – máy bị mất không vào được nữa. Đối tác không bị ảnh hưởng.</p>
+    ${[["reception", "Lễ tân"], ["doctor", "Bác sĩ"], ["accountant", "Kế toán (máy này cũng phải đăng nhập lại)"]].map(([k, l]) =>
+      `<label class="rv-role" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-rv="${k}"> ${esc(l)}</label>`).join("")}
+    <label class="field"><span>Lý do (ghi vào Sao kê)</span><input id="rvReason" maxlength="200" placeholder="VD: mất iPad quầy lễ tân"></label>
+    <p class="sec-hint">Nếu thiết bị bị mất, nên đổi luôn mã PIN của vai trò đó.</p>
+    <div class="card-actions"><button class="btn-ghost" data-act="pd-cancel">Đóng</button><button class="btn-success" style="background:#B91C1C;border-color:#B91C1C" data-act="sess-go">Đăng xuất mọi máy</button></div></div>`);
+}
+async function revokeSessions(btn) {
+  const roles = Array.from(document.querySelectorAll("[data-rv]")).filter(x => x.checked).map(x => x.dataset.rv);
+  if (!roles.length) return toast("Chọn ít nhất 1 vai trò", "warn");
+  const names = roles.map(r => (ROLES[r] || {}).label || r).join(", ");
+  if (!confirm(`Đăng xuất mọi máy của: ${names}?\n\nNhân viên các vai trò này phải nhập lại mã PIN.`)) return;
+  btn.disabled = true;
+  try {
+    const r = await postAPI({ action: "sessions_revoke", roles, reason: ($("#rvReason").value || "").trim() });
+    if (r.status !== "success") throw new Error(r.message);
+    closeModal(); toast("✅ " + r.message, "success", 5000);
+    if (r.selfOut) { lsRemove(LS.session); setTimeout(() => location.reload(), 1800); }
+  } catch (e) { toast(e.message || "Chưa thực hiện được", "error"); btn.disabled = false; }
+}
 function openHolidayModal() {
   const list = (state.holidays || []).slice().sort();
   openModal(`<div class="pd-form">
@@ -10082,6 +10107,8 @@ function bindPartnerAdminEvents() {
       state.acctTab = "partners"; state.acctFilter = k;
       renderPartnerAdmin(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (act === "hol-open") openHolidayModal();
+    else if (act === "sess-open") openRevokeModal();
+    else if (act === "sess-go") revokeSessions(b);
     else if (act === "hol-save") saveHolidays(b);
     else if (act === "hol-del") { state.holDraft = state.holDraft.filter(d => d !== b.dataset.d); renderHolDraft(); }
     else if (act === "hol-add") { const f = $("#holFrom").value, t = $("#holTo").value || f;
@@ -10574,7 +10601,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.3";
+const APP_VERSION = "2026-12-14.4";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;

@@ -1573,7 +1573,10 @@ async function forgotSend() {
     return;
   }
   state.fgPhone = phoneDigits(phone);
-  $("#fgSent").innerHTML = `Đã gửi mã tới email <b>${esc(r.email)}</b>. Mã có hiệu lực ${esc(r.minutes || 10)} phút – xem cả mục Spam / Quảng cáo nếu chưa thấy.`;
+  $("#fgSent").innerHTML = r.email
+    ? `Đã gửi mã tới email <b>${esc(r.email)}</b>. Mã có hiệu lực ${esc(r.minutes || 10)} phút – xem cả mục Spam / Quảng cáo nếu chưa thấy.`
+    : `Nếu số điện thoại này đã đăng ký và có email, mã 6 số đã được gửi tới email của tài khoản (hiệu lực ${esc(r.minutes || 10)} phút – xem cả mục Spam / Quảng cáo).
+       <br>Không nhận được mã sau 2 phút? <a href="${esc(CONTACT.zalo)}" target="_blank" rel="noopener">Nhắn Zalo phòng khám</a> để được cấp mật khẩu tạm.`;
   $("#fgStep1").classList.add("hidden"); $("#fgStep2").classList.remove("hidden");
   msg.textContent = "";
   setTimeout(() => $("#fgCode").focus(), 100);
@@ -2731,7 +2734,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-14.1";
+const APP_VERSION = "2026-12-14.2";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
