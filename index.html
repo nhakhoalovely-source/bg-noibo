@@ -4618,7 +4618,11 @@ function startApp(session) {
   if (isVipRole()) { restoreVipContact(); renderVip(); setTimeout(() => openVipBooking(), 450); }
   else { closeVipSheet(); $("#vipBar").classList.add("hidden"); }
 
+  // Tải song song: danh sách hôm nay (đầy đủ) + lịch 3 tuần trước / 10 ngày tới (gói nhẹ).
+  // Gói nào về trước thì hiện trước -> không phải chờ 2 lượt máy chủ nối nhau; đổi ngày trong khoảng này hiện ngay.
+  state.dayCache = {}; state.prefetchAt = 0; state.gotToday = false; state.dayKnown = false;
   flushQueue().finally(() => loadToday(false));
+  prefetchDays(true);
   startAutoRefresh();
   if (state.keepForm) setTimeout(restoreModal, 350);
 }
@@ -4885,7 +4889,7 @@ async function loadToday(silent = false) {
     // Ngày khác hôm nay (đã có bảng giá / cấu hình từ lần tải đầu): chỉ tải lịch của ngày đó -> nhanh hơn nhiều
     if (day !== todayVN() && state.services && state.services.length) {
       // Tải luôn 3 ngày trước + 3 ngày sau trong CÙNG 1 lần gọi -> bấm sang ngày bên cạnh là thấy ngay
-      const wFrom = addDays(day, -3), wTo = addDays(day, 3);
+      const wFrom = addDays(day, -7), wTo = addDays(day, 7);
       const dd = await apiGet(wFrom, wTo, silent, "days");
       if (mySeq !== state.seqToday) return;
       state.dayPartial = false;
@@ -4908,6 +4912,7 @@ async function loadToday(silent = false) {
     state.loadedDay = day;
     if (data.unchanged) { state.lastSync = new Date(); return; }   // không có gì mới -> không vẽ lại
     applyBase(data);
+    if (day === todayVN()) state.gotToday = true;
     const recs = (Array.isArray(data.records) ? data.records : []).map(normRecord);
     const upcoming = (Array.isArray(data.upcoming) ? data.upcoming : []).map(normRecord);
     detectChanges(upcoming);
@@ -4970,16 +4975,26 @@ function fillDayCache(from, to, recs) {
   Object.keys(byDay).forEach(d => { state.dayCache[d] = { records: byDay[d], at: Date.now() }; });
 }
 /** Tải trước lịch 7 ngày trước + 7 ngày tới (1 lần gọi) -> Lễ tân chuyển ngày là thấy ngay. Làm mới tối đa 5 phút / lần. */
-async function prefetchDays() {
+async function prefetchDays(first) {
   if (!state.session || !(canCheckin() || isDoctorRole()) || state.prefetching || !navigator.onLine) return;
   if (Date.now() - (state.prefetchAt || 0) < 5 * 60000) return;
   state.prefetching = true;
+  const sess = state.session;
   try {
-    const t = todayVN(), from = addDays(t, -7), to = addDays(t, 7);
+    const t = todayVN(), from = addDays(t, -21), to = addDays(t, 10);   // 31 ngày: tối đa máy chủ cho 1 lần gọi
     const data = await apiGet(from, to, false, "days");
-    if (!state.session) return;
-    fillDayCache(from, to, (Array.isArray(data.records) ? data.records : []).map(normRecord));
+    if (state.session !== sess) return;
+    const all = (Array.isArray(data.records) ? data.records : []).map(normRecord);
+    fillDayCache(from, to, all);
     if (data.durations && typeof data.durations === "object") state.durations = Object.assign({}, data.durations, state.durations || {});
+    // Mới đăng nhập mà danh sách hôm nay (gói đầy đủ) chưa về: hiện luôn từ gói nhẹ này, gói đầy đủ về sau sẽ thay
+    if (first && !state.gotToday && state.custDate === t) {
+      state.today = all.filter(r => r.date === t);
+      if (Array.isArray(data.upcoming)) state.upcoming = data.upcoming.map(normRecord);
+      state.dayKnown = true;
+      mergeLocalPending();
+      renderCustomers(); renderTabBadges(); renderQueueBadge();
+    }
     state.prefetchAt = Date.now();
   } catch (e) { /* tải trước lỗi: bỏ qua, mở ngày vẫn tải bình thường */ }
   finally { state.prefetching = false; }
@@ -11059,7 +11074,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.25";
+const APP_VERSION = "2026-12-14.26";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
