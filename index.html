@@ -2103,6 +2103,30 @@
     .fc-kpi b{font-size:15.5px;white-space:nowrap;letter-spacing:-.01em}
     .greet{font-size:20px}
   }
+  /* ---------- Kế toán · màu thương hiệu (xanh Lovely + vàng ánh kim) cho bảng Hoa hồng & Đối soát ---------- */
+  #acctBody .panel.rep-section{background:linear-gradient(90deg,var(--primary-dk),var(--primary-2) 58%,var(--gold)) top/100% 4px no-repeat,linear-gradient(180deg,#fff,#FBFEFE)}
+  #acctBody h3.ac-h{color:var(--ink)} #acctBody h3.ac-h>svg{color:var(--primary-2)}
+  #acctBody .rep-table thead th,#acctBody .rc-table thead th{background:var(--mint);color:var(--primary-dk);border-bottom:2px solid var(--primary-2)}
+  #acctBody .rep-table thead th:first-child,#acctBody .rc-table thead th:first-child{border-top-left-radius:12px}
+  #acctBody .rep-table thead th:last-child,#acctBody .rc-table thead th:last-child{border-top-right-radius:12px}
+  #acctBody .rep-table tbody tr:nth-child(even) td{background:#F7FBFB}
+  #acctBody .rep-table tbody tr:hover td{background:var(--mint)}
+  #acctBody .fn-table tbody td:last-child{color:var(--gold-dk);font-weight:700}
+  #acctBody .fn-table tbody td:first-child b{color:var(--primary-dk)}
+  #acctBody .rc-phead,#acctBody .ac-phead{background:var(--mint)!important;color:var(--primary-dk);border-radius:12px;border-bottom:2px solid var(--primary-2)}
+  #acctBody .ac-phead .ac-sort{color:var(--primary-dk)} #acctBody .ac-phead .ac-sort.on{color:var(--gold-dk)}
+  #acctBody .rc-pfoot{background:linear-gradient(90deg,var(--mint),#FBF6EA)!important;border-top:2px solid var(--primary)!important;border-radius:0 0 12px 12px}
+  #acctBody .rc-pfoot .ac-main b{color:var(--primary-dk)}
+  #acctBody .kpi.k-visit::before{background:var(--primary-2)} #acctBody .kpi.k-visit b{color:var(--primary)}
+  #acctBody .kpi.k-rate::before{background:var(--gold)} #acctBody .kpi.k-rate b{color:var(--gold-dk)}
+  #acctBody .wd-total{background:linear-gradient(90deg,var(--mint),#FBF6EA);border-color:var(--gold-l)}
+  #acctBody .wd{border-left:4px solid var(--primary-2)}
+  #acctBody .ds-card{background:linear-gradient(90deg,var(--primary),var(--primary-2)) top/100% 3px no-repeat,#fff} #acctBody .ds-card b{color:var(--primary)}
+  #acctBody .ds-card.warn{background:linear-gradient(90deg,#D97706,var(--gold)) top/100% 3px no-repeat,#FFF7ED} #acctBody .ds-card.warn b{color:#B45309}
+  #acctBody .ds-card.ok{background:linear-gradient(90deg,#059669,var(--primary-2)) top/100% 3px no-repeat,#fff} #acctBody .ds-card.ok b{color:#047857}
+  .acct-tabs button.active{box-shadow:inset 0 -3px 0 var(--gold)}
+  #acctBody .wd-dh{background:var(--mint);color:var(--primary-dk);border-bottom:2px solid var(--primary-2);border-radius:12px 12px 0 0}
+  #acctBody .wd-done{border-color:var(--mint-2)}
 </style>
 </head>
 <body>
@@ -9230,9 +9254,9 @@ function funnelPanelHTML() {
   if (!f) return `<div class="panel rep-section" id="fnPanel">${head}${skeletonCards(1)}</div>`;
   if (f.status !== "success") return `<div class="panel rep-section" id="fnPanel">${head}<p class="sec-empty">${esc(f.message || "Không tải được")}</p></div>`;
   const t = f.total, list = open ? f.partners : f.partners.slice(0, 5);
-  const row = p => `<tr><td class="wrap"><b>${esc(p.name || p.partnerId)}</b></td><td class="num">${p.booked}</td>
-    <td class="num">${p.came} <small>${pct(p.came, p.booked - p.waiting)}</small></td><td class="num">${p.billed}</td>
-    <td class="num">${p.paid} <small class="${fnRate(p.paid, p.booked - p.waiting)}">${pct(p.paid, p.booked - p.waiting)}</small></td><td class="num">${money(p.revenue)}</td><td class="num">${money(p.commission)}</td></tr>`;
+  const row = p => `<tr><td class="wrap"><b>${esc(p.name || p.partnerId)}</b></td><td class="num" data-l="Đặt lịch">${p.booked}</td>
+    <td class="num" data-l="Đến khám">${p.came} <small>${pct(p.came, p.booked - p.waiting)}</small></td><td class="num" data-l="Chốt bill">${p.billed}</td>
+    <td class="num" data-l="Đã trả">${p.paid} <small class="${fnRate(p.paid, p.booked - p.waiting)}">${pct(p.paid, p.booked - p.waiting)}</small></td><td class="num" data-l="Doanh thu">${money(p.revenue)}</td><td class="num" data-l="Hoa hồng">${money(p.commission)}</td></tr>`;
   const docs = f.doctors || [];
   return `<div class="panel rep-section" id="fnPanel">${head}
     <p class="sec-hint">Tính theo ngày khách đặt lịch trong kỳ. <b>Đến khám %</b> và <b>Đã trả %</b> tính trên số lịch đã tới ngày (bỏ lịch còn đang chờ). ${t.booked ? `Cả kỳ: <b>${t.booked}</b> lượt đặt → <b>${t.came}</b> đến (${pct(t.came, t.booked - t.waiting)}) → <b>${t.paid}</b> đã trả (${pct(t.paid, t.booked - t.waiting)}) · doanh thu <b>${money(t.revenue)}</b> · hoa hồng <b>${money(t.commission)}</b>.` : ""}</p>
@@ -9242,7 +9266,7 @@ function funnelPanelHTML() {
     ${open && docs.length ? `<h3 class="ac-h" style="margin-top:16px">${ic("calendar-x")} Lỡ hẹn theo Bác sĩ</h3>
       <p class="sec-hint">Lịch hẹn có giờ, ngày hẹn trong kỳ và đã qua. Lỡ hẹn = đã xếp lịch nhưng khách không đến.</p>
       <div class="table-wrap"><table class="rep-table rpt fn-table"><thead><tr><th>Bác sĩ</th><th class="num">Lịch hẹn</th><th class="num">Đến</th><th class="num">Lỡ hẹn</th><th class="num">Hủy</th></tr></thead>
-      <tbody>${docs.map(d => `<tr><td><b>${esc(d.doctor)}</b></td><td class="num">${d.appts}</td><td class="num">${d.came}</td><td class="num"><b style="color:${d.missed / Math.max(1, d.appts) >= .2 ? "#B91C1C" : "inherit"}">${d.missed}</b> <small>${pct(d.missed, d.appts)}</small></td><td class="num">${d.canceled}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <tbody>${docs.map(d => `<tr><td><b>${esc(d.doctor)}</b></td><td class="num" data-l="Lịch hẹn">${d.appts}</td><td class="num" data-l="Đến">${d.came}</td><td class="num" data-l="Lỡ hẹn"><b style="color:${d.missed / Math.max(1, d.appts) >= .2 ? "#B91C1C" : "inherit"}">${d.missed}</b> <small>${pct(d.missed, d.appts)}</small></td><td class="num" data-l="Hủy">${d.canceled}</td></tr>`).join("")}</tbody></table></div>` : ""}
   </div>`;
 }
 /** Sau khi Kế toán lưu: tải lại danh sách + đối soát tháng đang xem (không hiện khung chờ, không tải lại sao lưu / nhật ký cũ) */
@@ -11046,7 +11070,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.18";
+const APP_VERSION = "2026-12-14.19";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
