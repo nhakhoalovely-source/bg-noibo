@@ -3722,6 +3722,39 @@ function tzTime(t) {
   const h = Math.floor(m / 60) % 12 || 12;
   return `${h}h${String(m % 60).padStart(2, "0")}`;
 }
+/** Tên gọn cho tin Zalo: "Nguyễn Thị Hồng Hạ" -> "Hồng Hạ" · "chị Trần Thị Chi" -> "chị Chi" · "anh Dũng" giữ nguyên */
+const TZ_HON = /^(anh|chị|chi|cô|chú|bác|em|ông|bà|bé|cháu|cậu|dì|mợ|thím)\s+/i;
+function tzShortName(n) {
+  n = String(n || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
+  if (!n) return "";
+  const hm = n.match(TZ_HON);
+  if (hm) { const w = n.slice(hm[0].length).split(" "); return hm[1].toLowerCase().replace(/^chi$/, "chị") + " " + w[w.length - 1]; }
+  const w = n.split(" ");
+  return w.length >= 3 ? w.slice(-2).join(" ") : n;
+}
+/** Dịch vụ viết tắt như Lễ tân vẫn nhắn: TMJ, TK (tái khám), LD (lấy dấu), trám R, chữa tủy… */
+const TZ_ABBR = [
+  [/(điều trị\s+)?(rối loạn\s+)?khớp thái dương hàm|\btmj\b/gi, "TMJ"],
+  [/tái khám/gi, "TK"], [/lấy dấu/gi, "LD"],
+  [/(điều trị|chữa)\s+tủy(\s+răng)?/gi, "chữa tủy"],
+  [/cạo vôi(\s+răng)?(\s+và\s+đánh bóng)?/gi, "cạo vôi"],
+  [/tẩy trắng(\s+răng)?/gi, "tẩy trắng"], [/niềng răng/gi, "niềng"],
+  [/\b(trám|nhổ|hàn)\s+răng/gi, "$1 R"], [/khám\s+(và\s+)?tư vấn/gi, "khám"],
+  [/\s+(thẩm mỹ|composite|cao cấp|công nghệ cao)/gi, ""]
+];
+function tzShortSvc(t) {
+  return String(t || "").split(/\s*[,;·]\s*/).map(x => {
+    x = x.replace(/\(.*?\)/g, " ").split(/\s+[–-]\s+/)[0];
+    TZ_ABBR.forEach(([re, to]) => { x = x.replace(re, to); });
+    x = x.replace(/\s+/g, " ").trim();
+    return /^(TMJ|TK|LD)\b/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1);
+  }).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ");
+}
+function tzLine(r) {
+  let svc = tzShortSvc(tlSvc(r) || r.nextService);
+  if (r.status === STATUS.RECALL && !/^TK\b/.test(svc)) svc = ("TK " + svc).trim();
+  return "- " + [tzTime(tlTimeOf(r)) || "(chưa có giờ)", tzShortName(r.name) || "(chưa có tên)", svc].filter(Boolean).join(" ");
+}
 function tzDocName(d) { return String(d).replace(/^\s*(Bác sĩ|Bác sỹ|BS\.?|Bs\.?)\s*/i, "Bs "); }
 function tzText(date) {
   const [y, mo, da] = date.split("-").map(Number);
@@ -3737,7 +3770,7 @@ function tzText(date) {
       .sort((a, b) => (tlMin(tlTimeOf(a)) ?? 9999) - (tlMin(tlTimeOf(b)) ?? 9999));
     if (!list.length) return;
     const icon = TZ_ICONS[blocks.length % TZ_ICONS.length];
-    const lines = list.map(r => "- " + [tzTime(tlTimeOf(r)) || "(chưa có giờ)", r.name || "(chưa có tên)", tlSvc(r)].filter(Boolean).join(" "));
+    const lines = list.map(tzLine);
     blocks.push(`${icon} ${d === NO_DOCTOR ? "Chưa chọn Bác sĩ" : tzDocName(d)} :\n${lines.join("\n")}`);
   });
   return head + "\n" + (blocks.length ? blocks.join("\n") : "(Chưa có lịch hẹn)");
@@ -11074,7 +11107,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.26";
+const APP_VERSION = "2026-12-14.27";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
