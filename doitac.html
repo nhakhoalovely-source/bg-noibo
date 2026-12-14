@@ -58,6 +58,9 @@
   button:active:not(:disabled){transform:scale(.97)}
   button:disabled{opacity:.55;cursor:not-allowed}
   input,select,textarea{font:inherit;font-size:16px;color:var(--ink-2)}
+  .usd-vnd{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px;white-space:nowrap}
+  /* iPhone / iPad: ô nhập dưới 16px làm Safari tự phóng to khi chạm -> máy cảm ứng luôn 16px */
+  @media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
   a{color:var(--primary)}
   .hidden{display:none!important}
   .muted{color:var(--muted)}
@@ -91,7 +94,7 @@
   .pw-wrap input{padding-right:52px}
 
   /* ---------- Màn đăng nhập / đăng ký ---------- */
-  .auth{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 40px;background:var(--grad)}
+  .auth{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 40px;background:var(--grad)}
   .auth-inner{width:100%;max-width:440px}
   .brand{text-align:center;color:#fff;margin-bottom:18px}
   .logo-ring{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,255,255,.14),0 18px 40px -10px rgba(0,0,0,.35)}
@@ -1128,9 +1131,9 @@
         <label class="field"><span>Số điện thoại <em>*</em></span>
           <input id="rPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
           <small>Dùng để đăng nhập. Mã giới thiệu được tạo ngẫu nhiên, không chứa số điện thoại của bạn.</small></label>
-        <label class="field"><span>Email <small style="display:inline;margin:0">(nên có)</small></span>
+        <label class="field"><span>Email <em>*</em></span>
           <input id="rEmail" type="email" inputmode="email" autocomplete="email" placeholder="VD: lan@gmail.com">
-          <small>Dùng để <b>tự lấy lại mật khẩu khi quên</b> và nhận thông báo hoa hồng.</small></label>
+          <small>Bắt buộc – dùng để <b>nhận thông báo hoa hồng, chi trả, sao kê</b> và tự lấy lại mật khẩu khi quên. Vui lòng kiểm tra kỹ, gõ sai sẽ không nhận được thư.</small></label>
         <label class="field"><span>Mật khẩu <em>*</em></span>
           <div class="pw-wrap"><input id="rPass" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
             <button type="button" data-eye="rPass" aria-label="Hiện mật khẩu"><i data-lucide="eye"></i></button></div></label>
@@ -1279,6 +1282,11 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function money(n) { return Math.round(Number(n) || 0).toLocaleString("vi-VN") + " đ"; }
+/* Giá USD: hiện "800 USD", bên dưới tiền Việt theo tỷ giá mới nhất (máy chủ đã quy đổi sẵn) */
+function usdTxt(n) { return (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " USD"; }
+function lvVnd(l) { return Number(l.price) > 0 ? "≈ " + money(l.price) : "liên hệ để biết giá tiền Việt"; }
+function lvHTML(l) { return l && l.usd ? `<span class="usd-p">${usdTxt(l.usd)}</span><small class="usd-vnd">${lvVnd(l)}</small>` : money(l && l.price); }
+function lvText(l) { return l && l.usd ? `${usdTxt(l.usd)} (${lvVnd(l)})` : money(l && l.price); }
 function moneyRange(a, b) { return !b || a === b ? money(a) : `${money(a)} – ${money(b)}`; }
 function norm(s) { return String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim(); }
 function ic(name) { return `<i data-lucide="${name}"></i>`; }
@@ -1322,12 +1330,38 @@ function toast(msg, type = "info", ms = 2800) {
 }
 
 function openModal(html, center = false) {
+  if (state.needEmail && state.session && !html.includes('data-act="ne-save"')) return;   // đang bắt buộc bổ sung email
   if (/^\s*<h3[ >]/.test(html)) html = `<div class="lx-eyebrow">Nha khoa Lovely</div>` + html;
   $("#modalCard").innerHTML = `<button class="modal-x" data-act="close-modal" aria-label="Đóng">${ic("x")}</button>` + html;
   $("#modal").className = "modal" + (center ? " center" : "");
   refreshIcons();
 }
-function closeModal() { state.notiOpen = false; $("#modal").className = "modal hidden"; $("#modalCard").innerHTML = ""; }
+/** Đối tác cũ chưa có email: bắt buộc bổ sung rồi mới dùng tiếp (không đóng được) */
+function showNeedEmail() {
+  if (state.needEmail) return;
+  state.needEmail = true;
+  openModal(`<h3>Bổ sung email</h3>
+    <p>Nha khoa Lovely gửi <b>thông báo hoa hồng, chi trả, sao kê tháng</b> và <b>mã lấy lại mật khẩu</b> qua email. Vui lòng nhập email để tiếp tục dùng app.</p>
+    <label class="field"><span>Email <em>*</em></span><input id="neEmail" type="email" inputmode="email" autocomplete="email" placeholder="VD: lan@gmail.com"></label>
+    <p class="auth-msg" id="neMsg"></p>
+    <button class="btn btn-primary btn-block btn-lg" data-act="ne-save">Lưu email</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="logout">Đăng xuất</button>`, true);
+  const x = document.querySelector("#modalCard .modal-x"); if (x) x.remove();
+}
+async function saveNeedEmail(btn) {
+  const email = ($("#neEmail").value || "").trim(), msg = $("#neMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Email chưa đúng định dạng (VD: lan@gmail.com)."; return; }
+  btn.disabled = true; btn.textContent = "Đang lưu...";
+  const r = await api({ action: "partner_update", email });
+  btn.disabled = false; btn.textContent = "Lưu email";
+  if (r.status !== "success") { msg.textContent = r.message || "Chưa lưu được, vui lòng thử lại."; return; }
+  state.session.profile = r.profile; saveSession(state.session);
+  if (state.me) state.me.profile = r.profile;
+  state.needEmail = false;
+  closeModal(); render(true);
+  toast("✓ Đã lưu email – từ nay bạn nhận thông báo qua email", "success", 3500);
+}
+function closeModal() { if (state.needEmail && state.session) return; state.notiOpen = false; $("#modal").className = "modal hidden"; $("#modalCard").innerHTML = ""; }
 
 /** Gợn sóng tại điểm chạm */
 document.addEventListener("pointerdown", e => {
@@ -1633,7 +1667,8 @@ async function doRegister() {
   if (!isVnMobile(phone)) { msg.textContent = "Số điện thoại cần 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09."; return; }
   if (password.length < 6) { msg.textContent = "Mật khẩu cần từ 6 ký tự trở lên."; return; }
   if (password !== password2) { msg.textContent = "Hai lần nhập mật khẩu chưa khớp."; return; }
-  if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Email chưa đúng định dạng (VD: lan@gmail.com)."; return; }
+  if (!email) { msg.textContent = "Vui lòng nhập email – dùng để nhận thông báo hoa hồng và lấy lại mật khẩu."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Email chưa đúng định dạng (VD: lan@gmail.com)."; return; }
   $("#rAgreeF").classList.remove("invalid");
   if (!$("#rAgree").checked) { $("#rAgreeF").classList.add("invalid"); msg.textContent = "Vui lòng đọc và tick đồng ý Điều khoản & Chính sách bảo mật."; return; }
   const btn = $("#btnReg");
@@ -1660,7 +1695,7 @@ async function doRegister() {
 
 function logout() {
   clearInterval(state.meTimer);
-  state.tempPass = "";
+  state.tempPass = ""; state.needEmail = false;
   clearSession();
   state.session = null; state.me = null; state.cart = []; state.free = false;
   closeSheet(true); closeModal(); state.guestView = false; document.body.classList.remove("guest-view");
@@ -1668,6 +1703,7 @@ function logout() {
 }
 
 function sessionExpired() {
+  state.needEmail = false;
   clearSession();
   state.session = null; state.me = null;
   closeSheet(true); closeModal(); state.guestView = false; document.body.classList.remove("guest-view");
@@ -1928,6 +1964,7 @@ async function loadMe(silent = false) {
   const busy = silent && (state.tab === "account" || document.querySelector(".video-box.playing") ||
     (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)));
   if (state.tab !== "prices" && !busy && (!silent || before !== sig(r))) render(!silent || !before);
+  if (r.profile && !String(r.profile.email || "").trim()) showNeedEmail();   // đối tác cũ chưa có email: bắt buộc bổ sung
 }
 
 /* ---------- Trang chủ ---------- */
@@ -2159,7 +2196,9 @@ function priceSpan(s) {
   const prices = (s.levels || []).map(l => Number(l.price) || 0).filter(p => p > 0);
   if (!prices.length) return "Liên hệ";
   const min = Math.min(...prices), max = Math.max(...prices);
-  return min === max ? money(min) : `${money(min)} – ${money(max)}`;
+  const u = (s.levels || []).find(l => l.usd);
+  if (min === max) return u && s.levels.length === 1 ? lvHTML(u) : money(min);
+  return `${money(min)} – ${money(max)}`;
 }
 function searchServices(raw) {
   const q = norm(raw);
@@ -2227,7 +2266,7 @@ function detailHTML(s) {
          <div class="l-price">${money(range.min)} – ${money(range.max)}${unit}</div><small>Giá cụ thể theo tình trạng răng – Bác sĩ tư vấn khi khám</small></div>
          <button data-add="${esc(s.name)}" data-lv="-1">${picked() ? ic("check") + " Đã chọn" : ic("plus") + " Chọn"}</button></div>`
     : (s.levels || []).map((l, i) => `<div class="level ${picked(l.level) ? "on" : ""}"><div class="l-main">
-         <div class="l-name">${esc(l.level && l.level !== "Tiêu chuẩn" ? l.level : s.name)}</div><div class="l-price">${money(l.price)}${unit}</div></div>
+         <div class="l-name">${esc(l.level && l.level !== "Tiêu chuẩn" ? l.level : s.name)}</div><div class="l-price">${lvHTML(l)}${unit}</div></div>
          <button data-add="${esc(s.name)}" data-lv="${i}">${picked(l.level) ? ic("check") + " Đã chọn" : ic("plus") + " Chọn"}</button></div>`).join("");
   return `<div class="view-head"><button class="btn-back" data-act="back-list">${ic("arrow-left")} Quay lại</button></div>
     <div class="card" style="border-top:4px solid ${st.color}"><h3 style="color:${st.color}">${ic(st.icon)} ${esc(groupOf(s))}</h3>
@@ -2671,11 +2710,12 @@ async function downloadStatement(btn) {
 
 async function saveEmail() {
   const email = $("#aEmail").value.trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return toast("Email không hợp lệ", "error");
+  if (!email) return toast("Email là bắt buộc để nhận thông báo và lấy lại mật khẩu", "error", 4000);
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return toast("Email không hợp lệ", "error");
   const r = await api({ action: "partner_update", email });
   if (r.status !== "success") return toast(r.message, "error", 4000);
   state.session.profile = r.profile; saveSession(state.session);
-  toast(email ? "✓ Đã lưu email – dùng để lấy lại mật khẩu & nhận báo tin" : "Đã xóa email (không tự lấy lại mật khẩu được nữa)", "success", 3500);
+  toast("✓ Đã lưu email – dùng để nhận thông báo & lấy lại mật khẩu", "success", 3500);
   closeModal(); render();
 }
 
@@ -2691,7 +2731,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-10.3";
+const APP_VERSION = "2026-12-14.1";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -2784,7 +2824,7 @@ function openAccStatement() {
 function openAccEmail() {
   const p = state.session.profile;
   openModal(`<div class="lx-eyebrow">Tài khoản</div><h3>${ic("mail")} Email báo tin</h3>
-    <label class="field"><span>Email nhận thông báo (không bắt buộc)</span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
+    <label class="field"><span>Email nhận thông báo <em>*</em></span><input id="aEmail" type="email" inputmode="email" placeholder="VD: lan@gmail.com" value="${esc(p.email || "")}" autocomplete="email"></label>
     <p class="note" style="margin-top:-6px">Dùng để <b>tự lấy lại mật khẩu khi quên</b>, và nhận email khi khách bạn giới thiệu đến khám, thanh toán, khi hoa hồng được chuyển và sao kê tháng (ngày 1 hằng tháng).</p>
     <button class="btn btn-gold btn-block btn-lg" data-act="save-email">${ic("bell-ring")} Lưu email</button>`);
 }
@@ -3074,7 +3114,7 @@ function renderCart() {
     const range = priceRangeOf(s);
     const levels = s && Array.isArray(s.levels) ? s.levels : [];
     const levelCtl = !range && levels.length > 1
-      ? `<select data-ci="level" data-i="${i}" aria-label="Đổi gói">${levels.map((l, li) => `<option value="${li}" ${(l.level || "") === (it.level || "") ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}</select>` : "";
+      ? `<select data-ci="level" data-i="${i}" aria-label="Đổi gói">${levels.map((l, li) => `<option value="${li}" ${(l.level || "") === (it.level || "") ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${lvText(l)}</option>`).join("")}</select>` : "";
     return `<div class="cart-item"><div class="ci-main"><div class="ci-name">${esc(it.name)}</div>
       <div class="ci-sub">${range ? `Giá theo tình trạng: ${moneyRange(range.min, range.max)}` : money(it.price)}${it.unit ? " / " + esc(String(it.unit).toLowerCase()) : ""}</div>${levelCtl}</div>
       <div class="stepper"><button data-ci="minus" data-i="${i}" aria-label="Giảm">−</button><span>${it.qty}</span><button data-ci="plus" data-i="${i}" aria-label="Tăng">+</button></div>
@@ -3534,6 +3574,7 @@ function bindEvents() {
     if (!act) return;
     switch (act.dataset.act) {
       case "close-modal": return closeModal();
+      case "ne-save": return saveNeedEmail(act);
       case "support": return openSupport();
       case "ref-resume": { const sr = storedRef(); return sr ? enterRef(sr) : showAuth("login"); }
       case "gift-copy": return openGiftSheet("copy");

@@ -59,6 +59,8 @@
   button:active:not(:disabled){transform:scale(.97)}
   button:disabled{opacity:.5;cursor:not-allowed}
   input,select{font:inherit;font-size:16px;color:var(--ink-2)}
+  /* iPhone / iPad: ô nhập dưới 16px làm Safari tự phóng to khi chạm -> máy cảm ứng luôn 16px */
+  @media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
   .hidden{display:none!important}
   .muted{color:var(--muted)}
 
@@ -176,6 +178,8 @@
   .empty .btn-outline{margin-top:8px}
   .hint-center{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted);margin:24px 0;font-size:14.5px}
   .price{font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+  .usd-vnd{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px;white-space:nowrap}
+  .usd-rate{font-size:12.5px;color:var(--muted);margin:2px 0 8px;text-align:right}
   .unit{margin-left:4px;font-size:13px;font-weight:500;color:var(--muted-2)}
 
   /* ---------- Skeleton loading ---------- */
@@ -2540,7 +2544,7 @@ const TAB_META = {
 };
 
 const SESSION_DAYS = 30;
-const AUTO_REFRESH_MS = 1000;          // đang mở app: kiểm tra thay đổi mỗi giây (máy chủ trả "không có gì mới" rất nhanh)
+const AUTO_REFRESH_MS = 3000;          // đang mở app: kiểm tra thay đổi mỗi 3 giây (đỡ pin iPad, đỡ quá tải giờ đông)
 const HIDDEN_REFRESH_MS = 45000;       // app ở nền / iPad khóa màn hình: 45 giây
 const RANGE_REFRESH_MS = 30000;        // tab Báo cáo: tải lại dữ liệu theo kỳ tối đa 30 giây/lần
 const REQUEST_TIMEOUT_MS = 25000;
@@ -2605,6 +2609,16 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function money(n) { return Math.round(Number(n) || 0).toLocaleString("vi-VN") + " đ"; }
+/* Giá USD trong bảng giá: hiện "800 USD", bên dưới tiền Việt theo tỷ giá mới nhất (máy chủ đã quy đổi sẵn vào price) */
+function usdTxt(n) { return (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " USD"; }
+function lvVnd(l) { return Number(l.price) > 0 ? "≈ " + money(l.price) : "chưa có tỷ giá"; }
+function lvHTML(l) { return l && l.usd ? `<span class="usd-p">${usdTxt(l.usd)}</span><small class="usd-vnd">${lvVnd(l)}</small>` : money(l && l.price); }
+function lvText(l) { return l && l.usd ? `${usdTxt(l.usd)} (${lvVnd(l)})` : money(l && l.price); }
+function rateNote(l) {
+  if (!l || !l.usd || !l.rate) return "";
+  const src = l.rateSrc === "manual" ? "tỷ giá phòng khám nhập" : l.rateSrc === "last" ? "tỷ giá gần nhất" : "tỷ giá Google";
+  return `<div class="usd-rate">Tỷ giá 1 USD = ${Math.round(l.rate).toLocaleString("vi-VN")} đ (${src}${l.rateAt ? ", " + esc(l.rateAt) : ""}) · bill giữ tiền Việt lúc chốt</div>`;
+}
 function fmtNum(n) { return Math.round(Number(n) || 0).toLocaleString("vi-VN"); }
 function parseMoney(s) { return Number(String(s ?? "").replace(/\D/g, "")) || 0; }
 function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
@@ -2663,6 +2677,7 @@ const state = {
   services: [],
   config: { doctors: [], discounts: [], gifts: [], sources: [] },
   today: [],                 // hồ sơ hôm nay (tab Danh sách khách hàng)
+  dayCache: {},              // lịch các ngày đã xem / tải trước (trong bộ nhớ, xóa khi thoát)
   range: [],                 // hồ sơ theo bộ lọc ngày (Lịch sử Bill & Báo cáo)
   rangeKey: "",
   cart: Array.isArray(savedCart.items) ? savedCart.items : [],
@@ -3054,9 +3069,14 @@ function setCustDay(preset, value) {
   const date = preset === "today" ? t : preset === "tomorrow" ? addDays(t, 1) : value;
   if (!date || date === state.custDate) { setCustDayButtons(); return; }
   state.custDate = date;
-  state.today = [];
+  // Hiện ngay: ngày đã xem / đã tải trước -> dùng bản trong máy; ngày tương lai chưa tải -> lịch hẹn đã có sẵn; rồi tải bổ sung phía sau
+  const cached = date !== todayVN() && state.dayCache[date];
+  state.today = cached ? cached.records.map(r => ({ ...r }))
+    : date > todayVN() ? (state.upcoming || []).filter(r => r.date === date).map(r => ({ ...r })) : [];
+  state.dayPartial = !cached && date !== todayVN();
+  if (state.today.length) mergeLocalPending();
   renderCustomers();
-  loadToday(false);
+  loadToday(!!cached);
 }
 
 function isVipRole() { return !!state.session && state.session.roleKey === "vip"; }
@@ -3159,7 +3179,7 @@ function vipDetailHTML(s) {
         return `
        <div class="vip-level ${on ? "on" : ""}">
          <div class="vl-name">${esc(l.level && l.level !== "Tiêu chuẩn" ? l.level : s.name)}</div>
-         <div class="vl-price"><b class="price">${money(l.price)}</b>${unit}</div>
+         <div class="vl-price"><b class="price">${lvHTML(l)}</b>${unit}</div>
          ${addBtn(on, i)}
        </div>`;
       }).join("");
@@ -3268,7 +3288,7 @@ function vipCartHTML() {
       ? `<div class="vc-range">Giá theo tình trạng: ${money(range.min)} – ${money(range.max)}${it.unit ? " / " + esc(it.unit.toLowerCase()) : ""}</div>`
       : levels.length > 1
         ? `<select data-vc="level" data-i="${i}" aria-label="Đổi gói">
-             ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
+             ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${lvText(l)}</option>`).join("")}
            </select>`
         : `<div class="ce-level-fixed">${it.level && it.level !== "Tiêu chuẩn" ? "Gói: " + esc(it.level) : ""}</div>`;
     const maxGross = (Number(it.priceMax) || 0) * it.qty;
@@ -4418,7 +4438,7 @@ async function checkPin() {
     const resp = await fetchWithTimeout(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "login", role, pin: state.pin, vipName })
+      body: JSON.stringify({ action: "login", role, pin: state.pin, vipName, dev: deviceId() })
     });
     const res = await parseJsonResponse(resp);
     if (res.status !== "success" || !res.token) return fail(res.message || "Mã PIN không đúng, vui lòng thử lại");
@@ -4436,8 +4456,25 @@ async function checkPin() {
   }
 }
 
-function logout() {
-  if (!confirm("Thoát và đổi vai trò?")) return;
+/** Mã máy ngẫu nhiên (không chứa thông tin khách): máy quen của phòng khám không bị người ngoài khóa đăng nhập */
+function deviceId() {
+  let d = "";
+  try { d = localStorage.getItem("lovely_dev") || ""; } catch (e) {}
+  if (!/^[\w-]{16,40}$/.test(d)) {
+    const a = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
+    d = "D" + Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem("lovely_dev", d); } catch (e) {}
+  }
+  return d.slice(0, 40);
+}
+async function logout() {
+  // Còn thao tác chưa gửi (mất mạng): gửi trước; vẫn chưa gửi được thì cảnh báo rõ – không xóa để khỏi mất tiền thu
+  if (myQueue().length && navigator.onLine) { try { await flushQueue(); } catch (e) {} }
+  const left = myQueue().length;
+  if (left) {
+    if (!confirm(`Còn ${left} thao tác CHƯA GỬI lên hệ thống (do mất mạng).\n\nNếu thoát bây giờ, các thao tác này được giữ an toàn trong máy và tự gửi khi ${(ROLES[queueRole()] || {}).label || "vai trò này"} đăng nhập lại trên máy này.\n\nBấm "Hủy" để ở lại chờ có mạng (khuyên dùng).`)) return;
+  } else if (!confirm("Thoát và đổi vai trò?")) return;
   state.keepForm = null;
   const wasVip = isVipRole();
   lsRemove(LS.session);
@@ -4445,7 +4482,7 @@ function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4471,7 +4508,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4659,11 +4696,12 @@ async function parseJsonResponse(resp) {
 }
 
 /** useSince = true: gửi kèm "dấu thay đổi" đã biết -> máy chủ trả { unchanged: true } nếu chưa có gì mới */
-async function apiGet(start, end, useSince) {
-  const key = `${start}|${end}`;
+async function apiGet(start, end, useSince, mode) {
+  const key = `${mode || ""}|${start}|${end}`;
   const since = useSince && state.stamps[key] ? `&since=${encodeURIComponent(state.stamps[key])}` : "";
   const ov = state.ovCount ? `&ov=${state.ovCount}` : "";
-  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}${since}${ov}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
+  const md = mode ? `&mode=${mode}` : "";
+  const url = `${API_URL}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}${md}${since}${ov}&token=${encodeURIComponent(authToken())}&_=${Date.now()}`;
   const data = await parseJsonResponse(await fetchWithTimeout(url));
   if (ov) state.ovCount = 0;   // đã báo cho máy chủ
   checkAuthError(data);
@@ -4746,6 +4784,22 @@ async function loadToday(silent = false) {
       renderVip();
       return;
     }
+    // Ngày khác hôm nay (đã có bảng giá / cấu hình từ lần tải đầu): chỉ tải lịch của ngày đó -> nhanh hơn nhiều
+    if (day !== todayVN() && state.services && state.services.length) {
+      const dd = await apiGet(day, day, silent, "days");
+      if (mySeq !== state.seqToday) return;
+      state.dayPartial = false;
+      if (dd.unchanged) { state.lastSync = new Date(); return; }
+      const recs = (Array.isArray(dd.records) ? dd.records : []).map(normRecord);
+      state.dayCache[day] = { records: recs, at: Date.now() };
+      state.today = recs.map(r => ({ ...r }));
+      if (Array.isArray(dd.upcoming)) { const up = dd.upcoming.map(normRecord); detectChanges(up); state.upcoming = up; }
+      state.durations = Object.assign({}, state.durations || {}, dd.durations && typeof dd.durations === "object" ? dd.durations : {});
+      mergeLocalPending();
+      state.lastSync = new Date();
+      renderCustomers(); renderTabBadges(); renderQueueBadge();
+      return;
+    }
     const data = await apiGet(day, day, silent);
     if (mySeq !== state.seqToday) return;
     if (data.unchanged) { state.lastSync = new Date(); return; }   // không có gì mới -> không vẽ lại
@@ -4762,6 +4816,7 @@ async function loadToday(silent = false) {
     state.lastSync = new Date();
     saveCache();
     renderAfterToday(silent);
+    if (day === todayVN()) prefetchDays();
   } catch (err) {
     if (mySeq !== state.seqToday) return;
     if (!silent) toast(err.isServer ? err.message : "Không kết nối được máy chủ – đang dùng dữ liệu lưu offline", err.overload ? "warn" : err.isServer ? "error" : "warn", 3800);
@@ -4795,6 +4850,28 @@ function renderAfterToday(silent) {
     renderHistory();
     renderReport();
   }
+}
+
+/** Tải trước lịch 7 ngày tới (1 lần gọi) -> Lễ tân chuyển ngày là thấy ngay. Làm mới tối đa 5 phút / lần. */
+async function prefetchDays() {
+  if (!state.session || !canCheckin() || state.prefetching || !navigator.onLine) return;
+  if (Date.now() - (state.prefetchAt || 0) < 5 * 60000) return;
+  state.prefetching = true;
+  try {
+    const t = todayVN(), from = addDays(t, 1), to = addDays(t, 7);
+    const data = await apiGet(from, to, false, "days");
+    if (!state.session) return;
+    const byDay = {};
+    for (let d = from; d <= to; d = addDays(d, 1)) byDay[d] = [];
+    (Array.isArray(data.records) ? data.records : []).map(normRecord).forEach(r => { if (byDay[r.date]) byDay[r.date].push(r); });
+    Object.keys(byDay).forEach(d => {
+      state.dayCache[d] = { records: byDay[d], at: Date.now() };
+      if (data.stamp) state.stamps[`days|${d}|${d}`] = data.stamp;   // dấu thay đổi dùng chung -> lần mở ngày đó chỉ hỏi "có gì mới"
+    });
+    if (data.durations && typeof data.durations === "object") state.durations = Object.assign({}, data.durations, state.durations || {});
+    state.prefetchAt = Date.now();
+  } catch (e) { /* tải trước lỗi: bỏ qua, mở ngày vẫn tải bình thường */ }
+  finally { state.prefetching = false; }
 }
 
 /** Tải hồ sơ theo bộ lọc ngày (Lịch sử Bill & Báo cáo) */
@@ -4948,7 +5025,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0;
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4984,16 +5061,19 @@ async function submitAction(payload) {
    HÀNG ĐỢI OFFLINE
    ===================================================================== */
 function getQueue() { const q = lsGet(LS.queue, []); return Array.isArray(q) ? q : []; }
+/** Thao tác chờ gửi của vai trò đang đăng nhập (vai trò khác đăng nhập trên cùng máy: không gửi, không xóa, không hiện) */
+function queueRole() { return state.session ? state.session.roleKey : ""; }
+function myQueue() { const r = queueRole(); return getQueue().filter(x => !x.role || x.role === r); }
 function saveQueue(q) { lsSet(LS.queue, q); renderQueueBadge(); }
 
 function enqueue(payload) {
   const q = getQueue();
-  q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), payload, at: Date.now() });
+  q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), payload, at: Date.now(), role: queueRole() });
   saveQueue(q);
 }
 
 function renderQueueBadge() {
-  const n = getQueue().length;
+  const n = myQueue().length;
   $("#queueCount").textContent = n;
   $("#queueBadge").classList.toggle("hidden", n === 0);
 }
@@ -5001,13 +5081,13 @@ function renderQueueBadge() {
 /** Đẩy lần lượt các thao tác trong hàng đợi lên Google Sheet */
 async function flushQueue() {
   if (state.flushing || !navigator.onLine || !isConfigured()) return;
-  if (!getQueue().length) return;
+  if (!state.session || !myQueue().length) return;
   state.flushing = true;
   let synced = 0;
   const failed = [];
   try {
     let item;
-    while ((item = getQueue()[0])) {
+    while ((item = myQueue()[0])) {
       let res;
       try { res = await postAPI(item.payload); }
       catch (err) { break; }                         // vẫn mất mạng -> giữ lại, thử sau
@@ -5122,7 +5202,7 @@ function applyLocalTo(list, p, pending, includesToday) {
   if (pending) r._pending = true;
 }
 
-function mergeLocalPending() { getQueue().forEach(q => applyLocal(q.payload, true)); }
+function mergeLocalPending() { myQueue().forEach(q => applyLocal(q.payload, true)); }
 
 /* =====================================================================
    MẠNG, TỰ ĐỘNG LÀM MỚI & CHUÔNG
@@ -5162,7 +5242,7 @@ function startAutoRefresh() {
     if (now - state.lastTickAt < every - 100) return;
     if (state.loadingToday) return;
     state.lastTickAt = now;
-    if (getQueue().length) await flushQueue();
+    if (myQueue().length) await flushQueue();
     if ((state.activeTab === "history" || state.activeTab === "report") && !state.loadingRange && !state.modalOpen
         && now - (state.lastRangeAt || 0) >= RANGE_REFRESH_MS) loadRange(true);
     loadToday(true);
@@ -6933,7 +7013,7 @@ function priceSpan(levels) {
   const prices = (levels || []).map(l => Number(l.price) || 0).filter(p => p > 0);
   if (!prices.length) return "";
   const min = Math.min(...prices), max = Math.max(...prices);
-  if (min === max) return `<span class="pv">${money(min)}</span>`;
+  if (min === max) { const u = (levels || []).find(l => l.usd); return `<span class="pv">${u && levels.length === 1 ? lvHTML(u) : money(min)}</span>`; }
   // Khoảng giá viết gọn để không rớt dòng: 15.800.000 – 25.200.000 -> "15,8 – 25,2 triệu"
   const big = max >= 1e6, unit = big ? 1e6 : 1e3;
   const f = n => (Math.round(n / unit * 10) / 10).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
@@ -7197,7 +7277,7 @@ function renderDetail() {
         const hit = tokens.length && tokens.some(t => norm(l.level).includes(t));
         return `<button class="level-item ${i === sel.levelIndex ? "active" : ""} ${hit ? "hit" : ""}" data-level="${i}">
           <span class="level-name">${esc(l.level || "Tiêu chuẩn")}</span>
-          <span class="level-price">${money(l.price)}</span>
+          <span class="level-price">${lvHTML(l)}</span>
         </button>`;
       }).join("")}
     </div>`}
@@ -7209,7 +7289,7 @@ function renderDetail() {
         <input id="priceInput" type="text" inputmode="numeric" value="${fmtNum(price)}" autocomplete="off">
         <small class="price-hint">Trong khoảng <b>${money(range.min)}</b> – <b>${money(range.max)}</b></small>
       </label>` : `
-      <div class="confirm-row"><span>Đơn giá</span><span><b>${money(lv.price)}</b>${s.unit ? `<span class="unit">/ ${esc(s.unit)}</span>` : ""}</span></div>`}
+      <div class="confirm-row"><span>Đơn giá</span><span><b>${lvHTML(lv)}</b>${s.unit ? `<span class="unit">/ ${esc(s.unit)}</span>` : ""}</span></div>${rateNote(lv)}`}
       <div class="confirm-row">
         <span>Số lượng</span>
         <div class="stepper">
@@ -7366,7 +7446,7 @@ function cartEditorHTML() {
       : levels.length > 1 || (levels.length && curIdx < 0)
         ? `<select data-act="ce-level" data-i="${i}" aria-label="Đổi cấp độ / gói">
              ${curIdx < 0 ? `<option value="__cur" selected>${esc(it.level || "Tiêu chuẩn")} – ${money(it.price)} (giá cũ)</option>` : ""}
-             ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${money(l.price)}</option>`).join("")}
+             ${levels.map((l, li) => `<option value="${li}" ${li === curIdx ? "selected" : ""}>${esc(l.level || "Tiêu chuẩn")} – ${lvText(l)}</option>`).join("")}
            </select>`
         : `<div class="ce-level-fixed">${it.level && it.level !== "Tiêu chuẩn" ? "Gói: " + esc(it.level) : ""}</div>`;
     const gross = itemGross(it);
@@ -10494,7 +10574,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.2";
+const APP_VERSION = "2026-12-14.3";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
