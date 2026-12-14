@@ -2127,6 +2127,23 @@
   .acct-tabs button.active{box-shadow:inset 0 -3px 0 var(--gold)}
   #acctBody .wd-dh{background:var(--mint);color:var(--primary-dk);border-bottom:2px solid var(--primary-2);border-radius:12px 12px 0 0}
   #acctBody .wd-done{border-color:var(--mint-2)}
+  /* ---------- Màn đăng nhập: vừa 1 màn hình (không cuộn) trên điện thoại, iPad, máy tính – co theo chiều cao ---------- */
+  .login{align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
+  .login-inner{margin:auto}
+  .radar{width:clamp(84px,14vh,128px);height:clamp(84px,14vh,128px);margin:0 auto clamp(6px,1.2vh,12px)}
+  .radar-core{width:68%;height:68%} .login-logo{width:78%}
+  .login-title{font-size:clamp(20px,3.1vh,24px);line-height:1.2;margin:0}
+  .login-sub{font-size:clamp(12.5px,1.8vh,14px)}
+  .login-hint{margin:clamp(10px,2.2vh,22px) 0 clamp(6px,1.2vh,10px)}
+  .role-btn{padding:clamp(10px,1.8vh,16px) 8px;gap:clamp(3px,.7vh,6px)}
+  .role-btn .role-ic{width:clamp(38px,5.6vh,48px);height:clamp(38px,5.6vh,48px)}
+  .pin-card{margin-top:clamp(10px,1.8vh,18px);padding:clamp(12px,2vh,20px) 18px}
+  .pin-dots{margin:clamp(10px,1.8vh,18px) 0 clamp(4px,.8vh,8px)}
+  .pin-msg{min-height:clamp(16px,2.4vh,22px)}
+  .keypad{gap:clamp(6px,1.1vh,10px);margin-top:clamp(2px,.6vh,6px)}
+  .keypad button{height:clamp(44px,7vh,62px)}
+  .login-btn{min-height:clamp(46px,6.4vh,56px);margin-top:clamp(10px,1.6vh,16px)}
+  .link-btn{margin-top:clamp(2px,.8vh,10px);min-height:40px}
 </style>
 </head>
 <body>
@@ -11070,7 +11087,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.22";
+const APP_VERSION = "2026-12-14.23";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;

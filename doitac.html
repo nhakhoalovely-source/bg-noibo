@@ -1073,6 +1073,31 @@
   .lx-tvc{border-radius:16px;overflow:hidden;margin-bottom:12px;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
   .modal-card .lx-steps{margin-top:4px}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* ---------- Màn đăng nhập: vừa 1 màn hình (không cuộn) trên điện thoại, iPad, máy tính – co theo chiều cao ---------- */
+  .auth{align-items:center;padding:max(clamp(10px,2.2vh,28px),env(safe-area-inset-top)) 16px max(clamp(10px,2.2vh,28px),env(safe-area-inset-bottom))}
+  .auth-inner{margin:auto}
+  .auth .brand{margin-bottom:clamp(10px,1.8vh,18px)}
+  .auth .logo-ring{width:clamp(60px,9.5vh,88px);height:clamp(60px,9.5vh,88px);margin:0 auto clamp(6px,1.2vh,12px)}
+  .auth .logo-ring img{width:76%}
+  .auth .brand h1{font-size:clamp(20px,3vh,24px);line-height:1.2;margin:0}
+  .auth .brand p{font-size:clamp(12.5px,1.8vh,14px)}
+  .auth-card{padding:clamp(14px,2.2vh,20px) 18px}
+  .auth .seg{margin-bottom:clamp(10px,1.8vh,18px)}
+  .ref-entry{margin-top:clamp(10px,1.6vh,14px);padding:clamp(10px,1.6vh,14px) 14px}
+  .ref-entry p{margin:0 0 clamp(6px,1vh,10px)}
+  .auth .field{margin-bottom:clamp(8px,1.4vh,14px)}
+  .auth .field>span{margin-bottom:clamp(4px,.6vh,6px)}
+  .auth .field input{min-height:clamp(44px,6.4vh,52px);padding-top:8px;padding-bottom:8px}
+  .auth .btn-lg{min-height:clamp(46px,6.6vh,56px)}
+  .auth-card .auth-foot .btn-ghost{min-height:40px}
+  .auth .auth-msg{min-height:clamp(14px,2vh,20px);margin-bottom:clamp(6px,1vh,10px)}
+  .ref-entry input,.ref-entry .btn{min-height:clamp(44px,6.2vh,50px);height:auto}
+  /* Máy tính / iPad ngang: logo + mã giới thiệu bên trái, khung đăng nhập bên phải -> thấp hơn, không phải cuộn */
+  @media (min-width:860px){
+    #authView .auth-inner{max-width:880px;display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:1fr auto auto 1fr;
+      grid-template-areas:". card" "brand card" "ref card" ". card";column-gap:32px;align-items:start}
+    #authView .brand{grid-area:brand;margin-bottom:0} #authView .auth-card{grid-area:card} #authView .ref-entry{grid-area:ref;margin-top:18px}
+  }
 </style>
 </head>
 <body>
@@ -2742,7 +2767,7 @@ function liveTick(force = false) {
   if (Date.now() - (state.lastPricesAt || 0) > PRICES_MS) loadPrices();
 }
 /** Phiên bản app – tăng mỗi lần đưa lên (khớp với file doitac-version.txt) */
-const APP_VERSION = "2026-12-14.3";
+const APP_VERSION = "2026-12-14.4";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
