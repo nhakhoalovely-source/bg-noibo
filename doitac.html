@@ -23,9 +23,9 @@
 <meta property="og:url" content="https://nhakhoalovely-source.github.io/bg-noibo/doitac.html">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" id="manifestLink">
-<link rel="apple-touch-icon" id="appleIcon">
-<link rel="icon" id="favIcon">
+<link rel="manifest" href="doitac.webmanifest">
+<link rel="apple-touch-icon" href="icons/lovely-180.png">
+<link rel="icon" type="image/png" href="icons/lovely-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1098,9 +1098,34 @@
       grid-template-areas:". card" "brand card" "ref card" ". card";column-gap:32px;align-items:start}
     #authView .brand{grid-area:brand;margin-bottom:0} #authView .auth-card{grid-area:card} #authView .ref-entry{grid-area:ref;margin-top:18px}
   }
+
+/* Màn chào khi mở app: logo nổi trên nền xanh, vòng vàng lan nhẹ (chỉ lần mở đầu trong phiên, không chặn bấm) */
+#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(135deg,#0D959D,#0B5E63 55%,#073F43);pointer-events:none;transition:opacity .3s ease}
+#splash.out{opacity:0}
+#splash .sp-disc{position:relative;width:min(44vw,190px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #E2C07F;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);display:grid;place-items:center;animation:spPop .55s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .sp-disc img{width:72%;height:auto}
+#splash .sp-disc::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #E2C07F;animation:spRing .9s .15s ease-out both}
+@keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes spRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#splash .sp-disc,#splash .sp-disc::after{animation:none}}
+
+.inst-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0D959D,#0B5E63 60%,#084A4E);color:#fff;border-radius:18px;padding:12px 10px 12px 12px;margin-bottom:14px;box-shadow:0 10px 24px -14px rgba(8,74,78,.7)}
+.inst-card img{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.inst-card div{flex:1;min-width:0}.inst-card b{display:block;font-size:14.5px}.inst-card small{display:block;font-size:12px;opacity:.85;line-height:1.35}
+.inst-card .inst-go{flex:none;border:0;border-radius:999px;background:#E2C07F;color:#073F43;font:700 13px inherit;font-family:inherit;padding:9px 14px;cursor:pointer}
+.inst-card .inst-x{flex:none;border:0;background:transparent;color:#fff;opacity:.7;padding:6px;cursor:pointer;display:grid;place-items:center}
+.inst-card .inst-x svg{width:18px;height:18px}
+.inst-steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.inst-steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.inst-steps li>b{flex:none;width:24px;height:24px;border-radius:50%;background:#0B5E63;color:#fff;display:grid;place-items:center;font-size:12.5px}
+.inst-steps svg{width:16px;height:16px;vertical-align:-3px;color:#0B5E63}
+.inst-note{font-size:12.5px;color:#64748b;display:flex;gap:6px;align-items:flex-start}.inst-note svg{width:15px;height:15px;flex:none;margin-top:2px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-disc"><img src="lovely-logo.png" alt=""></div></div>
+<script>(function(){var s=document.getElementById("splash"),seen=false;try{seen=sessionStorage.getItem("lv_splash")==="1";sessionStorage.setItem("lv_splash","1");}catch(e){}
+if(seen){s.remove();return;}setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},350);},650);})();</script>
 
 <!-- ===================== ĐĂNG NHẬP / ĐĂNG KÝ ===================== -->
 <section id="authView" class="auth hidden">
@@ -2076,6 +2101,7 @@ function homeHTML() {
   const urg = state.me ? urgentClients() : [];
   return `<div>
     ${newsCardHTML()}
+    ${installCardHTML()}
     ${urg.length ? `<button class="urgent-card" data-act="see-soon">${ic("alarm-clock")}<span><b>${urg.length} khách sắp hết hạn</b><small>${urg.filter(c => clientUrgency(c) === "first").length ? "Có khách chờ kích hoạt còn ≤ 7 ngày. " : ""}${urg.filter(c => clientUrgency(c) === "back").length ? "Có khách còn ≤ 7 ngày tới mốc 40 / 60 ngày. " : ""}Bấm để xem.</small></span>${ic("chevron-right")}</button>` : ""}
     ${policyFirstTime() ? `<div class="policy-note"><i data-lucide="sparkles"></i>
       <div><b>Chính sách hợp tác 3.0 – kích hoạt 30 ngày & tặng ưu đãi cho khách</b><small>Thanh toán lần đầu trong 30 ngày để kích hoạt · luật 40/60 ngày cho dịch vụ thường · TMJ / Niềng răng tính đến khi trả xong liệu trình.</small>
@@ -2788,7 +2814,7 @@ function liveTick(force = false) {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.5";
+const APP_VERSION = "2026-12-14.6";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -2859,6 +2885,7 @@ function accountHTML() {
       ${accRow("acc-statement", "file-text", "Sao kê hoa hồng", "Tải file PDF theo từng tháng")}
       ${accRow("acc-email", "mail", "Email báo tin", p.email ? esc(p.email) : "Chưa có – nên thêm để lấy lại mật khẩu")}
       ${accRow("acc-pass", "key-round", "Đổi mật khẩu", "Bảo vệ tài khoản của bạn")}
+      ${isInstalled() ? "" : accRow("install-app", "smartphone", "Cài app về màn hình", "Mở nhanh như ứng dụng thường")}
     </div>
     ${secHTML("03", "Liên hệ & chính sách")}
     <div class="lx-alist">
@@ -3674,6 +3701,8 @@ function bindEvents() {
       case "acc-statement": return openAccStatement();
       case "acc-email": return openAccEmail();
       case "acc-pass": return openAccPass();
+      case "install-app": return openInstall();
+      case "install-hide": lsSet("lovely_dt_install_hide", 1); return render(false);
       case "statement": return onlyOnce("statement", () => downloadStatement(act));
       case "go-account": closeModal(); return switchTab("account");
     }
@@ -3723,34 +3752,46 @@ function bindEvents() {
 /* =====================================================================
    CÀI LÊN MÀN HÌNH CHÍNH (PWA)
    ===================================================================== */
-function makeIcon(size, logo) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const x = c.getContext("2d");
-  x.fillStyle = "#ffffff"; roundRect(x, 0, 0, size, size, size * 0.22); x.fill();
-  if (logo) {
-    const box = size * 0.8, s = Math.min(box / logo.width, box / logo.height);
-    x.drawImage(logo, (size - logo.width * s) / 2, (size - logo.height * s) / 2, logo.width * s, logo.height * s);
-  }
-  return c.toDataURL("image/png");
+/** Biểu tượng & manifest cài app: file tĩnh doitac.webmanifest + icons/ */
+let installEvt = null;
+function isInstalled() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+function setupPWA() {
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+  window.addEventListener("appinstalled", () => { installEvt = null; lsSet("lovely_dt_install_hide", 1); toast("Đã cài app Lovely Đối tác về màn hình", "success"); if (state.mode === "app") render(false); });
 }
-
-async function setupPWA() {
-  let logo = null;
-  try { logo = await loadImage(LOGO_DATA_URI); } catch (e) {}
-  try {
-    const base = location.href.split(/[?#]/)[0];
-    const manifest = {
-      name: "Lovely Đối tác", short_name: "Lovely Đối tác",
-      description: "Đặt lịch khám & chương trình Đối tác Nha khoa Lovely",
-      start_url: base, scope: base.substring(0, base.lastIndexOf("/") + 1), display: "standalone",
-      background_color: "#ffffff", theme_color: "#084A4E", lang: "vi",
-      icons: [192, 512].map(s => ({ src: makeIcon(s, logo), sizes: `${s}x${s}`, type: "image/png", purpose: "any maskable" }))
-    };
-    $("#manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-    $("#appleIcon").href = makeIcon(180, logo);
-    $("#favIcon").href = makeIcon(64, logo);
-  } catch (e) {}
+/** Nút "Cài app": Android Chrome bật hộp cài ngay; máy khác hiện hướng dẫn theo loại máy */
+async function openInstall() {
+  if (installEvt) {
+    const ev = installEvt; installEvt = null;
+    try { ev.prompt(); await ev.userChoice; } catch (e) {}
+    return;
+  }
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\//i.test(ua);
+  const notSafari = ios && /CriOS|FxiOS|EdgiOS/.test(ua);
+  const step = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
+  let steps;
+  if (ios) steps = (inApp || notSafari ? step(1, "Mở link này bằng <b>Safari</b> (bấm ⋯ hoặc biểu tượng la bàn → Mở bằng Safari)") : "")
+    + step(inApp || notSafari ? 2 : 1, `Bấm nút <b>Chia sẻ</b> ${ic("share")} ở thanh dưới (hoặc trên) của Safari`)
+    + step(inApp || notSafari ? 3 : 2, `Kéo xuống, chọn <b>Thêm vào MH chính</b> ${ic("square-plus")}`)
+    + step(inApp || notSafari ? 4 : 3, "Bấm <b>Thêm</b> ở góc trên bên phải");
+  else steps = (inApp ? step(1, "Bấm <b>⋮</b> góc trên → <b>Mở bằng trình duyệt</b> (Chrome)") : "")
+    + step(inApp ? 2 : 1, "Bấm <b>⋮</b> ở góc trên bên phải của Chrome")
+    + step(inApp ? 3 : 2, "Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>")
+    + step(inApp ? 4 : 3, "Bấm <b>Cài đặt</b> / <b>Thêm</b>");
+  openModal(`<h3>Cài app về màn hình</h3>
+    <p>Mở app nhanh như ứng dụng thường, không cần tìm lại link.</p>
+    <ol class="inst-steps">${steps}</ol>
+    <p class="inst-note">${ic("info")} Đã có biểu tượng cũ trên màn hình? Xóa biểu tượng cũ rồi cài lại để có biểu tượng mới.</p>
+    <button class="btn btn-gold btn-block btn-lg" data-act="close-modal">Đã hiểu</button>`);
+}
+function installCardHTML() {
+  if (isInstalled() || lsGet("lovely_dt_install_hide", 0)) return "";
+  return `<div class="inst-card"><img src="icons/lovely-192.png" alt="">
+    <div><b>Cài app Lovely Đối tác</b><small>Thêm biểu tượng vào màn hình để mở nhanh</small></div>
+    <button class="inst-go" data-act="install-app">Cài app</button>
+    <button class="inst-x" data-act="install-hide" aria-label="Ẩn">${ic("x")}</button></div>`;
 }
 
 init();

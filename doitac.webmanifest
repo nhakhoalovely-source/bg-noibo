@@ -1,0 +1,39 @@
+{
+ "id": "./doitac.html",
+ "name": "Lovely Đối tác",
+ "short_name": "Lovely Đối tác",
+ "description": "Đặt lịch khám & chương trình Đối tác Nha khoa Lovely",
+ "start_url": "./doitac.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0B5E63",
+ "theme_color": "#0B5E63",
+ "lang": "vi",
+ "icons": [
+  {
+   "src": "icons/lovely-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/lovely-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/lovely-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/lovely-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

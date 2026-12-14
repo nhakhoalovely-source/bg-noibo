@@ -12,9 +12,9 @@
 <meta name="application-name" content="Nha khoa Lovely">
 <meta name="format-detection" content="telephone=no">
 <title>Nha khoa Lovely</title>
-<link rel="manifest" id="manifestLink">
-<link rel="apple-touch-icon" id="appleIcon">
-<link rel="icon" id="favIcon">
+<link rel="manifest" href="noibo.webmanifest">
+<link rel="apple-touch-icon" href="icons/lovely-180.png">
+<link rel="icon" type="image/png" href="icons/lovely-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -2144,9 +2144,22 @@
   .keypad button{height:clamp(44px,7vh,62px)}
   .login-btn{min-height:clamp(46px,6.4vh,56px);margin-top:clamp(10px,1.6vh,16px)}
   .link-btn{margin-top:clamp(2px,.8vh,10px);min-height:40px}
+
+/* Màn chào khi mở app: logo nổi trên nền xanh, vòng vàng lan nhẹ (chỉ lần mở đầu trong phiên, không chặn bấm) */
+#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(135deg,#0D959D,#0B5E63 55%,#073F43);pointer-events:none;transition:opacity .3s ease}
+#splash.out{opacity:0}
+#splash .sp-disc{position:relative;width:min(44vw,190px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #E2C07F;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);display:grid;place-items:center;animation:spPop .55s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .sp-disc img{width:72%;height:auto}
+#splash .sp-disc::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #E2C07F;animation:spRing .9s .15s ease-out both}
+@keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes spRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#splash .sp-disc,#splash .sp-disc::after{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-disc"><img src="lovely-logo.png" alt=""></div></div>
+<script>(function(){var s=document.getElementById("splash"),seen=false;try{seen=sessionStorage.getItem("lv_splash")==="1";sessionStorage.setItem("lv_splash","1");}catch(e){}
+if(seen){s.remove();return;}setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},350);},650);})();</script>
 
 <!-- ===================== ĐĂNG NHẬP ===================== -->
 <div id="loginScreen" class="login hidden">
@@ -8794,64 +8807,10 @@ function loadImage(src) {
   });
 }
 
-function makeIcon(size, rounded, logo) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const x = c.getContext("2d");
-  const r = rounded ? size * 0.22 : 0;
-  x.fillStyle = logo ? "#ffffff" : "#0B5E63";
-  x.beginPath();
-  x.moveTo(r, 0); x.lineTo(size - r, 0); x.quadraticCurveTo(size, 0, size, r);
-  x.lineTo(size, size - r); x.quadraticCurveTo(size, size, size - r, size);
-  x.lineTo(r, size); x.quadraticCurveTo(0, size, 0, size - r);
-  x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
-  x.closePath(); x.fill();
-  if (logo) {
-    // Logo Lovely căn giữa, chừa lề 10%
-    const box = size * 0.8;
-    const scale = Math.min(box / logo.width, box / logo.height);
-    const w = logo.width * scale, h = logo.height * scale;
-    x.drawImage(logo, (size - w) / 2, (size - h) / 2, w, h);
-    return c.toDataURL("image/png");
-  }
-  // Dự phòng: chữ L trắng trên nền xanh
-  x.fillStyle = "#ffffff";
-  x.font = `700 ${Math.round(size * 0.55)}px -apple-system, Segoe UI, Roboto, sans-serif`;
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  x.fillText("L", size / 2, size * 0.54);
-  return c.toDataURL("image/png");
-}
-
-async function setupPWA() {
+/** Biểu tượng & manifest cài app: dùng file tĩnh noibo.webmanifest + icons/ (Android lấy được biểu tượng khi cài) */
+function setupPWA() {
   $("#brandLogo").src = LOGO_DATA_URI;
   $("#loginLogo").src = LOGO_DATA_URI;
-  let logo = null;
-  try { logo = await loadImage(LOGO_DATA_URI); } catch (e) { logo = null; }
-  try {
-    const base = location.href.split(/[?#]/)[0];
-    const scope = base.substring(0, base.lastIndexOf("/") + 1);
-    const manifest = {
-      name: "Nha khoa Lovely",
-      short_name: "Nha khoa Lovely",
-      description: "Tiếp đón · Tư vấn · Thu ngân · Báo cáo – Nha Khoa Lovely",
-      start_url: base,
-      scope,
-      display: "standalone",
-      orientation: "any",
-      background_color: "#ffffff",
-      theme_color: "#0B5E63",
-      lang: "vi",
-      icons: [
-        { src: makeIcon(192, true, logo), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: makeIcon(512, true, logo), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    $("#manifestLink").href = URL.createObjectURL(blob);
-    $("#appleIcon").href = makeIcon(180, false, logo);
-    $("#favIcon").href = makeIcon(64, true, logo);
-  } catch (e) { /* bỏ qua nếu trình duyệt không hỗ trợ */ }
 }
 
 /* =====================================================================
@@ -11100,7 +11059,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.24";
+const APP_VERSION = "2026-12-14.25";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
