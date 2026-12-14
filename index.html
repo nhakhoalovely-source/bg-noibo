@@ -3970,7 +3970,7 @@ function tlQuickBtn(r, big) {
   const cls = big ? "btn-primary btn-lg" : "tlg-btn";
   if (canCashier() && isUnpaidBill(r)) return `<button class="${big ? "btn-success btn-lg" : "tlg-btn pay"}" data-act="pay" data-id="${esc(r.id)}">${big ? ic("wallet") + " " : ""}Thu tiền</button>`;
   if (canCheckin() && tlIsAppt(r) && r.date === todayVN()) return `<button class="${cls}" data-act="checkin-booking" data-id="${esc(r.id)}">${big ? ic("log-in") + " " : ""}Đến rồi</button>`;
-  if (canConsult() && hasBill(r) && r.status !== STATUS.PAID) return `<button class="${cls}" data-act="edit-bill" data-id="${esc(r.id)}">Sửa bill</button>`;
+  if (canConsult() && hasBill(r) && r.status !== STATUS.PAID && !(isDoctorRole() && r.status === STATUS.INSTALLMENT)) return `<button class="${cls}" data-act="edit-bill" data-id="${esc(r.id)}">Sửa bill</button>`;
   if (canConsult() && [STATUS.WAITING, STATUS.CONSULTING].includes(r.status)) return `<button class="${cls}" data-act="consult" data-id="${esc(r.id)}">${r.status === STATUS.CONSULTING ? "Tiếp tục" : "Khám"}</button>`;
   return "";
 }
@@ -11117,7 +11117,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-14.29";
+const APP_VERSION = "2026-12-14.30";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
