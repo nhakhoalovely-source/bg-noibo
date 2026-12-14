@@ -10563,7 +10563,8 @@ function bindPartnerAdminEvents() {
       else setPer({ mode: "custom", from: cur.from, to: cur.to > t ? t : cur.to }); }
     else if (act === "per-step") { const d = new Date(perNow().from + "T12:00:00"); d.setDate(d.getDate() + Number(b.dataset.d));
       setPer({ mode: "day", day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); }
-    else if (act === "ds-go") $(b.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else if (act === "ds-go") { const el = $(b.dataset.to), bar = $("#acctBody .per-bar");   // trừ chiều cao thanh kỳ (dính ở đầu) để không che tiêu đề
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (bar ? bar.offsetHeight + 16 : 12), behavior: "smooth" }); }
     else if (act === "per-month-go") { setPer({ mode: "month", month: b.dataset.m }); setTimeout(() => $("#rcLedger")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
     else if (act === "pt-open") openPartnerDetail(b.dataset.id);
     else if (act === "pt-back") { state.ptDetail = ""; renderPartnerAdmin(); }
@@ -11045,7 +11046,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.17";
+const APP_VERSION = "2026-12-14.18";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
