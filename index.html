@@ -2677,7 +2677,8 @@ const state = {
   services: [],
   config: { doctors: [], discounts: [], gifts: [], sources: [] },
   today: [],                 // hồ sơ hôm nay (tab Danh sách khách hàng)
-  dayCache: {},              // lịch các ngày đã xem / tải trước (trong bộ nhớ, xóa khi thoát)
+  dayCache: {},
+  inflight: [],              // thao tác đã hiện trên màn hình, đang gửi ngầm lên Google              // lịch các ngày đã xem / tải trước (trong bộ nhớ, xóa khi thoát)
   range: [],                 // hồ sơ theo bộ lọc ngày (Lịch sử Bill & Báo cáo)
   rangeKey: "",
   cart: Array.isArray(savedCart.items) ? savedCart.items : [],
@@ -4473,6 +4474,8 @@ function deviceId() {
   return d.slice(0, 40);
 }
 async function logout() {
+  // Đang gửi ngầm: chờ xong (lỗi mạng thì tự vào hàng đợi) rồi mới thoát
+  if (state.inflight.length) { toast("⏳ Đang lưu nốt thao tác vừa bấm…", "info", 3000); try { await waitInflight(); } catch (e) {} }
   // Còn thao tác chưa gửi (mất mạng): gửi trước; vẫn chưa gửi được thì cảnh báo rõ – không xóa để khỏi mất tiền thu
   if (myQueue().length && navigator.onLine) { try { await flushQueue(); } catch (e) {} }
   const left = myQueue().length;
@@ -4486,7 +4489,7 @@ async function logout() {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4512,7 +4515,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -5058,7 +5061,7 @@ function checkAuthError(data) {
   state.session = null;
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -5079,6 +5082,14 @@ async function submitAction(payload) {
   // Mã thao tác cố định: gửi lại từ hàng đợi (rớt mạng / quá 25 giây) -> máy chủ nhận ra và không ghi trùng
   if (!payload.opId) payload.opId = "Q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   if (!navigator.onLine) { enqueue(payload); return { ok: true, queued: true }; }
+  // Thao tác thường ngày: hiện kết quả NGAY, gửi lên Google phía sau (Google trả lời mất ~2–4 giây)
+  if (FAST_ACTIONS.includes(payload.action)) {
+    const rec = findRecord(payload.id);
+    const item = { payload, role: queueRole(), base: rec ? Number(rec.collected) || 0 : 0 };
+    state.inflight.push(item);
+    item.promise = sendInBackground(item);
+    return { ok: true, queued: false, fast: true, res: {} };
+  }
   try {
     const res = await postAPI(payload);
     if (res.status === "success") return { ok: true, queued: false, res };
@@ -5091,6 +5102,78 @@ async function submitAction(payload) {
 }
 
 /* =====================================================================
+   GỬI NGẦM (hiện ngay, máy chủ xác nhận sau)
+   ===================================================================== */
+const FAST_ACTIONS = ["checkin", "checkin_booking", "confirm_schedule", "booking_note", "cancel_booking",
+                      "remind_customer", "start_consult", "set_progress", "pay", "save_bill"];
+const FAST_LABEL = { checkin: "tiếp nhận khách", checkin_booking: "check-in", confirm_schedule: "xếp lịch", booking_note: "ghi chú",
+  cancel_booking: "hủy lịch", remind_customer: "ghi nhận nhắc khách", start_consult: "mở tư vấn", set_progress: "tiến độ",
+  pay: "thu tiền", save_bill: "gửi bill" };
+async function sendInBackground(item) {
+  const p = item.payload;
+  const done = () => { state.inflight = state.inflight.filter(x => x !== item); renderSending(); };
+  renderSending();
+  let res;
+  try { res = await postAPI(p); }
+  catch (err) {
+    done();
+    // Mạng chập chờn / Google quá tải / quá thời gian: vào hàng đợi, tự gửi lại (máy chủ chống ghi trùng theo mã thao tác)
+    enqueue(p, item.role);
+    mergeLocalPending(); renderCustomers(); renderTabBadges();
+    toast(`📴 Chưa gửi được ${FAST_LABEL[p.action] || "thao tác"} – đã lưu vào hàng đợi, app tự gửi lại`, "warn", 5000);
+    return;
+  }
+  done();
+  if (res.code === "UNAUTHORIZED") { enqueue(p, item.role); return; }   // hết phiên: giữ lại, gửi sau khi nhập PIN
+  if (res.status !== "success") {
+    const nm = (findRecord(p.id) || {}).name || p.name || "";
+    toast(`⚠️ CHƯA LƯU ĐƯỢC ${(FAST_LABEL[p.action] || "thao tác").toUpperCase()}${nm ? " – " + nm : ""}: ${res.message || "lỗi không xác định"}. App đã tải lại dữ liệu đúng.`, "error", 9000);
+    try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+    resyncAfterFail();
+    return;
+  }
+  fastResult(p, res.duplicate ? {} : res);
+  loadToday(true);
+  if (state.rangeKey) loadRange(true);
+}
+/** Máy chủ từ chối: bỏ dấu thay đổi đã biết -> tải lại đầy đủ, màn hình về đúng dữ liệu thật */
+function resyncAfterFail() {
+  state.stamps = {};
+  state.dayCache = {};
+  state.rangeCache = {};
+  loadToday(false);
+  if (state.rangeKey) loadRange(false);
+}
+/** Thông tin máy chủ trả về sau khi lưu (cảnh báo, ưu đãi Đối tác...) */
+function fastResult(p, res) {
+  if (!res) return;
+  if (p.action === "save_bill" && res.totalPaid !== undefined) {
+    [state.today, state.upcoming || [], state.range || []].forEach(list => {
+      const x = list.find(y => y.id === p.id);
+      if (x) Object.assign(x, { totalPaid: Number(res.totalPaid) || 0, partnerDiscount: Number(res.partnerDiscount) || 0, giftRate: Number(res.giftRate) || 0 });
+    });
+    if (res.partnerDiscount) toast(`🎁 Đã trừ ưu đãi Đối tác tặng khách ${money(res.partnerDiscount)} (${res.giftRate}%)`, "info", 5000);
+    renderCustomers();
+  }
+  if (p.action === "start_consult" && res.warning) {
+    const r = findRecord(p.id); if (r) r.bookingExpired = true;
+    toast("⛔ " + res.warning, "error", 9000);
+    return;
+  }
+  if (res.warning) toast("⚠️ " + res.warning, "warn", 9000);
+  else if (p.action === "checkin" && res.partner) toast(`Đối tác của ${p.name || "khách"}: ${res.partner}${res.bookType ? " (" + res.bookType + ")" : ""}`, "info", 4500);
+}
+/** Biểu tượng "đang lưu" trên thanh trên cùng */
+function renderSending() {
+  const n = state.inflight.length;
+  const b = $("#btnRefresh");
+  if (b) b.classList.toggle("loading", n > 0 || state.loadingToday || state.loadingRange);
+  document.body.classList.toggle("is-sending", n > 0);
+}
+/** Chờ các thao tác đang gửi ngầm xong (tối đa thời gian chờ 1 yêu cầu) */
+function waitInflight() { return Promise.all(state.inflight.map(i => i.promise).filter(Boolean)); }
+
+/* =====================================================================
    HÀNG ĐỢI OFFLINE
    ===================================================================== */
 function getQueue() { const q = lsGet(LS.queue, []); return Array.isArray(q) ? q : []; }
@@ -5099,9 +5182,9 @@ function queueRole() { return state.session ? state.session.roleKey : ""; }
 function myQueue() { const r = queueRole(); return getQueue().filter(x => !x.role || x.role === r); }
 function saveQueue(q) { lsSet(LS.queue, q); renderQueueBadge(); }
 
-function enqueue(payload) {
+function enqueue(payload, roleKey) {
   const q = getQueue();
-  q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), payload, at: Date.now(), role: queueRole() });
+  q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), payload, at: Date.now(), role: roleKey || queueRole() });
   saveQueue(q);
 }
 
@@ -5235,7 +5318,14 @@ function applyLocalTo(list, p, pending, includesToday) {
   if (pending) r._pending = true;
 }
 
-function mergeLocalPending() { myQueue().forEach(q => applyLocal(q.payload, true)); }
+function mergeLocalPending() {
+  myQueue().forEach(q => applyLocal(q.payload, true));
+  // Đang gửi ngầm: dữ liệu máy chủ có thể chưa có -> giữ thay đổi trên màn hình (thu tiền: máy chủ đã ghi thì không cộng lần 2)
+  (state.inflight || []).forEach(it => {
+    if (it.payload.action === "pay") { const r = findRecord(it.payload.id); if (r && (Number(r.collected) || 0) > it.base) return; }
+    applyLocal(it.payload, true);
+  });
+}
 
 /* =====================================================================
    MẠNG, TỰ ĐỘNG LÀM MỚI & CHUÔNG
@@ -5719,7 +5809,7 @@ function customerCardHTML(r) {
       ${hasBill(r) ? billMiniHTML(r) : ""}
       ${installmentLineHTML(r)}
       ${progressHTML(r)}
-      ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
+      ${r._pending ? `<div class="pending-sync">⏳ Đang lưu lên Google Sheet…</div>` : ""}
       <div class="card-actions">${actions.join("")}</div>
     </article>`;
 }
@@ -8017,7 +8107,7 @@ function billCardHTML(r) {
         <div class="r"><span>Còn lại</span><span>${money(remainingAmt(r))}</span></div>` : ""}
       </div>
       ${progressHTML(r)}
-      ${r._pending ? `<div class="pending-sync">⏳ Thay đổi chưa đồng bộ lên Google Sheet</div>` : ""}
+      ${r._pending ? `<div class="pending-sync">⏳ Đang lưu lên Google Sheet…</div>` : ""}
       ${isPaid
         ? `<div class="locked">${paidLabel(r)}</div>${actions.length ? `<div class="card-actions">${actions.join("")}</div>` : ""}`
         : `<div class="card-actions">${actions.join("")}</div>`}
@@ -8985,17 +9075,27 @@ function bindInstallmentEvents() {
 function isAccountantRole() { return !!state.session && state.session.roleKey === "accountant"; }
 
 /** Tải dữ liệu trang Kế toán (yêu cầu rút + danh sách đối tác) */
+/** Sau khi Kế toán lưu: tải lại danh sách + đối soát tháng đang xem (không hiện khung chờ, không tải lại sao lưu / nhật ký cũ) */
+function acctReloadAfterWrite() {
+  state.wdCache = {};
+  loadPartnerAdmin(true);
+  loadRecon(reconMonthValue(), true);
+  loadReconFlags();
+}
 async function loadPartnerAdmin(silent = false) {
   const box = $("#acctBody");
   if (!box || !isAccountantRole()) return;
   if (!state.wdList && !silent) box.innerHTML = skeletonCards(3);
   let wd, pl;
+  const reqKey = perKeyNow();
   try {
     [wd, pl] = await Promise.all([postAPI({ action: "withdraw_list", from: perNow().from, to: perNow().to > todayVN() ? todayVN() : perNow().to }), postAPI({ action: "partner_list" })]);
   } catch (e) {
     wd = pl = { status: "error", message: e.message || "Không kết nối được máy chủ" };
   }
-  if (wd.status === "success") { state.wdList = wd.requests || []; if (Array.isArray(wd.holidays)) state.holidays = wd.holidays; state.wdRange = { from: wd.from, to: wd.to, total: wd.doneTotal || 0, sum: wd.doneSum || 0 }; }
+  if (wd.status === "success" && reqKey !== perKeyNow()) { state.wdCache = state.wdCache || {}; state.wdCache[reqKey] = { list: wd.requests || [], range: { from: wd.from, to: wd.to, total: wd.doneTotal || 0, sum: wd.doneSum || 0 } }; wd = { status: "success", stale: true }; }
+  if (wd.status === "success" && !wd.stale) { state.wdList = wd.requests || []; if (Array.isArray(wd.holidays)) state.holidays = wd.holidays; state.wdRange = { from: wd.from, to: wd.to, total: wd.doneTotal || 0, sum: wd.doneSum || 0 };
+    state.wdCache = state.wdCache || {}; state.wdCache[reqKey] = { list: state.wdList, range: state.wdRange }; }
   if (pl.status === "success") state.partnerList = pl.partners || [];
   if (wd.status === "success" && pl.status === "success") acctNotifyNew();
   state.lastSync = new Date();
@@ -9126,11 +9226,15 @@ function setPer(obj) {
   if (obj.mode === "day" && obj.day > t) obj.day = t;
   state.per = obj; state.wdLimit = 30; state.auditLimit = 30; state.wdOpenId = "";
   const p = perNow();
+  // Kỳ đã xem -> hiện ngay bản trong máy, rồi cập nhật phía sau
+  const hit = (state.wdCache || {})[perKeyNow()];
+  if (hit) { state.wdList = hit.list; state.wdRange = hit.range; }
   renderPartnerAdmin();
   if (!(state.recon || {})[p.key]) loadRecon(p.key);
   loadAuditPeriod();
   loadPartnerAdmin(true);
 }
+function perKeyNow() { const p = perNow(); return `${p.from}|${p.to}`; }
 function setPerMonth(m) { if (m) state.per = { mode: "month", month: m }; }
 function reconMonthValue() { return perNow().key; }
 function reconReq(key) {
@@ -10054,7 +10158,7 @@ async function submitPaid(btn) {
   closeModal();
   delete w.fixChoice; delete w.fixNote; delete w.flagFix;
   toast("✅ " + res.message, "success", 4000);
-  loadPartnerAdmin();
+  acctReloadAfterWrite();
 }
 /** Yêu cầu đã chi nhưng có đợt lệch: ghi khoản chi dư / chi thiếu để trừ / cộng vào lần rút sau */
 async function adjustPaidWithdraw(id, btn) {
@@ -10070,7 +10174,7 @@ async function adjustPaidWithdraw(id, btn) {
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   if (res.status !== "success") { btn.disabled = false; return toast(res.message, "error", 5000); }
   toast("✅ " + res.message, "success", 5000);
-  loadPartnerAdmin();
+  acctReloadAfterWrite();
 }
 
 async function decideWithdraw(id, decision, btn) {
@@ -10086,7 +10190,7 @@ async function decideWithdraw(id, decision, btn) {
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
   if (res.status !== "success") { toast(res.message, "error", 5000); btn.disabled = false; return renderPartnerAdmin(); }
   toast("✅ " + res.message, "success", 4000);
-  loadPartnerAdmin();
+  acctReloadAfterWrite();
 }
 
 async function setPartnerStatus(id, st, btn) {
@@ -10645,7 +10749,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.5";
+const APP_VERSION = "2026-12-14.6";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
