@@ -1785,6 +1785,15 @@
   .ac-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .ac-h svg{width:20px;height:20px;color:var(--primary)}
   .ac-h small{font-weight:500;color:var(--muted);font-size:13px}
+  .ds-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .ds-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);cursor:pointer;min-width:0}
+  .ds-card small{font-size:12px;font-weight:700;color:var(--muted)} .ds-card b{font-size:20px;font-weight:800;color:var(--ink,#0f172a)} .ds-card span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .ds-card.warn{background:#FFF7ED;border-color:#FDBA74} .ds-card.warn b{color:#B45309} .ds-card.ok b{color:#047857}
+  .ds-ok{display:flex;align-items:center;gap:8px;margin:0;color:#047857;font-weight:600;font-size:13.5px} .ds-ok svg{width:18px;height:18px;flex:none}
+  .ds-quiet{padding-top:12px;padding-bottom:12px} .ds-quiet h3.ac-h{margin-bottom:6px}
+  .fn-table small.fn-good{color:#047857;font-weight:700} .fn-table small.fn-low{color:#B45309;font-weight:700}
+  .rc-lockbar{display:flex;justify-content:flex-end;margin-top:12px} .rc-lockbar .rc-lockall{min-height:44px;padding:0 18px} .rc-lockbar .rc-lockall:disabled{opacity:.55}
+  @media (max-width:520px){ .ds-sum{gap:6px} .ds-card{padding:10px} .ds-card b{font-size:16px} .ds-card small{font-size:11px} .ds-card span{white-space:normal;font-size:11px} .rc-lockbar .rc-lockall{width:100%} }
   .ac-chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#EEF2F4;color:#475569}
   .ac-chip.ok{background:var(--mint);color:var(--primary)}
   .ac-chip.warn{background:#FEF3C7;color:#92400E}
@@ -9196,6 +9205,21 @@ async function loadFunnel() {
   state.funnel[key] = r;
   if (state.acctTab === "ds") renderPartnerAdmin();
 }
+/** Màu tỉ lệ đã trả: xanh ≥ 50%, cam < 25% (chỉ khi đã có ≥ 3 lịch tới ngày) */
+function fnRate(a, b) { if (!b || b < 3) return ""; const r = a / b; return r >= .5 ? "fn-good" : r < .25 ? "fn-low" : ""; }
+/** A · Thanh tóm tắt tab Đối soát: bấm ô nào nhảy tới phần đó */
+function dsSummaryHTML() {
+  const L = state.rcFlags, f = (state.funnel || {})[funnelKey()], per = perNow();
+  const data = per.month ? (state.recon || {})[reconMonthValue()] : null, sums = data ? data.summary || [] : [];
+  const t = f && f.status === "success" ? f.total : null, due = t ? t.booked - t.waiting : 0;
+  const locked = sums.filter(x => x.lock && !x.changed).length;
+  const card = (to, cls, lbl, val, sub) => `<button class="ds-card ${cls}" data-act="ds-go" data-to="${to}"><small>${lbl}</small><b>${val}</b><span>${sub}</span></button>`;
+  return `<div class="ds-sum">
+    ${card("#rcQueue", L && L.length ? "warn" : "ok", "Cần đối soát", !L ? "…" : L.length ? `${L.length} dòng lệch` : "Không lệch", !L ? "" : L.length ? "bấm để xử lý" : "máy tự kiểm")}
+    ${card("#fnPanel", "", "Đến khám / đặt lịch", !t ? "…" : due ? Math.round(t.came / due * 100) + "%" : "—", t ? `${t.booked} đặt → ${t.came} đến · ${t.paid} đã trả` : "")}
+    ${card("#rcLedger", per.month && sums.length && locked < sums.length ? "warn" : "", "Sổ hoa hồng đã chốt", !per.month ? "—" : !data ? "…" : sums.length ? `${locked}/${sums.length}` : "0", !per.month ? "chọn xem theo Tháng" : sums.length ? "đối tác" : "chưa phát sinh")}
+  </div>`;
+}
 function funnelPanelHTML() {
   const key = funnelKey(), f = (state.funnel || {})[key];
   if (!f && state.funnelLoading !== key) setTimeout(loadFunnel, 0);
@@ -9203,14 +9227,14 @@ function funnelPanelHTML() {
   const open = !!state.funnelOpen;
   const head = `<button class="btn-link" data-act="fn-toggle" style="float:right">${open ? "Thu gọn ▴" : "Xem đủ ▾"}</button>
     <h3 class="ac-h">${ic("bar-chart-3")} Hiệu quả đối tác · ${esc(perNow().label)}</h3>`;
-  if (!f) return `<div class="panel rep-section">${head}${skeletonCards(1)}</div>`;
-  if (f.status !== "success") return `<div class="panel rep-section">${head}<p class="sec-empty">${esc(f.message || "Không tải được")}</p></div>`;
+  if (!f) return `<div class="panel rep-section" id="fnPanel">${head}${skeletonCards(1)}</div>`;
+  if (f.status !== "success") return `<div class="panel rep-section" id="fnPanel">${head}<p class="sec-empty">${esc(f.message || "Không tải được")}</p></div>`;
   const t = f.total, list = open ? f.partners : f.partners.slice(0, 5);
   const row = p => `<tr><td class="wrap"><b>${esc(p.name || p.partnerId)}</b></td><td class="num">${p.booked}</td>
     <td class="num">${p.came} <small>${pct(p.came, p.booked - p.waiting)}</small></td><td class="num">${p.billed}</td>
-    <td class="num">${p.paid} <small>${pct(p.paid, p.booked - p.waiting)}</small></td><td class="num">${money(p.revenue)}</td><td class="num">${money(p.commission)}</td></tr>`;
+    <td class="num">${p.paid} <small class="${fnRate(p.paid, p.booked - p.waiting)}">${pct(p.paid, p.booked - p.waiting)}</small></td><td class="num">${money(p.revenue)}</td><td class="num">${money(p.commission)}</td></tr>`;
   const docs = f.doctors || [];
-  return `<div class="panel rep-section">${head}
+  return `<div class="panel rep-section" id="fnPanel">${head}
     <p class="sec-hint">Tính theo ngày khách đặt lịch trong kỳ. <b>Đến khám %</b> và <b>Đã trả %</b> tính trên số lịch đã tới ngày (bỏ lịch còn đang chờ). ${t.booked ? `Cả kỳ: <b>${t.booked}</b> lượt đặt → <b>${t.came}</b> đến (${pct(t.came, t.booked - t.waiting)}) → <b>${t.paid}</b> đã trả (${pct(t.paid, t.booked - t.waiting)}) · doanh thu <b>${money(t.revenue)}</b> · hoa hồng <b>${money(t.commission)}</b>.` : ""}</p>
     ${f.partners.length ? `<div class="table-wrap"><table class="rep-table rpt fn-table"><thead><tr><th>Đối tác</th><th class="num">Đặt lịch</th><th class="num">Đến khám</th><th class="num">Chốt bill</th><th class="num">Đã trả</th><th class="num">Doanh thu</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${list.map(row).join("")}</tbody></table></div>${!open && f.partners.length > 5 ? `<p class="sec-hint">Đang hiện 5/${f.partners.length} đối tác doanh thu cao nhất.</p>` : ""}`
@@ -9501,11 +9525,12 @@ function reconPanelHTML() {
   const per = perNow();
   const prevM = monthChoices()[1], prevD = (state.recon || {})[prevM];
   const prevOpen = prevD && prevM !== per.month ? (prevD.summary || []).filter(x => !x.lock || x.changed).length : 0;
+  const lockBtn = !per.month ? `<span class="sec-hint" style="margin:0">Chốt sổ: chọn xem theo <b>Tháng</b></span>` : data && sums.length ? month >= todayVN().slice(0, 7) ? `<button class="btn-success rc-lockall" disabled>Tháng chưa kết thúc – chốt từ 01/${esc(fmtDMY(monthAfter(month)))}</button>`
+        : `<button class="btn-success rc-lockall" data-act="rc-lock-month" ${toLock ? "" : "disabled"}>${toLock ? `✓ Chốt tháng ${esc(mm)}${toLock < sums.length ? ` (${toLock} đối tác)` : ""}` : flagged ? `Còn ${flagged} đối tác lệch – chưa chốt được` : "✓ Đã chốt cả tháng"}</button>` : "";
   return `<div class="panel rep-section" id="rcLedger">
     <div class="rc-head"><h3 class="ac-h" style="margin:0">${ic("book-check")} Sổ hoa hồng · ${esc(per.label)}</h3>
       <button class="btn-outline rc-xl" data-act="xl-export" title="File Excel: Tổng hợp (sổ công nợ) · Chi tiết từng đợt hoa hồng · Yêu cầu rút · Đối soát">${ic("file-spreadsheet")} Tải Excel</button>
-      ${!per.month ? `<span class="sec-hint" style="margin:0">Chốt sổ: chọn xem theo <b>Tháng</b></span>` : data && sums.length ? month >= todayVN().slice(0, 7) ? `<button class="btn-success rc-lockall" disabled>Tháng chưa kết thúc – chốt từ 01/${esc(fmtDMY(monthAfter(month)))}</button>`
-        : `<button class="btn-success rc-lockall" data-act="rc-lock-month" ${toLock ? "" : "disabled"}>${toLock ? `✓ Chốt tháng ${esc(mm)}${toLock < sums.length ? ` (${toLock} đối tác)` : ""}` : flagged ? `Còn ${flagged} đối tác lệch – chưa chốt được` : "✓ Đã chốt cả tháng"}</button>` : ""}</div>
+</div>
     ${prevOpen ? `<div class="wd-warn">⚠ Tháng ${esc(prevM.split("-").reverse().join("/"))} còn ${prevOpen} đối tác chưa chốt sổ. <button class="btn-link ac-jl" data-act="per-month-go" data-m="${prevM}">Xem tháng ${esc(prevM.split("-").reverse().join("/"))} để chốt ›</button></div>` : ""}
     <p class="sec-hint">Từng đợt khách thanh toán kèm % gốc, % đối tác tặng khách, % thực nhận và lý do. Máy đã tự kiểm trong 7 ngày giữ; cuối tháng chỉ cần bấm <b>Chốt tháng</b> để khóa sổ. Đối tác còn dòng lệch phải xử lý ở <b>Cần đối soát</b> trước.</p>
     ${state.reconLoading && !data ? skeletonCards(2) : !data ? `<p class="sec-empty">${esc(state.reconError || "Chưa tải dữ liệu đối soát.")}</p>`
@@ -9519,6 +9544,7 @@ function reconPanelHTML() {
         <div class="ac-list rc-list"><div class="ac-row rc-prow rc-phead"><span>Đối tác</span><span>Đầu kỳ</span><span>Phát sinh</span><span>Hoàn / điều chỉnh</span><span>Đã chuyển</span><span>Cuối kỳ</span><span>Trạng thái</span><span></span></div>
           ${sums.map(s => reconCardHTML(s, data.lines || [], month)).join("")}
           <div class="ac-row rc-prow rc-pfoot"><span class="ac-main"><b>Cộng ${sums.length} đối tác</b><small>Đầu kỳ + Phát sinh + Hoàn / điều chỉnh − Đã chuyển = Cuối kỳ</small></span><span class="ac-amt">${money(total("opening"))}</span><span class="ac-amt gold">${money(total("accrued"))}</span><span class="ac-amt">${money(total("refundAdj"))}</span><span class="ac-amt">${money(total("paidOut"))}</span><span class="ac-amt"><b>${money(total("closing"))}</b></span><span></span><span></span></div></div>`}
+    ${lockBtn ? `<div class="rc-lockbar">${lockBtn}</div>` : ""}
   </div>`;
 }
 async function reconAction(act, pid, btn) {
@@ -9559,9 +9585,9 @@ function reconQueueHTML() {
   const stateTxt = l => l.state === "Đang kiểm tra" || l.state === "Đang chờ" ? `<span class="rc-st">${dueText({ due: l.releaseDate || "", left: daysUntil(l.releaseDate || "") }, "Hạn xử lý")}${l.state === "Đang kiểm tra" ? " – đối tác chưa rút được khoản này" : ""}</span>`
     : l.state === "Đang chờ duyệt chi" ? `<span class="rc-st warn">Chờ chuyển (trong yêu cầu rút)</span>`
     : l.state === "Đã nhận" ? `<span class="rc-st">Đã chuyển cho đối tác</span>` : `<span class="rc-st">${esc(l.state || "")}</span>`;
-  return `<div class="panel rep-section" id="rcQueue">
+  return `<div class="panel rep-section${L && !L.length ? " ds-quiet" : ""}" id="rcQueue">
     <h3 class="ac-h">${ic("shield-check")} Cần đối soát ${L && L.length ? `<span class="ac-chip warn">${L.length} dòng lệch</span>` : ""}</h3>
-    ${!L ? skeletonCards(1) : !L.length ? `<p class="sec-hint">✓ Không có dòng lệch. Máy tự kiểm mọi đợt khách thanh toán trong 7 ngày giữ – dòng khớp tự chuyển sang “Có thể rút”, Kế toán không cần làm gì.</p>`
+    ${!L ? skeletonCards(1) : !L.length ? `<p class="ds-ok">${ic("check-circle-2")} Không có dòng lệch – máy tự kiểm mọi đợt trong 7 ngày giữ, không cần làm gì.</p>`
       : `<p class="sec-hint">Hoa hồng đã ghi khác số máy tính lại theo luật (thường do sửa tay trên Google Sheet, hoàn tiền hết rồi chốt lại bill, hoặc gộp / tách hồ sơ). Cần xử lý trong 7 ngày giữ – quá hạn thì đối tác chưa rút được khoản đó.</p>
       <div class="rc-scroll"><table class="rc-table rc-queue">
         <thead><tr><th>Ngày</th><th>Đối tác · khách</th><th style="text-align:right">Khách trả</th><th style="text-align:right">Đã ghi → tính lại</th><th>Tình trạng · xử lý</th></tr></thead>
@@ -9853,7 +9879,7 @@ function renderPartnerAdmin(err = "") {
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${detail ? partnerDetailHTML(state.ptDetail) : ""}
-    ${at === "ds" ? reconQueueHTML() + funnelPanelHTML() + reconPanelHTML() : ""}
+    ${at === "ds" ? dsSummaryHTML() + reconQueueHTML() + funnelPanelHTML() + reconPanelHTML() : ""}
     ${at === "partners" && !detail ? `<div class="panel rep-section">
       <h3 class="ac-h">${ic("users")} Đối tác <small>· ${partners.length} tài khoản · ${count("Hoạt động")} hoạt động</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
@@ -10537,6 +10563,7 @@ function bindPartnerAdminEvents() {
       else setPer({ mode: "custom", from: cur.from, to: cur.to > t ? t : cur.to }); }
     else if (act === "per-step") { const d = new Date(perNow().from + "T12:00:00"); d.setDate(d.getDate() + Number(b.dataset.d));
       setPer({ mode: "day", day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); }
+    else if (act === "ds-go") $(b.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" });
     else if (act === "per-month-go") { setPer({ mode: "month", month: b.dataset.m }); setTimeout(() => $("#rcLedger")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
     else if (act === "pt-open") openPartnerDetail(b.dataset.id);
     else if (act === "pt-back") { state.ptDetail = ""; renderPartnerAdmin(); }
@@ -11018,7 +11045,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.16";
+const APP_VERSION = "2026-12-14.17";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
