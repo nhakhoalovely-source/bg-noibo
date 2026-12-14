@@ -9407,7 +9407,8 @@ function monthsBetween(from, to) {
 }
 function perBarHTML() {
   const p = perNow(), t = todayVN();
-  const seg = [["day", "Ngày"], ["month", "Tháng"], ["custom", "Tùy chỉnh"]].map(([k, l]) => `<button data-act="per-mode" data-k="${k}" class="${p.mode === k ? "active" : ""}">${l}</button>`).join("");
+  const noDay = state.acctTab === "recon" || state.acctTab === "ds";   // Hoa hồng · Đối soát: chỉ Tháng | Tùy chỉnh
+  const seg = [["day", "Ngày"], ["month", "Tháng"], ["custom", "Tùy chỉnh"]].filter(([k]) => !(noDay && k === "day")).map(([k, l]) => `<button data-act="per-mode" data-k="${k}" class="${p.mode === k ? "active" : ""}">${l}</button>`).join("");
   const ctl = p.mode === "day" ? `<button class="per-step" data-act="per-step" data-d="-1" aria-label="Ngày trước">‹</button><input type="date" id="perDay" value="${esc(p.from)}" max="${esc(t)}"><button class="per-step" data-act="per-step" data-d="1" aria-label="Ngày sau" ${p.from >= t ? "disabled" : ""}>›</button>`
     : p.mode === "month" ? `<select id="perMonth" aria-label="Chọn tháng">${monthChoices(36).map(m => `<option value="${m}" ${m === p.month ? "selected" : ""}>Tháng ${m.split("-").reverse().join("/")}</option>`).join("")}</select>`
     : `<label>Từ <input type="date" id="perFrom" value="${esc(p.from)}" max="${esc(t)}"></label><label>đến <input type="date" id="perTo" value="${esc(p.to)}" max="${esc(t)}"></label>`;
@@ -9861,6 +9862,7 @@ function renderPartnerAdmin(err = "") {
   if (!state.acctTab || state.acctTab === "home") state.acctTab = "recon";
   if (state.acctTab === "wd") state.acctTab = "recon";
   const at = state.acctTab;
+  if ((at === "recon" || at === "ds") && state.per && state.per.mode === "day") { const d = state.per.day || todayVN(); return setPer({ mode: "month", month: d.slice(0, 7) }); }   // tab này không xem theo ngày
   const unread = acctUnread();
   // 4 tab: Hoa hồng (chi trả) · Đối soát (cần đối soát · hiệu quả · sổ hoa hồng) · Đối tác (danh sách) · Sao kê
   const tabs = [["recon", "wallet", "Hoa hồng", (todo.wd + todo.call.length) || ""],
@@ -11070,7 +11072,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.19";
+const APP_VERSION = "2026-12-14.20";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
