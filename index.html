@@ -10402,7 +10402,7 @@ function openPaidModal(w) {
     <label>Ngày chuyển tiền thật <input type="date" id="pdDate" value="${esc(todayVN())}" min="${esc(String(w.created).slice(0, 10))}" max="${esc(todayVN())}"></label>
     <label>Mã giao dịch ngân hàng <small style="font-weight:500;color:var(--muted)">(trên biên lai / sao kê, không bắt buộc)</small>
       <input type="text" id="pdRef" maxlength="40" placeholder="VD: FT25344123456" autocomplete="off"></label>
-    ${Date.now() < (state.otpOkUntil || 0) ? `<p class="sec-hint">🔐 Đã xác nhận mã – không cần nhập lại tới ${esc(new Date(state.otpOkUntil).toTimeString().slice(0, 5))}.</p>` : `
+    ${!state.payNeedOtp ? "" : Date.now() < (state.otpOkUntil || 0) ? `<p class="sec-hint">🔐 Đã xác nhận mã – không cần nhập lại tới ${esc(new Date(state.otpOkUntil).toTimeString().slice(0, 5))}.</p>` : `
     <div class="otp-row" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
       <label style="flex:1">🔐 Mã xác nhận (gửi về Gmail phòng khám)
         <input type="text" id="pdOtp" inputmode="numeric" maxlength="6" placeholder="6 số" autocomplete="one-time-code" style="letter-spacing:4px;font-weight:700"></label>
@@ -10441,8 +10441,8 @@ async function submitPaid(btn) {
   const otp = (($("#pdOtp") || {}).value || "").replace(/\D/g, "");
   try { res = await postAPI(Object.assign({ action: "withdraw_decide", id, decision: "paid", note: "", by: "Kế toán", amount: Number(btn.dataset.amount), paidDate, txRef, otp }, extra)); }
   catch (e) { res = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
-  if (res.code === "NEED_OTP") {
-    state.otpOkUntil = 0;
+  if (res.code === "NEED_OTP") {   // máy chủ cũ còn đòi mã -> hiện lại ô nhập mã
+    state.otpOkUntil = 0; state.payNeedOtp = true;
     btn.disabled = false; btn.textContent = `✓ Đã chuyển`;
     if (!$("#pdOtp")) openPaidModal(w);
     const o = $("#pdOtp"); if (o) { o.focus(); o.select(); }
@@ -11070,7 +11070,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.21";
+const APP_VERSION = "2026-12-14.22";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
