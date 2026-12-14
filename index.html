@@ -1001,7 +1001,8 @@
   .omni-card .oc-meta{color:#475569;font-size:13.5px;margin-top:2px}
   .omni-card .oc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:flex-end}
   .omni-card .oc-row label{display:grid;gap:4px;font-size:12px;color:#475569;flex:1;min-width:150px}
-  .omni-card .oc-row select,.omni-card .oc-row input{min-height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 10px;font-size:15px;background:#fff}
+  .omni-card .oc-row select,.omni-card .oc-row input{min-height:44px;border:1px solid #CBD5E1;border-radius:12px;padding:0 10px;font-size:15px;background:#fff;width:100%;min-width:0;box-sizing:border-box}
+  @media(max-width:480px){.omni-card h4 .oc-edit{float:none;display:inline-flex;align-items:center;margin:6px 6px 0 0 !important;vertical-align:middle}.omni-card h4{line-height:1.9}}
   .omni-card .oc-hist{font-size:13px;color:#334155;margin-top:8px;white-space:pre-line;max-height:78px;overflow:auto;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px}
   .omni-card .oc-kv{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-top:6px}
   .omni-card .oc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -1521,6 +1522,14 @@
   /* ---------- Màn hình nhỏ ---------- */
   @media (max-width:900px){
     .kpi-grid{grid-template-columns:1fr 1fr}
+  }
+  .fn-table th,.fn-table td{padding:10px 6px}
+  .fn-table td small{display:block;font-size:11.5px;color:#64748b}
+  /* Điện thoại hẹp: chữ "Online" thu thành chấm xanh để 6 nút trên cùng (Kế toán) nằm 1 hàng */
+  @media (max-width:430px){
+    .top-actions .net > span{display:none}
+    .top-actions .net{padding:0;min-width:44px;justify-content:center}
+    .top-actions{gap:6px}
   }
   @media (max-width:640px){
     .confirm-actions,.field-row,.hist-tools,.drawer-actions{grid-template-columns:1fr}
@@ -2751,7 +2760,12 @@ const state = {
 /** Thẻ icon Lucide nét mảnh */
 /** Ghi chú để hiển thị: bỏ "Khách chưa chọn ngày/giờ" (và "Hẹn …, đến …" đi kèm – ngày đó chỉ là ngày tạm) */
 function noteShow(n) {
-  const parts = String(n || "").split(" · ").map(x => x.trim()).filter(Boolean);
+  // "↻ Tái khám theo bill HS-…" -> hiện tên dịch vụ của bill thay vì mã
+  const parts = String(n || "").split(" · ").map(x => x.trim()).filter(Boolean).map(x => {
+    const m = x.match(/^↻ Tái khám theo bill (\S+)$/); if (!m) return x;
+    const b = typeof findRecord === "function" ? findRecord(m[1]) : null;
+    return "↻ Tái khám theo bill: " + (b ? billShortName(b) : m[1]);
+  });
   if (!parts.some(x => /chưa chọn ngày/i.test(x))) return parts.join(" · ");
   return parts.filter(x => !/chưa chọn ngày/i.test(x) && !/^Hẹn [\d/]+, đến [\d/]+$/.test(x)).join(" · ");
 }
@@ -9201,12 +9215,12 @@ function funnelPanelHTML() {
   const docs = f.doctors || [];
   return `<div class="panel rep-section">${head}
     <p class="sec-hint">Tính theo ngày khách đặt lịch trong kỳ. <b>Đến khám %</b> và <b>Đã trả %</b> tính trên số lịch đã tới ngày (bỏ lịch còn đang chờ). ${t.booked ? `Cả kỳ: <b>${t.booked}</b> lượt đặt → <b>${t.came}</b> đến (${pct(t.came, t.booked - t.waiting)}) → <b>${t.paid}</b> đã trả (${pct(t.paid, t.booked - t.waiting)}) · doanh thu <b>${money(t.revenue)}</b> · hoa hồng <b>${money(t.commission)}</b>.` : ""}</p>
-    ${f.partners.length ? `<div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Đối tác</th><th class="num">Đặt lịch</th><th class="num">Đến khám</th><th class="num">Chốt bill</th><th class="num">Đã trả</th><th class="num">Doanh thu</th><th class="num">Hoa hồng</th></tr></thead>
+    ${f.partners.length ? `<div class="table-wrap"><table class="rep-table rpt fn-table"><thead><tr><th>Đối tác</th><th class="num">Đặt lịch</th><th class="num">Đến khám</th><th class="num">Chốt bill</th><th class="num">Đã trả</th><th class="num">Doanh thu</th><th class="num">Hoa hồng</th></tr></thead>
       <tbody>${list.map(row).join("")}</tbody></table></div>${!open && f.partners.length > 5 ? `<p class="sec-hint">Đang hiện 5/${f.partners.length} đối tác doanh thu cao nhất.</p>` : ""}`
       : `<p class="sec-empty">Chưa có khách được giới thiệu đặt lịch trong kỳ này.</p>`}
     ${open && docs.length ? `<h3 class="ac-h" style="margin-top:16px">${ic("calendar-x")} Lỡ hẹn theo Bác sĩ</h3>
       <p class="sec-hint">Lịch hẹn có giờ, ngày hẹn trong kỳ và đã qua. Lỡ hẹn = đã xếp lịch nhưng khách không đến.</p>
-      <div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Bác sĩ</th><th class="num">Lịch hẹn</th><th class="num">Đến</th><th class="num">Lỡ hẹn</th><th class="num">Hủy</th></tr></thead>
+      <div class="table-wrap"><table class="rep-table rpt fn-table"><thead><tr><th>Bác sĩ</th><th class="num">Lịch hẹn</th><th class="num">Đến</th><th class="num">Lỡ hẹn</th><th class="num">Hủy</th></tr></thead>
       <tbody>${docs.map(d => `<tr><td><b>${esc(d.doctor)}</b></td><td class="num">${d.appts}</td><td class="num">${d.came}</td><td class="num"><b style="color:${d.missed / Math.max(1, d.appts) >= .2 ? "#B91C1C" : "inherit"}">${d.missed}</b> <small>${pct(d.missed, d.appts)}</small></td><td class="num">${d.canceled}</td></tr>`).join("")}</tbody></table></div>` : ""}
   </div>`;
 }
@@ -11060,7 +11074,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.12";
+const APP_VERSION = "2026-12-14.13";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
