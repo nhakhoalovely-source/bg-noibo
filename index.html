@@ -2149,6 +2149,7 @@
         <span id="netStatus" class="net glass"><i></i><span>Online</span></span>
         <button id="btnBell" class="btn-top glass bell-round hidden" data-act="bell-open" title="Thông báo" aria-label="Thông báo"><i data-lucide="bell"></i><b id="bellBadge" class="hidden"></b></button>
         <button id="btnSound" class="btn-top glass" title="Bật/tắt chuông báo (bấm để nghe thử)"></button>
+        <button id="btnGuide" class="btn-top glass hidden" data-act="guide-open" title="Hướng dẫn nhanh cho vai trò này" aria-label="Hướng dẫn"><i data-lucide="help-circle"></i></button>
         <button id="btnRefresh" class="btn-top glass" title="Làm mới dữ liệu"><span class="spin"><i data-lucide="refresh-cw"></i></span><span class="lbl">Làm mới</span></button>
         <button id="btnLogout" class="btn-top glass" title="Thoát / Đổi vai trò"><i data-lucide="log-out"></i><span class="lbl">Thoát / Đổi vai trò</span></button>
       </div>
@@ -4490,7 +4491,7 @@ async function logout() {
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   wipeLocalCustomers();
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.funnel = null; state.funnelLoading = ""; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -4516,7 +4517,7 @@ function startApp(session) {
   $("#omniWrap").classList.toggle("hidden", !canCheckin());
   $(".cust-search").classList.toggle("hidden", canCheckin());   // Lễ tân: 1 ô duy nhất (ô tiếp nhận vừa lọc danh sách)
   state.stamps = {}; state.patientsStamp = ""; state.monthly = null; state.acctTab = ""; state.pt = null; state.care = null; state.careHTML = ""; state.careSig = "";
-  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.patients = null; state.patientsAt = 0; state.recon = null; state.reconOpen = null; state.per = null; state.audit = null; state.backup = null; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.funnel = null; state.funnelLoading = ""; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   $("#omniInput").value = ""; $("#omniResults").innerHTML = "";
 
   renderTabs();
@@ -4532,6 +4533,8 @@ function startApp(session) {
   switchTab(r.tabs[0]);
   showView(canConsult() && state.cart.length && state.activeRecordId ? "checkout" : "list");
   renderAll();
+  if ($("#btnGuide")) $("#btnGuide").classList.toggle("hidden", isVipRole());
+  if (!isVipRole() && GUIDES[state.session.roleKey] && !lsGetGuideSeen(state.session.roleKey)) setTimeout(() => { if (!state.modalOpen) openGuide(true); }, 1200);
   if (isVipRole()) { restoreVipContact(); renderVip(); setTimeout(() => openVipBooking(), 450); }
   else { closeVipSheet(); $("#vipBar").classList.add("hidden"); }
 
@@ -5070,7 +5073,7 @@ function checkAuthError(data) {
   // Thông tin khách hàng luôn được xóa khi thoát -> người đăng nhập sau không thấy lại
   wipeLocalCustomers();
   state.patients = null; state.patientsAt = 0; state.forecast = null; state.nextInd = null; state.pm = null; state.journey = null;
-  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
+  state.recon = null; state.reconOpen = null; state.reconMonth = ""; state.per = null; state.audit = null; state.backup = null; state.auditMonth = ""; state.auditGroup = "all"; state.auditPartner = ""; state.wdList = null; state.rcFlags = null; state.rcFlagsAt = 0; state.partnerList = null; state.wdFrom = state.wdTo = state.wdPreset = ""; state.wdRange = null; state.wdLimit = 30; state.acctSeen = null; state.acctFeed = null; state.ptDetail = ""; state.ptHist = null; state.homeOpen = ""; state.dayCache = {}; state.prefetchAt = 0; state.wdCache = {}; state.otpOkUntil = 0; state.funnel = null; state.funnelLoading = ""; state.rangeCache = {}; state.rangePrefetchAt = 0; state.warmed = false; state.dayKnown = false; state.loadedDay = "";
   if ($("#omniInput")) $("#omniInput").value = "";
   if ($("#omniResults")) $("#omniResults").innerHTML = "";
   stopAutoRefresh();
@@ -9112,6 +9115,47 @@ function bindInstallmentEvents() {
 function isAccountantRole() { return !!state.session && state.session.roleKey === "accountant"; }
 
 /** Tải dữ liệu trang Kế toán (yêu cầu rút + danh sách đối tác) */
+/* ---------- Hiệu quả từng đối tác (phễu) + lỡ hẹn theo Bác sĩ – theo kỳ đang xem ---------- */
+function funnelKey() { const p = perNow(); return `${p.from}|${p.to > todayVN() ? todayVN() : p.to}`; }
+async function loadFunnel() {
+  const key = funnelKey();
+  if (state.funnelLoading === key) return;
+  state.funnelLoading = key;
+  const [from, to] = key.split("|");
+  let r;
+  try { r = await postAPI({ action: "partner_funnel", from, to }); }
+  catch (e) { r = { status: "error", message: e.message || "Không kết nối được máy chủ" }; }
+  state.funnelLoading = "";
+  if (!state.session || !isAccountantRole()) return;
+  state.funnel = state.funnel || {};
+  state.funnel[key] = r;
+  if (state.acctTab === "partners" && !state.ptDetail) renderPartnerAdmin();
+}
+function funnelPanelHTML() {
+  const key = funnelKey(), f = (state.funnel || {})[key];
+  if (!f && state.funnelLoading !== key) setTimeout(loadFunnel, 0);
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+  const open = !!state.funnelOpen;
+  const head = `<button class="btn-link" data-act="fn-toggle" style="float:right">${open ? "Thu gọn ▴" : "Xem đủ ▾"}</button>
+    <h3 class="ac-h">${ic("bar-chart-3")} Hiệu quả đối tác · ${esc(perNow().label)}</h3>`;
+  if (!f) return `<div class="panel rep-section">${head}${skeletonCards(1)}</div>`;
+  if (f.status !== "success") return `<div class="panel rep-section">${head}<p class="sec-empty">${esc(f.message || "Không tải được")}</p></div>`;
+  const t = f.total, list = open ? f.partners : f.partners.slice(0, 5);
+  const row = p => `<tr><td class="wrap"><b>${esc(p.name || p.partnerId)}</b></td><td class="num">${p.booked}</td>
+    <td class="num">${p.came} <small>${pct(p.came, p.booked - p.waiting)}</small></td><td class="num">${p.billed}</td>
+    <td class="num">${p.paid} <small>${pct(p.paid, p.booked - p.waiting)}</small></td><td class="num">${money(p.revenue)}</td><td class="num">${money(p.commission)}</td></tr>`;
+  const docs = f.doctors || [];
+  return `<div class="panel rep-section">${head}
+    <p class="sec-hint">Tính theo ngày khách đặt lịch trong kỳ. <b>Đến khám %</b> và <b>Đã trả %</b> tính trên số lịch đã tới ngày (bỏ lịch còn đang chờ). ${t.booked ? `Cả kỳ: <b>${t.booked}</b> lượt đặt → <b>${t.came}</b> đến (${pct(t.came, t.booked - t.waiting)}) → <b>${t.paid}</b> đã trả (${pct(t.paid, t.booked - t.waiting)}) · doanh thu <b>${money(t.revenue)}</b> · hoa hồng <b>${money(t.commission)}</b>.` : ""}</p>
+    ${f.partners.length ? `<div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Đối tác</th><th class="num">Đặt lịch</th><th class="num">Đến khám</th><th class="num">Chốt bill</th><th class="num">Đã trả</th><th class="num">Doanh thu</th><th class="num">Hoa hồng</th></tr></thead>
+      <tbody>${list.map(row).join("")}</tbody></table></div>${!open && f.partners.length > 5 ? `<p class="sec-hint">Đang hiện 5/${f.partners.length} đối tác doanh thu cao nhất.</p>` : ""}`
+      : `<p class="sec-empty">Chưa có khách được giới thiệu đặt lịch trong kỳ này.</p>`}
+    ${open && docs.length ? `<h3 class="ac-h" style="margin-top:16px">${ic("calendar-x")} Lỡ hẹn theo Bác sĩ</h3>
+      <p class="sec-hint">Lịch hẹn có giờ, ngày hẹn trong kỳ và đã qua. Lỡ hẹn = đã xếp lịch nhưng khách không đến.</p>
+      <div class="table-wrap"><table class="rep-table rpt"><thead><tr><th>Bác sĩ</th><th class="num">Lịch hẹn</th><th class="num">Đến</th><th class="num">Lỡ hẹn</th><th class="num">Hủy</th></tr></thead>
+      <tbody>${docs.map(d => `<tr><td><b>${esc(d.doctor)}</b></td><td class="num">${d.appts}</td><td class="num">${d.came}</td><td class="num"><b style="color:${d.missed / Math.max(1, d.appts) >= .2 ? "#B91C1C" : "inherit"}">${d.missed}</b> <small>${pct(d.missed, d.appts)}</small></td><td class="num">${d.canceled}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  </div>`;
+}
 /** Sau khi Kế toán lưu: tải lại danh sách + đối soát tháng đang xem (không hiện khung chờ, không tải lại sao lưu / nhật ký cũ) */
 function acctReloadAfterWrite() {
   state.wdCache = {};
@@ -9741,6 +9785,7 @@ function renderPartnerAdmin(err = "") {
     </div>` : ""}
     ${at === "log" ? auditPanelHTML() + backupPanelHTML() : ""}
     ${detail ? partnerDetailHTML(state.ptDetail) : ""}
+    ${at === "partners" && !detail ? funnelPanelHTML() : ""}
     ${at === "partners" && !detail ? `<div class="panel rep-section">
       <h3 class="ac-h">${ic("users")} Đối tác <small>· ${partners.length} tài khoản · ${count("Hoạt động")} hoạt động</small></h3>
       <div class="wd-reset" style="margin-bottom:10px"><input id="acctSearch" type="search" placeholder="Tìm theo tên, SĐT, mã giới thiệu..." value="${esc(state.acctQuery || "")}" autocomplete="off"></div>
@@ -10208,6 +10253,56 @@ function openPaidModal(w) {
       <button class="btn-success" data-act="pd-ok" data-id="${esc(w.id)}" data-amount="${Math.round(amt)}" data-fixed="${fl.count ? Math.round(fixed) : ""}">✓ Đã chuyển ${money(pay)}</button></div>
   </div>`);
 }
+/* ---------- Hướng dẫn nhanh theo vai trò: tự hiện lần đầu trên mỗi máy, bấm (?) để xem lại, in được ---------- */
+const GUIDE_VER = "1";
+const GUIDES = {
+  reception: { title: "Lễ tân", steps: [
+    ["user-plus", "Tiếp nhận khách", "Gõ tên hoặc SĐT vào ô trên cùng. Khách cũ hiện ra thì bấm chọn; khách mới bấm <b>Tiếp nhận khách mới</b>. App báo nếu SĐT sai hoặc trùng hồ sơ người khác."],
+    ["calendar-check", "Lịch khám", "Tab <b>Lịch khám</b>: duyệt lịch đối tác gửi, xếp giờ, nhắc khách, báo khách hủy. Đổi ngày hiện ngay, không phải chờ."],
+    ["banknote", "Thu tiền", "Khi Bác sĩ chốt bill, khách chuyển sang <b>Chờ thanh toán</b>. Bấm <b>Thu tiền</b>, nhập số tiền khách đưa (trả góp thì nhập đợt này)."],
+    ["alert-triangle", "Khung đỏ", "Bấm xong là hiện ngay, máy gửi ngầm. Nếu hiện <b>khung đỏ “CHƯA được lưu”</b> thì làm lại thao tác đó rồi bấm <b>Đã xem</b>."],
+    ["wifi-off", "Rớt mạng", "Vẫn bấm bình thường: thao tác vào hàng đợi (nút <b>“… chưa đồng bộ”</b> ở trên) và tự gửi khi có mạng. <b>Đừng xóa dữ liệu trình duyệt</b> khi hàng đợi còn số."],
+    ["log-out", "Hết ca", "Bấm <b>Thoát / Đổi vai trò</b>. Danh sách khách trên máy được xóa để người sau không thấy."]] },
+  doctor: { title: "Bác sĩ", steps: [
+    ["users", "Khách của hôm nay", "Tab <b>Khách hàng</b>: khách Lễ tân đã tiếp nhận. Bấm vào khách để mở <b>Tư vấn</b>."],
+    ["clipboard-list", "Chốt bill", "Chọn dịch vụ, số lượng, giảm giá rồi bấm <b>Xuất Bill / Chốt đơn</b>. Niềng / TMJ: chốt <b>1 bill cả liệu trình</b>, Lễ tân thu từng đợt."],
+    ["pencil", "Sửa bill", "Chỉ Bác sĩ sửa bill. Sửa xong, Lễ tân thu theo số mới."],
+    ["activity", "Tiến độ", "Ghi tiến độ điều trị và hẹn tái khám để Lễ tân nhắc khách."],
+    ["log-out", "Hết ca", "Bấm <b>Thoát / Đổi vai trò</b> khi rời máy."]] },
+  accountant: { title: "Kế toán", steps: [
+    ["scale", "Đối soát & Chi trả", "Thanh kỳ ở trên chọn tháng / khoảng ngày. Yêu cầu rút xếp theo hạn chuyển (7 ngày làm việc)."],
+    ["phone-call", "Chi tiền", "Gọi / Zalo đối tác thống nhất cách nhận tiền, chuyển ở ngoài app. App <b>không lưu số tài khoản</b>."],
+    ["shield-check", "Mã xác nhận", "Bấm <b>Đã chuyển</b> → <b>Gửi mã</b> → mở Gmail phòng khám lấy mã 6 số. Nhập đúng 1 lần thì 30 phút sau không cần mã."],
+    ["bar-chart-3", "Hiệu quả đối tác", "Tab <b>Đối tác</b>: bảng đặt lịch → đến khám → đã trả của từng đối tác; <b>Xem đủ</b> có thêm lỡ hẹn theo Bác sĩ."],
+    ["file-text", "Sao kê & sao lưu", "Tab <b>Sao kê</b>: nhật ký mọi thay đổi tiền, sao lưu, <b>🧹 Dọn dữ liệu TEST</b>."],
+    ["lock", "Mất máy", "Bấm <b>🔒 Đăng xuất mọi máy</b> rồi đổi PIN với chủ phòng khám."]] }
+};
+function lsGetGuideSeen(rk) { try { return localStorage.getItem("lovely_guide_" + rk) === GUIDE_VER; } catch (e) { return true; } }
+function guideBodyHTML(g) {
+  return g.steps.map(([icon, h, t], i) => `<div class="guide-step" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(0,0,0,.06)">
+    <span style="flex:0 0 34px;height:34px;border-radius:10px;background:#E8F3F3;color:#1E6363;display:flex;align-items:center;justify-content:center">${ic(icon)}</span>
+    <div><b>${i + 1}. ${h}</b><div class="sec-hint" style="margin:2px 0 0">${t}</div></div></div>`).join("");
+}
+function openGuide(first) {
+  const rk = state.session && state.session.roleKey, g = GUIDES[rk];
+  if (!g) return;
+  try { localStorage.setItem("lovely_guide_" + rk, GUIDE_VER); } catch (e) {}
+  openModal(`<h2 style="margin:0 0 4px">${ic("help-circle")} Hướng dẫn nhanh · ${esc(g.title)}</h2>
+    <p class="sec-hint">${first ? "Lần đầu dùng app trên máy này – đọc 1 phút. " : ""}Xem lại bất cứ lúc nào bằng nút <b>(?)</b> trên cùng.</p>
+    ${guideBodyHTML(g)}
+    <div class="card-actions" style="margin-top:14px">
+      <button class="btn-ghost" data-act="guide-print">${ic("printer")} In / lưu PDF</button>
+      <button class="btn-success" data-act="guide-close">Đã hiểu</button></div>`, true);
+}
+function printGuide() {
+  const g = GUIDES[state.session && state.session.roleKey]; if (!g) return;
+  const w = window.open("", "_blank"); if (!w) return toast("Trình duyệt chặn cửa sổ mới – cho phép popup rồi thử lại.", "warn");
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Hướng dẫn ${g.title} – Nha khoa Lovely</title>
+    <style>body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:28px auto;color:#1f2937;padding:0 16px}h1{color:#1E6363;font-size:22px}li{margin:0 0 12px}b{color:#111}</style></head>
+    <body><h1>Nha khoa Lovely · Hướng dẫn nhanh – ${g.title}</h1><ol>${g.steps.map(([, h, t]) => `<li><b>${h}:</b> ${t}</li>`).join("")}</ol>
+    <p style="color:#6b7280;font-size:13px">Bản ${APP_VERSION}. Gặp lỗi: chụp màn hình gửi quản lý.</p></body></html>`);
+  w.document.close(); setTimeout(() => { try { w.print(); } catch (e) {} }, 300);
+}
 /** Kế toán: xin mã 6 số gửi về Gmail phòng khám trước khi bấm "Đã chuyển" */
 async function sendPayoutOtp(btn) {
   btn.disabled = true; const old = btn.textContent; btn.textContent = "⏳ Đang gửi…";
@@ -10361,6 +10456,10 @@ function bindPartnerAdminEvents() {
     else if (act === "sess-open") openRevokeModal();
     else if (act === "tc-open") openTestCleanup();
     else if (act === "otp-send") sendPayoutOtp(b);
+    else if (act === "guide-open") openGuide(false);
+    else if (act === "guide-close") closeModal();
+    else if (act === "guide-print") printGuide();
+    else if (act === "fn-toggle") { state.funnelOpen = !state.funnelOpen; renderPartnerAdmin(); }
     else if (act === "tc-go") runTestCleanup(b);
     else if (act === "sess-go") revokeSessions(b);
     else if (act === "hol-save") saveHolidays(b);
@@ -10855,7 +10954,7 @@ function bindEvents() {
    - Mở app / quay lại app mà đang rảnh -> tự tải lại (vẫn giữ đăng nhập & phiếu tạm tính)
    - Đang làm dở (gõ, mở cửa sổ, đang lên bill...) -> hiện nút vàng "Có bản mới – bấm để cập nhật"
    ===================================================================== */
-const APP_VERSION = "2026-12-14.8";
+const APP_VERSION = "2026-12-14.9";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
