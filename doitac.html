@@ -2837,7 +2837,7 @@ function liveTick(force = false) {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.2";
+const APP_VERSION = "2026-12-15.3";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3819,7 +3819,7 @@ function openInSafari() {
       <p>Zalo / Facebook không cho cài app. Mở trang này bằng Safari rồi bấm <b>Cài app</b> lần nữa.</p>
       <ol class="inst-steps"><li><b>1</b><span>Bấm <b>⋯</b> hoặc biểu tượng ${ic("compass")} ở góc màn hình</span></li>
       <li><b>2</b><span>Chọn <b>Mở bằng Safari</b> / <b>Mở trong trình duyệt</b></span></li></ol>
-      <p class="inst-note">${ic("info")} Không thấy? Bấm <b>Chép link</b>, mở Safari và dán vào thanh địa chỉ.</p>
+      <p class="inst-note">${ic("info")}<span>Không thấy? Bấm <b>Chép link</b>, mở Safari và dán vào thanh địa chỉ.</span></p>
       <button class="btn btn-gold btn-block btn-lg" id="instCopy">Chép link</button>`);
     const b = $("#instCopy");
     if (b) b.addEventListener("click", async () => { toast(await copyText(location.href) ? "Đã chép link – mở Safari và dán vào" : "Chưa chép được, hãy chép link trên thanh địa chỉ", "success", 3500); });
