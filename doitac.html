@@ -2842,7 +2842,7 @@ function liveTick(force = false) {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.4";
+const APP_VERSION = "2026-12-15.5";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3040,7 +3040,7 @@ async function shareCard() {
 }
 
 /* ---------- Điều khoản chương trình Đối tác & Chính sách bảo mật ---------- */
-const LEGAL_VERSION = "3.0 – 12/2026";
+const LEGAL_VERSION = "3.1 – 12/2026";
 const POLICY_RATE = 15;
 function openTerms() {
   const rate = (state.session && state.session.profile && state.session.profile.rate) || POLICY_RATE;
@@ -3125,23 +3125,26 @@ function openTerms() {
 }
 function openPrivacy() {
   openModal(`<h3>${ic("lock")} Chính sách bảo mật</h3><div class="legal">
-    <p><small>Phiên bản ${LEGAL_VERSION} · Theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</small></p>
+    <p><small>Phiên bản ${LEGAL_VERSION} · Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.</small></p>
     <h4>1. Thông tin chúng tôi thu thập</h4>
     <ul><li><b>Khách đặt lịch:</b> họ tên, số điện thoại, dịch vụ quan tâm, thời gian mong muốn, ghi chú.</li>
-      <li><b>Đối tác:</b> họ tên, số điện thoại, email (nếu có). App <b>không</b> thu số tài khoản ngân hàng – Kế toán gọi / Zalo để thống nhất cách nhận tiền.</li></ul>
+      <li><b>Khi khách đến khám:</b> thông tin hóa đơn, thanh toán và chỉ định điều trị. Đây là <b>dữ liệu sức khỏe, thuộc nhóm dữ liệu cá nhân nhạy cảm</b>.</li>
+      <li><b>Đối tác:</b> họ tên, số điện thoại, email (nếu có). Mật khẩu được mã hóa một chiều. App <b>không</b> thu số tài khoản ngân hàng.</li></ul>
     <h4>2. Mục đích sử dụng</h4>
-    <ul><li>Liên hệ xác nhận lịch hẹn, tư vấn và chăm sóc khách hàng.</li>
-      <li>Tính và chi trả hoa hồng, gửi thông báo / sao kê cho Đối tác.</li>
-      <li>Không bán, không cho thuê, không dùng thông tin để quảng cáo cho bên thứ ba.</li></ul>
-    <h4>3. Ai được xem thông tin</h4>
-    <ul><li>Chỉ nhân viên Nha khoa Lovely có phân quyền (Lễ tân, Bác sĩ, Kế toán) trên hệ thống có mã đăng nhập.</li>
-      <li>Đối tác <b>chỉ thấy tên đã che</b> (VD: Nguyễn T** L**) và trạng thái của khách mình giới thiệu – không thấy số điện thoại, chẩn đoán hay ghi chú khám.</li></ul>
-    <h4>4. Lưu trữ & bảo vệ</h4>
-    <ul><li>Dữ liệu lưu trên hệ thống Google của Nha khoa Lovely, có sao lưu tự động hằng ngày.</li>
-      <li>Mật khẩu Đối tác được mã hóa một chiều.</li>
-      <li>Thông tin được lưu trong thời gian cần thiết cho việc khám, chăm sóc khách hàng và nghĩa vụ kế toán theo quy định.</li></ul>
+    <ul><li>Xác nhận lịch hẹn, khám, tư vấn và chăm sóc khách hàng.</li>
+      <li>Tính và chi trả hoa hồng, gửi thông báo và sao kê cho Đối tác.</li>
+      <li>Không bán, không cho thuê, không dùng để quảng cáo. App không gắn mã theo dõi hay quảng cáo (Facebook, Google, TikTok).</li></ul>
+    <h4>3. Ai được xem</h4>
+    <ul><li>Nhân viên Nha khoa Lovely được phân quyền (Lễ tân, Bác sĩ, Kế toán), đăng nhập bằng mã riêng.</li>
+      <li>Đối tác <b>chỉ thấy tên đã che</b> và trạng thái của khách mình giới thiệu, không thấy số điện thoại, chẩn đoán hay dịch vụ đã làm.</li></ul>
+    <h4>4. Nơi lưu trữ và chuyển dữ liệu ra nước ngoài</h4>
+    <ul><li>Dữ liệu lưu trên tài khoản Google của Nha khoa Lovely (Google Sheets, Drive, Gmail), máy chủ đặt ngoài Việt Nam, có sao lưu tự động hằng ngày.</li>
+      <li>Khi đồng ý chính sách này, bạn đồng ý việc lưu trữ đó.</li>
+      <li>Dữ liệu được giữ trong thời gian cần cho việc khám chữa bệnh, chăm sóc khách hàng và lưu trữ chứng từ theo quy định pháp luật.</li></ul>
     <h4>5. Quyền của bạn</h4>
-    <p>Bạn có quyền yêu cầu xem, sửa, xóa thông tin, hoặc rút lại sự đồng ý bất cứ lúc nào bằng cách gọi / Zalo <b>${esc(CONTACT.phone)}</b>. Nha khoa Lovely phản hồi trong vòng 72 giờ làm việc.</p>
+    <ul><li>Bạn có quyền được biết, xem, sửa, xóa dữ liệu, hạn chế hoặc phản đối việc xử lý, rút lại sự đồng ý, và khiếu nại.</li>
+      <li>Liên hệ: gọi hoặc Zalo <b>${esc(CONTACT.phone)}</b>. Nha khoa Lovely phản hồi trong 72 giờ làm việc.</li>
+      <li>Rút đồng ý không ảnh hưởng việc xử lý đã làm trước đó.</li></ul>
   </div><button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" data-act="close-modal">Đã đọc</button>`);
 }
 
