@@ -1599,6 +1599,11 @@ function init() {
   setupPWA();
   bindEvents();
   const qs = new URLSearchParams(location.search);
+  if (qs.get("install") === "1") {
+    const q2 = new URLSearchParams(location.search); q2.delete("install");
+    try { history.replaceState(null, "", location.pathname + (q2.toString() ? "?" + q2 : "") + location.hash); } catch (e) {}
+    setTimeout(showInstallStart, 700);
+  }
   const urlRef = cleanRef(qs.get("ref"));
   const urlGift = qs.has("gift") ? Math.max(0, Math.min(GIFT_MAX, Math.round(Number(qs.get("gift")) || 0))) : null;
   const urlGs = String(qs.get("gs") || "").replace(/[^\w-]/g, "").slice(0, 16);
@@ -2837,7 +2842,7 @@ function liveTick(force = false) {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.3";
+const APP_VERSION = "2026-12-15.4";
 async function checkUpdate(atStart = false) {
   if (state.updating || !navigator.onLine) return;
   try {
@@ -3779,21 +3784,38 @@ function bindEvents() {
 let installEvt = null;
 function isInstalled() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
 function setupPWA() {
+  // Service worker chỉ phủ doitac.html (không ảnh hưởng app nội bộ), không lưu đệm – để Chrome Android cho cài 1 chạm
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("doitac-sw.js", { scope: "./doitac.html" }).catch(() => {});
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
   window.addEventListener("appinstalled", () => { installEvt = null; lsSet("lovely_dt_install_hide", 1); toast("Đã cài app Lovely Đối tác về màn hình", "success"); if (state.mode === "app") render(false); });
 }
 /** Nút "Cài app": Android Chrome bật hộp cài ngay; máy khác hiện hướng dẫn theo loại máy */
+async function promptInstall() {
+  const ev = installEvt; installEvt = null; closeModal();
+  try { ev.prompt(); await ev.userChoice; } catch (e) {}
+}
+/** Chrome có thể chưa kịp sẵn sàng khi vừa mở trang: đợi tối đa ms để có hộp cài */
+function waitInstallEvt(ms) {
+  return new Promise(res => {
+    if (installEvt) return res(true);
+    const h = () => { clearTimeout(t); setTimeout(() => res(!!installEvt), 0); };
+    const t = setTimeout(() => { window.removeEventListener("beforeinstallprompt", h); res(false); }, ms);
+    window.addEventListener("beforeinstallprompt", h, { once: true });
+  });
+}
 async function openInstall() {
-  if (installEvt) {
-    const ev = installEvt; installEvt = null;
-    try { ev.prompt(); await ev.userChoice; } catch (e) {}
-    return;
-  }
+  if (installEvt) return promptInstall();
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\//i.test(ua);
   const notSafari = ios && /CriOS|FxiOS|EdgiOS/.test(ua);
   if (ios) return inApp || notSafari ? openInSafari() : iosGuide();
+  const android = /Android/i.test(ua);
+  if (android && inApp) return openInChrome();
+  if (android && !isInstalled()) {
+    toast("Đang mở hộp cài đặt…", "info", 1800);
+    if (await waitInstallEvt(2500)) return promptInstall();
+  }
   const step = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
   let steps;
   steps = (inApp ? step(1, "Bấm <b>⋮</b> góc trên → <b>Mở bằng trình duyệt</b> (Chrome)") : "")
@@ -3811,7 +3833,7 @@ function openInSafari() {
   let left = false;
   const onHide = () => { if (document.visibilityState === "hidden") left = true; };
   document.addEventListener("visibilitychange", onHide);
-  try { location.href = "x-safari-" + location.href.replace(/^http:/, "https:"); } catch (e) {}
+  try { location.href = "x-safari-" + withInstallFlag().replace(/^http:/, "https:"); } catch (e) {}
   setTimeout(() => {
     document.removeEventListener("visibilitychange", onHide);
     if (left) return;
@@ -3822,8 +3844,39 @@ function openInSafari() {
       <p class="inst-note">${ic("info")}<span>Không thấy? Bấm <b>Chép link</b>, mở Safari và dán vào thanh địa chỉ.</span></p>
       <button class="btn btn-gold btn-block btn-lg" id="instCopy">Chép link</button>`);
     const b = $("#instCopy");
-    if (b) b.addEventListener("click", async () => { toast(await copyText(location.href) ? "Đã chép link – mở Safari và dán vào" : "Chưa chép được, hãy chép link trên thanh địa chỉ", "success", 3500); });
+    if (b) b.addEventListener("click", async () => { toast(await copyText(withInstallFlag()) ? "Đã chép link – mở Safari và dán vào" : "Chưa chép được, hãy chép link trên thanh địa chỉ", "success", 3500); });
   }, 1600);
+}
+/** Link hiện tại + ?install=1: mở ra ở trình duyệt thật thì app tự hiện bước cài */
+function withInstallFlag() { const u = new URL(location.href); u.searchParams.set("install", "1"); return u.href; }
+/** Android trong Zalo / Facebook: mở thẳng trang này bằng Chrome. Không mở được thì hướng dẫn tay. */
+function openInChrome() {
+  let left = false;
+  const onHide = () => { if (document.visibilityState === "hidden") left = true; };
+  document.addEventListener("visibilitychange", onHide);
+  const u = new URL(withInstallFlag());
+  try { location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`; } catch (e) {}
+  setTimeout(() => {
+    document.removeEventListener("visibilitychange", onHide);
+    if (left) return;
+    openModal(`<h3>Mở bằng Chrome để cài app</h3>
+      <p>Zalo / Facebook không cho cài app. Mở trang này bằng Chrome rồi bấm <b>Cài app ngay</b>.</p>
+      <ol class="inst-steps"><li><b>1</b><span>Bấm <b>⋮</b> ở góc trên bên phải</span></li>
+      <li><b>2</b><span>Chọn <b>Mở bằng trình duyệt</b> / <b>Mở trong Chrome</b></span></li></ol>
+      <p class="inst-note">${ic("info")}<span>Không thấy? Bấm <b>Chép link</b>, mở Chrome và dán vào thanh địa chỉ.</span></p>
+      <button class="btn btn-gold btn-block btn-lg" id="instCopy">Chép link</button>`);
+    const b = $("#instCopy");
+    if (b) b.addEventListener("click", async () => { toast(await copyText(withInstallFlag()) ? "Đã chép link – mở Chrome và dán vào" : "Chưa chép được, hãy chép link trên thanh địa chỉ", "success", 3500); });
+  }, 1600);
+}
+/** Mở từ nút "Mở bằng Safari / Chrome" (?install=1): hiện ngay bước cài */
+function showInstallStart() {
+  if (isInstalled()) return;
+  const ua = navigator.userAgent;
+  if ((/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) && !/CriOS|FxiOS|EdgiOS|Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\//i.test(ua)) return iosGuide();
+  openModal(`<h3>Cài app Lovely Đối tác</h3>
+    <p>Bấm nút dưới để thêm app ra màn hình chính – lần sau mở bằng biểu tượng, không cần tìm lại link.</p>
+    <button class="btn btn-gold btn-block btn-lg" data-act="install-app">${ic("download")} Cài app ngay</button>`, true);
 }
 /** iPhone/iPad trong Safari: Apple không cho web tự cài, nên chỉ bằng mũi tên đúng nút theo phiên bản Safari */
 function iosGuide() {
