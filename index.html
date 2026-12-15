@@ -8463,7 +8463,7 @@ function toggleSource(key) {
 function reportSummary(recs) {
   const freeCount = recs.filter(isFreeVisit).length;   // khám không phí: vẫn là khách đến, nhưng không phải đơn chốt / đơn đã thu
   const paid = recs.filter(r => (r.status === STATUS.PAID || r.status === STATUS.INSTALLMENT) && !isFreeVisit(r));
-  const pending = recs.filter(r => isUnpaidBill(r) || r.status === STATUS.INSTALLMENT);
+  const pending = recs.filter(r => (isUnpaidBill(r) || r.status === STATUS.INSTALLMENT) && !isZeroBill(r));
   const totalPaid = paid.reduce((a, r) => a + collectedAmt(r), 0);
   const totalPending = pending.reduce((a, r) => a + remainingAmt(r), 0);
   const visits = recs.length;
@@ -11150,7 +11150,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.1";
+const APP_VERSION = "2026-12-15.2";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
