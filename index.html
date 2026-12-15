@@ -17,9 +17,9 @@
 <link rel="icon" type="image/png" href="icons/lovely-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <!-- Bộ icon y khoa nét mảnh Lucide (cố định phiên bản để icon không bị đổi tên) -->
-<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" onload="window.refreshIcons && refreshIcons()"></script>
 <style>
   /* =====================================================================
      NHA KHOA LOVELY – MEDICAL & HEALTHCARE PREMIUM UI
@@ -11150,7 +11150,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.2";
+const APP_VERSION = "2026-12-15.3";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
