@@ -2186,7 +2186,7 @@ if(seen){s.remove();return;}setTimeout(function(){s.classList.add("out");setTime
         <button class="role-btn" data-role="doctor"><span class="role-ic"><i data-lucide="stethoscope"></i></span><b>Bác sĩ</b><small>Khám &amp; tư vấn</small></button>
         <button class="role-btn" data-role="reception"><span class="role-ic"><i data-lucide="concierge-bell"></i></span><b>Lễ tân</b><small>Tiếp đón · thu ngân</small></button>
         <button class="role-btn" data-role="accountant"><span class="role-ic"><i data-lucide="calculator"></i></span><b>Kế toán</b><small>Đối tác · doanh thu</small></button>
-        <a class="role-btn" href="doitac.html" style="text-decoration:none;color:#fff"><span class="role-ic"><i data-lucide="heart-handshake"></i></span><b>Đối tác</b><small>Đặt lịch &amp; giới thiệu</small></a>
+        <a class="role-btn" href="doitac.html" onclick="try{sessionStorage.setItem('lovely_from_noibo','1')}catch(e){}" style="text-decoration:none;color:#fff"><span class="role-ic"><i data-lucide="heart-handshake"></i></span><b>Đối tác</b><small>Đặt lịch &amp; giới thiệu</small></a>
       </div>
     </div>
     <div id="pinArea" class="hidden">
@@ -11150,7 +11150,7 @@ function bindEvents() {
   }, true);
 })();
 
-const APP_VERSION = "2026-12-15.3";
+const APP_VERSION = "2026-12-15.4";
 function appBusy() {
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true;
